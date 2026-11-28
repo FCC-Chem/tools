@@ -913,6 +913,10 @@ const figure = (...cards) => `<div class="figure molrow">${cards.join('')}</div>
 
 /* ---------- part helpers ---------- */
 const opt = (html, ok, why, slip) => ({ html, ok: !!ok, why: why || '', slip: ok ? '' : slip || 'concept' });
+/* question codes for the anonymous class report (item, pick, key, ver). qver = fingerprint of a fixed question's wording: stem + choices in stored order */
+function qver(stem, choices) { let h = 2166136261 >>> 0; const t = String(stem) + '|' + choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+const predQ = pr => { const all = pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip)); return { all, ver: qver(pr.q, pr.c.map(x => x[0])), choices: shuffle(all) }; };
+const slugK = s => String(s || '').replace(/<[^>]+>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
 function choicePart(ask, options, o = {}) { const c = options.find(x => x.ok); return Object.assign({ kind: 'choice', ask, choices: o.keep ? options : shuffle(options), answer: c.html }, o); }
 function rankPart(ask, items, want, o = {}) { return Object.assign({ kind: 'rank', ask, items, want, answer: want.map(i => items[i].html).join(' &lt; ') }, o); }
 function checkRank(p, order) {
@@ -934,7 +938,7 @@ function checkMulti(p, on) {
 }
 function staticQ(topic, it) {
   const opts = it.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip || it.slip));
-  return { topic, tag: it.tag || '', stem: it.art ? `<div class="figure">${it.art}</div>` : '', tip: it.tip, parts: [choicePart(it.q, opts, { solution: it.sol || opts.find(x => x.ok).why, hint: it.hint })] };
+  return { topic, tag: it.tag || '', item: topic + '.' + qver(it.q, []), bank: { all: opts, ver: qver(it.q, it.c.map(x => x[0])) }, stem: it.art ? `<div class="figure">${it.art}</div>` : '', tip: it.tip, parts: [choicePart(it.q, opts, { solution: it.sol || opts.find(x => x.ok).why, hint: it.hint })] };
 }
 const forCourse = list => list.filter(x => !x.for || x.for.includes(OPTS.course));
 const K = keys => keys.map(k => { if (!M[k]) throw new Error('no molecule ' + k); return M[k]; });
@@ -1010,7 +1014,7 @@ function polarPart(m) {
 }
 function genPolar() {
   const m = M[drawBag('polar', POLAR_SET)];
-  return { topic: 'polar', tag: F(m.f), stem: figure(molCard(m)), tip: 'A flat Lewis structure hides the 3D shape. Polar bonds cancel only when identical bonds are spread evenly around the central atom (linear, trigonal planar or tetrahedral).', parts: [polarPart(m)] };
+  return { topic: 'polar', tag: F(m.f), k: 'molecule', stem: figure(molCard(m)), tip: 'A flat Lewis structure hides the 3D shape. Polar bonds cancel only when identical bonds are spread evenly around the central atom (linear, trigonal planar or tetrahedral).', parts: [polarPart(m)] };
 }
 
 const HB_YES = { '3A': ['H2O', 'NH3', 'HF', 'CH3OH', 'C2H5OH', 'CH3NH2'], '1A': ['H2O', 'NH3', 'HF', 'CH3OH', 'C2H5OH', 'CH3NH2', 'H2O2', 'N2H4', 'C2H4O2'], '3B': ['CH3OH', 'C2H5OH', 'C3H7OH', 'CH3NH2', 'C3H7NH2', 'C2H4O2', 'C2H5NO', 'C3H6O2'] };
@@ -1049,7 +1053,7 @@ function forceOptions(m, ask) {
 const FORCE_SET = { '3A': ['H2O', 'NH3', 'HF', 'HCl', 'CH4', 'CO2', 'CCl4', 'H2S', 'CH3F', 'CH3Cl', 'CH2O', 'N2', 'Cl2', 'CH3OH', 'C2H5OH', 'CH3OCH3', 'C2H6', 'Ar', 'O2', 'CH3NH2'], '1A': ['H2O', 'NH3', 'HF', 'HCl', 'CH4', 'CO2', 'CCl4', 'CF4', 'BF3', 'H2S', 'PH3', 'NF3', 'CH3F', 'CH2Cl2', 'CHCl3', 'HCN', 'CH2O', 'N2', 'Br2', 'CS2', 'SiH4', 'CH3OH', 'CH3OCH3', 'C3H6O', 'Ar', 'Xe', 'H2O2', 'N2H4', 'C2H4O2', 'CH3NH2', 'ICl', 'HBr'] };
 function genStrongest() {
   const m = M[drawBag('str' + OPTS.course, FORCE_SET[OPTS.course])];
-  return { topic: 'strongest', tag: F(m.f), stem: figure(molCard(m)), tip: 'Ask two questions in order: Is it polar? Is there an H on N, O or F?', parts: [choicePart(`What is the <b>strongest type</b> of force between ${m.name} ${unit(m)}?`, forceOptions(m), { keep: true, solution: whyForce(m), hint: 'Polar → dipole–dipole. H on N, O or F → hydrogen bonding. Neither → dispersion only.' })] };
+  return { topic: 'strongest', tag: F(m.f), k: 'molecule', stem: figure(molCard(m)), tip: 'Ask two questions in order: Is it polar? Is there an H on N, O or F?', parts: [choicePart(`What is the <b>strongest type</b> of force between ${m.name} ${unit(m)}?`, forceOptions(m), { keep: true, solution: whyForce(m), hint: 'Polar → dipole–dipole. H on N, O or F → hydrogen bonding. Neither → dispersion only.' })] };
 }
 function genForces() {
   const set = FORCE_SET[OPTS.course].filter(k => !M[k].atom), m = M[drawBag('for' + OPTS.course, set)], hasH = /H/.test(m.f);
@@ -1070,7 +1074,7 @@ function genForces() {
     { html: 'Hydrogen bonding', ok: s === 'hb', why: 'Hydrogen bonding needs an H on N, O or F, and this molecule has none.', slip: 'any-h-hbonds', nudge: 'Is there an H bonded directly to N, O or F?', missSlip: 'missed-hbond' },
     { html: 'Ion–dipole', ok: false, why: SLIP['no-ions'], slip: 'no-ions' }
   ], { keep: true, solution: `${cap(allForces(m))}. Strongest type: ${FORCE[s].toLowerCase()}.`, hint: 'Start with dispersion (everything has it), then add dipole–dipole if polar, then hydrogen bonding if H is on N, O or F.' });
-  return { topic: 'forces', tag: F(m.f), stem: figure(molCard(m)), tip: 'Lewis structure in, forces out: polar? → H on N, O or F? → list the forces.', parts: [polarPart(m), donorPart, chance(0.5) ? allTap : all] };
+  return { topic: 'forces', tag: F(m.f), k: 'lewis', stem: figure(molCard(m)), tip: 'Lewis structure in, forces out: polar? → H on N, O or F? → list the forces.', parts: [polarPart(m), donorPart, chance(0.5) ? allTap : all] };
 }
 
 const T_IONDIP = [
@@ -1186,7 +1190,7 @@ function pairQ(topic, W, L, r, vp) {
   const ask = vp ? 'At the same temperature, which has the <b>higher vapor pressure</b>?' : 'Which has the <b>higher boiling point</b>?';
   const p1 = choicePart(ask, [A, B].map(m => opt(`${cap(m.name)}, ${fo(m)}`, m === ansH, m === ansH ? (vp ? `${cap(L.name)} has the weaker attractions, so more of its molecules escape. ${bpLine(W, L)}` : bpLine(W, L)) : wrongWhy, vp ? 'vp-backwards' : s1slip)), { keep: true, solution: vp ? `${cap(L.name)}: weaker attractions → more molecules escape → higher vapor pressure. ${bpLine(W, L)}` : pairWhy(W, L, r), hint: vp ? 'First decide which liquid holds its molecules more tightly. That one has the LOWER vapor pressure.' : r === 'sizewins' ? 'Compare the molar masses first. One of these is several times heavier, and that much extra dispersion can beat a stronger type of force.' : r === 'size' ? 'Both have the same types of force, so the higher molar mass (more electrons) wins.' : W.e < L.e - 2 ? 'The molar masses are not very different, so check the type of force first: does only one of them have an H on N, O or F, or a net dipole?' : 'They are about the same size, so the type of force decides: dispersion &lt; dipole–dipole &lt; hydrogen bonding.' });
   const p2 = choicePart(`Why are the attractions between ${W.name} ${unit(W)} stronger?`, reasonOptions(W, L, r), { solution: pairWhy(W, L, r), hint: 'Check each molecule: polar? H on N, O or F? What is its molar mass (how many electrons)?' });
-  return { topic, tag: `${F(A.f)} vs ${F(B.f)}`, stem: figure(molCard(A, { e: true, maxW: 230 }), molCard(B, { e: true, maxW: 230 })), tip: vp ? 'Vapor pressure runs opposite to boiling point: weak forces → easy escape → high vapor pressure.' : 'Boiling separates molecules. Stronger attractions between molecules → higher boiling point.', parts: [p1, p2] };
+  return { topic, tag: `${F(A.f)} vs ${F(B.f)}`, k: (vp ? 'vp-' : 'bp-') + r, stem: figure(molCard(A, { e: true, maxW: 230 }), molCard(B, { e: true, maxW: 230 })), tip: vp ? 'Vapor pressure runs opposite to boiling point: weak forces → easy escape → high vapor pressure.' : 'Boiling separates molecules. Stronger attractions between molecules → higher boiling point.', parts: [p1, p2] };
 }
 function genBpPair() {
   const c = OPTS.course, [w, l, r] = drawBag('pair' + c, PAIRS.filter(p => p[3].includes(c)));
@@ -1337,7 +1341,7 @@ function genMixing() {
   const p1 = choicePart(`Does ${a} dissolve in (mix with) ${b}?`, [opt('Yes, they mix together', X.yes, `${kinds} ${k === 'ip' ? 'The ions attract the partial charges on the polar molecules.' : X.yes ? 'Like dissolves like.' : SLIP['like-dissolves-like']}`, 'like-dissolves-like'), opt('No, they stay separate', !X.yes, `${kinds} ${X.yes ? SLIP['like-dissolves-like'] : 'Mismatched forces stay apart.'}`, 'like-dissolves-like')], { keep: true, solution: `${kinds} ${txt(k)}.`, hint: 'Classify each one first: polar, nonpolar or ionic?' });
   const others = shuffle(Object.keys(MIXK).filter(x => x !== k && MIXK[x].yes === X.yes).concat(shuffle(Object.keys(MIXK).filter(x => MIXK[x].yes !== X.yes)).slice(0, 1)));
   const p2 = choicePart('Why?', [opt(txt(k), true, `${kinds}${id ? ' This attraction is called ion–dipole.' : ''}`), ...others.map(x => opt(txt(x), false, `Check each substance. ${kinds}`, 'like-dissolves-like'))], { solution: `${kinds} ${txt(k)}.`, hint: kinds });
-  return { topic: 'mixing', tag: `${a} + ${b}`, stem: '', tip: 'Like dissolves like. Polar and ionic substances mix with polar liquids. Nonpolar mixes with nonpolar.', parts: [p1, p2] };
+  return { topic: 'mixing', tag: `${a} + ${b}`, k: 'mix-' + k, stem: '', tip: 'Like dissolves like. Polar and ionic substances mix with polar liquids. Nonpolar mixes with nonpolar.', parts: [p1, p2] };
 }
 /* CHEM 3B: water solubility vs chain length; hydrophilic and hydrophobic ends */
 const T_SOL3B = [
@@ -1877,7 +1881,7 @@ function genOsmoticP() {
     { solution: `Π = iMRT = (${s.i})(${Ms} mol L⁻¹)(0.08206 L atm mol⁻¹ K⁻¹)(${TK.toFixed(2)} K) = ${piS} atm.`, hint: `Π = iMRT. T = ${tC.toFixed(1)} + 273.15 = ${TK.toFixed(2)} K. On the TI-36X Pro: ${s.i} × ${Ms} × 0.08206 × ${TK.toFixed(2)} enter.`, note: 'Scientific notation is fine: type 7.84 or 7.84E0.' });
   const parts = [iPart, piPart];
   if (body) { const eff = { hypo: 'Hypotonic: water moves into the cells and they swell', iso: 'Isotonic: no net water movement', hyper: 'Hypertonic: water moves out of the cells and they shrink' }; parts.push(choicePart(`Blood has an osmotic pressure of about 7.7 atm. What would this solution do to red blood cells?`, ['hypo', 'iso', 'hyper'].map(k => opt(eff[k], k === cls, k === cls ? `${piS} atm is ${cls === 'iso' ? 'close to' : cls === 'hypo' ? 'well below' : 'well above'} 7.7 atm.` : `Compare ${piS} atm with 7.7 atm. ${SLIP['tonicity-swap']}`, 'tonicity-swap')), { keep: true, solution: `${piS} atm vs 7.7 atm: ${eff[cls].toLowerCase()}.`, hint: 'Higher osmotic pressure means more dissolved particles.' })); }
-  return { topic: 'osmoticp', tag: F(s.f), stem: `<div class="datacard"><b>${Ms} M ${name}</b> at ${tC.toFixed(1)} °C${body ? ' (body temperature)' : ''}<br>R = 0.08206 L atm mol⁻¹ K⁻¹</div>`, tip: 'Π = iMRT. Count particles first (i), and put T in kelvin.', parts };
+  return { topic: 'osmoticp', tag: F(s.f), k: body ? 'body' : 'calc', stem: `<div class="datacard"><b>${Ms} M ${name}</b> at ${tC.toFixed(1)} °C${body ? ' (body temperature)' : ''}<br>R = 0.08206 L atm mol⁻¹ K⁻¹</div>`, tip: 'Π = iMRT. Count particles first (i), and put T in kelvin.', parts };
 }
 /* ---------- Cell Lab model: one cell in a bath. V = cell volume (1 = normal). Solute cannot cross; water can. ---------- */
 const CELLM = { b: 0.4, n: 0.6, k: 0.11, burst: 1.7, wall: 8 };   // b: part of the cell that is not water; n: trapped solute
@@ -1936,11 +1940,11 @@ function genFpBp() {
     numPart(`Calculate ${sym}, the ${bp ? 'boiling point elevation' : 'freezing point depression'}.`, [NF('dT', bp ? 'ΔTb' : 'ΔTf', dT, '°C', { diag: v => s.i > 1 && near(v, dT / s.i) ? ['forgot-i', `That is K × m without i. ${SLIP['forgot-i']}`] : near(v, s.i * (bp ? KF : KB) * m) ? ['wrong-constant', `Use ${bp ? 'K<sub>b</sub> = 0.512' : 'K<sub>f</sub> = 1.86'} °C kg mol⁻¹ for ${bp ? 'boiling' : 'freezing'}.`] : null })], { solution: `${sym} = i K m = (${s.i})(${K})(${s3(m)}) = ${s3(dT)} °C.`, hint: `${sym} = i × ${bp ? 'K<sub>b</sub>' : 'K<sub>f</sub>'} × m, with ${bp ? 'K<sub>b</sub> = 0.512' : 'K<sub>f</sub> = 1.86'} °C kg mol⁻¹. TI-36X Pro: ${s.i} × ${K} × ${s3(m)} enter.` }),
     numPart(`At what temperature does the solution ${bp ? 'boil' : 'freeze'}? Pure water ${bp ? 'boils at 100.00' : 'freezes at 0.00'} °C.`, [{ key: 'pt', label: (bp ? 'Boiling' : 'Freezing') + ' point (°C)', answer: pt, sign: true, sf: 0, abs: 0.012 * dT + 0.006, show: neg(pt.toFixed(2)) + ' °C', diag: v => bp ? (near(v, 100 - dT, 0.001) ? ['bp-sign', 'Boiling points go <b>up</b>: add ΔT<sub>b</sub> to 100.00 °C.'] : near(v, dT) ? ['delta-not-point', 'That is the change. Add it to 100.00 °C.'] : null) : (near(v, dT) ? ['fp-sign', SLIP['fp-sign']] : null) }], { solution: bp ? `100.00 + ${s3(dT)} = ${pt.toFixed(2)} °C.` : `0.00 − ${s3(dT)} = ${neg(pt.toFixed(2))} °C.`, hint: bp ? 'A solute raises the boiling point.' : 'A solute lowers the freezing point, so the answer is below zero.', note: 'Temperatures below zero need a minus sign. Type it, or tap ±.' })
   ];
-  return { topic: 'fpbp', tag: `${F(s.f)} · ${bp ? 'boiling' : 'freezing'}`, stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> dissolved in <b>${gW} g of water</b>`, `Molar mass of ${F(s.f)}: ${s.mm.toFixed(2)} g mol⁻¹`, `Water: K<sub>f</sub> = 1.86, K<sub>b</sub> = 0.512 °C kg mol⁻¹`]), tip: 'grams → moles → molality → × i → × K. Give 3 sig figs.', parts };
+  return { topic: 'fpbp', tag: `${F(s.f)} · ${bp ? 'boiling' : 'freezing'}`, k: bp ? 'boiling' : 'freezing', stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> dissolved in <b>${gW} g of water</b>`, `Molar mass of ${F(s.f)}: ${s.mm.toFixed(2)} g mol⁻¹`, `Water: K<sub>f</sub> = 1.86, K<sub>b</sub> = 0.512 °C kg mol⁻¹`]), tip: 'grams → moles → molality → × i → × K. Give 3 sig figs.', parts };
 }
 function genAntifreeze() {
   const s = drawBag('afS', COLL.filter(x => ['C2H6O2', 'C3H8O3', 'NaCl', 'CaCl2'].includes(x.f))), kg = r3(2, 12), dT = +(10 + Math.random() * (s.f === 'NaCl' ? 5 : 13)).toFixed(1), /* 3 sig figs; NaCl brine cannot go below about −21 °C */ m = dT / (s.i * KF), n = m * kg, mass = n * s.mm / 1000, road = s.i > 1;
-  return { topic: 'fpbp', tag: `${F(s.f)} · how much?`, stem: card([`<b>Goal:</b> ${road ? 'brine' : 'antifreeze'} that freezes at <b>−${dT.toFixed(1)} °C</b>, made from <b>${s3(kg)} kg of water</b> and ${solName(s)}`, `Molar mass of ${F(s.f)}: ${s.mm.toFixed(2)} g mol⁻¹ · ${iWhy(s)}`, 'Water: K<sub>f</sub> = 1.86 °C kg mol⁻¹']), tip: 'Work backward: ΔT<sub>f</sub> → molality → moles → mass.', parts: [
+  return { topic: 'fpbp', tag: `${F(s.f)} · how much?`, k: 'how-much', stem: card([`<b>Goal:</b> ${road ? 'brine' : 'antifreeze'} that freezes at <b>−${dT.toFixed(1)} °C</b>, made from <b>${s3(kg)} kg of water</b> and ${solName(s)}`, `Molar mass of ${F(s.f)}: ${s.mm.toFixed(2)} g mol⁻¹ · ${iWhy(s)}`, 'Water: K<sub>f</sub> = 1.86 °C kg mol⁻¹']), tip: 'Work backward: ΔT<sub>f</sub> → molality → moles → mass.', parts: [
     numPart('What molality is needed?', [NF('m', 'Molality', m, 'mol/kg', { diag: v => s.i > 1 && near(v, dT / KF) ? ['forgot-i', `Divide by i too: m = ΔT<sub>f</sub> ÷ (i K<sub>f</sub>). ${SLIP['forgot-i']}`] : near(v, dT * s.i * KF) ? ['rearrange', 'Solve ΔT<sub>f</sub> = i K<sub>f</sub> m for m: divide, do not multiply.'] : null })], { solution: `m = ΔT<sub>f</sub> ÷ (i K<sub>f</sub>) = ${dT.toFixed(1)} ÷ (${s.i} × 1.86) = ${s3(m)} mol/kg.`, hint: 'ΔT<sub>f</sub> is ' + dT.toFixed(1) + ' °C. Rearrange ΔT<sub>f</sub> = i K<sub>f</sub> m.' }),
     numPart(`How many moles of ${F(s.f)} is that for ${s3(kg)} kg of water?`, [NF('n', 'Moles', n, 'mol')], { solution: `${s3(m)} mol/kg × ${s3(kg)} kg = ${s3(n)} mol.`, hint: 'moles = molality × kilograms of solvent.' }),
     numPart(`What mass of ${F(s.f)} is needed, in kilograms?`, [NF('kg', 'Mass', mass, 'kg', { diag: v => near(v, mass * 1000) ? ['g-vs-kg', 'That is in grams. Divide by 1000 for kilograms.'] : null })], { solution: `${s3(n)} mol × ${s.mm.toFixed(2)} g mol⁻¹ = ${s3(n * s.mm)} g = ${s3(mass)} kg.`, hint: 'mass = moles × molar mass, then g → kg.' })] };
@@ -1955,9 +1959,9 @@ const T_VH = [
 function genVantHoff() {
   const kind = drawBag('vhK', ['count', 'count', 'observed', 'concept']);
   if (kind === 'concept') return staticQ('vanthoff', Object.assign({ tip: 'The ideal i counts the ions in the formula. Real solutions come in a little lower because of ion pairing.' }, drawBag('vhS', T_VH)));
-  if (kind === 'count') { const [f, i, ions] = drawBag('vhC', VH), s = i === 1 ? { f, i, name: ions } : { f, i, ions }; return { topic: 'vanthoff', tag: F(f), stem: `<div class="figure"><div class="cformula">${F(f)}</div></div>`, tip: 'Ionic compound: count the ions. Molecular compound: i = 1.', parts: [numPart(`What is the ideal van’t Hoff factor, i, for ${i === 1 ? ions + ', ' : ''}${F(f)} in water?`, [iField(s)], { solution: iWhy(s), hint: i === 1 ? 'Is it made of a metal and a nonmetal, or only nonmetals?' : 'Split it into its cation and anion, keeping polyatomic ions whole.' })] }; }
+  if (kind === 'count') { const [f, i, ions] = drawBag('vhC', VH), s = i === 1 ? { f, i, name: ions } : { f, i, ions }; return { topic: 'vanthoff', tag: F(f), k: 'count', stem: `<div class="figure"><div class="cformula">${F(f)}</div></div>`, tip: 'Ionic compound: count the ions. Molecular compound: i = 1.', parts: [numPart(`What is the ideal van’t Hoff factor, i, for ${i === 1 ? ions + ', ' : ''}${F(f)} in water?`, [iField(s)], { solution: iWhy(s), hint: i === 1 ? 'Is it made of a metal and a nonmetal, or only nonmetals?' : 'Split it into its cation and anion, keeping polyatomic ions whole.' })] }; }
   const s = drawBag('vhO', COLL.filter(x => x.i > 1)), m = pick([0.0500, 0.100, 0.200]), dT = +(s.i * (0.86 + Math.random() * 0.1) * KF * m).toPrecision(3), obs = dT / (KF * m);
-  return { topic: 'vanthoff', tag: `${F(s.f)} · measured`, stem: card([`A <b>${s3(m)} mol/kg</b> solution of ${F(s.f)} in water freezes at <b>−${s3(dT)} °C</b>.`, 'Water: K<sub>f</sub> = 1.86 °C kg mol⁻¹']), tip: 'Measured i = ΔT<sub>f</sub> ÷ (K<sub>f</sub> × m). Compare it with the ion count.', parts: [
+  return { topic: 'vanthoff', tag: `${F(s.f)} · measured`, k: 'measured', stem: card([`A <b>${s3(m)} mol/kg</b> solution of ${F(s.f)} in water freezes at <b>−${s3(dT)} °C</b>.`, 'Water: K<sub>f</sub> = 1.86 °C kg mol⁻¹']), tip: 'Measured i = ΔT<sub>f</sub> ÷ (K<sub>f</sub> × m). Compare it with the ion count.', parts: [
     numPart('What is the <b>measured</b> van’t Hoff factor?', [NF('i', 'Measured i', obs, '', { diag: v => v === s.i ? ['ideal-not-measured', `That is the ideal value from counting ions. Calculate the measured one from the data: ΔT<sub>f</sub> ÷ (K<sub>f</sub> m).`] : near(v, dT * KF * m) ? ['rearrange', 'Solve ΔT<sub>f</sub> = i K<sub>f</sub> m for i: divide by K<sub>f</sub> and by m.'] : null })], { solution: `i = ΔT<sub>f</sub> ÷ (K<sub>f</sub> m) = ${s3(dT)} ÷ (1.86 × ${s3(m)}) = ${s3(obs)}.`, hint: 'ΔT<sub>f</sub> is ' + s3(dT) + ' °C. Rearrange ΔT<sub>f</sub> = i K<sub>f</sub> m.' }),
     choicePart(`The ideal value for ${F(s.f)} is ${s.i}. Why is the measured value lower?`, [opt('Some oppositely charged ions pair up and act as one particle', true, 'Ion pairing means slightly fewer independent particles than the formula predicts.'), opt('Some of the solute did not dissolve and stayed as a solid', false, 'It is all dissolved. Some dissolved ions stick together briefly as pairs.', 'ion-pairing'), opt('The formula really gives fewer ions than that number', false, `${F(s.f)} really does give ${s.ions}.`, 'ion-count'), opt('Water molecules break apart around the ions', false, 'Water stays whole. The effect comes from ion pairing.', 'boil-breaks-bonds')], { solution: 'Ion pairing lowers the measured i below the ideal ion count.', hint: 'Opposite charges attract, even in solution.' })] };
 }
@@ -1970,14 +1974,14 @@ function genConc() {
     X: numPart(`What is the <b>mole fraction</b> of the solute?${s.i > 1 ? ' Count whole formula units, not separate ions.' : ''}`, [NF('X', 'Mole fraction', n / (n + nW), '', { traps: [n / nW], diag: v => near(v, n / nW) ? ['mole-ratio', 'Divide by the <b>total</b> moles (solute + water), not the moles of water alone.'] : near(v, nW / (n + nW)) ? ['raoult-solute-fraction', 'That is the mole fraction of the water. The question asks for the solute.'] : null })], { solution: `Moles of water: ${gW} g ÷ 18.02 g mol⁻¹ = ${s3(nW)} mol. X = ${s3(n)} ÷ (${s3(n)} + ${s3(nW)}) = ${s3(n / (n + nW))}.`, hint: 'Find the moles of water first (18.02 g/mol). Mole fraction = moles of solute ÷ total moles.' })
   };
   const two = shuffle(Object.keys(all)).slice(0, 2);
-  return { topic: 'conc', tag: `${F(s.f)} · ${two.map(k => ({ m: 'molality', M: 'molarity', pct: 'mass %', X: 'mole fraction' }[k])).join(', ')}`, stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> dissolved in <b>${gW} g of water</b>, making <b>${s3(mL)} mL</b> of solution`, `Molar masses: ${F(s.f)} ${s.mm.toFixed(2)} g mol⁻¹ · H<sub>2</sub>O 18.02 g mol⁻¹`]), tip: 'Molarity: per liter of solution. Molality: per kilogram of solvent. Give 3 sig figs.', parts: [numPart(`How many moles of ${F(s.f)} are there?`, [NF('n', 'Moles', n, 'mol')], { solution: `${s3(gS)} g ÷ ${s.mm.toFixed(2)} g mol⁻¹ = ${s3(n)} mol.`, hint: 'moles = mass ÷ molar mass.' })].concat(two.map(k => all[k])) };
+  return { topic: 'conc', k: two.slice().sort().join('-'), tag: `${F(s.f)} · ${two.map(k => ({ m: 'molality', M: 'molarity', pct: 'mass %', X: 'mole fraction' }[k])).join(', ')}`, stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> dissolved in <b>${gW} g of water</b>, making <b>${s3(mL)} mL</b> of solution`, `Molar masses: ${F(s.f)} ${s.mm.toFixed(2)} g mol⁻¹ · H<sub>2</sub>O 18.02 g mol⁻¹`]), tip: 'Molarity: per liter of solution. Molality: per kilogram of solvent. Give 3 sig figs.', parts: [numPart(`How many moles of ${F(s.f)} are there?`, [NF('n', 'Moles', n, 'mol')], { solution: `${s3(gS)} g ÷ ${s.mm.toFixed(2)} g mol⁻¹ = ${s3(n)} mol.`, hint: 'moles = mass ÷ molar mass.' })].concat(two.map(k => all[k])) };
 }
 const PW = { 20: 17.5, 25: 23.8, 30: 31.8, 35: 42.2, 40: 55.3, 50: 92.5, 60: 149.4 };   // water, torr (OpenStax Table 9.2)
 const PAIRS_V = [{ k: 'pent', a: 'pentane', b: 'hexane', fa: 'C5H12', fb: 'C6H14', pa: 512, pb: 151, T: 25 }, { k: 'benz', a: 'benzene', b: 'toluene', fa: 'C6H6', fb: 'C7H8', pa: 95.1, pb: 28.4, T: 25 }, { k: 'hept', a: 'heptane', b: 'octane', fa: 'C7H16', fb: 'C8H18', pa: 92.0, pb: 31.0, T: 40 }];
 function genRaoult() {
   if (chance(0.45)) {
     const s = drawBag('raS', COLL.filter(x => ['C6H12O6', 'C12H22O11', 'CH4N2O', 'C3H8O3'].includes(x.f))), T = +pick(Object.keys(PW)), P0 = PW[T], gW = gWater(100, 100), gS = r3(45, Math.min(110, 0.85 * gW)), n = gS / s.mm, nW = gW / MM_W, X = nW / (n + nW), P = X * P0;
-    return { topic: 'raoult', tag: `${F(s.f)} in water`, stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> (it does not evaporate) in <b>${gW} g of water</b> at ${T} °C`, `Vapor pressure of pure water at ${T} °C: <b>${P0} torr</b>`, `Molar masses: ${F(s.f)} ${s.mm.toFixed(2)} g mol⁻¹ · H<sub>2</sub>O 18.02 g mol⁻¹`]), tip: 'Raoult’s law: P = X<sub>solvent</sub> × P°<sub>solvent</sub>. The solute blocks some of the surface, so fewer water molecules escape.', parts: [
+    return { topic: 'raoult', tag: `${F(s.f)} in water`, k: 'solute', stem: card([`<b>${s3(gS)} g of ${solName(s)}</b> (it does not evaporate) in <b>${gW} g of water</b> at ${T} °C`, `Vapor pressure of pure water at ${T} °C: <b>${P0} torr</b>`, `Molar masses: ${F(s.f)} ${s.mm.toFixed(2)} g mol⁻¹ · H<sub>2</sub>O 18.02 g mol⁻¹`]), tip: 'Raoult’s law: P = X<sub>solvent</sub> × P°<sub>solvent</sub>. The solute blocks some of the surface, so fewer water molecules escape.', parts: [
       numPart(`How many moles of ${F(s.f)}?`, [NF('n', 'Moles of solute', n, 'mol')], { solution: `${s3(gS)} ÷ ${s.mm.toFixed(2)} = ${s3(n)} mol.`, hint: 'moles = mass ÷ molar mass.' }),
       numPart('How many moles of water?', [NF('nw', 'Moles of water', nW, 'mol')], { solution: `${gW} ÷ 18.02 = ${s3(nW)} mol.`, hint: 'Water is 18.02 g/mol.' }),
       numPart('What is the mole fraction of <b>water</b>?', [NF('X', 'X of water', X, '', { traps: [1, 1 - n / nW], diag: v => near(v, 1, 1e-9) ? ['raoult-setup', 'The water is no longer pure: divide the moles of water by the <b>total</b> moles.'] : near(v, 1 - n / nW, 0.002) ? ['mole-ratio', 'Close, but divide by the <b>total</b> moles (water + solute), not by the moles of water.'] : near(v, 1 - X) ? ['raoult-solute-fraction', 'That is the mole fraction of the solute. ' + SLIP['raoult-solute-fraction']] : near(v, nW / n) ? ['mole-ratio', 'Divide by the total moles, not the moles of solute.'] : null })], { solution: `X = ${s3(nW)} ÷ (${s3(nW)} + ${s3(n)}) = ${s3(X)}.`, hint: 'moles of water ÷ total moles.' }),
@@ -1986,14 +1990,14 @@ function genRaoult() {
   const pr = drawBag('raP', PAIRS_V), stem = lines => card([`A mixture of <b>${pr.a}</b> and <b>${pr.b}</b> at ${pr.T} °C. Both liquids evaporate.`, `Pure ${pr.a}: P° = ${pr.pa} torr · Pure ${pr.b}: P° = ${pr.pb} torr`].concat(lines));
   if (chance(0.5)) {
     const XA = +(0.2 + Math.random() * 0.6).toFixed(2), PA = XA * pr.pa, PB = (1 - XA) * pr.pb;
-    return { topic: 'raoult', tag: `${pr.a} + ${pr.b}`, stem: stem([`Mole fraction of ${pr.a}: <b>${XA.toFixed(3)}</b>`]), tip: 'Each liquid follows Raoult’s law on its own. The total pressure is the sum of the two partial pressures.', parts: [
+    return { topic: 'raoult', tag: `${pr.a} + ${pr.b}`, k: 'pair', stem: stem([`Mole fraction of ${pr.a}: <b>${XA.toFixed(3)}</b>`]), tip: 'Each liquid follows Raoult’s law on its own. The total pressure is the sum of the two partial pressures.', parts: [
       numPart(`What is the partial pressure of ${pr.a}?`, [NF('pa', 'P of ' + pr.a, PA, 'torr', { diag: v => near(v, (1 - XA) * pr.pa) ? ['raoult-swapped', `Use ${pr.a}’s own mole fraction, ${XA.toFixed(3)}.`] : null })], { solution: `${XA.toFixed(3)} × ${pr.pa} = ${s3(PA)} torr.`, hint: 'P = X × P° for that liquid.' }),
       numPart(`What is the partial pressure of ${pr.b}?`, [NF('pb', 'P of ' + pr.b, PB, 'torr', { diag: v => near(v, XA * pr.pb) ? ['raoult-swapped', `${cap(pr.b)}’s mole fraction is 1 − ${XA.toFixed(3)} = ${(1 - XA).toFixed(3)}.`] : null })], { solution: `X = 1 − ${XA.toFixed(3)} = ${(1 - XA).toFixed(3)}. ${(1 - XA).toFixed(3)} × ${pr.pb} = ${s3(PB)} torr.`, hint: 'The two mole fractions add up to 1.' }),
       numPart('What is the total vapor pressure?', [NF('pt', 'Total pressure', PA + PB, 'torr')], { solution: `${s3(PA)} + ${s3(PB)} = ${s3(PA + PB)} torr.`, hint: 'Add the two partial pressures.' })] };
   }
   let XA, Pt; do { XA = 0.15 + Math.random() * 0.7; Pt = +(XA * pr.pa + (1 - XA) * pr.pb).toPrecision(3); } while ((pr.k === 'pent' && Pt === 295) || Math.abs(XA * pr.pa - (1 - XA) * pr.pb) < 0.12 * XA * pr.pa);
   const X = (Pt - pr.pb) / (pr.pa - pr.pb);
-  return { topic: 'raoult', tag: `${pr.a} + ${pr.b} · find X`, stem: stem([`Total vapor pressure of the mixture: <b>${s3(Pt)} torr</b>`]), tip: 'P<sub>total</sub> = X<sub>A</sub>P°<sub>A</sub> + (1 − X<sub>A</sub>)P°<sub>B</sub>. Solve for X<sub>A</sub>.', parts: [
+  return { topic: 'raoult', tag: `${pr.a} + ${pr.b} · find X`, k: 'find-x', stem: stem([`Total vapor pressure of the mixture: <b>${s3(Pt)} torr</b>`]), tip: 'P<sub>total</sub> = X<sub>A</sub>P°<sub>A</sub> + (1 − X<sub>A</sub>)P°<sub>B</sub>. Solve for X<sub>A</sub>.', parts: [
     numPart(`What is the mole fraction of ${pr.a} in the liquid?`, [NF('X', 'X of ' + pr.a, X, '', { tol: 0.02, diag: v => near(v, 1 - X, 0.02) ? ['raoult-swapped', `That is the mole fraction of ${pr.b}.`] : near(v, Pt / (pr.pa + pr.pb), 0.02) ? ['raoult-setup', 'The two mole fractions must add to 1. Write (1 − X) for the second liquid.'] : null })], { solution: `X = (P<sub>total</sub> − P°<sub>${pr.b}</sub>) ÷ (P°<sub>${pr.a}</sub> − P°<sub>${pr.b}</sub>) = (${s3(Pt)} − ${pr.pb}) ÷ (${pr.pa} − ${pr.pb}) = ${s3(X)}.`, hint: `${s3(Pt)} = X(${pr.pa}) + (1 − X)(${pr.pb}). Collect the X terms.` }),
     choicePart(`Which liquid makes up more of the <b>vapor</b> above this mixture?`, [opt(cap(pr.a), X * pr.pa > (1 - X) * pr.pb, `Partial pressures: ${pr.a} ${s3(X * pr.pa)} torr, ${pr.b} ${s3((1 - X) * pr.pb)} torr.`, 'vapor-composition'), opt(cap(pr.b), X * pr.pa < (1 - X) * pr.pb, `Partial pressures: ${pr.a} ${s3(X * pr.pa)} torr, ${pr.b} ${s3((1 - X) * pr.pb)} torr.`, 'vapor-composition')], { keep: true, solution: `Compare the partial pressures: ${pr.a} ${s3(X * pr.pa)} torr, ${pr.b} ${s3((1 - X) * pr.pb)} torr.`, hint: 'Work out each partial pressure with P = X × P°.' })] };
 }
@@ -2057,12 +2061,12 @@ function genSideChain() {
   if (chance(0.3)) {
     const a = AAS[drawBag('ioA', ['Val', 'Leu', 'Ile', 'Phe', 'Ala', 'Ser', 'Thr', 'Asn', 'Gln', 'Asp', 'Glu', 'Lys', 'Arg'])], inn = a.cls === 'np';
     const why = inn ? `${cap(a.n)}’s side chain is nonpolar, so it cannot attract water. It tucks inside with other nonpolar side chains (hydrophobic interactions).` : a.cls === 'pn' ? `${cap(a.n)}’s side chain is polar, with ${a.hb === 'O–H' ? 'an O–H' : 'N–H and C=O'}. It hydrogen bonds with water, so it sits on the surface.` : `${cap(a.n)}’s side chain is charged, so it attracts water strongly (ion–dipole). It sits on the surface.`;
-    return { topic: 'sidechain', tag: `${a.k} · inside or outside?`, stem: figure(aaCard(a)), tip: 'Hydrophilic side chains (polar or charged) face the water. Hydrophobic (nonpolar) side chains hide inside.', parts: [choicePart(`A protein folds up in water. Where does the ${a.n} side chain most likely end up?`, [opt('Inside, away from the water', inn, why, 'like-dissolves-like'), opt('On the surface, touching the water', !inn, why, 'like-dissolves-like')], { keep: true, solution: why, hint: 'Is the side chain polar or charged (water-loving), or nonpolar (water-fearing)?' })] };
+    return { topic: 'sidechain', tag: `${a.k} · inside or outside?`, k: 'inout', stem: figure(aaCard(a)), tip: 'Hydrophilic side chains (polar or charged) face the water. Hydrophobic (nonpolar) side chains hide inside.', parts: [choicePart(`A protein folds up in water. Where does the ${a.n} side chain most likely end up?`, [opt('Inside, away from the water', inn, why, 'like-dissolves-like'), opt('On the surface, touching the water', !inn, why, 'like-dissolves-like')], { keep: true, solution: why, hint: 'Is the side chain polar or charged (water-loving), or nonpolar (water-fearing)?' })] };
   }
   const P = sidePair(), k = P.kind, order = ['hb', 'salt', 'ss', 'hyd'];
   const p1 = choicePart(`These two side chains end up next to each other in a folded protein. What holds them together?`, order.map(o => opt(INTER[o], o === k, o === k ? P.why : wrongInter(o, P), o === 'ss' ? 'disulfide-is-covalent' : 'side-chain-' + o)), { keep: true, solution: P.why, hint: 'Classify each side chain first: nonpolar, polar with O–H or N–H, charged, or –SH.' });
   const cov = k === 'ss', p2 = choicePart('Is that a covalent bond, or an attraction between groups?', [opt('A covalent bond: electrons are shared', cov, cov ? 'The two sulfur atoms share a pair of electrons: –S–S–. It is much stronger than the other side-chain interactions.' : SLIP['disulfide-is-covalent'] + (k === 'hb' ? ' ' + SLIP['hbond-is-covalent'] : ''), k === 'hb' ? 'hbond-is-covalent' : 'disulfide-is-covalent'), opt('An attraction: no electrons are shared', !cov, cov ? SLIP['disulfide-is-covalent'] : `${INTER_PL[k]} are attractions between groups. Heating can break them without breaking any covalent bond.`, 'disulfide-is-covalent')], { keep: true, solution: cov ? SLIP['disulfide-is-covalent'] : `${INTER_PL[k]} are attractions, not covalent bonds.`, hint: 'Only one of the four side-chain interactions is a covalent bond.' });
-  return { topic: 'sidechain', tag: `${P.a.k} + ${P.b.k}`, stem: figure(aaCard(P.a), aaCard(P.b)), tip: 'Nonpolar + nonpolar: hydrophobic. O–H or N–H groups: hydrogen bond. Opposite charges: salt bridge. Two –SH: disulfide bond.', parts: [p1, p2] };
+  return { topic: 'sidechain', tag: `${P.a.k} + ${P.b.k}`, k: 'pair', stem: figure(aaCard(P.a), aaCard(P.b)), tip: 'Nonpolar + nonpolar: hydrophobic. O–H or N–H groups: hydrogen bond. Opposite charges: salt bridge. Two –SH: disulfide bond.', parts: [p1, p2] };
 }
 const T_FOLD = [
   { q: 'What holds an α-helix or a β-pleated sheet in shape?', c: [['Hydrogen bonds between backbone C=O and N–H groups', true, 'Secondary structure uses only the repeating backbone: C=O···H–N.'], ['Interactions between the side chains (R groups) along the chain', false, SLIP['secondary-vs-tertiary'], 'secondary-vs-tertiary'], ['Peptide bonds linking each amino acid to the next', false, 'Peptide bonds join the amino acids in order (primary structure). The helix and sheet shapes are held by hydrogen bonds.', 'hbond-is-covalent'], ['Disulfide bonds between cysteine side chains', false, 'Disulfide bonds link cysteine side chains, which is tertiary structure.', 'secondary-vs-tertiary']] },
@@ -2235,12 +2239,13 @@ const SIMQ = {
 const SIM_TIP = 'This is a simulation question. Predict first. The simulation below unlocks when you answer, so you can test it.';
 function genSim(topic) {
   const S = SIMQ[topic], pr = drawBag('simq' + topic + OPTS.course, forCourse(S.list())), opts = pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip));
-  return { topic, tag: S.lab, stem: '', tip: SIM_TIP, sim: { k: S.k, id: pr.id, test: pr.test }, parts: [choicePart(pr.q, opts, { solution: opts.find(o => o.ok).why, hint: S.hint })] };
+  return { topic, tag: S.lab, item: topic + '.' + pr.id, bank: { all: opts, ver: qver(pr.q, pr.c.map(x => x[0])) }, stem: '', tip: SIM_TIP, sim: { k: S.k, id: pr.id, test: pr.test }, parts: [choicePart(pr.q, opts, { solution: opts.find(o => o.ok).why, hint: S.hint })] };
 }
 function genSimMix() {
   const sv = pick(['water', 'hexane']), S = MIXLAB[sv], it = drawBag('simmix' + sv, S.items), yes = it.v === 'yes';
-  return { topic: 'simmix', tag: 'Mixing Beaker', stem: `<div class="datacard"><b>${cap(it.name)}, ${it.f}</b>, is dropped into a beaker of <b>${S.name}, ${S.f}</b>.</div>`, tip: SIM_TIP, sim: { k: 'mx', solvent: sv, item: it.k, test: 'Watch what it did, then drop in something else.' },
-    parts: [choicePart(`Will ${it.name} mix well with ${S.name}?`, [opt('Mixes well', yes, it.why, 'like-dissolves-like'), opt('Does not mix well', !yes, it.why, 'like-dissolves-like')], { keep: true, solution: it.why, hint: 'Classify both as polar, nonpolar or ionic. Matching forces mix; mismatched forces stay apart.' })] };
+  const mo = [opt('Mixes well', yes, it.why, 'like-dissolves-like'), opt('Does not mix well', !yes, it.why, 'like-dissolves-like')];
+  return { topic: 'simmix', tag: 'Mixing Beaker', item: 'simmix.' + sv + '.' + it.k, bank: { all: mo, ver: qver(`Will ${it.name} mix well with ${S.name}?`, ['Mixes well', 'Does not mix well']) }, stem: `<div class="datacard"><b>${cap(it.name)}, ${it.f}</b>, is dropped into a beaker of <b>${S.name}, ${S.f}</b>.</div>`, tip: SIM_TIP, sim: { k: 'mx', solvent: sv, item: it.k, test: 'Watch what it did, then drop in something else.' },
+    parts: [choicePart(`Will ${it.name} mix well with ${S.name}?`, mo, { keep: true, solution: it.why, hint: 'Classify both as polar, nonpolar or ionic. Matching forces mix; mismatched forces stay apart.' })] };
 }
 
 /* ---------- topics and tiles ---------- */
@@ -2306,7 +2311,7 @@ const TILES = [
 ];
 const topicsFor = (tile, c = OPTS.course) => tile.topics.filter(t => TOPICS[t].courses.includes(c));
 const tilesFor = (c = OPTS.course) => TILES.filter(t => topicsFor(t, c).length);
-const generate = t => { const q = TOPICS[t].gen(); q.topic = q.topic || t; q.parts.forEach(p => { if (!p.hint) p.hint = TOPIC_HINT[q.topic] || TOPIC_HINT[t] || ''; }); return q; };
+const generate = t => { const q = TOPICS[t].gen(); q.topic = q.topic || t; if (!q.item) q.item = q.topic + '.' + (q.k || slugK(q.tag) || 'q'); q.parts.forEach(p => { if (!p.hint) p.hint = TOPIC_HINT[q.topic] || TOPIC_HINT[t] || ''; }); return q; };
 /* Daily 5 tiers: 2 easy → 2 medium → 1 hard */
 const TIER = { easy: ['concept', 'hbond', 'polar', 'liquids', 'mixing', 'phasename', 'osmosis', 'colligq', 'vanthoff', 'folding', 'carbs', 'colloid', 'simhb', 'simcell', 'simmix', 'simfold'], medium: ['strongest', 'bppair', 'organic', 'iondipole', 'disp', 'vapor', 'fats', 'endoexo', 'curve', 'tonicity', 'conc', 'dna', 'simwell', 'simcoin', 'simcurve', 'simpd', 'simsol'], hard: ['forces', 'bprank', 'orgbp', 'sidechain', 'pdiagram', 'osmoticp', 'fpbp', 'raoult'] };
 if (typeof module !== 'undefined') module.exports = { M, PAIRS, FAMILIES, TRIPLES, FA, faPairs, TOPICS, TILES, TIER, OPTS, generate, strongest, electrons, checkRank, spec, topicsFor, tilesFor, LIQ, MIX, MIXK, ALL, SIM_MOLS, SIM, makeSim, stepSim, simPerMol, simMaxBonds, dhaAngle, sitePos, LAB_PRED, forCourse, PHASE, HC, HC_SEG, HC_PRED, hcState, hcX, hcY, curveSvg, makePhaseSim, phaseSync, iceSites, simRelease, PD, PD_PRED, PD_ARROWS, PD_STATES, PD_CHANGE, phaseAt, pdCross, pdVap, pdSub, pdMelt, pdSvg, pdInv, pdX, pdYp, parseNum, countSF, fmtSF, checkNum, BATHS, CELLM, cellConc, cellStep, cellStatus, CELL_PRED, OSM_SOLUTES, RGAS, COLL, VH, PAIRS_V, PW, FPL, fpDrop, CG_PRED, KF, KB, AAS, FOLD_SEQ, FOLD_LINKS, FOLD_PRED, foldState, dnaH, T_FOLD, T_DNA, T_CARB, T_COLL, WELLS, wellV, wellBound, wellTurn, WELL_PRED, evenSplit, NOBLE, COIN_PRED, MIXLAB, AW, molarMass, mmTxt, TOPIC_HINT, SIMQ, genSim, genSimMix };
@@ -2515,7 +2520,7 @@ function initWork(p) { if (!p) return null; if (p.kind === 'rank') return { orde
 function newQuestion(focus) {
   closeLab();
   const q = makeQuestion();
-  Object.assign(state, { q, pi: 0, wrong: false, revealed: false, helped: false, done: false, logged: false, missed: [], tries: 0, stepRes: [], hintN: 0, hintOut: '' });
+  Object.assign(state, { q, first: null, pi: 0, wrong: false, revealed: false, helped: false, done: false, logged: false, missed: [], tries: 0, stepRes: [], hintN: 0, hintOut: '' });
   state.work = initWork(q.parts[0]);
   $('emptyBox').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playArea').hidden = false; $('skipBtn').hidden = false;
   const T = TOPICS[q.topic], tile = TILES.find(t => t.id === T.tile);
@@ -2585,12 +2590,16 @@ function choose(k) {
   state.sfNote = '';
   const p = state.q.parts[state.pi]; if (state.done || !p || p.kind !== 'choice') return;
   const c = p.choices[k], btns = document.querySelectorAll(`#parts .part.current [data-choice="${k}"]`);
+  try { if (state.first == null && state.q.bank && state.q.parts.length === 1) state.first = state.q.bank.all.indexOf(c); } catch (e) {}
   if (c.ok) { btns.forEach(b => b.classList.add('right')); right(c.why); }
   else { btns.forEach(b => { b.classList.add('wrong'); b.disabled = true; }); wrong(c.slip, c.why); }
 }
 /* anonymous stats: one row per question, with the name of the first slip (no names, IDs or typed answers) */
 function ddLog(ok, slip) {
-  try { if (state.logged || !window.ddTrack) return; state.logged = true; const q = state.q; window.ddTrack({ game: 'imf', course: state.course, mode: state.ch ? ROUND[state.ch.kind].title : 'Practice', topic: TOPICS[q.topic].label, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') }); } catch (e) {}
+  try { if (state.logged || !window.ddTrack) return; state.logged = true; const q = state.q;
+    /* fixed multiple choice (bank and lab questions): first choice picked, in stored order. Everything else: 0 right first try, 1 wrong, 3 answer shown (sig-fig-only entries never count as a miss here) */
+    let code = {}; try { const b = q.bank && q.parts.length === 1 ? q.bank : null; code = b ? Object.assign({ item: q.item, key: b.all.findIndex(o => o.ok), ver: b.ver }, state.first != null && state.first >= 0 ? { pick: state.first } : {}) : { item: q.item, pick: ok ? 0 : slip === 'gave-up' ? 3 : 1, key: 0, ver: 'out1' }; } catch (e) { code = {}; }
+    window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: state.ch ? ROUND[state.ch.kind].title : 'Practice', topic: TOPICS[q.topic].label, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') }, code)); } catch (e) {}
 }
 function wrong(slip, why) {
   const p = state.q.parts[state.pi];
@@ -2827,7 +2836,7 @@ function openLab() {
 }
 function labPrediction() {
   OPTS.course = state.course;
-  const pr = drawBag('lab' + state.course, forCourse(LAB_PRED)); lab.pred = { id: pr.id, test: pr.test, ask: pr.q, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) };
+  const pr = drawBag('lab' + state.course, forCourse(LAB_PRED)); lab.pred = { id: pr.id, test: pr.test, ask: pr.q, ...predQ(pr) };
   lab.locked = true; lab.paused = false; lab.mol = pr.mol; lab.TC = pr.T;
   $('labPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${lab.pred.choices.map((c, k) => `<button type="button" class="choice" data-labchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('labFeedback').className = 'feedback'; $('labFeedback').innerHTML = '';
@@ -2841,13 +2850,15 @@ function labControls() {
   $('labRange').value = lab.TC; $('labT').textContent = degC(lab.TC); $('labBp').innerHTML = `<b>${cap(simPhase(lab.mol, lab.TC))}</b> · melts at ${degC(SIM_PTS[lab.mol][0])} · boils at ${degC(SIM_PTS[lab.mol][1])}`;
   $('labPause').textContent = lab.paused ? 'Play' : 'Pause'; $('labPause').hidden = lab.reduce; $('labStep').hidden = !(lab.reduce || lab.paused);
 }
+/* question code for a lab prediction: same code as the same prediction asked in Practice (simhb.water-nh3 …) */
+function labCode(k, pred, c) { try { const t = Object.keys(SIMQ).find(x => SIMQ[x].k === k) || k; return { item: t + '.' + pred.id, pick: pred.all.indexOf(c), key: pred.all.findIndex(o => o.ok), ver: pred.ver }; } catch (e) { return {}; } }
 function labAnswer(k) {
   if (!lab.locked) return; const c = lab.pred.choices[k], ok = c.ok;
   document.querySelectorAll('#labPredict .choice').forEach((b, i) => { b.disabled = true; if (lab.pred.choices[i].ok) b.classList.add('right'); else if (i === k) b.classList.add('wrong'); });
   P.tried++; bumpTopic('hblab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'H-Bond Lab', topic: 'H-bond container: ' + lab.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'H-Bond Lab', topic: 'H-bond container: ' + lab.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('lab', lab.pred, c)));; } catch (e) {}
   const right = lab.pred.choices.find(x => x.ok);
   $('labFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('labFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + right.html + '.'}<br><b>Now test it:</b> ${lab.pred.test}`;
@@ -2957,7 +2968,7 @@ function openHC() {
   hcPrediction(); renderChooser(); paintIcons($('hcBox')); setVideoFor('phase');
 }
 function hcPrediction() {
-  const pr = drawBag('hcpred', HC_PRED); hc.pred = { id: pr.id, test: pr.test, dir: pr.dir, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) };
+  const pr = drawBag('hcpred', HC_PRED); hc.pred = { id: pr.id, test: pr.test, dir: pr.dir, ...predQ(pr) };
   hc.locked = true; hc.dir = 0; hc.u = pr.u; cancelAnimationFrame(hc.raf);
   $('hcPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${hc.pred.choices.map((c, k) => `<button type="button" class="choice" data-hcchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('hcFeedback').className = 'feedback'; $('hcFeedback').innerHTML = '';
@@ -2969,7 +2980,7 @@ function hcAnswer(k) {
   P.tried++; bumpTopic('hclab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'Heating Curve Lab', topic: 'Phase-change view: ' + hc.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'Heating Curve Lab', topic: 'Phase-change view: ' + hc.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('hc', hc.pred, c)));; } catch (e) {}
   $('hcFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('hcFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + hc.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${hc.pred.test}`;
   setMood(ok ? 'correct' : 'oops', 2000);
@@ -3044,7 +3055,7 @@ function openPD() {
 }
 function pdPrediction() {
   OPTS.course = state.course; const pr = drawBag('pdpred' + state.course, forCourse(PD_PRED));
-  pd.pred = { id: pr.id, test: pr.test, run: pr.run, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) }; pd.locked = true;
+  pd.pred = { id: pr.id, test: pr.test, run: pr.run, ...predQ(pr) }; pd.locked = true;
   $('pdPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${pd.pred.choices.map((c, k) => `<button type="button" class="choice" data-pdchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('pdFeedback').className = 'feedback'; $('pdFeedback').innerHTML = '';
   pdSetSub(pr.sub); pd.T = pr.at[0]; pd.P = pr.at[1]; pd.log = ''; pdPaint(); pdControls();
@@ -3055,7 +3066,7 @@ function pdAnswer(k) {
   P.tried++; bumpTopic('pdlab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'Phase Diagram Explorer', topic: 'Phase diagram: ' + pd.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'Phase Diagram Explorer', topic: 'Phase diagram: ' + pd.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('pd', pd.pred, c)));; } catch (e) {}
   $('pdFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('pdFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + pd.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${pd.pred.test}`;
   setMood(ok ? 'correct' : 'oops', 2000); pd.locked = false; pdControls(); save(); renderStats(); checkAch();
@@ -3157,7 +3168,7 @@ function openCL() {
 }
 function clPrediction() {
   OPTS.course = state.course; const pr = drawBag('clpred' + state.course, forCourse(CELL_PRED));
-  cl.pred = { id: pr.id, test: pr.test, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) }; cl.locked = true; cl.paused = false; cl.bath = pr.bath; cl.type = pr.type; cancelAnimationFrame(cl.raf);
+  cl.pred = { id: pr.id, test: pr.test, ...predQ(pr) }; cl.locked = true; cl.paused = false; cl.bath = pr.bath; cl.type = pr.type; cancelAnimationFrame(cl.raf);
   $('clPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${cl.pred.choices.map((c, k) => `<button type="button" class="choice" data-clchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('clFeedback').className = 'feedback'; $('clFeedback').innerHTML = '';
   clNewCell(); clBuild(); clReadout(); clControls();
@@ -3168,7 +3179,7 @@ function clAnswer(k) {
   P.tried++; bumpTopic('cellab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'Cell Lab', topic: 'Tonicity: ' + cl.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'Cell Lab', topic: 'Tonicity: ' + cl.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('cl', cl.pred, c)));; } catch (e) {}
   $('clFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('clFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + cl.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${cl.pred.test}`;
   setMood(ok ? 'correct' : 'oops', 2000); cl.locked = false; clControls(); save(); renderStats(); checkAch(); clRun();
@@ -3241,7 +3252,7 @@ function openCG() {
   cgPrediction(); renderChooser(); paintIcons($('cgBox')); setVideoFor('collig');
 }
 function cgPrediction() {
-  const only3A = state.course === '3A', pr = drawBag(only3A ? 'cgpred3A' : 'cgpred', only3A ? CG_PRED.filter(x => x.sim === 'fp') : CG_PRED); cg.pred = { id: pr.id, test: pr.test, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) }; cg.locked = true; cg.tab = pr.sim; cg.m = 1; cg.T = 2; cg.pair = 'pent'; cg.X = pr.id === 'equal' || pr.id === 'vapor' ? 0.2 : 0.5;
+  const only3A = state.course === '3A', pr = drawBag(only3A ? 'cgpred3A' : 'cgpred', only3A ? CG_PRED.filter(x => x.sim === 'fp') : CG_PRED); cg.pred = { id: pr.id, test: pr.test, ...predQ(pr) }; cg.locked = true; cg.tab = pr.sim; cg.m = 1; cg.T = 2; cg.pair = 'pent'; cg.X = pr.id === 'equal' || pr.id === 'vapor' ? 0.2 : 0.5;
   $('cgPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${cg.pred.choices.map((c, k) => `<button type="button" class="choice" data-cgchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('cgFeedback').className = 'feedback'; $('cgFeedback').innerHTML = ''; cgControls(); cgPaint();
 }
@@ -3251,7 +3262,7 @@ function cgAnswer(k) {
   P.tried++; bumpTopic('cglab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'Solutions Lab', topic: 'Colligative: ' + cg.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'Solutions Lab', topic: 'Colligative: ' + cg.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('cg', cg.pred, c)));; } catch (e) {}
   $('cgFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('cgFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + cg.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${cg.pred.test}`;
   setMood(ok ? 'correct' : 'oops', 2000); cg.locked = false; cgControls(); save(); renderStats(); checkAch();
@@ -3316,7 +3327,7 @@ function openFL() {
   flPrediction(); renderChooser(); paintIcons($('flBox')); setVideoFor('p3');
 }
 function flPrediction() {
-  const pr = drawBag('flpred', FOLD_PRED); fl.pred = { id: pr.id, test: pr.test, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) }; fl.locked = true; fl.T = pr.T;
+  const pr = drawBag('flpred', FOLD_PRED); fl.pred = { id: pr.id, test: pr.test, ...predQ(pr) }; fl.locked = true; fl.T = pr.T;
   $('flPredict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${fl.pred.choices.map((c, k) => `<button type="button" class="choice" data-flchoice="${k}">${c.html}</button>`).join('')}</div>`;
   $('flFeedback').className = 'feedback'; $('flFeedback').innerHTML = ''; flControls(); flPaint();
 }
@@ -3326,7 +3337,7 @@ function flAnswer(k) {
   P.tried++; bumpTopic('foldlab', ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
   P.xp += xp;
-  try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode: 'Protein Fold Lab', topic: 'Protein folding: ' + fl.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode: 'Protein Fold Lab', topic: 'Protein folding: ' + fl.pred.id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, labCode('fl', fl.pred, c)));; } catch (e) {}
   $('flFeedback').className = 'feedback ' + (ok ? 'good' : 'bad');
   $('flFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${ok ? c.why : c.why + ' <b>Answer:</b> ' + fl.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${fl.pred.test}`;
   setMood(ok ? 'correct' : 'oops', 2000); fl.locked = false; flControls(); save(); renderStats(); checkAch();
@@ -3345,24 +3356,24 @@ function labBoxHTML(key, label, side, note, lockText, top) {
    <p class="note-small">${note}</p><div class="ex-actions"><button type="button" class="btn primary" id="${key}New">New prediction <span data-icon="arrow" aria-hidden="true"></span></button></div></section>`;
 }
 function showLabBox(key, title) { closeLab(); state.ch = null; state.q = null; state.learn = null; markMode('lab'); $('emptyBox').hidden = true; $('playArea').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('skipBtn').hidden = true; $(key + 'Box').hidden = false; $('playTitle').textContent = title; }
-function labScore(topic, mode, id, c) {
+function labScore(topic, mode, id, c, code) {
   const ok = c.ok; P.tried++; bumpTopic(topic, ok); let xp = 2;
   if (ok) { P.correct++; P.streak++; P.best = Math.max(P.best, P.streak); xp = 10 + 2 * Math.min(P.streak, 5); } else P.streak = 0;
-  P.xp += xp; try { if (window.ddTrack) window.ddTrack({ game: 'imf', course: state.course, mode, topic: id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }); } catch (e) {}
+  P.xp += xp; try { if (window.ddTrack) window.ddTrack(Object.assign({ game: 'imf', course: state.course, mode, topic: id, correct: ok, tries: ok ? '' : 'slip:' + c.slip, slip: ok ? '' : c.slip }, code || {})); } catch (e) {}
   setMood(ok ? 'correct' : 'oops', 2000); save(); renderStats(); checkAch(); return xp;
 }
 function mkLab(cfg) {
   const key = cfg.key, L = { key, open: false, locked: true, pred: null, paint: cfg.paint };
   L.lock = () => { $(key + 'Lock').hidden = !L.locked; [key + 'Side', key + 'Top'].forEach(id => { if ($(id)) $(id).querySelectorAll('button, input').forEach(el => { el.disabled = L.locked; }); }); };
   L.predict = () => {
-    OPTS.course = state.course; const pr = drawBag(key + 'pred' + state.course, forCourse(cfg.preds)); L.pred = { id: pr.id, test: pr.test, choices: shuffle(pr.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip))) }; L.locked = true;
+    OPTS.course = state.course; const pr = drawBag(key + 'pred' + state.course, forCourse(cfg.preds)); L.pred = { id: pr.id, test: pr.test, ...predQ(pr) }; L.locked = true;
     $(key + 'Predict').innerHTML = `<div class="pnum">Predict first</div><div class="ask">${pr.q}</div><div class="choices">${L.pred.choices.map((c, k) => `<button type="button" class="choice" data-gchoice="${k}">${c.html}</button>`).join('')}</div>`;
     $(key + 'Feedback').className = 'feedback'; $(key + 'Feedback').innerHTML = ''; cfg.preset(pr); L.lock(); cfg.paint();
   };
   L.answer = k => {
     if (!L.locked) return; const c = L.pred.choices[k];
     document.querySelectorAll(`#${key}Predict .choice`).forEach((b, i) => { b.disabled = true; if (L.pred.choices[i].ok) b.classList.add('right'); else if (i === k) b.classList.add('wrong'); });
-    const xp = labScore(cfg.topic, cfg.title, cfg.title + ': ' + L.pred.id, c);
+    const xp = labScore(cfg.topic, cfg.title, cfg.title + ': ' + L.pred.id, c, labCode(key, L.pred, c));
     $(key + 'Feedback').className = 'feedback ' + (c.ok ? 'good' : 'bad');
     $(key + 'Feedback').innerHTML = `<b>${c.ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${c.ok ? c.why : c.why + ' <b>Answer:</b> ' + L.pred.choices.find(x => x.ok).html + '.'}<br><b>Now test it:</b> ${L.pred.test}`;
     L.locked = false; L.lock(); cfg.paint();
@@ -3563,7 +3574,8 @@ function mxPaint() {
 }
 function mxGuess(yes) {
   const it = mx.item, S = MIXLAB[mx.solvent]; if (!it || mx.shown) return; const truth = it.v === 'yes', ok = yes === truth;
-  const xp = labScore('mixlab', 'Mixing Beaker', `Mixing: ${it.k} in ${mx.solvent}`, { ok, slip: 'like-dissolves-like' }); mx.shown = true;
+  let code = {}; try { code = { item: 'simmix.' + mx.solvent + '.' + it.k, pick: yes ? 0 : 1, key: truth ? 0 : 1, ver: qver(`Will ${it.name} mix well with ${S.name}?`, ['Mixes well', 'Does not mix well']) }; } catch (e) {}
+  const xp = labScore('mixlab', 'Mixing Beaker', `Mixing: ${it.k} in ${mx.solvent}`, { ok, slip: 'like-dissolves-like' }, code); mx.shown = true;
   $('mxFeedback').className = 'feedback ' + (ok ? 'good' : 'bad'); $('mxFeedback').innerHTML = `<b>${ok ? 'Good prediction!' : 'Not quite.'}</b> <span class="xp-pop">+${xp} XP</span> ${it.why}`;
   $('mxCaption').textContent = `${cap(it.name)} in ${S.name}: ${it.v === 'yes' ? 'mixes well. The forces match, so solvent molecules surround each particle.' : it.v === 'some' ? 'only a little mixes. The forces only partly match.' : 'stays apart. The forces do not match.'}`; mxPaint();
 }

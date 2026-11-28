@@ -17,6 +17,7 @@ button,.opt,.chip,.mode,summary{-webkit-user-select:none;user-select:none;-webki
 .hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#d0709f,#2f8fd0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .subtitle{margin:0;color:var(--muted);font-size:15.5px}
 .logo{width:190px;flex:0 0 190px}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.howto-row>details.howto{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:56px;margin-top:0}
 details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
 details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
 details.howto>summary::-webkit-details-marker{display:none}
@@ -139,6 +140,7 @@ select.chip{padding-right:8px;max-width:100%}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 </head><body>
@@ -152,11 +154,11 @@ select.chip{padding-right:8px;max-width:100%}
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="200" height="121" style="width:100%;height:auto;display:block"></div>
 </header>
 <main id="main">
-<details class="howto"><summary>📘 How to use this game</summary><ul>
+<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
  <li><b>Pick a mode</b> below. Start with 🔍 Acid or Base?, then try the labs.</li>
  <li>Gold boxes say <b>👉 what to do in the lab</b>. Do it, then answer.</li>
  <li>Typed answers: pH gets as many <b>decimal places</b> as the concentration has sig figs. Type 2.4E-5 for 2.4 × 10⁻⁵.</li>
- <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. <b>🎯 Skill Check</b> ends with a study plan.</li></ul></details>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. <b>🎯 Skill Check</b> ends with a study plan.</li></ul></details><div id="tourSlot"></div></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
@@ -655,7 +657,7 @@ function calcQ(kind){kind=kind||pick(['pHH','pHH','pOHOH','Hfrom','HfrompOH','OH
   q=logQ({topic:'phc',prompt:`What is the pH of ${sci(c,s)} M ${b[0]}(aq)?`,answer:a,dp:s,video:'stoich',hint:`${b[0]} is a strong base${n===2?' and each unit releases <b>2</b> OH⁻':''}. Find [OH⁻], then pOH, then pH = 14.00 − pOH.`,
    why:`[OH⁻] = ${n===2?'2 × ':''}${sci(c,s)} = ${sci(n*c,s)} M; pOH = ${poh.toFixed(s)}; pH = 14.00 − ${poh.toFixed(s)} = <b>${a.toFixed(s)}</b>.`,
    slips:[[poh,'That is the pOH. Finish with pH = 14.00 − pOH.'],...(n===2?[[14+Math.log10(c),`Each ${b[0]} releases 2 OH⁻, so [OH⁻] = 2 × ${sci(c,s)} M.`]]:[]),[-Math.log10(c),'A base gives OH⁻, not H⁺: start with pOH = −log[OH⁻].']]})}
- return q}
+ q.item='calc.'+kind;return q}
 function bloodCalcQ(){const p=pick([7.20,7.25,7.30,7.32,7.48,7.50,7.55,7.60,7.38,7.42]),h=Number((10**-p).toPrecision(3)),pp=pHof(h),d=pp<7.35?'acidosis':pp>7.45?'alkalosis':'normal';
  const pr=pp.toFixed(3),mir=(14-pp).toFixed(3),D={acidosis:'acidosis (too acidic)',alkalosis:'alkalosis (too basic)',normal:'normal'};const other=d==='normal'?'acidosis':'normal',other2=d==='alkalosis'?'acidosis':'alkalosis';
  return mc({topic:'phc',video:'ph',prompt:`A patient's blood has [H₃O⁺] = ${sci(h,3)} M. What is the pH, and is it acidosis, alkalosis, or normal? (Normal arterial blood: 7.35–7.45.)`,hint:'pH = −log[H₃O⁺] (3 sig figs → 3 decimal places). Below 7.35 = acidosis; above 7.45 = alkalosis.',
@@ -943,6 +945,31 @@ GEN.calc=()=>{const r=Math.random();return r<0.07?stomachBloodQ():r<0.17?pick([m
 GEN.titrate=()=>Math.random()<0.08?citricQ():titrateQ();
 GEN.buffer=()=>Math.random()<0.3?caseQ():bufferQ();
 const _topicQ=topicQ;topicQ=function(t){if(t==='buf'&&Math.random()<0.3){const q=caseQ();q.topic='buf';q.lab=null;q.task=null;return q}if(t==='tit'&&Math.random()<0.15){const q=citricQ();q.topic='tit';return q}return _topicQ(t)};
+/* ---------- question codes for Dr. Dan's class report (games/stats.html, "Questions to check") ----------
+ item: a fixed bank question → bank + a short slug of its stored prompt; a generated question → mode.template (never its random numbers).
+ Fixed multiple choice (same stem and choices every time) sends pick/key in the stored choice order and ver = a wording fingerprint.
+ Everything else sends outcome buckets (key 0, ver 'out1'): pick 0 right on the first try · 1 wrong · 2 sig figs / decimal places only · 3 shown without a try. */
+const Q_BANKS=[['props',PROPS],['phi',PH_IDEAS],['arr',ARR_IDEAS],['tit',TIT_IDEAS],['bi',BUF_IDEAS],['case',CASES]];
+const qSlug=(s,n=40)=>String(s).replace(/<[^>]*>/g,' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9+]+/g,'-').replace(/^-+/,'').slice(0,n).replace(/-+$/,'');
+const qBank=(p,n)=>{const f=qSlug(p,999);return f.length<=n?f:f.slice(0,n-8).replace(/-+$/,'')+'-'+f.slice(-7).replace(/^-+/,'')};/* start + end of the prompt, so two prompts that begin alike stay apart */
+const qBold=q=>qSlug((String(q.prompt).match(/<b>(.*?)<\/b>/)||[])[1]||'',24);
+function qver(stem,choices){let h=2166136261>>>0;const t=String(stem)+'|'+choices.join('|');for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+/* template codes; a function gets the question (for codes that name a fixed bank entry). Q_FIXED: same stem and choices every time → scheme A */
+const Q_TEMPLATES={classifyQ:q=>'id.classify.'+qBold(q),familyQ:q=>'id.family.'+qBold(q),strongPickQ:q=>/strong acid/.test(q.prompt)?'id.strongPick.acid':'id.strongPick.base',beakerQ:'id.beaker',ionConcQ:'id.ionConc',
+ phColorQ:'ph.indicatorColor',pOHLabQ:'ph.pOHLab',ratioLabQ:'ph.ratioLab',pinkLabQ:'ph.pinkLab',bloodLabQ:'ph.bloodLab',waterLabQ:'ph.waterLab',concClassQ:'ph.concClass',
+ cabbageColorQ:'ph.cabbageColor',cabbageMatchQ:'ph.cabbageMatch',massPHQ:'ph.massPH',excessPHQ:'ph.excessPH',stomachBloodQ:'calc.stomachBlood',bloodCalcQ:'calc.bloodPH',
+ labelQ:'pairs.label',conjQ:q=>/conjugate base/.test(q.prompt)?'pairs.conj.base':'pairs.conj.acid',arrEqQ:q=>/Arrhenius acid/.test(q.prompt)?'pairs.arrEq.acid':'pairs.arrEq.base',pairPickQ:'pairs.pairPick',defsQ:'pairs.defs',
+ titLabQ:'tit.lab',titCalcQ:'tit.calc',neutQ:'tit.neut',metalQ:'tit.metal',massTitQ:'tit.massTit',citricQ:'tit.citric',
+ bufCompareQ:'buf.compare',bufPartQ:'buf.part',bufCapQ:'buf.capacity',bufBloodQ:'buf.bloodLab',isBufferQ:'buf.isBuffer',abgQ:'buf.abg'};
+const Q_FIXED=new Set(['classifyQ','familyQ','pinkLabQ','bloodLabQ','waterLabQ','bufBloodQ']);
+Object.keys(Q_TEMPLATES).forEach(n=>{try{const f=globalThis[n],c=Q_TEMPLATES[n];if(typeof f!=='function')return;
+ globalThis[n]=function(){const q=f.apply(this,arguments);try{if(q&&!q.item){q.item=typeof c==='function'?c(q):c;if(Q_FIXED.has(n))q.qfix=1}}catch(e){}return q}}catch(e){}});
+/* what the ddTrack call adds: ok = counted right; how 'shown' = Show Answer; sel = the chosen option text (multiple choice) */
+function qItem(q,ok,how,sel){try{let item=q.item,fixed=!!q.qfix;
+ if(q.type==='mc'&&q.choices)for(const [b,L] of Q_BANKS){const e=L.find(e=>e.c===q.choices);if(e){item=b+'.'+qBank(e.p,39-b.length);fixed=true;break}}
+ item=String(item||'other').slice(0,40);
+ if(fixed&&q.type==='mc'){const ch=q.choices.map(c=>c[0]),p=how==='shown'?-1:ch.indexOf(sel);return {item,pick:p>=0?p:'',key:q.choices.findIndex(c=>c[1]),ver:qver(q.prompt,ch)}}
+ return {item,pick:q.fmt1?2:ok?0:how==='shown'?3:1,key:0,ver:'out1'}}catch(e){return {}}}
 
 </script>
 <script>
@@ -974,7 +1001,8 @@ function award(assisted){const before=Math.floor(J.xp/100);if(assisted)J.xp+=2;e
  checkBadges();if(Math.floor(J.xp/100)>before)toast('Level up!');try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}renderJ()}
 function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
 function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
-function log(ok){if(state.logged)return;state.logged=true;try{window.ddTrack&&ddTrack({game:'acidbase',course:'3A',mode:MODES.find(m=>m.id===state.mode).title,topic:state.q.topic||state.q.video||'',correct:!!ok})}catch(e){}}
+function log(ok,how){if(state.logged)return;state.logged=true;try{window.ddTrack&&ddTrack({game:'acidbase',course:'3A',mode:MODES.find(m=>m.id===state.mode).title,topic:state.q.topic||state.q.video||'',correct:!!ok,...(typeof qItem==='function'?qItem(state.q,ok,how,state.sel):{})})}catch(e){}}
+const qFmt=q=>{try{if(!state.logged)q.fmt1=1}catch(e){}};/* first slip was sig figs / decimal places only → question code outcome 2 */
 function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();next()})}
 /* labs: a fresh lab for every question, so each task starts from the same baseline */
@@ -1042,7 +1070,7 @@ function finish(revealed,quizWrong){state.done=true;['checkBtn','hintBtn','showB
  const ansTxt=ansText(q),more=q.type==='mc'?whyList(q):'';
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
  if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${q.why}${more}`);showAfter(q);return}
- if(revealed){state.assist++;state.streak=0;log(false);fb('good',`👀 <b>${ansTxt}</b><br>${q.why}${more}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
+ if(revealed){state.assist++;state.streak=0;log(false,'shown');fb('good',`👀 <b>${ansTxt}</b><br>${q.why}${more}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
  else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+q.why+more);award(false)}stats();showAfter(q);
  const a=document.activeElement;if(!a||a===document.body||a.disabled)$('newBtn').focus({preventScroll:true})}
 function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','Type your answer first.');
@@ -1051,9 +1079,9 @@ function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','
  const slipOf=()=>(q.slips||[]).find(([x,m])=>m&&isFinite(x)&&(q.kind==='log'?Math.abs(v-x)<=0.02&&Math.abs(x-q.answer)>0.02:Math.abs(v-x)<=Math.abs(x)*0.012&&Math.abs(x-q.answer)>Math.abs(q.answer)*0.012));
  if(q.kind==='log'){const d=dpCount(raw),err=Math.abs(v-q.answer);
   if(err<=1.0001*10**-q.dp&&d===q.dp)return finish(false);
-  if(err<=0.06&&d!==q.dp)return fb('bad',`✏️ Your math is right! Now give <b>${q.dp} decimal place${q.dp>1?'s':''}</b>: the concentration has ${q.dp} sig figs, and a log keeps that many decimal places.`)}
+  if(err<=0.06&&d!==q.dp)return qFmt(q),fb('bad',`✏️ Your math is right! Now give <b>${q.dp} decimal place${q.dp>1?'s':''}</b>: the concentration has ${q.dp} sig figs, and a log keeps that many decimal places.`)}
  else{const close=(a,b)=>Math.abs(a-b)<=Math.abs(b)*0.012,target=Number(q.answer.toPrecision(q.sf));
-  if(close(v,q.answer)||close(v,target)){if(NUM.sfCount(raw)!==q.sf)return fb('bad',`✏️ Your math is right! Now round to <b>${q.sf} significant figure${q.sf>1?'s':''}</b>. (Trailing zeros only count with a decimal point; use E notation if needed, like 1.20E3.)`);return finish(false)}}
+  if(close(v,q.answer)||close(v,target)){if(NUM.sfCount(raw)!==q.sf)return qFmt(q),fb('bad',`✏️ Your math is right! Now round to <b>${q.sf} significant figure${q.sf>1?'s':''}</b>. (Trailing zeros only count with a decimal point; use E notation if needed, like 1.20E3.)`);return finish(false)}}
  if(state.mode==='quiz')return finish(false,true);
  const slip=slipOf();state.streak=0;log(false);stats();return fb('bad',`🔎 Not quite. ${slip?slip[1]+' ':''}<br>💡 ${q.hint}`)}
 function checkLabel(q){const errs=lbErrors(q);if(errs.length&&q.st.every(t=>!t))return fb('bad','Tap a role for each species first.');
@@ -1097,6 +1125,15 @@ const FEATURE={id:()=>beakerQ(),ph:()=>pick([phColorQ,pOHLabQ,ratioLabQ,pinkLabQ
 (()=>{const row=document.querySelector('.btnrow');if(!row||!('IntersectionObserver' in window))return;let vis=false;const apply=()=>{const f=document.querySelector('.ddfb-float');if(f)f.classList.toggle('eq-hide',vis)};
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;apply()}).observe(row);new MutationObserver(apply).observe(document.body,{childList:true})})();
 buildModes();renderJ();next();
+/* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= or ?prelab= deep link (textbook boxes); 🧭 Tour replays it */
+if(window.ddTour)ddTour.init({id:'acidbase',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('prelab')},steps:()=>[
+ ['#modes','All the modes. New? Start with <b>🔍 Acid or Base?</b>, then try the labs. Tap a mode to switch any time.'],
+ ['#qArea','Your question is here. Read it, then pick or type your answer.'],
+ ['#taskBox','In a lab, this box says <b>👉 what to do in the lab</b>. Do it first, then answer.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.'],
+ ['#refPanel','<b>🧠 Reference</b>: strong acids and bases, the pH four corners, and buffers. Tap to open it.'],
+ ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
+ ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 
 </script>
 </body></html>

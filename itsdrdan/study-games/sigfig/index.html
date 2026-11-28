@@ -600,6 +600,9 @@ function genTap(o = {}) {
   };
 }
 
+// Class-report helpers: a short stable slug of a bank text, and the wording fingerprint of a fixed multiple-choice question.
+function mcSlug(t) { return String(t).replace(/<[^>]+>/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30); }
+function qver(q) { let h = 2166136261 >>> 0; const t = String(q.stem) + '|' + q.choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
 function genExactMC() {
   const exact = chance(0.5);
   const txt = exact ? pick(EXACT_ITEMS)[0] : pick(MEASURED_ITEMS);
@@ -607,6 +610,7 @@ function genExactMC() {
     topic: 'exact', tag: 'Exact or measured', kind: 'choice', eq: txt, video: 'sf_exact',
     prompt: 'Is this number <b>exact</b> or <b>measured</b>?',
     choices: shuffle([{ html: 'Exact: infinite sig figs', ok: exact, why: exact ? '' : 'It was read from an instrument, so it has uncertainty.' }, { html: 'Measured: limited sig figs', ok: !exact, why: exact ? 'It was counted or defined. No instrument, no uncertainty.' : '' }]),
+    mc: { item: 'exact.' + mcSlug(txt), stem: 'Is this number <b>exact</b> or <b>measured</b>?|' + txt, choices: ['Exact: infinite sig figs', 'Measured: limited sig figs'], key: exact ? 0 : 1 },
     answer: exact ? 'Exact' : 'Measured', hint: 'Ask: did someone read this from an instrument, or count/define it?',
     solution: exact ? 'Counted objects and defined conversions (like 1 m = 100 cm) are <b>exact</b>, with infinite sig figs. They never limit a calculation.' : 'Anything read from a balance, ruler, cylinder, thermometer or stopwatch is <b>measured</b>, so its sig figs show its precision.',
     flags: { exact: exact ? 1 : 0 }
@@ -998,6 +1002,7 @@ function genPrecision(o = {}) {
   return {
     topic: 'precision', tag: dart ? 'Dartboard' : 'Lab data', kind: 'choice', eq, art, prompt, video: 'sf_intro',
     choices: AP_BTN.map((h, i) => ({ html: h, ok: i === cat, why: 'That would mean: ' + AP_WHY[i].charAt(0).toLowerCase() + AP_WHY[i].slice(1) })), grid: true,
+    mc: { item: 'precision.' + (dart ? 'dart' : prompt.split(' ')[4]) + '.c' + cat, stem: prompt, choices: AP_BTN, key: cat },
     answer: AP[cat], hint: '<b>Precise</b> = close to each other. <b>Accurate</b> = close to the true value. Check each one separately.',
     solution: `<b>${AP[cat]}.</b> ${AP_WHY[cat]}`,
     steps: [
@@ -1256,6 +1261,7 @@ function genCompareTools() {
     topic: 'glass', tag: 'Which tool?', kind: 'choice', eq: '', video: 'sf_intro',
     prompt: `Which piece of glassware gives the <b>${most ? 'most' : 'least'} precise</b> volume?`,
     choices: shuffle(tools.map(([h, i]) => ({ html: h, ok: i === right, why: i === right ? '' : `Look at the smallest marks: ${most ? 'smaller' : 'bigger'} spacing means ${most ? 'more' : 'less'} precise.` }))),
+    mc: { item: 'glass.which-tool.' + (most ? 'most' : 'least'), stem: `Which piece of glassware gives the <b>${most ? 'most' : 'least'} precise</b> volume?`, choices: tools.map(x => x[0]), key: right },
     answer: tools[right][0], hint: 'Smaller spaces between marks let you read more digits.',
     solution: `The buret reads to 0.01 mL, the cylinder to 0.1 mL, and the beaker only to about 1 mL. The <b>${tools[right][0].split(' (')[0]}</b> is the ${most ? 'most' : 'least'} precise.`,
     steps: [{ ask: 'Which tool has the smallest spacing between marks?', choices: [{ html: 'Buret (0.1 mL)', ok: true }, { html: 'Graduated cylinder (1 mL)' }, { html: 'Beaker (10 mL)' }], why: 'Smaller spacing → one more digit you can read.' }, { ask: 'Now answer the question above.', final: true }],
@@ -1532,7 +1538,7 @@ function makeQuestion() {
 }
 function newQuestion(focus) {
   const q = makeQuestion();
-  state.q = q; state.tries = 0; state.helped = false; state.done = false; state.logged = false; state.tapSel = new Set();
+  state.q = q; state.tries = 0; state.helped = false; state.done = false; state.logged = false; state.tapSel = new Set(); state.mcPick = null;
   $('emptyBox').hidden = true; $('reportBox').hidden = true; $('playArea').hidden = false; $('skipBtn').hidden = false;
   const T = TOPICS[q.topic];
   $('playTitle').textContent = state.quiz ? 'Skill Check Prep' : state.sel.size > 1 ? 'Mixed practice' : T.label;
@@ -1603,6 +1609,7 @@ function checkTap() {
 function choose(i) {
   const q = state.q; if (state.done) return;
   const c = q.choices[i], btn = document.querySelector(`#choices [data-choice="${i}"]`);
+  try { if (q.mc && state.mcPick == null) state.mcPick = q.mc.choices.indexOf(c.html); } catch (e) {}
   if (c.ok) { btn.classList.add('right'); grade(true, '', ''); }
   else { btn.classList.add('wrong'); btn.disabled = true; grade(false, 'choice', c.why || ''); }
 }
@@ -1610,8 +1617,17 @@ function ddLog(ok, slip) {
   try {
     if (state.logged || !window.ddTrack) return; state.logged = true;
     const q = state.q;
-    window.ddTrack({ game: 'sigfig', course: state.course, mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') });
+    const ev = { game: 'sigfig', course: state.course, mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') };
+    try { const it = itemInfo(q, ok, slip); for (const k in it) ev[k] = it[k]; } catch (e) {}
+    window.ddTrack(ev);
   } catch (e) {}
+}
+// Question code for the class report. Fixed multiple choice (exact or measured, which tool, accuracy vs precision) sends the
+// picked choice in stored order (scheme A); everything else sends the template (topic + form) with an outcome bucket (scheme B).
+const SF_FORMAT_SLIPS = new Set(['format', 'precision', 'coefficient', 'calculator', 'wrong-rule', 'early-round', 'no-estimate', 'extra-digits', 'dropped-zero', 'volumetric-dp']);
+function itemInfo(q, ok, slip) {
+  if (q.mc) { const r = { item: q.mc.item, key: q.mc.key, ver: qver(q.mc) }; if (typeof state.mcPick === 'number' && state.mcPick >= 0) r.pick = state.mcPick; return r; }
+  return { item: q.topic + '.' + mcSlug(q.tag || 'other'), key: 0, ver: 'out1', pick: ok ? 0 : slip === 'gave-up' ? 3 : SF_FORMAT_SLIPS.has(slip) ? 2 : 1 };
 }
 function bumpTopic(t, ok) { const s = P.topic[t] || (P.topic[t] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
 function grade(ok, slip, note) {

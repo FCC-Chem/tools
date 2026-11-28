@@ -597,6 +597,8 @@ function fbxMount(root,items,opts){
   const yk=S.q.y&&S.q.y[S.sel-1];(S.picks=S.picks||[]).push(S.sel);b.classList.remove('sel');b.classList.add('wrong');b.disabled=true;b.setAttribute('aria-pressed','false');S.sel=null;
   if(S.tries===0){S.tries=1;fb('bad','🔎 <b>Not quite.</b> '+(yk?yk+' ':'')+'Try again!'+(S.hinted?'':' Stuck? Tap 💡 Hint.'));return}
   S.tries=2;finish(false)}
+ /* pick = first choice picked in stored order (0 = the key); ver = wording fingerprint, same formula as Final Boss qver() */
+ function fbxVer(q){let h=2166136261>>>0;const t=String(q.q)+'|'+q.c.join('|');for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
  function finish(solved){const q=S.q,t=tk(q),first=solved&&S.tries===0;S.done=true;
   root.querySelectorAll('.fbx-opt').forEach(b=>{b.disabled=true;if(+b.dataset.k===0){b.classList.add('right');b.classList.remove('sel')}});
   P.n++;const a=P.byT[t]||(P.byT[t]=[0,0]);a[1]++;
@@ -606,7 +608,7 @@ function fbxMount(root,items,opts){
   const wy=q.y?'<details class="fbx-why" open><summary>Why the other choices are wrong</summary><ul>'+S.order.filter(k=>k!==0&&q.y[k-1]).map(k=>'<li><b>'+'ABCD'[S.order.indexOf(k)]+(String(q.c[k]).startsWith('§')?'':' '+q.c[k])+'</b>'+((S.picks||[]).includes(k)?' <span class="fbx-pick">(your pick)</span>':'')+'<br>'+q.y[k-1]+'</li>').join('')+'</ul></details>':'';
   fb(solved?'good':'info',(first?'✅ <b>Correct!</b> <b>Why it’s right:</b> '+q.w:solved?'✅ <b>Got it on the second try.</b> <b>Why it’s right:</b> '+q.w+later:`👀 The answer is <b>${L}</b>${txt}. <b>Why:</b> ${q.w}${later}`)+wy);
   E('check').disabled=true;E('hintb').disabled=true;E('next').classList.add('go');buildSel();score();
-  try{if(opts.onAnswer)opts.onAnswer(q,first,{solved,revealed:!solved,tries:S.tries+(solved?1:0),hinted:S.hinted,review:S.again,topic:tname(t),topicId:t})}catch(e){console.error(e)}
+  try{if(opts.onAnswer)opts.onAnswer(q,first,{solved,revealed:!solved,tries:S.tries+(solved?1:0),hinted:S.hinted,review:S.again,topic:tname(t),topicId:t,pick:S.picks&&S.picks.length?S.picks[0]:first?0:'',ver:fbxVer(q)})}catch(e){console.error(e)}
   const f=E('fb'),r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
  function hint(){if(S.done||!S.q||!S.q.h)return;S.hinted=true;const h=E('hint');h.innerHTML='💡 '+S.q.h;h.hidden=false;E('hintb').disabled=true}
  function next(){if(S.q&&!S.done){P.deck=P.deck.filter(id=>id!==S.q.id);P.deck.push(S.q.id)}show(pick());const r=root.getBoundingClientRect();if(r.top<0&&root.scrollIntoView)root.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -742,7 +744,8 @@ const havName=(k,a)=>`${a}-D-${HSTEM[k]}`;
 const ALLK=Object.keys(SUG);
 const KINDS=['aldotriose','ketotriose','aldotetrose','ketotetrose','aldopentose','ketopentose','aldohexose','ketohexose'];
 const nice=k=>k==='dihydroxyacetone'?'1,3-dihydroxyacetone':k;
-const clsBag=bag(['draw','formula','group','pick','draw','count','formula','group','pick']),fiBag=bag(['dl','id','id','dl']),haBag=bag(['convert','anomer','unconvert','ring','convert','match','anomer','unconvert','match']),stBag=bag(['count','rel','rel','count']),diBag=bag(['drawlink','form','comp','label','drawid','source','form','drawlink','link','label','poly','drawid','red','red','digest']),rxBag=bag(['benedict','benedict','ox','red','hydro','ferment','cond','dprod','dtype','dname','dprod','dtype']);
+let ddKind='';function ddKB(l){const f=bag(l);return()=>(ddKind=f())}
+const clsBag=ddKB(['draw','formula','group','pick','draw','count','formula','group','pick']),fiBag=ddKB(['dl','id','id','dl']),haBag=ddKB(['convert','anomer','unconvert','ring','convert','match','anomer','unconvert','match']),stBag=ddKB(['count','rel','rel','count']),diBag=ddKB(['drawlink','form','comp','label','drawid','source','form','drawlink','link','label','poly','drawid','red','red','digest']),rxBag=ddKB(['benedict','benedict','ox','red','hydro','ferment','cond','dprod','dtype','dname','dprod','dtype']);
 const relBag=bag(['enantiomer','epimer','structural','none']);
 function kindWhy(k){const s=SUG[k];return `${sugKind(k)}: ${s.n} carbons (${SZ[s.n]}ose) and ${s.type==='aldo'?'an aldehyde (–CHO) at C1, so it is an aldose':'a ketone (C=O) at C2, so it is a ketose'}.`}
 const clsKindBag=bag([...new Set(ALLK.map(k=>sugKind(k)))]),clsSugBags={};
@@ -1086,7 +1089,7 @@ const state={mode:'classify',q:null,selected:null,done:false,revealed:false,corr
 function buildModes(){$('modeGrid').innerHTML=MODES.map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon"><img src="assets/mode-${m.id}.webp" alt="" width="48" height="48"></span><span class="mode-name">${m.title}</span><small>${m.short}</small></button>`).join('');
  $('modeGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;buildModes();nextQ();if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('practice');window.scrollTo({top:Math.max(0,scrollY+c.getBoundingClientRect().top-8),behavior:'smooth'})}))})}
 function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html}
-function nextQ(){if(state.mode==='exam'){examEnter();return}let q;try{q=GEN[state.mode]()}catch(e){console.error(e);q=GEN[state.mode]()}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
+function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(ddKind||'q')}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
  $('modeTitle').innerHTML='<span class="mode-tag">Mode</span>'+esc(MODES.find(m=>m.id===state.mode).title);$('practice').dataset.mode=state.mode;
  const grid=`<div class="options cols${q.cols||2}${q.struct?' struct-opts':''}" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<button type="button" class="option" data-key="${esc(o.key)}" aria-pressed="false"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-body">${o.html}</span></button>`).join('')}</div>`;
  $('questionArea').innerHTML=q.html+grid;
@@ -1099,7 +1102,7 @@ function examEnter(){state.q=null;state.done=true;mascot('normal');$('modeTitle'
  let d={items:[],topics:[]};try{d=JSON.parse($('fbxItems').textContent)}catch(e){console.error(e)}
  FBXI=FBX.mount($('fbxHost'),d.items,{topics:d.topics,storageKey:'itsdrdan-carbs-exam-v1',onAnswer:examAnswer})}
 function examAnswer(item,correct,info){
- try{if(window.ddTrack)ddTrack({game:'carbohydrates',course:'3B',mode:'Exam Practice',topic:info.topic,correct:!!correct})}catch(e){}
+ try{if(window.ddTrack)ddTrack({game:'carbohydrates',course:'3B',mode:'Exam Practice',topic:info.topic,correct:!!correct,...((info&&!info.review&&item)?{item:item.id,pick:info.pick,key:0,ver:info.ver}:{})})}catch(e){}
  if(correct){state.correct++;state.streak++;awardXP(false);confetti();mascot(state.streak>=3?'wow':'happy',3500)}
  else{state.assisted++;state.streak=0;awardXP(true);mascot('hmm',2600)}
  updateStats()}
@@ -1108,7 +1111,7 @@ function finish(){ddLog(!state.revealed,state.revealed?'revealed':'');state.done
  $('questionArea').querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.key===q.answer)b.classList.add('right')});
  if(state.revealed){state.assisted++;state.streak=0;mascot('normal');fb('good',ico('eye')+' <b>Why it’s right:</b> '+q.why+'<br><small>Assisted: this question earns no point. Try the next one on your own.</small>'+whyAllP(q));awardXP(true)}
  else{state.correct++;state.streak++;confetti();fb('good',ico('check')+' <b>Correct!</b> <b>Why it’s right:</b> '+q.why+whyAllP(q));awardXP(false);mascot(state.streak>=3?'wow':'happy',3500)}updateStats()}
-function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged||!window.ddTrack)return;q.ddLogged=1;const m=MODES.find(x=>x.id===state.mode);ddTrack({game:'carbohydrates',course:'3B',mode:'Practice',topic:m?m.title:state.mode,correct:!!ok,slip:ok?'':(slip||'')});}catch(e){}}
+function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged||!window.ddTrack)return;q.ddLogged=1;const m=MODES.find(x=>x.id===state.mode);ddTrack({game:'carbohydrates',course:'3B',mode:'Practice',topic:m?m.title:state.mode,correct:!!ok,slip:ok?'':(slip||''),item:q.ddItem||state.mode,pick:ok?0:(slip==='revealed'?3:1),key:0,ver:'out1'});}catch(e){}}
 
 /* wrong-choice reason for the current question, from the shared question bank */
 function qbWhyQ(q,k){try{const sk={classify:'classify',fischer:'fischer',haworth:'haworth',stereo:'stereo',disacc:'disaccharides',react:'sugar-reactions'}[q.mode||state.mode];if(!sk||!q.options)return '';const t=o=>o.html,o=q.options,a=o.find(x=>x.key===q.answer),p=o.find(x=>x.key===k);if(!a||!p)return '';return qbWhy({skill:'carbohydrates.'+sk,prompt:q.html,choices:o.map(t),answer:t(a),explain:q.why||''},t(p),{SUG:typeof SUG!=='undefined'?(Array.isArray(SUG)?Object.fromEntries(SUG):SUG):undefined})}catch(e){return ''}}

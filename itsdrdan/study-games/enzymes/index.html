@@ -341,11 +341,14 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
 /* iOS: no double-tap zoom when buttons are tapped quickly; pinch zoom still works (2026-11-14) */ html{touch-action:manipulation}
 /* Touch targets: at least 44 px on phones (house rule, WCAG 2.2), 2026-11-14. Inline links inside sentences are exempt. */
 #skipBtn{min-height:44px}
+/* 🧭 Tour button (games/brand/tour.v1.js) sits under the intro text */
+.tour-slot{margin-top:8px}.tour-slot:empty{display:none}
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -364,7 +367,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
  <button type="button" class="tb-btn" id="rulesBtn" aria-label="Open the enzyme cheat sheet"><span data-icon="book" aria-hidden="true"></span><span class="lbl">Cheat sheet</span></button>
 </div></header>
 <div class="wrap">
- <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Enzyme Engine logo"><div><p class="eyebrow">CHEM 3B · Chapter 11: Enzymes and Vitamins</p><h1>Enzyme Engine</h1><p class="lede">Classify enzymes, read the activity graphs, spot the inhibitor, and match every vitamin to its job.</p></div></section>
+ <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Enzyme Engine logo"><div><p class="eyebrow">CHEM 3B · Chapter 11: Enzymes and Vitamins</p><h1>Enzyme Engine</h1><p class="lede">Classify enzymes, read the activity graphs, spot the inhibitor, and match every vitamin to its job.</p><div id="tourSlot" class="tour-slot"></div></div></section>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
   <div class="cats five six" id="cats"></div>
@@ -1113,7 +1116,7 @@ function genStructs() {
   const waterRxn = /hyd|dehyd|hydrol/.test(t) ? 'H_2O' : '';
   const wr = clsWrongs(c).map(p => [p, classWhy(p, c, name, waterRxn), 'structs:' + c.toLowerCase() + '-as-' + p.toLowerCase()]);
   const an = /^[AEIOU]/.test(c) ? 'an' : 'a';
-  return mcq({ topic: 'structs', tag: 'From the structures', art, prompt: `Compare the reactant and the product. Which <b>class of enzyme</b> catalyzes this step?`, right: c, wrongs: wr, keep: CLS6, grid: true,
+  return mcq({ topic: 'structs', tag: 'From the structures', icode: key, art, prompt: `Compare the reactant and the product. Which <b>class of enzyme</b> catalyzes this step?`, right: c, wrongs: wr, keep: CLS6, grid: true,
     solution: `<b>${c}.</b> In this step ${STRUCT_CHG[t] || 'the structure changes as shown'}. The enzyme is <b>${name}</b>, ${an} ${c.toLowerCase()}: ${c.toLowerCase()}s ${CLSWHY[c]}.`,
     hint: 'Look at what changed (the highlighted parts) and at what goes in or out on the curved arrow: a coenzyme being reduced, ATP or ADP, H_2O or CO_2. No curved arrow means the atoms were only rearranged.',
     steps: mkSteps([['What changed between the reactant and the product?', STRUCT_CLUE[c], shuffle(CLS6.filter(x => x !== c)).slice(0, 3).map(x => STRUCT_CLUE[x]), ''], ['So which class of enzyme is it?', c, shuffle(CLS6.filter(x => x !== c)).slice(0, 3), `${c}s ${CLSWHY[c]}.`]]),
@@ -1561,11 +1564,21 @@ function tapHit(id, el) {
   el.classList.add('wrong'); ariaRes(el, false); setTimeout(() => { el.classList.remove('wrong'); ariaRes(el, null); }, 1400);
   grade(false, h.slip, fm(h.why));
 }
+// question code for the class report: topic + start of the question + a fingerprint of its tag, case, prompt and equation
+// (bank questions get one code each; generated ones set q.icode to their template; never answers, random letters or student input)
+function ddItem(q) {
+  const T = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  const sl = (s, n) => T(s).replace(/α/g, 'a').replace(/β/g, 'b').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, n).replace(/-+$/, '');
+  const top = String(q.topic);
+  if (q.icode) return top + '.' + (sl(q.icode, 39 - top.length) || 'q');
+  let h = 2166136261 >>> 0; for (const ch of [q.tag, q.scenario, q.prompt, q.eq].map(T).join('|')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return top + '.' + (sl(q.scenario || q.prompt || q.tag, Math.max(8, 33 - top.length)) || 'q') + '-' + (h % 1679616).toString(36).padStart(4, '0');
+}
 function ddLog(ok, slip) {
   try {
     if (state.logged || !window.ddTrack) return; state.logged = true;
     const q = state.q;
-    window.ddTrack({ game: 'enzymes', course: '3B', mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') });
+    window.ddTrack({ game: 'enzymes', course: '3B', mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), ...(() => { try { return { item: ddItem(q), pick: ok ? 0 : slip === 'gave-up' ? 3 : 1, key: 0, ver: 'out1' }; } catch (e) { return {}; } })() });
   } catch (e) {}
 }
 function bumpTopic(t, ok) { const s = P.topic[t] || (P.topic[t] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
@@ -1690,7 +1703,7 @@ function enterExam() {
 }
 function leaveExam() { if (!state.exam) return; state.exam = false; $('examHost').hidden = true; }
 function examAnswer(item, correct, info) {
-  try { if (window.ddTrack) window.ddTrack({ game: 'enzymes', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack({ game: 'enzymes', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct, ...((info&&!info.review&&item)?{item:item.id,pick:info.pick,key:0,ver:info.ver}:{}) }); } catch (e) {}
   if (info && info.review) return;
   if (correct) { P.streak++; P.best = Math.max(P.best, P.streak); P.correct++; P.examRight = (P.examRight || 0) + 1; P.xp += 15 + 2 * Math.min(P.streak, 5); setMood(P.streak >= 5 && P.streak % 5 === 0 ? 'victory' : 'correct'); }
   else { P.streak = 0; setMood('oops', 2400); }
@@ -1790,6 +1803,14 @@ function init() {
   if (sp.get('explore') === '1') { const d = $('ebExplore'); d.open = true; if (!document.getElementById('ebxView')) renderExplore(); ddJumpTo(() => $('ebExplore')); }
   setTimeout(() => { paintIcons(); }, 400);
   window.addEventListener('load', () => paintIcons());
+  /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'enzymes', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.examRight, auto: () => !['topic', 'mode', 'fam', 'explore', 'view'].some(k => sp.has(k)), steps:()=>[
+    ['#rulesBtn', 'The book button at the top opens the <b>Cheat sheet</b>: enzyme classes, graphs, and vitamins in one place.'],
+    ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.feature-row', '<b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.'],
+    ['#play', 'Your questions show up here. Stuck? Each one has <b>Hint</b>, <b>Step by step</b>, <b>Show answer</b>, and <b>Video</b>.'],
+    ['#ebExplore', '🧪 <b>Enzyme Bench: free play</b>. Tap it to open. Change temperature, pH, substrate, or an inhibitor and watch the rate curve.'],
+    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this chapter. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 </script>

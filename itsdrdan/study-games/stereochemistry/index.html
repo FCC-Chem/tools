@@ -756,7 +756,7 @@ function genFischRel() {
   const II = `<div class="molbox">${patFischer(SUGARS[b], pb, { rot })}<div class="molcap">II</div></div>`;
   const R = { id: RELS[0], en: RELS[1], di: RELS[2] }[target];
   const rotNote = rot ? ' II is drawn turned 180° in the page (CH_2OH on top). Turning a Fischer projection 180° is allowed and does not change the molecule, so turn it back (CHO on top) before you compare.' : '';
-  return mcq({ topic: 'fischrel', tag: `${nm(a, aD)} vs ${nm(b, bD)}`, art: pair(sugarFischer(a, aD, 'I'), II), prompt: 'How are sugars I and II related?', right: R,
+  return mcq({ topic: 'fischrel', tag: `${nm(a, aD)} vs ${nm(b, bD)}`, icode: target + '-' + (set === ALDOSE4 ? 'aldohexose' : set === ALDOSE3 ? 'aldopentose' : set === KETOSE6 ? 'ketohexose' : 'ketopentose') + (rot ? '-turned' : ''), art: pair(sugarFischer(a, aD, 'I'), II), prompt: 'How are sugars I and II related?', right: R,
     wrongs: RELS.filter(r => r !== R).map(r => [r, r === RELS[3] ? 'Both have the same formula and the same carbon chain; only the OH positions differ.' : r === RELS[1] ? 'Enantiomers have EVERY OH on the opposite side.' : r === RELS[2] ? 'Diastereomers differ at some, but not all, chiral carbons.' : 'Identical sugars have every OH on the same side.', 'fischrel:' + slug(r)]), keep: RELS,
     solution: `I is ${nm(a, aD)} and II is ${nm(b, bD)}.${rotNote} ${diff === 0 ? 'Every OH is on the same side: identical.' : diff === pa.length ? 'Every OH is on the opposite side: mirror images, enantiomers.' : `${diff} of ${pa.length} chiral carbons differ: diastereomers${diff === 1 ? ' (epimers, since they differ at only one carbon)' : ''}.`}`,
     hint: rot ? 'One drawing is upside down. Turn it 180° in your head (CHO back on top, every group swaps sides), then compare the OH sides row by row.' : 'Compare the OH sides row by row: all opposite = enantiomers; some = diastereomers; none = identical.' });
@@ -990,11 +990,21 @@ function tapHit(id, el) {
   el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 1400);
   grade(false, h.slip, fm(h.why));
 }
+// question code for the class report: topic + start of the question + a fingerprint of its tag, case, prompt and equation
+// (bank questions get one code each; generated ones set q.icode to their template; never answers, random letters or student input)
+function ddItem(q) {
+  const T = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  const sl = (s, n) => T(s).replace(/α/g, 'a').replace(/β/g, 'b').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, n).replace(/-+$/, '');
+  const top = String(q.topic);
+  if (q.icode) return top + '.' + (sl(q.icode, 39 - top.length) || 'q');
+  let h = 2166136261 >>> 0; for (const ch of [q.tag, q.scenario, q.prompt, q.eq].map(T).join('|')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return top + '.' + (sl(q.scenario || q.prompt || q.tag, Math.max(8, 33 - top.length)) || 'q') + '-' + (h % 1679616).toString(36).padStart(4, '0');
+}
 function ddLog(ok, slip) {
   try {
     if (state.logged || !window.ddTrack) return; state.logged = true;
     const q = state.q;
-    window.ddTrack({ game: 'stereochemistry', course: '3B', mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') });
+    window.ddTrack({ game: 'stereochemistry', course: '3B', mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), ...(() => { try { return { item: ddItem(q), pick: ok ? 0 : slip === 'gave-up' ? 3 : 1, key: 0, ver: 'out1' }; } catch (e) { return {}; } })() });
   } catch (e) {}
 }
 function bumpTopic(t, ok) { const s = P.topic[t] || (P.topic[t] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
@@ -1117,7 +1127,7 @@ function enterExam() {
 }
 function leaveExam() { if (!state.exam) return; state.exam = false; $('examHost').hidden = true; }
 function examAnswer(item, correct, info) {
-  try { if (window.ddTrack) window.ddTrack({ game: 'stereochemistry', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack({ game: 'stereochemistry', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct, ...((info&&!info.review&&item)?{item:item.id,pick:info.pick,key:0,ver:info.ver}:{}) }); } catch (e) {}
   if (info && info.review) return;
   if (correct) { P.streak++; P.best = Math.max(P.best, P.streak); P.correct++; P.examRight = (P.examRight || 0) + 1; P.xp += 15 + 2 * Math.min(P.streak, 5); setMood(P.streak >= 5 && P.streak % 5 === 0 ? 'victory' : 'correct'); }
   else { P.streak = 0; setMood('oops', 2400); }

@@ -201,7 +201,7 @@ Example: https://itsdrdan.github.io/finalexam/?course=28B&mode=topic&topic=alcoh
 
 ## Class Game (teams on whiteboards, run from your projector)
 
-Open **https://itsdrdan.github.io/finalexam/class/?course=3A** (any course works) on the classroom computer and project it. The Class Game is not on the students' page: only this link opens it, in a teacher view with the student modes, sidebar and daily card hidden. 🖥️ Projector view makes the setup page full screen; the game screens already fill the screen. No student phones, accounts or internet connection for students.
+Open **https://itsdrdan.github.io/finalexam/class/?course=3A** (any course works) on the classroom computer and project it. The Class Game is not on the students' page: only this link opens it, in a teacher view with the student modes, sidebar and daily card hidden. 🖥️ **Projector view** (setup button, the 🖥️ button in the game, or the F key) makes the text bigger and sizes every question and answer screen to fit without scrolling, figures included. It also tries to go full screen; if the browser blocks that, a note gives the key to press (F11 on Windows, Control-Command-F on a Mac). The computer remembers the setting. No student phones, accounts or internet connection for students.
 
 1. Pick a topic (or all topics), 10–25 questions, 60–150 seconds per question, and 2–12 teams. Rename the teams if you like.
 2. Turn on the extras you want: ⚡ Double Points (about 1 in 5 questions), 🔥 streak bonus (×1.5 after 3 right in a row), 💰 Final Wager on the last question (bet up to your score, or up to 100 for teams at 100 or less; scores never drop below 0), 👾 Class vs. Boss (every right board hits a shared Boss).
@@ -212,6 +212,46 @@ Open **https://itsdrdan.github.io/finalexam/class/?course=3A** (any course works
 CHEM 3A also has 📄 presets for the printed 30-minute mock finals (Version 1 and Version 2): all 25 questions in the booklet's order with the same A–D letters, for going over the mock in class.
 
 Keys: Space pause, Enter next step, 1–9 and 0 mark teams, F full screen. A clicker that sends Page Down or → also advances. The game in progress is saved on that computer, so a refresh or ✖ Exit keeps it (Resume on the setup screen). Class Game answers are not sent to the question statistics.
+
+
+### Discuss & re-vote (peer instruction)
+
+After time runs out on a question, the projector offers **🗣️ Discuss & re-vote** next to Reveal. It shows how the class voted (A–D bars, no answer), gives teams 60 seconds to talk (+30 s if needed; phones show "Talk it over with your team!" with their own vote and the class split), then **🗳️ Vote again** (or Enter) opens a shorter second vote. Only the second vote scores. The reveal then shows the shift ("🗣️ After discussion: 25% → 75% right"), and the report, CSV and Google Sheet record the before-discussion % for that question. With whiteboards it works the same way, without the bars. Not offered on the Final Wager question.
+
+### Rematch the misses (5-minute warm-up)
+
+After a game, the setup page shows **🔁 Rematch the misses**: up to 5 of the last game's toughest questions (lowest % right first; questions students were sure about but got wrong count extra), listed by topic and % right. It plays with the teams, answer mode and extras you have set, in a new letter order. **Play again** repeats the same set. It uses the last game finished on that computer for the same course.
+
+### Practice what you missed
+
+At the end, each phone shows **🎯 Practice the N you missed**: a personal practice set with only the questions that phone got wrong or did not answer (hints and step-by-step explanations), plus "Practice all N questions".
+
+### Sure or guessing? (confidence tap)
+
+With phones, **😎 Sure or guessing?** (on by default under Fun extras) changes the lock-in popup to two buttons: **😎 I'm sure** and **🤔 I'm guessing**. The reveal shows "😎 Sure: 12 (9 right) • 🤔 Guessing: 8 (3 right)" and flags it when several students were **sure but wrong**: a misconception worth a minute. A student who was sure but wrong sees "You were sure on this one" on their phone. The teacher report adds a **⚠️ Sure but wrong** section (likely misconceptions first), a sure/guessing column for each question, and a "Sure but wrong" count for each student. Uncheck it to go back to a single Lock in button.
+
+### "Why not?" and the teacher report
+
+- **Why not C?** On every reveal, buttons under the explanation (Why not A? / Why not C? …) show the bank's reason that choice is wrong. With phones, each button shows how many picked it, and the most common wrong answer opens by itself ("Most common wrong answer"). With whiteboards, tap the letter you saw most. Phones that picked wrong show their own "Why not?" reason, and every phone can open the explanation.
+- **📊 Teacher report** (button on the final results screen): class average, topics weakest first, every question with % right, the A/B/C/D counts and the most common wrong answer with its reason (phones), and each team or student with score, right, answered and the question numbers they missed. ⬇ CSV downloads (questions; teams or students) open in Excel or Google Sheets; 🖨 Print prints it. In student-phone mode the student list starts closed: it shows nicknames, so open it on your own screen, not the projector.
+- **Every finished game is also saved to the Google Sheet "Final Boss Class Game reports"** (ItsDrDan Google Drive), as soon as the results screen appears: tabs **Games** (one row per game), **Questions** (% right, A–D counts, sure/guessing, most common wrong answer and why), **Teams** and **Students** (nicknames only: right, answered, sure but wrong, missed questions). The report has **☁️ Save to Google Sheet** (if a game was missed, for example with no internet) and **📗 Open the Sheet**. A game already in the Sheet is never added twice. Only the live site saves.
+- Behind the scenes: an Apps Script web app bound to that Sheet ("Class Game report receiver", tools/apps-script/class_reports.gs, Execute as: me, Who has access: Anyone; it only accepts Class Game reports). It is separate from the game-stats receiver. To change it, edit the script in the Sheet (Extensions > Apps Script), then Deploy > Manage deployments > edit > New version so the address stays the same.
+- The last finished game's report also stays on that computer: **📊 Report from the last game** on the Class Game setup page reopens it.
+
+### Answering on phones (optional)
+
+On the setup screen, **How do students answer?** offers ✍️ Whiteboards (no phones), 👥 **One phone per team**, 📱 **Every student's phone**, or 📱👥 **Every phone, in teams** (everyone answers on their own phone and joins a team; a team scores its share of right answers, so 3 of 4 right earns 75 of 100 points, and the reveal shows 3/4 on each team's tile).
+
+- The projector shows a join screen: a QR code, the address **itsdrdan.github.io/finalexam/play** and a 5-letter code. Students scan or type the code. Team phones pick their team; students type a school-friendly nickname (tap a name twice on the projector to remove it). Press **▶ Start the game** when everyone is in; late joiners can still come in.
+- **Laptops work too**: any device with a browser can play at the same address with the same code. On a laptop, **A–D** (or **1–4**) picks a choice, then **S** = I'm sure, **G** = I'm guessing (or Enter to lock in), **Esc** to go back.
+- **Right-answer celebrations** on each phone: confetti and a happy buzz with a badge ("✅ You got it!", "😎 Called it!" when sure and right, "⚡ Double points!", "🔥 3 in a row!", a bigger burst at 5 in a row, "💰 Wager won!"). Wrong answers get no celebration, just the reason. Phones set to reduce motion get the badge without the confetti.
+- During a question the projector counts "📱 18 / 25 answered". On a phone, tapping a choice opens a **Lock in this answer?** popup (🔒 Lock in, or Pick a different answer); once locked, the answer can't be changed. The clock stops early once everyone has locked in.
+- At the reveal each choice shows how many picked it. Team phones mark the teams that got it right (each tile shows the team's letter); you can still tap a team to fix it, for example a team using a whiteboard. With student phones the projector shows "✅ 18 of 25 got it right" and the board shows the top 10; every phone shows its own score and rank.
+- Final Wager bets are made on the phones and capped automatically. At the end every phone shows a **podium** (top 3 rising in, ties share a medal, the phone's own spot outlined), then its own finish ("You finished 4th of 28 • You got 7 of 10 right"), with confetti for a top-3 finish, and a link to practice the same questions.
+- During the game, the **📱 Join: CODE** button in the top bar (or the **J** key) shows the QR code again for late arrivals; press it again, ✓ Back to the game, or Esc to close it. The clock keeps running behind it. A phone that drops out (dead battery, closed browser) goes straight back in by opening the same link on the same phone, with its score and locked answer kept.
+- **Done** on the results screen deletes the game from the database. **Play again** keeps the same code, so nobody has to rejoin.
+- No accounts and no student records: phones sign in anonymously, and the only thing a student types is a nickname. Answers are readable only by the projector that runs the game.
+- Behind the scenes: a free Firebase project (finalboss-classgame, Spark plan, on the ItsDrDan Google account) with Anonymous sign-in and a Realtime Database. The security rules are in tools/firebase-rules.json; if they ever change, paste the file into Firebase console > Realtime Database > Rules and Publish. If the internet is down, switch the setup back to Whiteboards.
 
 ## What's in it
 

@@ -730,13 +730,14 @@ function mcq(o) {
   const seen = new Set([stripTags(o.right)]);
   const wr = o.wrong.map(w => typeof w === 'string' ? { html: w } : w).filter(w => { const k = stripTags(w.html); if (seen.has(k)) return false; seen.add(k); return true; });
   const ch = [{ html: o.right, ok: true }, ...wr.slice(0, o.n ? o.n - 1 : 3).map(w => ({ ...w, ok: false }))];
+  ch.forEach((c, i) => { c.si = i; }); // stored (unshuffled) order, for per-question stats
   return { kind: 'choice', choices: o.keep ? ch : shuffle(ch), answer: o.answerText || o.right, ...o, right: undefined, wrong: undefined };
 }
 const stripTags = s => String(s).replace(/<[^>]+>/g, '');
 function orderChoices(q, order) { q.choices.sort((a, b) => order.indexOf(stripTags(a.html)) - order.indexOf(stripTags(b.html))); return q; }
 function factGen(topic, items) {
   const b = bag(items);
-  return () => { const x = b.next(); return mcq({ topic, tag: x.tag, prompt: x.q, art: x.art ? x.art() : '', right: x.a, wrong: x.w.map(w => Array.isArray(w) ? { html: w[0], why: w[1], slip: w[2] } : w), hint: x.h, solution: x.s, flags: x.flags || {} }); };
+  return () => { const x = b.next(); return mcq({ topic, tag: x.tag, fixed: 1, prompt: x.q, art: x.art ? x.art() : '', right: x.a, wrong: x.w.map(w => Array.isArray(w) ? { html: w[0], why: w[1], slip: w[2] } : w), hint: x.h, solution: x.s, flags: x.flags || {} }); };
 }
 
 /* ---------- bases, pairing, the genetic code ---------- */
@@ -1342,7 +1343,7 @@ function genFinal() {
   if (!BANK || !BANK.length) return null;
   const x = bankBag.next(), k = 0;   // in the Try It bank the correct answer is ALWAYS c[0]; x.k is the calculator flag, not the key
   const figs = Array.isArray(x.f) ? x.f.filter(f => f.type === 'table').map(tableHTML).join('') : '';
-  return mcq({ topic: 'final', tag: 'Final Boss question', prompt: x.q, art: figs, right: x.c[k], wrong: x.c.filter((c, i) => i !== k).map((c, i) => ({ html: c, why: (Array.isArray(x.x) && x.x[i + 1]) || '' })), /* the bank's own per-choice reasons */ hint: x.h, solution: x.w, flags: {}, bankId: x.id });
+  return mcq({ topic: 'final', tag: 'Final Boss question', fixed: 1, prompt: x.q, art: figs, right: x.c[k], wrong: x.c.filter((c, i) => i !== k).map((c, i) => ({ html: c, why: (Array.isArray(x.x) && x.x[i + 1]) || '' })), /* the bank's own per-choice reasons */ hint: x.h, solution: x.w, flags: {}, bankId: x.id });
 }
 
 /* ---------- registry ---------- */
@@ -1479,7 +1480,7 @@ function makeQuestion() {
 }
 function newQuestion(focus) {
   const q = makeQuestion();
-  state.q = q; state.tries = 0; state.wrongPicks = []; state.helped = false; state.done = false; state.logged = false; state.atomSel = null;
+  state.q = q; state.tries = 0; state.pick0 = null; state.wrongPicks = []; state.helped = false; state.done = false; state.logged = false; state.atomSel = null;
   $('emptyBox').hidden = true; $('reportBox').hidden = true; $('playArea').hidden = false; $('skipBtn').hidden = false;
   const T = TOPICS[q.topic];
   $('playTitle').textContent = state.quiz ? 'Skill Check Prep' : q.topic === 'final' ? 'Final-exam review' : state.sel.size > 1 ? 'Mixed practice' : T.label;
@@ -1527,14 +1528,27 @@ function checkAtom() {
 function choose(i) {
   const q = state.q; if (state.done) return;
   const c = q.choices[i], btn = document.querySelector(`#choices [data-choice="${i}"]`);
+  if (state.pick0 == null) state.pick0 = c.si;
   if (c.ok) { btn.classList.add('right'); grade(true, '', ''); }
   else { btn.classList.add('wrong'); btn.disabled = true; (state.wrongPicks = state.wrongPicks || []).push(i); grade(false, c.slip || 'choice', c.why || ''); }
+}
+/* per-question stats: item = a stable code (topic.tag, or final.<bank id>); fixed-wording multiple choice sends the
+   first choice picked in stored order (A); everything else sends an outcome bucket (B): 0 right first try, 1 wrong,
+   2 format only, 3 gave up / shown */
+const itemSlug = s => String(s || '').normalize('NFKD').replace(/<[^>]+>/g, '').replace(/α/g, 'alpha').replace(/β/g, 'beta').replace(/ω/g, 'omega').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function qver(q) { let h = 2166136261 >>> 0; const t = String(q.prompt) + '|' + [...q.choices].sort((a, b) => a.si - b.si).map(c => c.html).join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+function itemInfo(q, ok, slip) {
+  try {
+    const item = (q.topic === 'final' && q.bankId ? 'final.' + q.bankId : q.topic + (q.tag ? '.' + itemSlug(q.tag) : '')).slice(0, 40);
+    if (q.fixed && q.kind === 'choice') { const key = q.choices.find(c => c.ok).si; return { item, pick: ok ? key : state.pick0, key, ver: qver(q) }; }
+    return { item, pick: ok ? 0 : slip === 'gave-up' ? 3 : slip === 'format' ? 2 : 1, key: 0, ver: 'out1' };
+  } catch (e) { return {}; }
 }
 function ddLog(ok, slip) {
   try {
     if (state.logged || !window.ddTrack) return; state.logged = true;
     const q = state.q;
-    window.ddTrack({ game: 'nucleicacids', course: '3B', mode: state.quiz ? 'Skill Check Prep' : q.topic === 'final' ? 'Final-exam review' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') });
+    window.ddTrack({ game: 'nucleicacids', course: '3B', mode: state.quiz ? 'Skill Check Prep' : q.topic === 'final' ? 'Final-exam review' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), ...itemInfo(q, ok, slip) });
   } catch (e) {}
 }
 function bumpTopic(t, ok) { const s = P.topic[t] || (P.topic[t] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }

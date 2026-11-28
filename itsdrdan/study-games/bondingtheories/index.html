@@ -743,11 +743,13 @@ const configTxt = an => an.levels.map((l, i) => { const s = an.fill[i].reduce((x
 
 /* ---------- question building helpers ---------- */
 const opt = (html, ok, why = '', slip = '') => ({ html, ok, why, slip });
+/* question codes for the anonymous class report (item, pick, key, ver). qver = fingerprint of a fixed question's wording: stem + choices in stored order */
+function qver(stem, choices) { let h = 2166136261 >>> 0; const t = String(stem) + '|' + choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
 function choicePart(ask, options, o = {}) { const c = options.find(x => x.ok); return Object.assign({ kind: 'choice', ask, choices: o.keep ? options : shuffle(options), answer: c.html }, o); }
 function numPart(ask, fields, o = {}) { return Object.assign({ kind: 'nums', ask, fields, answer: fields.map(f => `${f.label}: ${f.show != null ? f.show : f.answer}`).join(' · ') }, o); }
 function staticQ(topic, it) {
   const opts = it.c.map(([h, ok, why, slip]) => opt(h, ok, why, slip || (ok ? '' : it.slip || 'concept')));
-  return { topic, tag: it.tag || '', stem: it.art ? `<div class="figure">${it.art}</div>` : '', tip: it.tip, parts: [choicePart(it.q, opts, { solution: it.sol || opts.find(x => x.ok).why, hint: it.hint })] };
+  return { topic, tag: it.tag || '', item: topic + '.' + qver(it.q, []), bank: { all: opts, ver: qver(it.q, it.c.map(x => x[0])) }, stem: it.art ? `<div class="figure">${it.art}</div>` : '', tip: it.tip, parts: [choicePart(it.q, opts, { solution: it.sol || opts.find(x => x.ok).why, hint: it.hint })] };
 }
 
 /* ================= TILE 1: Overlap Basics (§8.1) ================= */
@@ -781,28 +783,29 @@ const T1_WHAT = [
 function genWhatbond() { return staticQ('whatbond', drawBag('t1what', T1_WHAT)); }
 function genPecurve() {
   const art = `<div class="figure">${peSvg()}</div>`;
+  const pcp = (ask, o, x) => Object.assign(choicePart(ask, o, x), { all: o });   /* all: the choices in stored order, for the question code */
   const asks = [
-    () => choicePart('Which point shows the H–H <b>bond length</b>?', [
+    () => pcp('Which point shows the H–H <b>bond length</b>?', [
       opt('C', true, 'The bond length is the distance where the energy is lowest: 74 pm for H₂.'),
       opt('A', false, 'At A the atoms are far apart and not interacting (energy ≈ 0).', 'pe-read'),
       opt('B', false, 'B is on the curve, but not at the lowest energy. The bond length is at the minimum.', 'pe-read'),
       opt('D', false, 'At D the nuclei are too close: they repel, so the energy is high.', 'pe-read')], { keep: true, hint: 'Look for the lowest point of the curve.', solution: 'The minimum (C) gives the bond length: 74 pm for H₂.' }),
-    () => choicePart('At which point are the two H atoms too far apart to interact?', [
+    () => pcp('At which point are the two H atoms too far apart to interact?', [
       opt('A', true, 'Far apart, the atoms don’t feel each other, so the energy is about zero.'),
       opt('B', false, 'At B the energy is already below zero, so the atoms are attracting each other.', 'pe-read'),
       opt('C', false, 'C is the bottom of the well: the atoms are bonded.', 'pe-read'),
       opt('D', false, 'D is very close together: the nuclei repel.', 'pe-read')], { keep: true, hint: 'Where is the energy about zero?', solution: 'At A (far apart) the energy is about zero: no interaction.' }),
-    () => choicePart('At which point does the energy rise steeply because the two nuclei repel each other?', [
+    () => pcp('At which point does the energy rise steeply because the two nuclei repel each other?', [
       opt('D', true, 'Closer than the bond length, the positive nuclei push each other apart, so the energy shoots up.'),
       opt('A', false, 'A is far apart, where there is no interaction at all.', 'pe-read'),
       opt('B', false, 'At B the atoms are still attracting each other (energy below zero and falling).', 'pe-read'),
       opt('C', false, 'C is the most stable point (lowest energy), not the repulsion wall.', 'pe-read')], { keep: true, hint: 'Find the very short distance on the left.', solution: 'At D the nuclei are too close and repel.' }),
-    () => choicePart('What does the <b>depth</b> of the well (from 0 down to the lowest point) tell you?', [
+    () => pcp('What does the <b>depth</b> of the well (from 0 down to the lowest point) tell you?', [
       opt('The bond energy: 436 kJ/mol for H₂', true, 'That depth is the energy you must add to pull the bonded atoms apart.'),
       opt('The bond length, read at the bottom of the well', false, 'Bond length is read on the x-axis (distance) at the minimum: 74 pm.', 'pe-read'),
       opt('How many electrons the two atoms share in the bond', false, 'The curve shows energy vs distance only. A single H–H bond shares 2 electrons.', 'pe-read'),
       opt('The energy of point D on the steep left wall', false, 'Point D is on the repulsion wall. The well depth is measured at the minimum.', 'pe-read')], { hint: 'Depth is measured on the energy axis.', solution: 'Well depth = bond energy (436 kJ/mol for H₂).' }),
-    () => choicePart('Why does the energy shoot up when the atoms get closer than the bond length?', [
+    () => pcp('Why does the energy shoot up when the atoms get closer than the bond length?', [
       opt('The two positive nuclei repel each other', true, 'Too close, the nucleus–nucleus repulsion wins over the attraction to the shared electrons.'),
       opt('The bond has already broken and the atoms fly apart', false, 'At short distance the atoms are squeezed together, not pulled apart.', 'pe-read'),
       opt('The electrons leave the atoms and the bond is lost', false, 'No electrons are lost. The rise comes from the nuclei repelling.', 'pe-read'),
@@ -814,7 +817,8 @@ function genPecurve() {
     const arrowPart = choicePart('Which arrow shows the H–H <b>bond energy</b>?', order.map((kind, k) => opt(`Arrow ${k + 1}`, kind === 'depth', kind === 'depth' ? 'The bond energy is the depth of the well: from the separated atoms (0) down to the minimum, 436 kJ/mol.' : kind === 'length' ? 'That arrow runs along the distance axis to the minimum: it shows the bond length (74 pm), not an energy.' : 'That arrow drops from 0 only to the curve at 150 pm, not to the lowest point. Bond energy is the full depth of the well, at the minimum.', 'pe-read')), { keep: true, figure: `<div class="figure">${peSvg({ arrows: true, order })}</div>`, hint: 'Bond energy = the energy released when the separated atoms (energy 0) fall into the well.', solution: 'Bond energy = depth of the well = 436 kJ/mol for H₂.' });
     return { topic: 'pecurve', tag: 'tap the curve', stem: '<p class="note">Energy of two H atoms vs the distance between their nuclei (OpenStax §8.1).</p>', tip: 'Bond length = distance at the lowest energy. Bond energy = depth of the well.', parts: [tapPart, arrowPart] };
   }
-  return { topic: 'pecurve', tag: 'H₂ energy curve', stem: art + '<p class="note">Energy of two H atoms vs the distance between their nuclei (OpenStax §8.1).</p>', tip: 'Bond length = distance at the lowest energy. Bond energy = depth of the well.', parts: [pick(asks)()] };
+  const p = pick(asks)();
+  return { topic: 'pecurve', tag: 'H₂ energy curve', item: 'pecurve.' + qver(p.ask, []), bank: { all: p.all, ver: qver(p.ask, p.all.map(o => o.html)) }, stem: art + '<p class="note">Energy of two H atoms vs the distance between their nuclei (OpenStax §8.1).</p>', tip: 'Bond length = distance at the lowest energy. Bond energy = depth of the well.', parts: [p] };
 }
 const GALLERY = {
   ss: { name: 's–s', ex: 'H₂', bond: 'σ' }, sp: { name: 's–p (end-on)', ex: 'HCl', bond: 'σ' },
@@ -892,10 +896,10 @@ function genWhy(numOnly) {
 function genTable() {
   const g = rint(2, 4), h = HYB[g], kind = pick(['eg', 'angle', 'hyb', 'leftp']);
   const all = [2, 3, 4];
-  if (kind === 'eg') return { topic: 'table', tag: hybH(h), stem: '', tip: 'sp → linear 180°. sp² → trigonal planar 120°. sp³ → tetrahedral 109.5°.', parts: [choicePart(`An atom is ${hybH(h)} hybridized. What is its electron-group geometry?`, all.map(k => opt(EG[k], k === g, k === g ? `${hybH(h)} = ${g} hybrids = ${g} electron groups → ${EG[g].toLowerCase()}.` : `${EG[k]} goes with ${k} groups (${hybH(HYB[k])}).`, 'table-match')).concat(g > 2 ? [opt(g === 4 ? 'Trigonal pyramidal' : 'Bent', false, SLIP['shape-vs-eg'] + ' This question asks for the electron-group geometry.', 'shape-vs-eg')] : []), { hint: 'Count the hybrids: the superscripts add up (s = 1).', solution: `${hybH(h)} → ${g} groups → ${EG[g]}.` })] };
-  if (kind === 'angle') return { topic: 'table', tag: hybH(h), stem: '', tip: 'Ideal angles: sp 180°, sp² 120°, sp³ 109.5°.', parts: [choicePart(`What ideal angle do ${hybH(h)} hybrid orbitals make with each other?`, all.map(k => opt(IDEAL[k], k === g, k === g ? `${g} hybrids spread as far apart as possible: ${IDEAL[g]}.` : `${IDEAL[k]} goes with ${hybH(HYB[k])} (${k} groups).`, 'table-match')).concat([opt('90°', false, '90° is the angle between pure p orbitals (and in octahedral sp³d²), not ' + hybH(h) + '.', 'table-match')]), { hint: 'More groups → smaller angle.', solution: `${hybH(h)}: ${IDEAL[g]}.` })] };
-  if (kind === 'hyb') return { topic: 'table', tag: g + ' groups', stem: '', tip: 'Number of groups = number of hybrids.', parts: [choicePart(`A central atom has <b>${g}</b> electron groups. What is its hybridization?`, all.map(k => opt(hybH(HYB[k]), k === g, k === g ? `${g} groups need ${g} hybrids: ${hybH(h)}.` : `${hybH(HYB[k])} makes ${k} hybrids, for ${k} groups.`, 'hybrid-count')), { hint: 'Add the superscripts (s counts as 1).', solution: `${g} groups → ${hybH(h)}.` })] };
-  return { topic: 'table', tag: hybH(h), stem: '', tip: 'There are three p orbitals. Whatever isn’t mixed in stays as unhybridized p.', parts: [choicePart(`How many <b>unhybridized p</b> orbitals does an ${hybH(h)} atom have left?`, [0, 1, 2, 3].map(k => opt(String(k), k === LEFT_P[h], k === LEFT_P[h] ? `${hybH(h)} uses ${g - 1} p orbital${g - 1 > 1 ? 's' : ''}, so ${3 - (g - 1)} of the 3 remain${LEFT_P[h] ? ' for π bonds' : ''}.` : k === 3 ? 'Some p orbitals were mixed in. Subtract them from 3.' : `${hybH(h)} mixes ${g - 1} p orbital${g - 1 > 1 ? 's' : ''}: 3 − ${g - 1} = ${3 - (g - 1)} left.`, 'hybrid-count')), { keep: true, hint: 'The superscript tells you how many p orbitals were used.', solution: `${hybH(h)}: ${LEFT_P[h]} unhybridized p left.` })] };
+  if (kind === 'eg') return { topic: 'table', k: kind, tag: hybH(h), stem: '', tip: 'sp → linear 180°. sp² → trigonal planar 120°. sp³ → tetrahedral 109.5°.', parts: [choicePart(`An atom is ${hybH(h)} hybridized. What is its electron-group geometry?`, all.map(k => opt(EG[k], k === g, k === g ? `${hybH(h)} = ${g} hybrids = ${g} electron groups → ${EG[g].toLowerCase()}.` : `${EG[k]} goes with ${k} groups (${hybH(HYB[k])}).`, 'table-match')).concat(g > 2 ? [opt(g === 4 ? 'Trigonal pyramidal' : 'Bent', false, SLIP['shape-vs-eg'] + ' This question asks for the electron-group geometry.', 'shape-vs-eg')] : []), { hint: 'Count the hybrids: the superscripts add up (s = 1).', solution: `${hybH(h)} → ${g} groups → ${EG[g]}.` })] };
+  if (kind === 'angle') return { topic: 'table', k: kind, tag: hybH(h), stem: '', tip: 'Ideal angles: sp 180°, sp² 120°, sp³ 109.5°.', parts: [choicePart(`What ideal angle do ${hybH(h)} hybrid orbitals make with each other?`, all.map(k => opt(IDEAL[k], k === g, k === g ? `${g} hybrids spread as far apart as possible: ${IDEAL[g]}.` : `${IDEAL[k]} goes with ${hybH(HYB[k])} (${k} groups).`, 'table-match')).concat([opt('90°', false, '90° is the angle between pure p orbitals (and in octahedral sp³d²), not ' + hybH(h) + '.', 'table-match')]), { hint: 'More groups → smaller angle.', solution: `${hybH(h)}: ${IDEAL[g]}.` })] };
+  if (kind === 'hyb') return { topic: 'table', k: kind, tag: g + ' groups', stem: '', tip: 'Number of groups = number of hybrids.', parts: [choicePart(`A central atom has <b>${g}</b> electron groups. What is its hybridization?`, all.map(k => opt(hybH(HYB[k]), k === g, k === g ? `${g} groups need ${g} hybrids: ${hybH(h)}.` : `${hybH(HYB[k])} makes ${k} hybrids, for ${k} groups.`, 'hybrid-count')), { hint: 'Add the superscripts (s counts as 1).', solution: `${g} groups → ${hybH(h)}.` })] };
+  return { topic: 'table', k: kind, tag: hybH(h), stem: '', tip: 'There are three p orbitals. Whatever isn’t mixed in stays as unhybridized p.', parts: [choicePart(`How many <b>unhybridized p</b> orbitals does an ${hybH(h)} atom have left?`, [0, 1, 2, 3].map(k => opt(String(k), k === LEFT_P[h], k === LEFT_P[h] ? `${hybH(h)} uses ${g - 1} p orbital${g - 1 > 1 ? 's' : ''}, so ${3 - (g - 1)} of the 3 remain${LEFT_P[h] ? ' for π bonds' : ''}.` : k === 3 ? 'Some p orbitals were mixed in. Subtract them from 3.' : `${hybH(h)} mixes ${g - 1} p orbital${g - 1 > 1 ? 's' : ''}: 3 − ${g - 1} = ${3 - (g - 1)} left.`, 'hybrid-count')), { keep: true, hint: 'The superscript tells you how many p orbitals were used.', solution: `${hybH(h)}: ${LEFT_P[h]} unhybridized p left.` })] };
 }
 /* groups → hybridization: wrong-answer diagnosis */
 function groupSlip(m, val) {
@@ -1141,7 +1145,7 @@ function genLabel() {
   while (opts.length < 4) { const X = A.el !== 'H' ? A : B, wh = pick(wrongHyb(X.hyb)); add(X === A ? `${X.el} ${hybH(wh)} – ${orbLab(B, kind === 'pi' ? 'sigma' : kind)} (σ)` : `${orbLab(A, 'sigma')} – ${X.el} ${hybH(wh)} (σ)`, kind === 'pi' ? `That is a σ (head-on) overlap, and ${X.el} is ${hybH(X.hyb)}, not ${hybH(wh)}. The question asks about a π bond: side-by-side unhybridized 2p.` : `${X.el} has ${X.groups} electron groups, so it is ${hybH(X.hyb)}.`, kind === 'pi' ? 'sigma-vs-pi' : 'hyb-mismatch'); if (opts.length < 4 && kind === 'pi') add(`${orbLab(A, 'sigma')} – ${orbLab(B, 'sigma')} (σ)`, 'That describes the σ part of this bond. The question asks about a π bond.', 'sigma-vs-pi'); }
   const which = kind === 'pi' ? `one of the <b>π</b> bonds in the highlighted ${b.o === 2 ? 'double' : 'triple'} bond` : b.o > 1 ? `the <b>σ</b> bond in the highlighted ${b.o === 2 ? 'double' : 'triple'} bond` : 'the highlighted bond';
   const p = choicePart(`Which overlap makes ${which} (${A.el}–${B.el})?`, opts.slice(0, 4), { hint: 'σ = head-on overlap of hybrids (H uses 1s). π = side-by-side unhybridized 2p.', solution: right + '.' });
-  return { topic: 'label', tag: F(M.f), stem: `<p class="lead">${molTitle(M)}</p><div class="figure">${molSvg(S, { hl: bi, label: 'Structure of ' + (M.name || M.f) + ' with one bond highlighted' })}</div>`, tip: 'σ: hybrid–hybrid or hybrid–H 1s, head-on. π: unhybridized 2p–2p, side by side.', parts: [p] };
+  return { topic: 'label', k: b.o > 1 ? kind + '-in-' + (b.o === 2 ? 'double' : 'triple') : 'single', tag: F(M.f), stem: `<p class="lead">${molTitle(M)}</p><div class="figure">${molSvg(S, { hl: bi, label: 'Structure of ' + (M.name || M.f) + ' with one bond highlighted' })}</div>`, tip: 'σ: hybrid–hybrid or hybrid–H 1s, head-on. π: unhybridized 2p–2p, side by side.', parts: [p] };
 }
 const T3_PI = [
   { q: 'Which orbitals overlap to make a π bond?', c: [
@@ -1308,14 +1312,14 @@ function genTrends() {
     const zero = pick([['He', 0], ['Be', 0], ['Ne', 0]]), others = shuffle(MO_SPECIES.filter(s => moAnalyze(s[0], s[1]).bo > 0 && s[0] !== zero[0])).slice(0, 3);
     const z = moAnalyze(...zero);
     const opts = [opt(F(z.f), true, `${F(z.f)}: BO = ½ (${z.bond} − ${z.anti}) = 0. No net bond, so it is not expected to exist.`)].concat(others.map(s => { const x = moAnalyze(...s); return opt(F(x.f), false, `${F(x.f)} has BO = ${fmtBO(x.bo)} (greater than 0), so it is predicted to exist.`, 'bo-zero'); }));
-    return { topic: 'trends', tag: 'BO = 0', stem: '', tip: 'Bond order 0 → no net bonding → the molecule is not expected to exist.', parts: [choicePart('Which species is predicted NOT to exist?', opts, { hint: 'Find the one whose bonding and antibonding electrons cancel.', solution: `${F(z.f)} (bond order 0).` })] };
+    return { topic: 'trends', k: 'bo-zero', tag: 'BO = 0', stem: '', tip: 'Bond order 0 → no net bonding → the molecule is not expected to exist.', parts: [choicePart('Which species is predicted NOT to exist?', opts, { hint: 'Find the one whose bonding and antibonding electrons cancel.', solution: `${F(z.f)} (bond order 0).` })] };
   }
   const el = pick(Object.keys(FAMILIES));
   let set; do { set = shuffle(FAMILIES[el]).slice(0, 3).map(q => moAnalyze(el, q)); } while (new Set(set.map(s => s.bo)).size < 3);
   const ask = pick(['shortest', 'longest', 'strongest', 'weakest']), wantHigh = ask === 'shortest' || ask === 'strongest';
   const sorted = [...set].sort((x, y) => x.bo - y.bo), best = wantHigh ? sorted[2] : sorted[0], worst = wantHigh ? sorted[0] : sorted[2];
   const opts = set.map(s => s === best ? opt(F(s.f), true, `${F(s.f)} has the ${wantHigh ? 'highest' : 'lowest'} bond order (${fmtBO(s.bo)}), so its bond is the ${ask}.`) : opt(F(s.f), false, s === worst ? SLIP['bo-length-backwards'] + ` ${F(s.f)} has BO ${fmtBO(s.bo)}, the ${wantHigh ? 'lowest' : 'highest'}.` : `${F(s.f)} has BO ${fmtBO(s.bo)}. Compare all three bond orders.`, s === worst ? 'bo-length-backwards' : 'bo-compare'));
-  return { topic: 'trends', tag: 'bond order', stem: refDiagram(el), tip: 'Higher bond order → shorter, stronger bond (compare species of the same element).', parts: [choicePart(`Which has the <b>${ask}</b> bond?<br><span style="font-weight:600;font-size:.95rem">${set.map(s => F(s.f)).join(', ')}</span>`, opts, { hint: 'Start from the neutral diagram above: add or remove electrons for each ion, then find each bond order.', solution: sorted.map(s => `${F(s.f)}: BO ${fmtBO(s.bo)}`).join(' · ') + `. ${ask[0].toUpperCase() + ask.slice(1)}: ${F(best.f)}.` })] };
+  return { topic: 'trends', k: ask, tag: 'bond order', stem: refDiagram(el), tip: 'Higher bond order → shorter, stronger bond (compare species of the same element).', parts: [choicePart(`Which has the <b>${ask}</b> bond?<br><span style="font-weight:600;font-size:.95rem">${set.map(s => F(s.f)).join(', ')}</span>`, opts, { hint: 'Start from the neutral diagram above: add or remove electrons for each ion, then find each bond order.', solution: sorted.map(s => `${F(s.f)}: BO ${fmtBO(s.bo)}`).join(' · ') + `. ${ask[0].toUpperCase() + ask.slice(1)}: ${F(best.f)}.` })] };
 }
 const IONIZE = [['H', 0, -1], ['C', 0, -1], ['N', 0, -1], ['O', 0, -1], ['F', 0, -1], ['B', 0, -1], ['N', 0, 1], ['O', 0, 1], ['C', 0, 1]];
 function genIonize() {
@@ -1636,7 +1640,7 @@ function genResBO() {
     opt('All are double bonds', false, `There is only ${R.benzene ? 'three π bonds for six positions' : 'one π bond'} to share, so each is less than a double bond (order ${show}).`, 'res-one-structure')], { hint: 'Bond order between 1 and 2 → length and strength between a single and a double bond.', solution: `All ${R.pair} bonds are identical, with bond order ${show}: between a single and a double bond.` }));
   return { topic: 'resbo', tag: F(f), stem, tip: 'Resonance spreads a π bond over several positions. Average bond order = total bonds ÷ positions.', parts };
 }
-function genStrength() { const it = drawBag('t1str', T1_STRENGTH)(); return staticQ('strength', Object.assign({ tip: 'More overlap → stronger bond. In a series of similar bonds (H–Cl, H–Br, H–I), the shorter one overlaps better. A π bond is weaker than a σ bond.' }, it)); }
+function genStrength() { const it = drawBag('t1str', T1_STRENGTH)(); return Object.assign(staticQ('strength', Object.assign({ tip: 'More overlap → stronger bond. In a series of similar bonds (H–Cl, H–Br, H–I), the shorter one overlaps better. A π bond is weaker than a σ bond.' }, it)), { bank: null }); }
 
 /* ================= v2: SMILES line drawings (engine ported from Bond Voyage) ================= */
 const deg = Math.PI / 180, cosd = a => Math.cos(a * deg), sind = a => Math.sin(a * deg);
@@ -1856,7 +1860,7 @@ function genRanker() {
   const p = { kind: 'rank', ask: `Put these in order, ${label}. Tap them in order.`, items: set, want: order.map(s => set.indexOf(s)), key: k,
     answer: order.map(s => F(s.f)).join(' &lt; '), hint: 'Find each bond order: ½ (bonding − antibonding). For the same element, higher bond order → shorter, stronger bond.',
     solution: order.map(s => `${F(s.f)}: BO ${fmtBO(s.bo)}`).join(' · ') + (k === 'len' ? '. Shortest bond = highest bond order.' : '.') };
-  return { topic: 'ranker', tag: F(el + '2') + ' family', stem: refDiagram(el), tip: 'Same element → bond order decides: higher BO → shorter, stronger bond.', parts: [p] };
+  return { topic: 'ranker', k: k, tag: F(el + '2') + ' family', stem: refDiagram(el), tip: 'Same element → bond order decides: higher BO → shorter, stronger bond.', parts: [p] };
 }
 function checkRank(p, order) {
   if (order.length < p.items.length) return null;
@@ -1895,7 +1899,7 @@ const T_THEORY = [
   { q: 'Which theory describes the three identical C–O bonds of CO₃²⁻ in <b>one</b> picture, without resonance structures?', ok: 0, why: ['', 'VB needs several resonance structures to show the delocalized π electrons.', 'VSEPR only gives the trigonal planar shape.', 'VB needs resonance drawings; only MO uses one set of delocalized π orbitals.'] },
   { q: 'Which theory shows that <b>He₂</b> has a <b>bond order of 0</b> (as many antibonding electrons as bonding), so it does not form?', ok: 0, why: ['', 'VB theory does not count bonding and antibonding electrons; bond order from an MO diagram is an MO idea.', 'VSEPR predicts shapes, not whether a bond forms.', 'Bond order from bonding vs antibonding electrons is MO theory only (VB has no antibonding orbitals).'] }
 ];
-function genTheory() { const it = drawBag('theory', T_THEORY); return { topic: 'theory', tag: 'which theory?', stem: '', tip: 'Shape → VSEPR. Which orbitals overlap → VB (hybrids). Magnetism, bond order of ions, delocalized π → MO.', parts: [choicePart(it.q, THEORY_OPTS.map((t, i) => opt(t, i === it.ok, i === it.ok ? 'Right tool for the job.' : it.why[i], 'theory-choice')), { keep: true, hint: 'Shape → VSEPR. Overlap names → VB. Magnetism and bond order → MO.', solution: THEORY_OPTS[it.ok] + '.' })] }; }
+function genTheory() { const it = drawBag('theory', T_THEORY); const q = { topic: 'theory', tag: 'which theory?', stem: '', tip: 'Shape → VSEPR. Which orbitals overlap → VB (hybrids). Magnetism, bond order of ions, delocalized π → MO.', parts: [choicePart(it.q, THEORY_OPTS.map((t, i) => opt(t, i === it.ok, i === it.ok ? 'Right tool for the job.' : it.why[i], 'theory-choice')), { keep: true, hint: 'Shape → VSEPR. Overlap names → VB. Magnetism and bond order → MO.', solution: THEORY_OPTS[it.ok] + '.' })] }; q.item = 'theory.' + qver(it.q, []); q.bank = { all: q.parts[0].choices, ver: qver(it.q, THEORY_OPTS) }; return q; }
 /* typed answers (Skill Check Prep): no multiple choice */
 const normHyb = s => String(s).toLowerCase().replace(/[²]/g, '2').replace(/[³]/g, '3').replace(/[\s^\-_.]/g, '').replace(/^hybrid/, '').replace(/(hybridi[sz]ed|hybridi[sz]ation|hybrids?|orbitals?)+$/, '');
 function hybText(ask, want, slipFor, sol) { return { kind: 'text', ask, answer: hybH(want), want, check: v => { const n = normHyb(v); if (!/^sp\d?(d\d?)?$/.test(n)) return { ok: false, slip: 'format', why: 'Type a hybridization like sp, sp2 or sp3.' }; return n === want ? { ok: true } : Object.assign({ ok: false }, slipFor(n)); }, hint: 'Count electron groups: 2 → sp, 3 → sp², 4 → sp³.', solution: sol, note: 'Type sp, sp2 or sp3: numbers after p or d turn into superscripts as you type (sp3 → sp³).', hyb: true }; }
@@ -2006,7 +2010,7 @@ function genHowMany() {
   const list = set.map(m => F(m.f)).join(', ');
   const sol = set.map(m => { const I = info(m); return `${F(m.f)}: ${mode === 'pi' ? (I.pi ? `${I.pi} π` : 'no π') : `${I.groups} groups → ${hybH(I.hyb)}`}`; }).join(' · ');
   const p = numPart(`${ask}<br><span style="font-weight:800;font-size:1.1rem">${list}</span>`, [{ key: 'n', label: 'How many', answer: n, diag: v => mode !== 'pi' && v === byNb && byNb !== n ? ['forgot-lone-pairs', 'Looks like you counted bonded atoms only. ' + SLIP['forgot-lone-pairs']] : mode !== 'pi' && v === byBonds && byBonds !== n ? ['double-bond-two-groups', SLIP['double-bond-two-groups']] : ['howmany', mode === 'pi' ? 'Draw each Lewis structure: any double or triple bond means at least one π bond.' : 'Draw each Lewis structure, count electron groups on the central atom (bonded atoms + lone pairs), then match: 2 sp, 3 sp², 4 sp³.'] }], { hint: 'Sketch each Lewis structure on paper first.', solution: sol });
-  return { topic: 'howmany', tag: mode === 'pi' ? 'π bonds' : hybH(mode), stem: '<p class="lead">Draw the Lewis structures on paper, then count.</p>', tip: 'Groups = bonded atoms + lone pairs on the central atom. 2 → sp, 3 → sp², 4 → sp³.', parts: [p] };
+  return { topic: 'howmany', k: String(mode), tag: mode === 'pi' ? 'π bonds' : hybH(mode), stem: '<p class="lead">Draw the Lewis structures on paper, then count.</p>', tip: 'Groups = bonded atoms + lone pairs on the central atom. 2 → sp, 3 → sp², 4 → sp³.', parts: [p] };
 }
 /* Hybridization + molecular shape → bonding groups and lone pairs */
 function genReverse() {
@@ -2032,7 +2036,7 @@ function genParaList() {
   const want = pick(['Paramagnetic', 'Diamagnetic']), all = MO_SPECIES.map(s => moAnalyze(s[0], s[1]));
   const yes = shuffle(all.filter(a => a.mag === want))[0], no = shuffle(all.filter(a => a.mag !== want)).slice(0, 3);
   const opts = [yes, ...no].map(a => opt(F(a.f), a === yes, a === yes ? `${F(a.f)}: ${a.unp} unpaired → ${a.mag.toLowerCase()}.` : `${F(a.f)}: ${a.unp} unpaired → ${a.mag.toLowerCase()}. ` + SLIP['para-dia-flip'], 'para-dia-flip'));
-  return { topic: 'paralist', tag: want.toLowerCase(), stem: '', tip: 'Fill each MO diagram (valence electrons, right ordering). Any single arrow → paramagnetic.', parts: [choicePart(`Which one of these is <b>${want.toLowerCase()}</b>?`, opts, { hint: 'Count valence electrons, fill the MOs, look for single arrows (the π and π* pairs are where they hide).', solution: [yes, ...no].map(a => `${F(a.f)}: ${a.unp} unpaired`).join(' · ') + '.' })], an: yes };
+  return { topic: 'paralist', k: want.toLowerCase(), tag: want.toLowerCase(), stem: '', tip: 'Fill each MO diagram (valence electrons, right ordering). Any single arrow → paramagnetic.', parts: [choicePart(`Which one of these is <b>${want.toLowerCase()}</b>?`, opts, { hint: 'Count valence electrons, fill the MOs, look for single arrows (the π and π* pairs are where they hide).', solution: [yes, ...no].map(a => `${F(a.f)}: ${a.unp} unpaired`).join(' · ') + '.' })], an: yes };
 }
 /* Order the MOs by energy */
 function genMOOrder() {
@@ -2379,7 +2383,7 @@ const TOPIC_HINT = {
   lcao: 'Same phase meeting → density builds up between the nuclei → bonding. Opposite phases → a node between the nuclei → antibonding (*). Density on the axis → σ; above and below it → π.',
   moconcept: 'Count valence electrons (add for − charge, subtract for +), fill the MO diagram from the bottom, then use BO = ½ (bonding − antibonding) and look for single arrows (paramagnetic).'
 };
-const generate = t => { const q = (TOPICS[t] ? TOPICS[t].gen : SC_GEN[t])(); q.topic = q.topic || t; q.parts.forEach(p => { if (!p.hint && TOPIC_HINT[q.topic]) p.hint = TOPIC_HINT[q.topic]; }); return q; };
+const generate = t => { const q = (TOPICS[t] ? TOPICS[t].gen : SC_GEN[t])(); q.topic = q.topic || t; if (!q.item) q.item = (q.topic + '.' + (q.k || q.parts.map(p => p.kind).join('-'))).slice(0, 40); q.parts.forEach(p => { if (!p.hint && TOPIC_HINT[q.topic]) p.hint = TOPIC_HINT[q.topic]; }); return q; };
 /* Daily 5 tiers: 2 easy → 2 medium → 1 hard */
 const TIER = { easy: ['bestrong', 'whatbond', 'gallery', 'which', 'why', 'table', 'reverse', 'pisource', 'rotation', 'lcao', 'ordering', 'theory', 'moconcept'], medium: ['pecurve', 'strength', 'groups', 'angle', 'howmany', 'atomshape', 'paralist', 'moorder', 'boxes', 'bondtype', 'mixer', 'count', 'skelcount', 'label', 'termhyb', 'bonddesc', 'bequick', 'isomer', 'resbo', 'resonance', 'read', 'trends', 'ranker'], hard: ['studio', 'bondenergy', 'tagger', 'labeler', 'builder', 'ionize', 'boss', 'o2magnet'] };
 if (typeof module !== 'undefined') module.exports = { boxBank, checkRoles, checkBondType, genBondType, refDiagram, checkMixer, checkRank, genSCHyb, genSCAtom, genSCBO, normHyb, TIER, OPTS, parseSmi, layoutComp, skelInfo, SKEL, BOSS, checkLabeler, checkTapcurve, MOLS, MULTI, info, electronsOK, multiSpec, sigmaPi, moAnalyze, moLevels, moFill, aoFill, checkMO, checkAO, checkBoxes, BOXCASES, TOPICS, TILES, generate, ANGLE, scSpec, molSvg, MO_SPECIES, lpAngles };
@@ -2587,7 +2591,7 @@ function initWork(p) {
 function newQuestion(focus) {
   state.scratch = null;
   const q = makeQuestion();
-  Object.assign(state, { q, pi: 0, wrong: false, revealed: false, helped: false, done: false, logged: false, aoDone: null, missed: [], tries: 0, stepRes: [] });
+  Object.assign(state, { q, first: null, pi: 0, wrong: false, revealed: false, helped: false, done: false, logged: false, aoDone: null, missed: [], tries: 0, stepRes: [] });
   state.work = initWork(q.parts[0]);
   $('emptyBox').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playArea').hidden = false; $('skipBtn').hidden = false;
   const T = TOPICS[q.topic], tile = TILES.find(t => t.id === T.tile);
@@ -2757,11 +2761,15 @@ function checkCurrent() {
 function choose(k) {
   const p = state.q.parts[state.pi]; if (state.done || !p || p.kind !== 'choice') return;
   const c = p.choices[k], btns = document.querySelectorAll(`#parts .part.current [data-choice="${k}"]`);
+  try { if (state.first == null && state.q.bank && state.q.parts.length === 1) state.first = state.q.bank.all.indexOf(c); } catch (e) {}
   if (c.ok) { btns.forEach(b => b.classList.add('right')); right(c.why); }
   else { btns.forEach(b => { b.classList.add('wrong'); if ('disabled' in b) b.disabled = true; }); wrong(c.slip, c.why); }
 }
 function ddLog(ok, slip) {
-  try { if (state.logged || !window.ddTrack) return; state.logged = true; const q = state.q; window.ddTrack({ game: 'bondingtheories', course: state.course, mode: state.ch ? ROUND[state.ch.kind].title : state.mode === 'learn' ? 'Learn' : 'Practice', topic: TOPICS[q.topic].label, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') }); } catch (e) {}
+  try { if (state.logged || !window.ddTrack) return; state.logged = true; const q = state.q;
+    /* fixed multiple choice (bank questions): first choice picked, in stored order. Everything else: 0 right first try, 1 wrong, 3 answer shown */
+    let code = {}; try { const b = q.bank && q.parts.length === 1 ? q.bank : null; code = b ? Object.assign({ item: q.item, key: b.all.findIndex(o => o.ok), ver: b.ver }, state.first != null && state.first >= 0 ? { pick: state.first } : {}) : { item: q.item, pick: ok ? 0 : slip === 'gave-up' ? 3 : 1, key: 0, ver: 'out1' }; } catch (e) { code = {}; }
+    window.ddTrack(Object.assign({ game: 'bondingtheories', course: state.course, mode: state.ch ? ROUND[state.ch.kind].title : state.mode === 'learn' ? 'Learn' : 'Practice', topic: TOPICS[q.topic].label, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') }, code)); } catch (e) {}
 }
 function wrong(slip, why) {
   const p = state.q.parts[state.pi];
