@@ -243,6 +243,53 @@ With phones, **⚡ Power-ups** (on by default under Fun extras) gives each team 
 
 Power-ups must be used before the answer is locked in. The Firebase rules allow the two new paths (games/<code>/pu and /cut); tools/firebase-rules.json is the published copy.
 
+### 🎮 Teacher remote (run the game from your phone)
+
+Tap **🎮 Remote** in the top bar (or press **R**). A QR code appears: scan it with **your** phone. The classroom computer then shows "A phone wants to run this game" with **✓ Allow** and **✖ No**; tap Allow once. Your phone now has the same buttons as the screen (Start, Boards up / Stop the clock, Reveal, Award points, Next, Discuss & re-vote, Undo, Pause, +30 s), lets you tap the teams that got it, shows the question with its answer (**Hide** covers the answer) and the clock, and can show the join code or turn on Projector view.
+- It works with whiteboards too (it makes a small game record just for the remote) and with every phone mode.
+- A student who photographs the QR code gets nothing unless you tap Allow. A phone you decline stays declined for that game. **Disconnect remotes** (in the 🎮 Remote box) removes every remote; scan again to reconnect.
+- After a page reload or **Play again**, your phone reconnects without asking again. **Done** on the results screen deletes the remote's record.
+
+### ⚔️ Tie-breaker
+
+If two or more teams (or students) are tied for **first place** after the last question, the Next button becomes **⚔️ Tie-breaker!**: one sudden-death question (from the course bank, not in the game) for the tied teams only. Whiteboards: tap the **first** tied team to show the right answer. Phones: the first right answer wins automatically (other phones see "Tie-breaker for first place… watch the screen"). The winner gets **+50**. If nobody gets it, you can run another (up to 3); after that the tie stands. Tie-breakers do not count in the report, the badges or the Boss.
+
+### 🏅 Badges
+
+Students (phones) or teams (whiteboards, team phones) earn badges during the game: 🔥 **On fire** (5 right in a row), 😎 **Called it** (5 right answers marked sure), 🧊 **Ice cold** (right on a guess), ⚡ **Quick draw** (first right answer in the class), 🎯 **Clutch** (right on the Final Wager), 💯 **Perfect game** (every question right, 5+ questions) and 🦸 **Comeback** (last place after question 3 or later, then a top-3 finish; 4+ teams). New badges are announced on the scoreboard ("🔥 Ava: On fire") and pop up on that student's phone; the results screen lists every badge, and each phone shows its own. Badges are worked out again from the game record after every question, so **Undo** removes them too.
+
+### 👾 Boss rage
+
+With the Final Boss on, once the class knocks the Boss down to **25% HP or less**, it gets enraged: the screen turns red, every question left is **double points** (and does double damage to the Boss), and phones show 👾 Boss rage. It does not apply to the Final Wager or a tie-breaker, and it ends when the Boss is knocked out.
+
+### 🙈 Nickname filter (phones)
+Phones refuse nicknames with common swears, slurs and sexual words, including tricks like 5h1t, f.u.c.k and BigDick ("That nickname isn't school-friendly. Pick another one."). The classroom computer checks again, so a name that sneaks around the phone page shows as **🙈 Player 12** on the projector, the scoreboard and the report. Normal names that happen to contain a word (Dickens, Hancock, Cassandra) are fine. In the lobby you can still tap a name twice to remove it. The word lists are in assets/namefilter.js.
+
+### 📅 Today's Daily 5 and 📋 attendance check-in (CHEM 3A)
+**📅 Start today's Daily 5** (Class Game setup, under the extras) runs five quick questions from five different topics. The same five come up all day on that computer, so every section that day gets the same warm-up.
+
+**📋 Attendance check-in** (a checkbox under the extras for CHEM 3A, with 📱 Every student's phone or 📱👥 Every phone, in teams) turns any Class Game into an attendance check: the Daily 5, a study-game warm-up, or a regular game.
+1. The lobby shows a yellow **📋 Attendance code** box under the join code: 4 digits that change every minute. A phone also accepts the code from the minute before, so a student who reads it just before it changes still has time to finish typing. During questions the code stays in the top-left corner (📋 2630) for late arrivals, and the 📱 Join pop-up shows it too.
+2. After a student joins, the phone asks for **first name, last name, student ID, lab section** and **the code on the screen**. Name, ID and section are remembered on that phone for next time, so most days it's just the code.
+3. A wrong or old code is refused ("That code doesn't match the screen…"): a code texted to a friend stops working within a minute. A right code sends the **CHEM 3A Attendance Sheet** Google Form (the same one the QR scan uses), with the code in its Top Secret Code column, and the phone shows "📋 Checked in for attendance ✓". One check-in per phone per day, even if you play again.
+4. **Tap the 📋 code pill twice** to close check-in early; it also closes when the game ends.
+
+Names, IDs and sections go only to that Google Form, never to the game, the projector, the report or the game database. The projector publishes only scrambled fingerprints of the codes, which the phones use to check what was typed. Your weekly Roll Call sync to Canvas reads the Form's responses sheet as usual. The projector doesn't count check-ins; the responses sheet is the record.
+
+### 📺 Present a study game (Equilibrium Park, Nuclear Glow Up)
+Two study games can send their own Skill Check questions to the Class Game, so a warm-up uses the projector, phones, teams, scores and teacher report you already know. It's a hidden teacher switch, so students never see a button:
+
+1. Open the game with **?present** at the end of the link: [itsdrdan.github.io/equilibrium/?present](https://itsdrdan.github.io/equilibrium/?present) or [itsdrdan.github.io/nuclear/?present](https://itsdrdan.github.io/nuclear/?present). On a laptop already showing the game, **Shift+P** does the same.
+2. Pick **⚡ Warm-up: 5 questions** or **🎯 Full Skill Check: 10 questions**. Each run makes a fresh set from the game's Skill Check topics, one per topic.
+3. The Class Game opens with a **📺 … questions ready** box at the top. Choose whiteboards or phones, seconds and extras as usual, then press **▶ Start the warm-up** (or ✕ Not now).
+
+How the game's questions become A–D: typed-number questions (Calculate K, half-life, dose math) list the right value with the game's own common mistakes as the wrong choices (upside-down K, divided by 2n, stopped at n…), and each "Why not?" gives that mistake's reason. Nuclear fill-in-the-box equations show a dashed **?** box and ask which nuclide or particle fills it; a wrong choice's reason says which numbers don't add up ("the top numbers don't add up: 13 on the left, 12 on the right"). Equilibrium questions with three choices (toward products / toward reactants / no change) get a fourth choice from a common misconception ("The reaction stops until the stress is removed"). Lab tasks and build-the-K questions are skipped.
+
+Speed bonus, power-ups, the teacher report, the Google Sheet report, Play again and 🔁 Rematch the misses all work as usual. At the end, the practice QR code and each phone's button send students to that game's Skill Check (new questions) instead of the same set. The sets stay on that computer (the last 20), so a saved game or Rematch still works after a reload.
+
+### ⏱️ Speed bonus (phones)
+Turn on **⏱️ Speed bonus** in setup (it shows once you pick a phone mode; it is on by default). A right answer earns up to **+50** more the faster it comes in (**+100** on Double questions), counted from the classroom clock: answering with 90% of the time left earns +45, with half left +25. The scoreboard shows the speed part (⏱️ +45) and each phone shows it under its score. With one phone per team, the team's locked-in answer counts; with every phone in teams, the team gets the average of its members' bonuses. No bonus on the Final Wager or a tie-breaker, and the printed mock presets leave it off so nobody rushes.
+
 ### Sure or guessing? (confidence tap)
 
 With phones, **😎 Sure or guessing?** (on by default under Fun extras) changes the lock-in popup to two buttons: **😎 I'm sure** and **🤔 I'm guessing**. The reveal shows "😎 Sure: 12 (9 right) • 🤔 Guessing: 8 (3 right)" and flags it when several students were **sure but wrong**: a misconception worth a minute. A student who was sure but wrong sees "You were sure on this one" on their phone. The teacher report adds a **⚠️ Sure but wrong** section (likely misconceptions first), a sure/guessing column for each question, and a "Sure but wrong" count for each student. Uncheck it to go back to a single Lock in button.
@@ -269,6 +316,7 @@ On the setup screen, **How do students answer?** offers ✍️ Whiteboards (no p
 - **Auto-disconnect**: a projector or phone page goes offline by itself 12 hours after it connects (a "Reconnect" bar appears), and a tab left in the background for an hour goes offline until it is opened again. Forgotten tabs can't hold any of the free plan's 100 connections. A game in progress is never affected.
 - **Done** on the results screen deletes the game from the database. **Play again** keeps the same code, so nobody has to rejoin.
 - No accounts and no student records: phones sign in anonymously, and the only thing a student types is a nickname. Answers are readable only by the projector that runs the game.
+- The remote uses four more paths (rq, rauth, rp, cmd under games/<code>), already in the published rules.
 - Behind the scenes: a free Firebase project (finalboss-classgame, Spark plan, on the ItsDrDan Google account) with Anonymous sign-in and a Realtime Database. The security rules are in tools/firebase-rules.json; if they ever change, paste the file into Firebase console > Realtime Database > Rules and Publish. If the internet is down, switch the setup back to Whiteboards.
 
 ## What's in it

@@ -160,6 +160,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 </head><body>
 <div class="toast" id="toast" role="status"></div>
@@ -1290,5 +1291,38 @@ if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
  ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
  ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
+/* 📺 Present to class (hidden teacher switch): add ?present to the link or press Shift+P. Sends Skill Check questions to the
+   Final Boss Class Game (projector + phones) through ../finalexam/assets/present.js. The Class Game always shows A–D:
+   fill-in-the-box equations become "which one fills the ? box", with wrong choices whose top or bottom numbers don't balance;
+   typed-number questions use this game's own slips (divided by 2n, stopped at n, …) as the wrong answers. */
+const CGP_BOX='<span style="display:inline-block;min-width:1.7em;padding:0 .35em;border:2px dashed #c99a00;background:#fff6c8;border-radius:6px;font-weight:900;text-align:center;color:#6b5200">?</span>';
+function cgpEqHTML(L,R){const h=t=>t.blank?CGP_BOX:nucHTML(t.x,t.coef);return `<span class="eq">${L.map(h).join('<span class="pl">+</span>')}<span class="pl">→</span>${R.map(h).join('<span class="pl">+</span>')}</span>`}
+function cgpNuc(q){const all=[...q.L,...q.R],bl=all.filter(t=>t.blank);if(!bl.length)return null;
+ const sum=(side,k,sub)=>side.reduce((a,t)=>a+(t.coef||1)*(sub.get(t)||t.x)[k],0);
+ const opt=sub=>bl.map(t=>nucHTML(sub.get(t)||t.x,t.coef)).join('<span class="pl">+</span>');
+ const why=sub=>{const a=sum(q.L,'A',sub)!==sum(q.R,'A',sub),z=sum(q.L,'Z',sub)!==sum(q.R,'Z',sub),f=n=>String(n).replace('-','−');
+  if(!a&&!z)return null;const s=[];if(a)s.push(`the top numbers (mass) don't add up: ${sum(q.L,'A',sub)} on the left, ${sum(q.R,'A',sub)} on the right`);if(z)s.push(`the bottom numbers (atomic number) don't add up: ${f(sum(q.L,'Z',sub))} on the left, ${f(sum(q.R,'Z',sub))} on the right`);
+  const t=s.join(', and ');return t.charAt(0).toUpperCase()+t.slice(1)+'.'};
+ const cand=[];bl.forEach(t=>{const x=t.x;
+  if(x.part)['alpha','beta','positron','gamma','neutron'].filter(p=>p!==x.part).forEach(p=>cand.push(new Map([[t,PART[p]]])));
+  else [[0,1],[0,-1],[-4,-2],[4,2],[0,2],[0,-2],[1,0],[-1,0],[-4,0]].forEach(([dA,dZ])=>{const Z=x.Z+dZ,A=x.A+dA;if(Z>=1&&SYM[Z]&&A>=Z)cand.push(new Map([[t,{A,Z,s:SYM[Z]}]]))})});
+ const wr=[],x=[],seen=new Set([opt(new Map())]);shuf(cand).forEach(sub=>{if(wr.length>=3)return;const o=opt(sub),w=why(sub);if(!w||seen.has(o))return;seen.add(o);wr.push(o);x.push(w)});
+ if(wr.length<3)return null;
+ return {q:`${q.story?`<div class="story">${q.story}</div>`:''}${q.prompt.replace(/\s*Fill (in|each)[^.]*\.\s*$/,'')} <b>Which ${bl.length>1?'set fills the ? boxes':'one fills the ? box'}?</b><div class="qbox">${cgpEqHTML(q.L,q.R)}</div>`,c:[opt(new Map()),...wr],x:['',...x],h:q.hint||'',w:q.why||''}}
+/* the → in equations is drawn with CSS (.arr:before/:after), which can't travel as inline styles: use a text arrow */
+const cgpA=s=>String(s==null?'':s).split(ARROW).join('<span class="pl">→</span>');
+function cgpConv(q0){const q=Object.assign({},q0);['prompt','html','story','hint','why'].forEach(k=>{if(q[k])q[k]=cgpA(q[k])});if(q.type==='mc'){q.options=q.options.map(cgpA);q.answer=cgpA(q.answer);const w={};Object.keys(q0.whys||{}).forEach(k=>w[cgpA(k)]=cgpA(q0.whys[k]));q.whys=w}
+ const pr=(q.story?`<div class="story">${q.story}</div>`:'')+q.prompt+(q.html?`<div class="qbox"><span class="eq">${q.html}</span></div>`:'');let wr=[],x=[];
+ if(q.type==='nuc')return cgpNuc(q);
+ if(q.type==='mc'){shuf(q.options.filter(o=>o!==q.answer)).forEach(o=>{wr.push(o);x.push(q.whys[o]||'')});if(wr.length<3)return null;
+  return {q:pr,c:[q.answer,...wr.slice(0,3)],x:['',...x.slice(0,3)],h:q.hint||'',w:q.why||q.whys[q.answer]||''}}
+ if(q.type==='num'&&isFinite(q.answer)){const fm=v=>nf(v,q.sf||3)+(q.unit?' '+q.unit:''),right=fm(q.answer),seen=new Set([right]);
+  const add=(v,m)=>{if(!isFinite(v)||v<=0&&q.answer>0)return;const s=fm(v);if(seen.has(s))return;seen.add(s);wr.push(s);x.push(m||'')};
+  (q.slips||[]).forEach(([v,m])=>add(v,m));[[2,'That is double the right answer. Halve one more time.'],[0.5,'That is half the right answer. Count the half-lives or steps again.'],[10,'That is 10 times too big. Check the powers of ten.']].forEach(([f,m])=>wr.length<3&&add(q.answer*f,m));
+  return wr.length<3?null:{q:pr,c:[right,...wr.slice(0,3)],x:['',...x.slice(0,3)],h:q.hint||'',w:q.why||''}}
+ return null}
+function cgpMake(n){const plan=n>=10?QUIZ_PLAN.slice():shuf(['balance','halfcalc']).concat(shuf(['types','iso','pen','dtype','bomb','dose','fission','health']).slice(0,n-2));
+ const out=[],seen=new Set();shuf(plan).forEach(t=>{for(let k=0;k<25;k++){let q;try{q=topicQ(t)}catch(e){continue}if(!q||q.task||q.lab||q.caseStart)continue;const c=cgpConv(q);if(!c||seen.has(c.q+c.c[0]))continue;seen.add(c.q+c.c[0]);c.t=(TOPICS[t]||[t])[0];out.push(c);break}});return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:'Nuclear Glow Up',icon:'☢️',course:'3A',make:cgpMake,hostIn:'#qArea'})});
 </script>
 </body></html>
