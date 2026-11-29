@@ -5,7 +5,7 @@
    - "local": a same-browser test backend (localStorage + BroadcastChannel) used with ?net=local, so the whole flow
      can be tested with many tabs or frames and no internet.
    API: CGNET.open() -> Promise<net>; net.uid, net.kind, net.now() (server time), net.set(path,v), net.update(path,obj),
-   net.remove(path), net.on(path,cb) -> unsubscribe, net.presence(path), net.onConn(cb). TS = server timestamp marker. */
+   net.remove(path), net.on(path,cb) -> unsubscribe, net.presence(path), net.onConn(cb), net.sleep()/net.wake() (Firebase only; see autoSleep). TS = server timestamp marker. */
 (function () {
   /* Firebase project finalboss-classgame (ItsDrDan account). These values are public by design; tools/firebase-rules.json protects the data. */
   const FB_CONFIG = {
@@ -76,8 +76,34 @@
       remove: p => D.remove(R(p)),
       on(p, cb) { return D.onValue(R(p), s => cb(s.val()), err => { console.warn('cgnet', p, err && err.message); cb(null, err); }); },
       presence(p) { D.onDisconnect(R(p)).set(false); return D.set(R(p), true); },
-      onConn(cb) { D.onValue(R('.info/connected'), s => cb(!!s.val())); }
+      onConn(cb) { D.onValue(R('.info/connected'), s => cb(!!s.val())); },
+      sleep: () => D.goOffline(db), wake: () => D.goOnline(db)
     };
+  }
+
+  /* Auto-sleep (v83): the free plan allows 100 open connections at once, and a tab students never close would keep one.
+     A page goes offline by itself 12 hours after it connects, or after 1 hour hidden in the background.
+     Coming back to a hidden tab reconnects on its own; after the 12-hour cap a "Reconnect" button does it.
+     ?sleep=<minutes> shortens both times for testing. */
+  function autoSleep(net) {
+    if (!net.sleep) return net;
+    const t = +qs.get('sleep'), CAP = (t || 720) * 60e3, HID = (t || 60) * 60e3;
+    let capT = null, hidT = null, asleep = '', bar = null;
+    const show = () => {
+      if (!bar) { bar = document.createElement('div'); bar.id = 'cgSleep'; bar.setAttribute('role', 'alert');
+        bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#263440;color:#fff;font:700 16px/1.35 system-ui,sans-serif;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center';
+        bar.innerHTML = '<span>💤 This page disconnected after 12 hours to keep the class game free.</span><button type="button" style="font:inherit;font-weight:800;border:0;border-radius:999px;background:#ffd36b;color:#263440;min-height:44px;padding:8px 18px;cursor:pointer">Reconnect</button>';
+        bar.querySelector('button').onclick = () => wake(); document.body.appendChild(bar); }
+    };
+    const sleep = why => { if (asleep) return; asleep = why; clearTimeout(capT); clearTimeout(hidT); net.sleep(); if (why === 'cap') show(); };
+    const wake = () => { clearTimeout(hidT); if (bar) { bar.remove(); bar = null; } if (asleep) { asleep = ''; net.wake(); } clearTimeout(capT); capT = setTimeout(() => sleep('cap'), CAP); };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (!asleep) { clearTimeout(hidT); hidT = setTimeout(() => sleep('hidden'), HID); } }
+      else { clearTimeout(hidT); if (asleep === 'hidden') wake(); }
+    });
+    capT = setTimeout(() => sleep('cap'), CAP);
+    net.asleep = () => asleep;
+    return net;
   }
 
   let opened = null;
@@ -85,7 +111,7 @@
     TS,
     ready: !!FB_CONFIG || wantLocal,
     kind: wantLocal || !FB_CONFIG ? 'local' : 'firebase',
-    open() { if (!opened) opened = (this.kind === 'local' ? local() : firebase()); return opened; },
+    open() { if (!opened) opened = (this.kind === 'local' ? local() : firebase().then(autoSleep)); return opened; },
     /* join codes: no 0/O/1/I/L so they read clearly on a projector */
     code(n = 5) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(n)); for (let i = 0; i < n; i++) s += A[r[i] % A.length]; return s; }
   };
