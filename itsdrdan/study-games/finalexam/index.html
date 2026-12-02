@@ -497,7 +497,7 @@ const CONSTANTS=['R = 8.314 J·mol⁻¹·K⁻¹','R = 0.0821 L·atm·mol⁻¹·K
 const PT=[[1,"H","1.008"],[2,"He","4.003"],[3,"Li","6.941"],[4,"Be","9.012"],[5,"B","10.81"],[6,"C","12.01"],[7,"N","14.01"],[8,"O","16.00"],[9,"F","19.00"],[10,"Ne","20.18"],[11,"Na","22.99"],[12,"Mg","24.31"],[13,"Al","26.98"],[14,"Si","28.09"],[15,"P","30.97"],[16,"S","32.07"],[17,"Cl","35.45"],[18,"Ar","39.95"],[19,"K","39.10"],[20,"Ca","40.08"],[21,"Sc","44.96"],[22,"Ti","47.88"],[23,"V","50.94"],[24,"Cr","52.00"],[25,"Mn","54.94"],[26,"Fe","55.85"],[27,"Co","58.93"],[28,"Ni","58.69"],[29,"Cu","63.55"],[30,"Zn","65.39"],[31,"Ga","69.72"],[32,"Ge","72.61"],[33,"As","74.92"],[34,"Se","78.96"],[35,"Br","79.90"],[36,"Kr","83.80"],[37,"Rb","85.47"],[38,"Sr","87.62"],[39,"Y","88.91"],[40,"Zr","91.22"],[41,"Nb","92.91"],[42,"Mo","95.94"],[43,"Tc",""],[44,"Ru","101.1"],[45,"Rh","102.9"],[46,"Pd","106.4"],[47,"Ag","107.9"],[48,"Cd","112.4"],[49,"In","114.8"],[50,"Sn","118.7"],[51,"Sb","121.8"],[52,"Te","127.6"],[53,"I","126.9"],[54,"Xe","131.3"],[55,"Cs","132.9"],[56,"Ba","137.3"],[57,"La","138.9"],[58,"Ce","140.1"],[59,"Pr","140.9"],[60,"Nd","144.2"],[61,"Pm",""],[62,"Sm","150.4"],[63,"Eu","152.0"],[64,"Gd","157.3"],[65,"Tb","158.9"],[66,"Dy","162.5"],[67,"Ho","164.9"],[68,"Er","167.3"],[69,"Tm","168.9"],[70,"Yb","173.0"],[71,"Lu","175.0"],[72,"Hf","178.5"],[73,"Ta","180.9"],[74,"W","183.8"],[75,"Re","186.2"],[76,"Os","190.2"],[77,"Ir","192.2"],[78,"Pt","195.1"],[79,"Au","197.0"],[80,"Hg","200.6"],[81,"Tl","204.4"],[82,"Pb","207.2"],[83,"Bi","209.0"],[84,"Po",""],[85,"At",""],[86,"Rn",""],[87,"Fr",""],[88,"Ra",""],[89,"Ac",""],[90,"Th","232.0"],[91,"Pa","231.0"],[92,"U","238.0"],[93,"Np",""],[94,"Pu",""],[95,"Am",""],[96,"Cm",""],[97,"Bk",""],[98,"Cf",""],[99,"Es",""],[100,"Fm",""],[101,"Md",""],[102,"No",""],[103,"Lr",""],[104,"Rf",""],[105,"Db",""],[106,"Sg",""],[107,"Bh",""],[108,"Hs",""],[109,"Mt",""],[110,"Ds",""],[111,"Rg",""],[112,"Cn",""],[113,"Nh",""],[114,"Fl",""],[115,"Mc",""],[116,"Lv",""],[117,"Ts",""],[118,"Og",""]];
 const BANK={},BANK_DATA={},BYID_T={};
 /* question banks: data/bank-<course>.json, one file per course; BANK_V holds each file's version stamp (written by tools/bankio.js) */
-const BANK_V={"3A":"83f2e88e01","3B":"063cf8d3d1","1A":"8111907668","1B":"dd7570497e","28A":"b27a7b19ac","28B":"af7d575038"};
+const BANK_V={"3A":"e313a0d978","3B":"063cf8d3d1","1A":"c2dd6dbe30","1B":"dd7570497e","28A":"b27a7b19ac","28B":"af7d575038"};
 const BANK_JSON={},bankURL=c=>'data/bank-'+c+'.json?v='+(BANK_V[c]||'0');
 /* the course's own bank is fetched before drawing; a borrowed bank (28B's Boss Battle uses 28A topics) is fetched right after, in the background; anything still missing falls back to a synchronous load in loadCourse */
 const bankNeeds=c=>{const n=[c],m=COURSES[c]&&COURSES[c].mix;if(m)n.push(m.from);return n};
@@ -507,10 +507,17 @@ function syncBank(c){try{const x=new XMLHttpRequest();x.open('GET',bankURL(c),fa
 /* ============================ ENGINE ============================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[rnd(a.length)];
+/* mixTopics: random order with no two neighbors from the same topic when the counts allow it (mock final, Class Game) */
+const mixTopics=(a,tf)=>{const by={};shuf(a).forEach(x=>{const k=tf(x);(by[k]=by[k]||[]).push(x)});const out=[];let last=null,left=a.length;
+ while(left){const ks=Object.keys(by).filter(k=>by[k].length),ok=ks.filter(k=>k!==last),cand=ok.length?ok:ks;let k=cand.find(k=>by[k].length*2>left);
+  if(!k){let r=Math.random()*cand.reduce((s,k)=>s+by[k].length,0);k=cand.find(k=>(r-=by[k].length)<0)||cand[cand.length-1]}
+  out.push(by[k].pop());last=k;left--}return out};
 const LS={get(k,d){try{const v=localStorage.getItem(GAME_KEY+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(GAME_KEY+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(GAME_KEY+k)}catch(e){}}};
 /* each course's bank is turned into question objects the first time it is used */
-function loadCourse(c){if(BANK_DATA[c])return BANK_DATA[c];const list=BANK_JSON[c]||(BANK_V[c]?syncBank(c):null);if(!list)return [];/* not loaded (offline and never saved): nothing is cached, so it is tried again later */delete BANK_JSON[c];BANK_DATA[c]=list;list.forEach((q,i)=>{q.id=c+'-'+i;q.course=c;BYID_T[q.id]=q});
- Object.entries(EXTRA_S).forEach(([id,x])=>{const q=BYID_T[id];if(!q||q.course!==c)return;if(x.s&&!q.s)q.s=x.s;if(x.cs&&!q.cs)q.cs=x.cs});return list}
+function loadCourse(c){if(BANK_DATA[c])return BANK_DATA[c];const list=BANK_JSON[c]||(BANK_V[c]?syncBank(c):null);if(!list)return [];/* not loaded (offline and never saved): nothing is cached, so it is tried again later */delete BANK_JSON[c];list.forEach((q,i)=>{q.id=c+'-'+i;q.course=c;BYID_T[q.id]=q});
+ /* off:1 retires a question (e.g. 3A osmolality, 2026-12-01): it keeps its id so saved exams and stats still find it, but no mode draws it */
+ BANK_DATA[c]=list.filter(q=>!q.off);
+ Object.entries(EXTRA_S).forEach(([id,x])=>{const q=BYID_T[id];if(!q||q.course!==c)return;if(x.s&&!q.s)q.s=x.s;if(x.cs&&!q.cs)q.cs=x.cs});return BANK_DATA[c]}
 ['3A','3B','1A','1B','28A','28B'].forEach(c=>Object.defineProperty(BANK,c,{get:()=>loadCourse(c),enumerable:true}));
 const BYID=new Proxy(BYID_T,{get(t,id){if(typeof id==='string'&&!(id in t)&&BANK_DATA[id.split('-')[0]]===undefined&&BANK_V[id.split('-')[0]])loadCourse(id.split('-')[0]);return t[id]}});
 /* ---------- 📺 questions sent from another study game (assets/present.js: ?present or Shift+P in Equilibrium Park, Nuclear Glow Up) ----------
@@ -740,6 +747,7 @@ const state={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'boss',course:COURSES[ur
 let R=LS.get('-rec',{})||{};let holdSave=0;const saveR=()=>{if(!holdSave)LS.set('-rec',R)};
 function qver(q){let h=2166136261>>>0;const t=String(q.q)+'|'+q.c.join('|');for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function record(q,ok,pick,more){const s=R[q.id]||(R[q.id]={r:0,w:0,last:0});ok?s.r++:s.w++;s.last=ok?1:0;s.t=Date.now();/* fx: right answers since the last miss (Weak Spots keeps a missed question until it is right twice) */if(ok){if(s.fx!=null)s.fx++}else s.fx=0;saveR();
+ if(more&&more.blank)return;   /* a Boss Battle question left blank at submit stays a miss on this device, but is not sent: blanks made the class stats look far worse than students' real answers */
  try{window.ddTrack&&ddTrack({game:'finalboss',course:'CHEM '+q.course,mode:MODES.find(m=>m.id===state.mode)?.title||state.mode,topic:topicName(q.course,q.t),correct:ok,item:q.id,pick:pick==null?'':pick,key:0,ver:qver(q),ex:more&&more.ex||'',sec:more&&more.sec!=null?more.sec:secOn()})}catch(e){}}
 /* seconds since the current practice question appeared (anonymous timing, for checking exam length) */
 const secOn=()=>state.t0?Math.min(3600,Math.round((Date.now()-state.t0)/1000)):'';
@@ -1751,7 +1759,8 @@ function buildExam(len){const c=state.course,cfg=C(),ed=examDef(c,curExam()),n=l
   const q=lv.length?pick(lv[0]):p.lo.shift();
   if(q){p.got.push(q);have[q.d]=(have[q.d]||0)+1;if(q.g)usedG.add(q.g)}else p.a.n=p.got.length;
   open=plan.filter(p=>p.got.length<p.a.n)}
- const qids=[];plan.forEach(p=>qids.push(...p.got.map(q=>q.id)));
+ /* question order is random, not chapter by chapter, and two questions from one topic are never side by side when avoidable */
+ const qids=mixTopics(plan.flatMap(p=>p.got),q=>q.t).map(q=>q.id);
  const ord={};qids.forEach(id=>ord[id]=shuf([0,1,2,3]));
  return {course:c,exam:ed.id,len,qids,ord,bid:Math.random().toString(36).slice(2,10),tq:{},ans:{},flag:{},i:0,used:0,dur:(len==='full'?cfg.min:Math.round(cfg.min/2))*60,done:false,date:Date.now()}}
 function bossStart(){const ex=LS.get(EK(),null),ok=ex&&ex.qids.every(id=>BYID[id]);if(ok&&!ex.done)return bossRun(ex);bossSetup(ok?ex:null)}
@@ -1799,7 +1808,7 @@ function bossRender(){const ex=boss.ex,id=ex.qids[ex.i],q=BYID[id],n=ex.qids.len
 function sheetStyle(n){const w=($('qArea')&&$('qArea').clientWidth)||700,cols=Math.max(1,Math.min(4,Math.floor((w-24)/192)));return `grid-template-columns:repeat(${cols},max-content);grid-template-rows:repeat(${Math.ceil(n/cols)},auto);grid-auto-flow:column;justify-content:space-around`}
 function scoreOf(ex){const r=ex.qids.filter(id=>ex.ans[id]===0).length;return {r,n:ex.qids.length,pct:Math.round(r/ex.qids.length*100)}}
 function bossSubmit(timeUp){const ex=boss.ex;clearInterval(boss.tick);if(ex.done)return;ex.done=true;ex.timeUp=timeUp;LS.set(EK(),ex);
- ex.bid=ex.bid||Math.random().toString(36).slice(2,10);holdSave=1;try{ex.qids.forEach(id=>record(BYID[id],ex.ans[id]===0,ex.ans[id],{ex:ex.bid,sec:Math.min(3600,Math.round((ex.tq||{})[id]||0))}))}finally{holdSave=0}saveR();saveJ();
+ ex.bid=ex.bid||Math.random().toString(36).slice(2,10);holdSave=1;try{ex.qids.forEach(id=>record(BYID[id],ex.ans[id]===0,ex.ans[id],{ex:ex.bid,sec:Math.min(3600,Math.round((ex.tq||{})[id]||0)),blank:ex.ans[id]==null}))}finally{holdSave=0}saveR();saveJ();
  const s=scoreOf(ex),c=bossKey(ex.course,ex.exam),b=J.boss[c]||(J.boss[c]={n:0,fullBest:null,halfBest:null,last:0});b.n++;b.last=s.pct;
  if(ex.len==='full')b.fullBest=Math.max(b.fullBest||0,s.pct);else b.halfBest=Math.max(b.halfBest||0,s.pct);
  J.correct+=s.r;addXP(s.r*5+25);checkBadges();if(s.pct>=70)confetti(110);bossResult(ex)}
@@ -2257,6 +2266,7 @@ function cgNew(mock){const cgPrev=cg.g;const s=cgSet(),c=state.course;let pool=m
  /* spread topics when mixed: take one per topic in turn; never two near-twins (same g tag) */
  const byT={};pool.forEach(q=>(byT[q.t]=byT[q.t]||[]).push(q));const ts=shuf(Object.keys(byT));
  if(!mock)for(let r=0;ids.length<s.n&&ts.some(t=>byT[t].length);r++)for(const t of ts){if(ids.length>=s.n)break;let q;while((q=byT[t].shift())&&q.g&&seen.has(q.g));if(q){if(q.g)seen.add(q.g);ids.push(q.id)}}
+ if(!mock&&ids.length>2){const o=mixTopics(ids,id=>BYID[id].t);ids.length=0;ids.push(...o)}
  if(!ids.length){toast('No questions for that topic yet.');return}
  const n=ids.length,last=s.wager&&n>=5?n-1:-1;const dbl=[];if(s.dbl){const cand=shuf([...Array(n).keys()].filter(i=>i>0&&i!==last));dbl.push(...cand.slice(0,Math.max(1,Math.round(n/5))))}
  const teams=Array.from({length:s.teams},(_,i)=>({name:(s.names[i]||CG_NAMES[i]).trim()||CG_NAMES[i],color:CG_COLORS[i],m:(s.mas||[])[i]??i,score:0,streak:0,right:0}));
