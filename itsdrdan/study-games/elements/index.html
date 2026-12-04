@@ -1213,7 +1213,7 @@ function init() {
   if (window.ddTour) ddTour.init({ id: 'elements', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].tried || PALL[k].xp || Object.keys(PALL[k].missed || {}).length)), steps: () => [
     ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which elements you practice.'],
     ['#rulesBtn', '<b>Rules</b> (the book button at the top) has the symbol rules and a periodic table.'],
-    ['#cats', '<b>Step 1:</b> tap one or more tiles. Mix them for mixed practice.'],
+    ['#cats', 'Tap one or more tiles. Mix them for mixed practice.'],
     ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan.'],
     ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
     ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide.'],

@@ -189,7 +189,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
-<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+<details class="card side" id="journey"><summary>🌟 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
  <div class="badges" id="badges"></div><div class="fixlist" id="fixList"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
@@ -947,7 +947,7 @@ function caseEq(p,mode,blankWhich,prompt,video){const e=decayEq(p,mode);const L=
 function caseCalc({who,A0,unit,th,thShow,n,u,video}){const t=n*th,ans=A0/2**n,show={};show[th]=thShow;show[t]=`${t.toLocaleString('en-US')} ${u}`;
  return numQ({map:{k:'left',a0:A0,n,t:th,u,unit,show},prompt:`${who} What activity is left after ${t.toLocaleString('en-US')} ${u}? (Half-life ${thShow}.)`,unit,answer:ans,
   slips:[[A0/(2*n),`Halving ${n} times is not dividing by 2 × ${n}.`],[A0/2**(n-1),'Count the half-lives again: time ÷ half-life.'],[A0-ans,'That is how much activity is gone, not what is left.'],[n,'That is the number of half-lives. Now halve the activity that many times.']],
-  hint:`n = ${t.toLocaleString('en-US')} ${u} ÷ ${thShow}. Then halve ${nf(A0,3)} ${unit} n times. (🧭 Step Map walks you through it.)`,
+  hint:`n = ${t.toLocaleString('en-US')} ${u} ÷ ${thShow}. Then halve ${nf(A0,3)} ${unit} n times. (🪜 Step Map walks you through it.)`,
   why:`n = ${t.toLocaleString('en-US')} ${u} ÷ ${thShow} = ${n} half-lives. ${[...Array(n+1)].map((_,i)=>nf(A0/2**i,3)).join(' → ')} ${unit}. The count of half-lives is exact, so the answer keeps the 3 significant figures of ${nf(A0,3)} ${unit}.`,video,topic:'halfcalc'})}
 const caseMC=(prompt,choices,hint,video,topic)=>mc({prompt,choices,hint,video,topic});
 const CASES=[
@@ -1107,7 +1107,7 @@ function startQuiz(kind){clearInterval(startQuiz.tk);state.quiz={kind,plan:(kind
  if(kind==='exam')startQuiz.tk=setInterval(()=>{const c=$('qclock');if(c&&state.quiz&&!state.quiz.over)c.textContent=mmss(Math.round((Date.now()-state.quiz.t0)/1000))},1000)}
 function quizPick(){stopLabs();clearInterval(startQuiz.tk);state.quiz=null;state.q={};state.done=true;
  $('practice').classList.add('quizdone','quizpick');$('modeTitle').textContent='Skill Check: choose one';fb('','');$('hintBox').className='hintbox';
- $('qArea').innerHTML=`<div class="qpick"><button type="button" class="pickcard" data-kind="practice"><b>🎯 Practice run</b><span>${QUIZ_PLAN.length} questions, one per topic. 💡 Hints, 🧭 Step Map and retries are on. Your score counts first tries.</span></button><button type="button" class="pickcard" data-kind="exam"><b>📝 Exam rehearsal</b><span>${EXAM_PLAN.length} questions in test format: one try each, no hints, a running clock. You see every answer and explanation at the end.</span></button></div>`;
+ $('qArea').innerHTML=`<div class="qpick"><button type="button" class="pickcard" data-kind="practice"><b>🎯 Practice run</b><span>${QUIZ_PLAN.length} questions, one per topic. 💡 Hints, 🪜 Step Map and retries are on. Your score counts first tries.</span></button><button type="button" class="pickcard" data-kind="exam"><b>📝 Exam rehearsal</b><span>${EXAM_PLAN.length} questions in test format: one try each, no hints, a running clock. You see every answer and explanation at the end.</span></button></div>`;
  $('qArea').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{startQuiz(b.dataset.kind);next();$('practice').scrollIntoView({behavior:'smooth',block:'start'});$('modeTitle').focus({preventScroll:true})});
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);video();stats()}
 function chainParts(q){const a=[];for(let p=q;p;p=p.prev)a.unshift({prompt:p.prompt,ans:ansText(p),why:p.why,yours:p.yours||''});return a}
@@ -1167,7 +1167,7 @@ function wireBody(q){wireIns();
  if(q.type==='nuc')wirePT();
  if(q.type==='num'&&q.map)wireMap(q);
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=state.q.options[+b.dataset.i];$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})})}
-function numHTML(q){return `<div class="numrow"><label for="numIn" class="sr">Your answer</label><input id="numIn" class="num" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${q.unit?`<span class="unit">${q.unit}</span>`:''}${q.int?'':`<button type="button" class="chip ins" data-ins="E" aria-label="×10ⁿ: insert E for times ten to the power">×10ⁿ</button>`}</div><p class="tip">${q.int?'Type a whole number.':q.loose?'Give the number of years (sig figs are not graded here).':`Round to <b>${q.sf} significant figures</b>. Scientific notation: tap <b>×10ⁿ</b> (or type E), like 1.20E3.`}</p>${q.map&&!exam()?'<details class="smap" id="smap"><summary>🧭 Step Map: solve it one step at a time</summary><div id="smapBody"></div></details>':''}`}
+function numHTML(q){return `<div class="numrow"><label for="numIn" class="sr">Your answer</label><input id="numIn" class="num" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${q.unit?`<span class="unit">${q.unit}</span>`:''}${q.int?'':`<button type="button" class="chip ins" data-ins="E" aria-label="×10ⁿ: insert E for times ten to the power">×10ⁿ</button>`}</div><p class="tip">${q.int?'Type a whole number.':q.loose?'Give the number of years (sig figs are not graded here).':`Round to <b>${q.sf} significant figures</b>. Scientific notation: tap <b>×10ⁿ</b> (or type E), like 1.20E3.`}</p>${q.map&&!exam()?'<details class="smap" id="smap"><summary>🪜 Step Map: solve it one step at a time</summary><div id="smapBody"></div></details>':''}`}
 /* Element finder: atomic number → symbol (the step students get stuck on). Shows the neighbors so an off-by-one is easy to spot. */
 const PT_NAME=Z=>Z===0?['n','neutron']:Z===-1?['e','beta particle (electron)']:Z>=1&&Z<SYM.length?[SYM[Z],ENAME[Z]]:null;
 function wirePT(){const btn=$('ptBtn'),box=$('ptBox'),inp=$('ptIn'),out=$('ptOut'),use=$('ptUse');if(!btn)return;
@@ -1285,11 +1285,10 @@ buildModes();renderJ();next();
 /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?sys= deep link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz&&!Object.keys(J.slips||{}).length,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('sys')},steps:()=>[
  ['#modes','All the modes. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
- ['#taskBox','This box says <b>👉 what to do in the lab</b>. Do it first, then answer below.'],
- ['#labHere .ctrls[aria-label="Decay buttons"]','The decay buttons. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
+ ['#labHere .ctrls[aria-label="Decay buttons"]','The box above says <b>👉 what to do</b>. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
  ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.'],
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
- ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
+ ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
  ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 /* 📺 Present to class (hidden teacher switch): add ?present to the link or press Shift+P. Sends Skill Check questions to the
    Final Boss Class Game (projector + phones) through ../finalexam/assets/present.js. The Class Game always shows A–D:
