@@ -36,5 +36,38 @@
   ],
   "logo": "logo.png",
   "status": "working",
-  "version": "v90"
+  "version": "v96",
+  "provides": [
+    {
+      "what": "Class Game phone link over Firebase",
+      "where": "assets/cgnet.js"
+    },
+    {
+      "what": "Present to class: any game sends its questions to the Class Game",
+      "where": "assets/present.js",
+      "use": "CGPresent.init({src, icon, course, make}); ?present or Shift+P"
+    },
+    {
+      "what": "Lab Crew mascots and badges",
+      "where": "assets/mascots.js + assets/crew/"
+    },
+    {
+      "what": "Nickname filter",
+      "where": "assets/namefilter.js"
+    },
+    {
+      "what": "QR code maker",
+      "where": "assets/qrcode.js"
+    },
+    {
+      "what": "Final Boss banks by course with tools",
+      "where": "data/bank-<course>.json",
+      "use": "Edit with tools/bankio.js; check with tools/validate_bank.js"
+    },
+    {
+      "what": "Stem markup for projector-friendly questions: equation line, given-values table, stacked fractions",
+      "where": "index.html CSS .qeq / .qdata > .qd > .qk + .qv (copy in play/index.html); allowed by tools/validate_bank.js",
+      "use": "In a question stem write <span class=\"qeq\">equation</span> or <span class=\"qdata\"><span class=\"qd\"><span class=\"qk\">R</span> <span class=\"qv\">8.314 J mol⁻¹ K⁻¹</span></span> …</span>. Spans only (stems sit inside <p>); 5+ rows show as two column pairs. Stacked fraction (any field): <span class=\"frac\"><span class=\"nu\">a</span><span class=\"fs\">/</span><span class=\"de\">b</span></span> (hidden slash keeps plain text reading a/b)."
+    }
+  ]
 }

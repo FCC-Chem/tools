@@ -40,7 +40,8 @@ html.dd-embedded .topbar{position:relative}
 .intro h1{margin:2px 0 2px;font-size:clamp(1.6rem,3.6vw,2.35rem);line-height:1.1;font-weight:600}
 .lede{margin:0;color:var(--muted)}
 details.howto{margin:4px 0 10px;font-size:.95rem;color:var(--muted)}details.howto summary{cursor:pointer;font-weight:600;color:var(--accent-d);font-family:var(--font-display);display:inline-block;padding:4px 0}
-details.howto ul{margin:6px 0 0;padding-left:20px}details.howto li{margin:3px 0}
+details.howto ul{margin:6px 0 0;padding-left:20px}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px}.howto-row>.howto{flex:1;min-width:0;margin:0}details.howto li{margin:3px 0}
 
 /* chooser */
 .chooser{margin:4px 0 16px}
@@ -241,6 +242,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
@@ -253,13 +255,13 @@ html.dd-embedded{scroll-padding-top:8px}
 
 <div class="wrap">
  <section class="intro"><img class="intro-mascot" src="assets/mascot/kit-idle.webp" width="96" height="96" alt="Kit the meerkat, the Symbol Safari mascot, holding an element tile"><div><p class="eyebrow" id="eyebrow">CHEM 1A · Chapter 2: Atoms, Molecules, and Ions</p><h1>Symbol Safari</h1><p class="lede">Pick a tile, then type the symbol or name. Capital letters count.</p></div></section>
- <details class="howto"><summary>How to play</summary><ul>
+ <div class="howto-row"><details class="howto"><summary>How to play</summary><ul>
   <li><b>Pick one or more tiles</b> below. Mix them for mixed practice, or take <b>Skill Check Prep</b> for a 10-question quiz and a study plan.</li>
   <li><b>Typing symbols:</b> first letter capital, second letter lowercase (Co is cobalt, CO is carbon monoxide). Names can be any case, and British spellings like aluminium, sulphur and caesium count.</li>
   <li><b>Where is it?</b> questions use the periodic table: tap an element, check what you tapped, then press <b>Check</b>.</li>
   <li>Stuck? Use <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Missed elements go to your review list, and the game asks them more often.</li>
   <li>Use the <b>CHEM 3A / CHEM 1A</b> switch at the top. CHEM 3A focuses on the first 20, the health-science (body) elements and common ions. CHEM 1A adds the rest of the main group and common transition metals.</li>
- </ul></details>
+ </ul></details><span id="tourSlot"></span></div>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
   <div class="cats" id="cats"></div>
@@ -288,7 +290,7 @@ html.dd-embedded{scroll-padding-top:8px}
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
 
- <section class="panel section" aria-labelledby="progressTitle">
+ <section class="panel section" id="progressSec" aria-labelledby="progressTitle">
   <div class="section-head"><h2 id="progressTitle">Progress &amp; achievements</h2><span id="achCount"></span></div>
   <div class="stat-row"><div class="stat rank"><strong id="rankLine">Symbol Rookie</strong><small id="xpText">0 XP</small></div><div class="stat"><strong id="sCorrect">0</strong><small>Correct</small></div><div class="stat"><strong id="sTried">0</strong><small>Tried</small></div><div class="stat"><strong id="sAcc">—</strong><small>Accuracy</small></div><div class="stat"><strong id="sBest">0</strong><small>Best streak</small></div></div>
   <div class="badges" id="achGrid"></div>
@@ -302,7 +304,7 @@ html.dd-embedded{scroll-padding-top:8px}
   <div class="ex-actions" id="missActions" hidden><button type="button" class="btn" id="practiceMissedBtn"><span data-icon="loop" aria-hidden="true"></span>Practice my missed elements</button></div>
  </section>
 
- <section class="panel section" aria-labelledby="refTitle">
+ <section class="panel section" id="refSec" aria-labelledby="refTitle">
   <div class="section-head"><h2 id="refTitle">Study reference</h2><span id="refSub">Tap a card to show or hide its name.</span></div>
   <div class="legend" id="refLegend"></div>
   <div class="ref-actions" id="refActions"></div>
@@ -1207,6 +1209,16 @@ function init() {
   if (!c) c = '1A';
   bind(); setCourse(c); paintIcons();
   window.addEventListener('load', () => paintIcons());
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student (nothing tried or missed in either course); 🧭 Tour replays it. The game has no deep links (only ?course=). */
+  if (window.ddTour) ddTour.init({ id: 'elements', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].tried || PALL[k].xp || Object.keys(PALL[k].missed || {}).length)), steps: () => [
+    ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which elements you practice.'],
+    ['#rulesBtn', '<b>Rules</b> (the book button at the top) has the symbol rules and a periodic table.'],
+    ['#cats', '<b>Step 1:</b> tap one or more tiles. Mix them for mixed practice.'],
+    ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan.'],
+    ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide.'],
+    ['#progressSec', 'Your XP and achievements. Missed elements go on a review list and come back more often. Saved on this device.']
+  ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 </script>

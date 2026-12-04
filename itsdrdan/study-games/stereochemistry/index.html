@@ -320,11 +320,14 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
 #art{text-align:center}
 svg.fischer{width:200px;max-width:100%}svg.fischer .fl{font:800 17px Nunito,Inter,Helvetica,Arial,sans-serif;fill:#2e2b38}
 .choices.grid .molbox.mini{background:transparent}.optletter{display:block;font:700 1.15rem var(--font-display);color:var(--accent-d);text-align:center;margin-bottom:2px}
+/* 🧭 Tour button (games/brand/tour.v2.js) sits under the intro text */
+.tour-slot{margin-top:8px}.tour-slot:empty{display:none}
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -343,7 +346,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
  <button type="button" class="tb-btn" id="rulesBtn" aria-label="Open the stereochemistry cheat sheet"><span data-icon="book" aria-hidden="true"></span><span class="lbl">Cheat sheet</span></button>
 </div></header>
 <div class="wrap">
- <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Mirror Match logo"><div><p class="eyebrow">CHEM 3B · Stereochemistry (Sections 3.2, 5.5, 8.2 and 10.1)</p><h1>Mirror Match</h1><p class="lede">Spot chiral carbons, tell enantiomers from diastereomers, and read wedges, dashes and Fischer projections like a pro.</p></div></section>
+ <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Mirror Match logo"><div><p class="eyebrow">CHEM 3B · Stereochemistry (Sections 3.2, 5.5, 8.2 and 10.1)</p><h1>Mirror Match</h1><p class="lede">Spot chiral carbons, tell enantiomers from diastereomers, and read wedges, dashes and Fischer projections like a pro.</p><div id="tourSlot" class="tour-slot"></div></div></section>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
   <div class="cats five" id="cats"></div>
@@ -372,7 +375,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
- <section class="panel section" aria-labelledby="progressTitle">
+ <section class="panel section" id="progressSec" aria-labelledby="progressTitle">
   <div class="section-head"><h2 id="progressTitle">Progress &amp; achievements</h2><span id="achCount"></span></div>
   <div class="stat-row"><div class="stat rank"><strong id="rankLine">Achiral Atom</strong><small id="xpText">0 XP</small></div><div class="stat"><strong id="sCorrect">0</strong><small>Correct</small></div><div class="stat"><strong id="sTried">0</strong><small>Tried</small></div><div class="stat"><strong id="sStreak">0</strong><small>Streak</small></div><div class="stat"><strong id="sBest">0</strong><small>Best streak</small></div></div>
   <div class="badges" id="achGrid"></div>
@@ -1216,6 +1219,15 @@ function init() {
   if (mode === 'exam') enterExam(); else if (state.sel.size) newQuestion(); else showEmpty();
   setTimeout(() => { paintIcons(); }, 400);
   window.addEventListener('load', () => paintIcons());
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?topic= or ?mode= link (textbook boxes); 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'stereochemistry', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.examRight, auto: () => !['topic', 'mode'].some(k => sp.has(k)), steps: () => [
+    ['#rulesBtn', 'The book button at the top opens the <b>Cheat sheet</b>: chiral carbons, isomer types, cis and trans, and Fischer projections in one place.'],
+    ['#cats .cat', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.feature-row', '<b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.'],
+    ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['#progressSec', '<b>Progress &amp; achievements</b>: your XP, rank, streak, and badges. Saved on this device.'],
+    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this topic. Tap it to open.']].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 </script>

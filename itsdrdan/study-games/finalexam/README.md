@@ -43,7 +43,7 @@ Start with your course link, then add any of these, each starting with `&`:
 | `&mode=boss` | Opens the Boss Battle (timed practice final) | `?course=1B&mode=boss` |
 | `&exam=mid` or `&exam=final` | CHEM 3B only: Organic Midterm or Biochem Final Boss Battle | `?course=3B&exam=final` |
 | `&len=half` | Half Battle (half the questions and time) | `?course=1A&len=half` |
-| `&style=examday` | Exam Day style: directions and a bubble sheet, only the reference sheets the real exam gives, no Boss HP, pace meter or topic labels | `?course=28A&style=examday` |
+| `&style=examday` | Exam Day style: directions and a bubble sheet, only the reference sheets the real exam gives, no Boss HP, pace meter, topic labels, hints or feedback until the end. (The default Practice style gives hints and checks each answer as you go; the clock pauses while students read.) | `?course=28A&style=examday` |
 | `&mode=weak`, `&mode=quick`, `&mode=blitz` | Weak Spots, Quick 10, or Blitz | `?course=28B&mode=quick` |
 | `&mode=class` | Class Game setup (for the teacher's projector). Same as the short link https://itsdrdan.github.io/finalexam/class/ | `class/?course=3A` |
 | `&set=N.N.N` | A practice set of exactly these questions (bank numbers, up to 60), with hints and explanations. The Class Game end screen makes this link and its QR code for you. | `?course=3A&set=382.427.423` |
@@ -131,7 +131,7 @@ Example: https://itsdrdan.github.io/finalexam/?course=1A&mode=topic&topic=measur
 
 <details><summary><b>CHEM 1B (Gen chem II)</b>: 744 questions</summary>
 
-`colligative` is practice-only: it never appears in a Boss Battle.
+`colligative` (colligative properties, including osmosis) appears in Boss Battles at a small weight (about 3 of 70) and at most 2 per random Class Game. Colligative properties are also in CHEM 1A, inside `solutions`.
 
 | Key | Topic | Questions |
 |---|---|---|

@@ -158,7 +158,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
-<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
@@ -731,14 +731,14 @@ const HLQ=[
   hint:'Halve twice: 100% → ? → ?',video:'half',topic:'halfidea'}),
  hlLabLeft,hlLabTime];
 /* typed half-life problems (whole numbers of half-lives) */
-const HL_ISO=[['iodine-131',8.00,'days','thyroid treatment'],['technetium-99m',6.00,'hours','a liver scan'],['strontium-90',28.8,'years','reactor waste'],['cobalt-60',5.27,'years','radiation therapy'],['phosphorus-32',14.3,'days','leukemia treatment'],['iodine-123',13.0,'hours','a thyroid scan'],['iridium-192',74.0,'days','a brachytherapy implant'],['radon-222',3.82,'days','a basement air test'],['fluorine-18',1.83,'hours','a PET scan'],['thorium-234',24.1,'days','a lab sample'],['strontium-85',64.8,'days','a bone scan']];
+const HL_ISO=[['iodine-131',8.00,'days','is used for thyroid treatment'],['technetium-99m',6.00,'hours','is used for a liver scan'],['strontium-90',28.8,'years','is found in nuclear reactor waste'],['cobalt-60',5.27,'years','is used for radiation therapy'],['phosphorus-32',14.3,'days','is used for leukemia treatment'],['iodine-123',13.0,'hours','is used for a thyroid scan'],['iridium-192',74.0,'days','is sealed in a brachytherapy implant'],['radon-222',3.82,'days','was collected in a basement air test'],['fluorine-18',1.83,'hours','is used for a PET scan'],['thorium-234',24.1,'days','is studied in a lab'],['strontium-85',64.8,'days','is used for a bone scan']];
 const MASS=[64.0,48.0,80.0,96.0,36.0,12.0,40.0,24.0,4.00,2.40,0.800,56.0,72.0,16.0];
 const slipCode=m=>/is not dividing by 2|not the same as dividing|is not multiplying by 2/.test(m)?'div2n':/Count|count/.test(m)?'count':/decayed|is gone/.test(m)?'decayed':/is the number of half-lives|do not divide/.test(m)?'nOnly':/Work backward/.test(m)?'backward':/Divide the time by the number|is the total time/.test(m)?'halfDiv':'count';
 /* redraw a typed problem whose answer would display with a bare trailing decimal point (like 320.) */
 const noDot=gen=>()=>{let q;for(let i=0;i<40;i++){q=gen();if(q.loose||!/\.$/.test(nf(q.answer,q.sf)))return q}return q};
 function numQ(o){const q=Object.assign({type:'num',sf:3},o);q.slips=(q.slips||[]).filter(([x])=>Math.abs(x-q.answer)>q.answer*0.006).map(([x,m,c])=>[x,m,c||slipCode(m)]);return q}
 const HCALC=[
- ()=>{const [iso,t,u,use]=pick(HL_ISO),n=rnd(2,5),m0=pick(MASS),ans=m0/2**n;return numQ({map:{k:'left',a0:m0,n,t,u,unit:'mg'},prompt:`A ${nf(m0,3)}-mg sample of ${iso} is used for ${use}. Its half-life is ${hlUnit(t,u)}. How many mg are left after ${hlUnit(n*t,u)}?`,unit:'mg',answer:ans,
+ ()=>{const [iso,t,u,use]=pick(HL_ISO),n=rnd(2,5),m0=pick(MASS),ans=m0/2**n;return numQ({map:{k:'left',a0:m0,n,t,u,unit:'mg'},prompt:`A ${nf(m0,3)}-mg sample of ${iso} ${use}. Its half-life is ${hlUnit(t,u)}. How many mg are left after ${hlUnit(n*t,u)}?`,unit:'mg',answer:ans,
   slips:[[m0/(2*n),`Halving ${n} times is not dividing by 2 × ${n}.`],[m0/2**(n-1),'Count the half-lives again: time ÷ half-life.'],[m0-ans,'That is the amount that decayed, not what is left.'],[n,'That is the number of half-lives. Now halve the mass that many times.']],
   hint:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)}. Then amount left = ${nf(m0,3)} mg × (½)ⁿ.`,why:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)} = ${n} half-lives. ${nf(m0,3)} mg × (½)<sup>${n}</sup> = ${nf(ans,3)} mg.`,video:'halfLeft',topic:'halfcalc'})},
  ()=>{const [iso,t,u]=pick(HL_ISO),n=rnd(2,5),m0=pick(MASS),m=m0/2**n;return numQ({map:{k:'time',a0:m0,n,t,u,unit:'mg'},prompt:`The half-life of ${iso} is ${hlUnit(t,u)}. How long does it take a ${nf(m0,3)}-mg sample to decay to ${nf(m,3)} mg?`,unit:u,answer:n*t,
@@ -788,10 +788,10 @@ const DOSE=[
    slips:[[D*c,'Dose ÷ concentration, not ×: the mCi should cancel and leave mL.','unitFlip'],[tot/D,'Find the concentration (mCi per mL) first, then divide the dose by it.','unitFlip']],
    hint:'Concentration = mCi ÷ mL. Volume = dose ÷ concentration.',why:`${nf(tot,3)} mCi ÷ ${nf(mL,3)} mL = ${nf(c,3)} mCi/mL. ${nf(D,3)} mCi ÷ ${nf(c,3)} mCi/mL = ${nf(ans,3)} mL.`,video:'medical',topic:'dose'})},
  ()=>{const pc=pick([4.00,2.00,8.00,10.0]),ans=pc*0.037;
-  return numQ({prompt:`The EPA suggests fixing a home if radon in the air reaches ${nf(pc,3)} pCi per liter. Express this in becquerels per liter (Bq/L). (1 pCi = 0.037 Bq)`,unit:'Bq/L',answer:ans,
+  return numQ({prompt:`${pc===4?'The EPA suggests fixing a home if radon in the air reaches 4.00 pCi per liter.':`A home radon test reads ${nf(pc,3)} pCi per liter of air (the EPA suggests fixing a home at 4.00 pCi per liter or more).`} Express this in becquerels per liter (Bq/L). (1 pCi = 0.037 Bq)`,unit:'Bq/L',answer:ans,
    map:stepsMap([{p:'How many Bq equal 1 pCi?',a:0.037,h:'1 Ci = 3.7 × 10¹⁰ Bq and 1 pCi = 10⁻¹² Ci, so 1 pCi = 0.037 Bq.'},{p:`${nf(pc,3)} pCi/L × 0.037 Bq/pCi = ?`,a:ans,h:'Multiply. pCi cancels.'}],'Round to 3 significant figures and type it in the answer box.'),
    slips:[[pc/0.037,'1 pCi is only 0.037 Bq, so the number of Bq is smaller: multiply by 0.037.','unitFlip'],[pc*3.7,'1 pCi = 0.037 Bq, not 3.7 Bq.','unitFactor']],
-   hint:'1 pCi = 0.037 Bq. Multiply pCi/L by 0.037 Bq/pCi.',why:`${nf(pc,3)} pCi/L × 0.037 Bq/pCi = ${nf(ans,3)} Bq/L. One decay every 7 seconds or so in each liter of air.`,video:'background',topic:'dose'})},
+   hint:'1 pCi = 0.037 Bq. Multiply pCi/L by 0.037 Bq/pCi.',why:`${nf(pc,3)} pCi/L × 0.037 Bq/pCi = ${nf(ans,3)} Bq/L. That is about one decay every ${Math.round(1/ans)} seconds in each liter of air.`,video:'background',topic:'dose'})},
  ()=>{const d=pick([0.850,1.20,2.40,4.50,0.600]),ans=d/50*100;
   return numQ({prompt:`A nuclear medicine technologist’s dosimeter shows ${nf(d,3)} mSv for the year. The yearly limit for radiation workers is 50 mSv. What percent of the limit is that?`,unit:'%',answer:ans,
    map:stepsMap([{p:`Fraction of the limit: ${nf(d,3)} mSv ÷ 50 mSv = ?`,a:d/50,h:'Divide the dose by the limit. The units cancel.'},{p:'Multiply by 100% = ?',a:ans,h:'A fraction times 100 is a percent.'}],'Round to 3 significant figures (the limit 50 mSv is exact) and type it in the answer box.'),
@@ -1282,9 +1282,9 @@ document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.clos
 (()=>{const row=document.querySelector('.btnrow');if(!row||!('IntersectionObserver' in window))return;let vis=false;const apply=()=>{const f=document.querySelector('.ddfb-float');if(f)f.classList.toggle('eq-hide',vis)};
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;apply()}).observe(row);new MutationObserver(apply).observe(document.body,{childList:true})})();
 buildModes();renderJ();next();
-/* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= or ?sys= deep link (textbook boxes); 🧭 Tour replays it */
+/* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?sys= deep link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz&&!Object.keys(J.slips||{}).length,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('sys')},steps:()=>[
- ['#modes','All the modes. New? Start with <b>⚛️ Decay Lab</b>. Tap a mode to switch any time.'],
+ ['#modes','All the modes. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
  ['#taskBox','This box says <b>👉 what to do in the lab</b>. Do it first, then answer below.'],
  ['#labHere .ctrls[aria-label="Decay buttons"]','The decay buttons. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
  ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.'],

@@ -42,5 +42,12 @@
     "daily 5",
     "typed answers"
   ],
-  "status": "working"
+  "status": "working",
+  "provides": [
+    {
+      "what": "Orbital Studio and Bond Lab",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Orbital Studio\")"
+    }
+  ]
 }

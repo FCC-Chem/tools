@@ -65,6 +65,7 @@ button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
 .examline{margin-top:8px;font-size:14px;font-weight:700;color:#3d5260}
 .daily{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border:2px solid #f0c4d3;border-radius:16px;background:linear-gradient(135deg,#fff0f5,#fff)}.daily .dt{flex:1;min-width:0;font-size:14px;color:#3d5260}.daily .dt b{display:block;font-size:15px;color:#2d3f4b}.daily button{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:#cf3d70;color:#fff;font-weight:900;font-size:15px;cursor:pointer}.daily button:disabled{background:#c9d6e0;cursor:default}
 .examline b{color:#c0645a}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.howto-row>details.howto{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:56px;margin-top:0}body.classonly .howto-row{display:none!important}
 details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
 details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
 details.howto>summary::-webkit-details-marker{display:none}
@@ -102,6 +103,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer}
 .opt .L{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e6f2ff;color:#3b82b4;font-size:14px;font-weight:900}
 .opt.sel{border-color:var(--blue);background:#eaf5fd}.opt.sel .L{background:#287bb1;color:#fff}
+.lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.bfb{margin-top:12px}.bhint{margin-top:12px}.timer.paused{color:#5d6d79}
 .opt.right{border-color:#4fa36a;background:#e8f7ec}.opt.right .L{background:#4fa36a;color:#fff}
 .opt.wrong{border-color:#d9776f;background:#fdeeed}.opt.wrong .L{background:#d9776f;color:#fff}
 .opt:disabled{cursor:default;color:inherit}
@@ -120,6 +122,10 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .fpart{display:flex;flex-direction:column;align-items:center;gap:4px}.fwrap>.fpart{flex:0 1 auto;min-width:min(200px,100%);max-width:100%}.flegend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:15px;font-weight:700}.flegend span{display:inline-flex;align-items:center;gap:4px}
 .optmol{display:block;margin-top:4px}.condensed{font-weight:800;font-size:18px;white-space:nowrap}.mols .condensed{font-size:20px;padding:6px 4px}.optmol svg{max-height:150px;width:auto;max-width:100%}
 .mols{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:10px 0 2px;padding:8px;background:#fff;border:2px solid #e1ebf3;border-radius:16px}.mrx{display:inline-flex;flex-direction:column;align-items:center;min-width:130px;max-width:200px;padding:0 6px}.mrxt{font-size:14px;font-weight:800;line-height:1.25;text-align:center;color:#2d3f4b}.mrxa{position:relative;width:100%;height:3.5px;background:#2d3f4b;margin:6px 0;border-radius:2px}.mrxa::after{content:'';position:absolute;right:-3px;top:-7.25px;border-left:15px solid #2d3f4b;border-top:9px solid transparent;border-bottom:9px solid transparent}
+/* stacked fraction like an equation editor: <span class="frac"><span class="nu">a</span><span class="fs">/</span><span class="de">b</span></span>; the hidden slash keeps copied/plain text reading a/b */
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.2;position:relative;font-size:.95em}.frac>.nu{border-bottom:.09em solid currentColor;padding:0 .2em .05em}.frac>.de{padding:.05em .2em 0}.frac>.fs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.qeq .frac{font-size:.92em}
+/* stem layout: an equation on its own line (qeq) and given values as a small two-column table (qdata > qd > qk + qv) */
+.qeq{display:block;width:fit-content;max-width:100%;margin:.4em auto;padding:.15em .7em;text-align:center;font-weight:700;background:#fff;border:2px solid #e1ebf3;border-radius:12px;overflow-x:auto}.qdata{display:table;margin:.45em auto;border-collapse:collapse;font-weight:600;font-size:.92em;line-height:1.3;background:#fff}.qd{display:table-row}.qk,.qv{display:table-cell;border:1.5px solid #9fb6c8;padding:.18em .65em;vertical-align:middle}.qk{background:#eef5fb;font-weight:800;text-align:left}.qv{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}.qv *{white-space:nowrap!important}
 .rxar{display:inline-block;font-size:1.25em;line-height:1;vertical-align:-.05em;padding:0 .1em}
 @media(max-width:700px){.mrx{min-width:110px}}.mol{display:inline-flex;flex-direction:column;align-items:center;max-width:100%;min-width:0}.mol>svg{max-width:100%;height:auto}.mols{max-width:100%;overflow-x:auto}@media(max-width:480px){.prompt .nw{white-space:normal}.prompt,.opt{overflow-wrap:anywhere}}.mcap{font-size:15px;margin-top:2px}.mop{font-size:26px;font-weight:700;color:#2d3f4b}
 .steps{margin:0;padding:0 0 0 1.45em;list-style:decimal;text-align:left}.steps li{margin:1px 0;padding-left:2px}.nw{white-space:nowrap}.nw:has(>.ss.pre){white-space:nowrap!important}.ss{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:.32em;line-height:1;margin-right:1px}.ss.pre{align-items:flex-end;margin:0 1px 0 0}.ss sup,.ss sub{font-size:.68em;line-height:1.05;vertical-align:baseline;position:static}
@@ -266,11 +272,11 @@ html.dd-autosize .calc-dock{position:absolute;bottom:auto}
 <div class="logo" id="fbLogo"></div>
 </section>
 <div class="daily" id="daily"></div>
-<details class="howto"><summary>📘 How to use this game</summary><ul>
+<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
  <li><b>Pick your course</b>, then a mode.</li>
- <li><b>⏱️ Boss Battle</b> is a timed practice final. Answers show at the end.</li>
+ <li><b>⏱️ Boss Battle</b> is a timed practice final. <b>Practice</b> style checks each answer as you go (the clock pauses while you read); <b>Exam Day</b> shows answers at the end.</li>
  <li><b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints and step-by-step help.</li>
- <li><b>🩹 Weak Spots</b> brings back what you missed. <b>💥 Blitz</b> races the clock.</li></ul></details>
+ <li><b>🩹 Weak Spots</b> brings back what you missed. <b>💥 Blitz</b> races the clock.</li></ul></details><div id="tourSlot"></div></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
@@ -447,7 +453,7 @@ const COURSES={
  '1A':{name:'CHEM 1A',tag:'Gen chem I',n:70,min:110,given:'periodic table and a data sheet (constants + a few less-common equations)',exam:'first-term general chemistry final',
   topics:[['measure','Measurement','📏'],['atoms','Atoms, Ions & Naming','⚛️'],['composition','Moles & Composition','🥄'],['reactions','Reactions & Stoichiometry','⚗️'],['thermo','Thermochemistry','🔥'],['quantum','Light & Electrons','🌈'],['periodic','Periodic Trends','📈'],['bonding','Bonding & Shapes','🔗'],['advanced','Hybrids & MO Theory','🌀'],['gases','Gases','🎈'],['liquids','Liquids, Solids & IMFs','🧊'],['solutions','Solutions','💧']]},
  '1B':{name:'CHEM 1B',tag:'Gen chem II',n:70,min:110,given:'periodic table and a data sheet (constants + a few less-common equations)',exam:'second-term general chemistry final',
-  topics:[['kinetics','Kinetics','⏩'],['equilibrium','Equilibrium','⇌'],['acidbase','Acids & Bases','🍋'],['buffers','Buffers & Titrations','🧪'],['solubility','Solubility & Ksp','🧂'],['thermo','Thermodynamics','🎲'],['electro','Electrochemistry','🔋'],['coordination','Coordination Chemistry','💎'],['imf','IMFs & Water','💧'],['colligative','Colligative Properties','🌡️'],['nuclear','Nuclear Chemistry','☢️']],noExam:['colligative']},
+  topics:[['kinetics','Kinetics','⏩'],['equilibrium','Equilibrium','⇌'],['acidbase','Acids & Bases','🍋'],['buffers','Buffers & Titrations','🧪'],['solubility','Solubility & Ksp','🧂'],['thermo','Thermodynamics','🎲'],['electro','Electrochemistry','🔋'],['coordination','Coordination Chemistry','💎'],['imf','IMFs & Water','💧'],['colligative','Colligative Properties','🌡️'],['nuclear','Nuclear Chemistry','☢️']]},
  '28A':{name:'CHEM 28A',tag:'Organic I (majors)',n:70,min:110,given:'periodic table only',exam:'first-term organic chemistry final',
   topics:[['structure','Structure, Bonding & Resonance','🧩'],['nomenclature','Nomenclature & Functional Groups','🏷️'],['acidbase','Acids & Bases','🍋'],['conform','Alkanes & Conformations','🪑'],['stereo','Stereochemistry','🤲'],['mechanism','Reactivity & Mechanisms','⚡'],['subst','SN1 & SN2 Substitution','🔄'],['elim','Elimination & Alkenes','⤴️'],['addition','Alkene Additions','➕'],['alkynes','Alkynes','⛓️'],['alcohols','Alcohols & Phenols','🍷'],['ethers','Ethers & Epoxides','🔺'],['radical','Radical Reactions','☄️'],['synthesis','Synthesis','🧭'],['irms','IR & Mass Spec','📈'],['nmr','NMR','🧲']]},
  '28B':{name:'CHEM 28B',tag:'Organic II (majors)',n:70,min:110,given:'periodic table only',exam:'full-year organic chemistry final (ACS)',
@@ -497,12 +503,14 @@ const CONSTANTS=['R = 8.314 J·mol⁻¹·K⁻¹','R = 0.0821 L·atm·mol⁻¹·K
 const PT=[[1,"H","1.008"],[2,"He","4.003"],[3,"Li","6.941"],[4,"Be","9.012"],[5,"B","10.81"],[6,"C","12.01"],[7,"N","14.01"],[8,"O","16.00"],[9,"F","19.00"],[10,"Ne","20.18"],[11,"Na","22.99"],[12,"Mg","24.31"],[13,"Al","26.98"],[14,"Si","28.09"],[15,"P","30.97"],[16,"S","32.07"],[17,"Cl","35.45"],[18,"Ar","39.95"],[19,"K","39.10"],[20,"Ca","40.08"],[21,"Sc","44.96"],[22,"Ti","47.88"],[23,"V","50.94"],[24,"Cr","52.00"],[25,"Mn","54.94"],[26,"Fe","55.85"],[27,"Co","58.93"],[28,"Ni","58.69"],[29,"Cu","63.55"],[30,"Zn","65.39"],[31,"Ga","69.72"],[32,"Ge","72.61"],[33,"As","74.92"],[34,"Se","78.96"],[35,"Br","79.90"],[36,"Kr","83.80"],[37,"Rb","85.47"],[38,"Sr","87.62"],[39,"Y","88.91"],[40,"Zr","91.22"],[41,"Nb","92.91"],[42,"Mo","95.94"],[43,"Tc",""],[44,"Ru","101.1"],[45,"Rh","102.9"],[46,"Pd","106.4"],[47,"Ag","107.9"],[48,"Cd","112.4"],[49,"In","114.8"],[50,"Sn","118.7"],[51,"Sb","121.8"],[52,"Te","127.6"],[53,"I","126.9"],[54,"Xe","131.3"],[55,"Cs","132.9"],[56,"Ba","137.3"],[57,"La","138.9"],[58,"Ce","140.1"],[59,"Pr","140.9"],[60,"Nd","144.2"],[61,"Pm",""],[62,"Sm","150.4"],[63,"Eu","152.0"],[64,"Gd","157.3"],[65,"Tb","158.9"],[66,"Dy","162.5"],[67,"Ho","164.9"],[68,"Er","167.3"],[69,"Tm","168.9"],[70,"Yb","173.0"],[71,"Lu","175.0"],[72,"Hf","178.5"],[73,"Ta","180.9"],[74,"W","183.8"],[75,"Re","186.2"],[76,"Os","190.2"],[77,"Ir","192.2"],[78,"Pt","195.1"],[79,"Au","197.0"],[80,"Hg","200.6"],[81,"Tl","204.4"],[82,"Pb","207.2"],[83,"Bi","209.0"],[84,"Po",""],[85,"At",""],[86,"Rn",""],[87,"Fr",""],[88,"Ra",""],[89,"Ac",""],[90,"Th","232.0"],[91,"Pa","231.0"],[92,"U","238.0"],[93,"Np",""],[94,"Pu",""],[95,"Am",""],[96,"Cm",""],[97,"Bk",""],[98,"Cf",""],[99,"Es",""],[100,"Fm",""],[101,"Md",""],[102,"No",""],[103,"Lr",""],[104,"Rf",""],[105,"Db",""],[106,"Sg",""],[107,"Bh",""],[108,"Hs",""],[109,"Mt",""],[110,"Ds",""],[111,"Rg",""],[112,"Cn",""],[113,"Nh",""],[114,"Fl",""],[115,"Mc",""],[116,"Lv",""],[117,"Ts",""],[118,"Og",""]];
 const BANK={},BANK_DATA={},BYID_T={};
 /* question banks: data/bank-<course>.json, one file per course; BANK_V holds each file's version stamp (written by tools/bankio.js) */
-const BANK_V={"3A":"e313a0d978","3B":"063cf8d3d1","1A":"c2dd6dbe30","1B":"dd7570497e","28A":"b27a7b19ac","28B":"af7d575038"};
-const BANK_JSON={},bankURL=c=>'data/bank-'+c+'.json?v='+(BANK_V[c]||'0');
+const BANK_V={"3A":"3f0904e7fd","3B":"6c466718b1","1A":"844995bc7e","1B":"1d1cd62f20","28A":"440309b17c","28B":"c7a9c7b953"};
+/* copies of this page that carry only index.html (the FCC-Chem/tools catalog copies index.html, meta.json and assets/) have no data/ folder: BANK_LIVE is the fallback */
+const BANK_LIVE='https://itsdrdan.github.io/finalexam/';
+const BANK_JSON={},bankURL=(c,live)=>(live?BANK_LIVE:'')+'data/bank-'+c+'.json?v='+(BANK_V[c]||'0');
 /* the course's own bank is fetched before drawing; a borrowed bank (28B's Boss Battle uses 28A topics) is fetched right after, in the background; anything still missing falls back to a synchronous load in loadCourse */
 const bankNeeds=c=>{const n=[c],m=COURSES[c]&&COURSES[c].mix;if(m)n.push(m.from);return n};
-function fetchBanks(list){return Promise.all(list.filter(c=>BANK_V[c]&&!BANK_JSON[c]&&!BANK_DATA[c]).map(c=>fetch(bankURL(c)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{BANK_JSON[c]=j}).catch(()=>{})))}
-function syncBank(c){try{const x=new XMLHttpRequest();x.open('GET',bankURL(c),false);x.send();if(x.status===200||(x.status===0&&x.responseText))return JSON.parse(x.responseText)}catch(e){}return null}
+function fetchBanks(list){return Promise.all(list.filter(c=>BANK_V[c]&&!BANK_JSON[c]&&!BANK_DATA[c]).map(c=>{const get=live=>fetch(bankURL(c,live)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});return get().catch(()=>get(1)).then(j=>{BANK_JSON[c]=j}).catch(()=>{})}))}
+function syncBank(c){for(const live of [0,1]){try{const x=new XMLHttpRequest();x.open('GET',bankURL(c,live),false);x.send();if(x.status===200||(x.status===0&&x.responseText))return JSON.parse(x.responseText)}catch(e){}}return null}
 
 /* ============================ ENGINE ============================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -748,7 +756,7 @@ let R=LS.get('-rec',{})||{};let holdSave=0;const saveR=()=>{if(!holdSave)LS.set(
 function qver(q){let h=2166136261>>>0;const t=String(q.q)+'|'+q.c.join('|');for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function record(q,ok,pick,more){const s=R[q.id]||(R[q.id]={r:0,w:0,last:0});ok?s.r++:s.w++;s.last=ok?1:0;s.t=Date.now();/* fx: right answers since the last miss (Weak Spots keeps a missed question until it is right twice) */if(ok){if(s.fx!=null)s.fx++}else s.fx=0;saveR();
  if(more&&more.blank)return;   /* a Boss Battle question left blank at submit stays a miss on this device, but is not sent: blanks made the class stats look far worse than students' real answers */
- try{window.ddTrack&&ddTrack({game:'finalboss',course:'CHEM '+q.course,mode:MODES.find(m=>m.id===state.mode)?.title||state.mode,topic:topicName(q.course,q.t),correct:ok,item:q.id,pick:pick==null?'':pick,key:0,ver:qver(q),ex:more&&more.ex||'',sec:more&&more.sec!=null?more.sec:secOn()})}catch(e){}}
+ try{window.ddTrack&&ddTrack({game:'finalboss',course:'CHEM '+q.course,mode:more&&more.mode||MODES.find(m=>m.id===state.mode)?.title||state.mode,topic:topicName(q.course,q.t),correct:ok,item:q.id,pick:pick==null?'':pick,key:0,ver:qver(q),ex:more&&more.ex||'',sec:more&&more.sec!=null?more.sec:secOn()})}catch(e){}}
 /* seconds since the current practice question appeared (anonymous timing, for checking exam length) */
 const secOn=()=>state.t0?Math.min(3600,Math.round((Date.now()-state.t0)/1000)):'';
 const topicName=(c,t)=>(COURSES[c].topics.find(x=>x[0]===t)||[t,t])[1];
@@ -1266,7 +1274,7 @@ function molParticle(m,x,y,key,rot,sc){sc=sc||1;const R=m.map(k=>((key[k]&&key[k
  const ca=Math.cos(rot),sa=Math.sin(rot);const order=pos.map((p,i)=>i).sort((a,b)=>(a===0?1:0)-(b===0?1:0));
  order.forEach(i=>{const k=m[i],K=key[k]||{c:'#999'},px=x+pos[i][0]*ca-pos[i][1]*sa,py=y+pos[i][0]*sa+pos[i][1]*ca;o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${R[i]}" fill="${K.c}" stroke="${FS}" stroke-width="1.4"/>`;if(K.q)o+=svgT(px,py+4.5,K.q,`font-size="${R[i]>9?13:10}" font-weight="900" text-anchor="middle" fill="#fff"`)});return o}
 function fParticles(f){if(!f.arrow&&f.boxes.length>2&&!f._one){const parts=f.boxes.map((b,i)=>fParticles(Object.assign({},f,{boxes:[b],_one:1,seed:(f.seed||0)+i*7,_noKey:1})));const key=fParticles(Object.assign({},f,{boxes:[],_one:1,_keyOnly:1}));return `<div class="fwrap">${parts.join('')}</div>${key}`}
- if(f._keyOnly){const keys=Object.entries(f.key||{}).filter(([k,v])=>v.n);return keys.length?`<div class="flegend">${keys.map(([k,v])=>`<span><svg width="22" height="22"><circle cx="11" cy="11" r="${Math.min(10,v.r||9)}" fill="${v.c}" stroke="${FS}" stroke-width="1.4"/>${v.q?`<text x="11" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="${FF}">${v.q}</text>`:''}</svg><span>= ${v.n}</span></span>`).join('')}</div>`:''}
+ if(f._keyOnly){const keys=Object.entries(f.key||{}).filter(([k,v])=>v.n);return keys.length?`<div class="flegend">${keys.map(([k,v])=>`<span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="${Math.min(10,v.r||9)}" fill="${v.c}" stroke="${FS}" stroke-width="1.4"/>${v.q?`<text x="11" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="${FF}">${v.q}</text>`:''}</svg><span>= ${v.n}</span></span>`).join('')}</div>`:''}
 const bw=180,bh=170,gap=f.arrow?54:22,key=f.key||{};let o='',x=0;
  f.boxes.forEach((b,bi)=>{const rnd=seedRand(17+bi*31+(f.seed||0));o+=`<rect x="${x}" y="2" width="${bw}" height="${bh}" rx="8" fill="${b.water?'#eaf5fd':'#fff'}" stroke="${FS}" stroke-width="2"/>`;
   const N=b.mols.length,cols=Math.ceil(Math.sqrt(N*bw/bh)),rows=Math.ceil(N/cols),cw=bw/cols,ch=bh/rows;const cells=[...Array(cols*rows).keys()];for(let k=cells.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}
@@ -1277,7 +1285,7 @@ const bw=180,bh=170,gap=f.arrow?54:22,key=f.key||{};let o='',x=0;
    placed.push([best[0],best[1],e]);o+=molParticle(m,best[0],best[1],key,rnd()*Math.PI*2,sc)});
   if(b.cap)o+=svgT(x+bw/2,bh+22,b.cap,'font-size="14" font-weight="900" text-anchor="middle"');
   x+=bw;if(bi<f.boxes.length-1){if(f.arrow)o+=`<path d="M${x+10} ${bh/2+2}h${gap-22}m-8-6l8 6-8 6" stroke="${FS}" stroke-width="2.4" fill="none"/>`;x+=gap}});
- const keys=Object.entries(key).filter(([k,v])=>v.n&&!f._noKey);let lg='';if(keys.length){lg=`<div class="flegend">${keys.map(([k,v])=>`<span><svg width="22" height="22"><circle cx="11" cy="11" r="${Math.min(10,v.r||9)}" fill="${v.c}" stroke="${FS}" stroke-width="1.4"/>${v.q?`<text x="11" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="${FF}">${v.q}</text>`:''}</svg><span>= ${v.n}</span></span>`).join('')}</div>`}
+ const keys=Object.entries(key).filter(([k,v])=>v.n&&!f._noKey);let lg='';if(keys.length){lg=`<div class="flegend">${keys.map(([k,v])=>`<span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="${Math.min(10,v.r||9)}" fill="${v.c}" stroke="${FS}" stroke-width="1.4"/>${v.q?`<text x="11" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="${FF}">${v.q}</text>`:''}</svg><span>= ${v.n}</span></span>`).join('')}</div>`}
  const H=bh+(f.boxes.some(b=>b.cap)?30:8);return `<div class="fpart"><svg class="fsvg" viewBox="-2 0 ${x+4} ${H}" width="${x+4}" height="${H}" role="img" aria-label="particle diagram">${o}</svg>${lg}</div>`}
 /* measurement: cylinder (scale up), buret (scale increases downward), ruler; f.lo,f.hi window, f.minor, f.major, f.level */
 function fScale(f){const t=f.type;let o='';
@@ -1725,7 +1733,7 @@ const EK=()=>'-exam-'+state.course+'-'+curExam();
    1A and 1B follow the chapter outline of the ACS Exams Institute's Official Guide (General Chemistry, 2nd ed., 2018): first term = Toolbox + chapters 1-8,
    second term = chapters 9-16. The guide gives no percentages, so each chapter is weighted by its number of study + practice questions
    (about 38-41 per chapter; Toolbox 22, ch. 9 solutions 27, ch. 16 nuclear 15), divided among the game topics that teach it, scaled so a full chapter = 1.
-   Topics in COURSES[c].noExam (1B colligative properties) are practice-only and never appear on the mock final. */
+   Topics in COURSES[c].noExam are practice-only and never appear on the mock final (none now: 1B colligative properties went on the exam 2026-12-03 at Dr. Dan's call, with a small weight). */
 const TOPIC_W={'3A':{measure:1,atoms:1,electrons:1,matter:1,naming:1,moles:1,bonding:1,energy:1,gases:1,solutions:1,reactions:1,stoich:1,acids:1,equilibrium:1,nuclear:1},
  '3B':{structure:0.5,properties:0.5,hydrocarbons:0.5,isomers:1,aromatic:1,alcohols:1,carbonyls:1,chirality:0.5,acids_esters:1,amines:1,carbs:1,lipids:1,proteins:1,enzymes:1,nucleic:1,metabolism:2.5},
  '1A':{measure:0.58,atoms:1.03,composition:1,reactions:1.5,thermo:0.97,quantum:0.53,periodic:0.53,bonding:0.71,advanced:0.37,gases:0.53,liquids:0.53,solutions:0.53},
@@ -1733,11 +1741,16 @@ const TOPIC_W={'3A':{measure:1,atoms:1,electrons:1,matter:1,naming:1,moles:1,bon
  '28B':{alcohols:1,ethers:0.6,conjugated:0.7,aromatic:0.5,eas:1.4,carbonyl:0.7,acidderiv:0.7,enolates:1.4,amines:0.8,spectro:0.6,synthesis:1,biomol:1.4,
   /* full-year ACS exam: first-term chapters 1–7, 9, 10 come from the 28A bank (keys "28A:topic"), weighted by Official Guide chapter length */
   '28A:structure':1.4,'28A:nomenclature':1,'28A:acidbase':1.2,'28A:conform':0.6,'28A:stereo':0.8,'28A:mechanism':0.3,'28A:subst':0.9,'28A:elim':1.4,'28A:addition':1,'28A:alkynes':0.6,'28A:radical':0.8,'28A:irms':0.5,'28A:nmr':0.7},
- '1B':{kinetics:1.03,equilibrium:0.97,acidbase:0.63,buffers:0.37,solubility:0.79,coordination:0.18,thermo:1,electro:0.97,nuclear:0.39,imf:0.42,colligative:0}};
+ '1B':{kinetics:1.03,equilibrium:0.97,acidbase:0.63,buffers:0.37,solubility:0.79,coordination:0.18,thermo:1,electro:0.97,nuclear:0.39,imf:0.42,colligative:0.28}};
 function buildExam(len){const c=state.course,cfg=C(),ed=examDef(c,curExam()),n=len==='full'?cfg.n:Math.round(cfg.n/2);
  /* exam units: this course's topics, plus (cfg.mix) topics borrowed from another course's bank, keyed "course:topic" */
  const units=cfg.topics.map(t=>t[0]).filter(t=>ed.topics.includes(t)).map(t=>({t,pool:BANK[c].filter(q=>q.t===t)}));
  if(cfg.mix&&!cfg.exams)cfg.mix.topics.forEach(t=>units.push({t:cfg.mix.from+':'+t,pool:BANK[cfg.mix.from].filter(q=>q.t===t)}));
+ /* 1A Boss Battle: at most 1 question per q.sub ("colligative", "unitcell"), at Dr. Dan's call 2026-12-03 (neither is on the 1A final).
+    One question of each sub is kept (unseen first); the rest leave the pools, so topic counts are unchanged. */
+ if({'1A':1}[c]){const R0=R,subs={};units.forEach(u=>u.pool.forEach(q=>{if(q.sub)(subs[q.sub]=subs[q.sub]||[]).push(q)}));
+  const keep=new Set(Object.values(subs).map(L=>(shuf(L.filter(q=>!R0[q.id])).concat(shuf(L.filter(q=>R0[q.id]))))[0].id));
+  units.forEach(u=>u.pool=u.pool.filter(q=>!q.sub||keep.has(q.id)))}
  const U=units.filter(u=>u.pool.length);
  const TW=TOPIC_W[c]||{},wt=U.reduce((p,u)=>p+(TW[u.t]??1),0);let alloc=U.map(u=>({t:u.t,pool:u.pool,k:u.pool.length,x:n*(TW[u.t]??1)/wt}));alloc.forEach(a=>a.n=Math.min(a.k,Math.floor(a.x)));
  let left=n-alloc.reduce((s,a)=>s+a.n,0);alloc.slice().sort((a,b)=>(b.x-Math.floor(b.x))-(a.x-Math.floor(a.x))).forEach(a=>{if(left>0&&a.n<a.k){a.n++;left--}});
@@ -1767,36 +1780,42 @@ function bossStart(){const ex=LS.get(EK(),null),ok=ex&&ex.qids.every(id=>BYID[id
 function bossSetup(last){const cfg=C(),h=Math.round(cfg.n/2),hm=Math.round(cfg.min/2),ed=examDef(state.course,curExam());video();
  $('qArea').innerHTML=`${cfg.exams?`<p class="tip" style="font-weight:900;margin:10px 0 0">Which exam?</p><div class="setup two" style="margin-top:6px">${cfg.exams.map(e=>`<button class="lenbtn exbtn ${e.id===ed.id?'on':''}" data-e="${e.id}"><b>${e.icon} ${e.name}</b><span>${e.short}</span></button>`).join('')}</div>`:''}<p class="prompt" style="margin-bottom:4px">Ready to face the ${cfg.name} ${cfg.exams?ed.name:'Final'} Boss?</p><p class="tip" style="font-size:14.5px">A practice exam built like the real thing: multiple choice, timed, ${cfg.given}.${cfg.mix&&!cfg.exams?' '+cfg.mix.note:''} ${cfg.n} questions in ${cfg.min} minutes is about <b>${Math.round(cfg.min*60/cfg.n)} seconds per question</b>.</p>
  <p class="tip" style="font-weight:900;margin:12px 0 0">How long?</p><div class="setup two" style="margin-top:6px"><button class="lenbtn ${boss.len==='full'?'on':''}" data-l="full"><b>⚔️ Full Battle</b><span>${cfg.n} questions • ${cfg.min} min</span></button><button class="lenbtn ${boss.len==='half'?'on':''}" data-l="half"><b>🗡️ Half Battle</b><span>${h} questions • ${hm} min</span></button></div>
- <p class="tip" style="font-weight:900;margin:12px 0 0">What style?</p><div class="setup two" style="margin-top:6px"><button class="lenbtn stylebtn ${!boss.strict?'on':''}" data-s="0"><b>🎮 Practice</b><span>Boss HP, pace meter, topic labels</span></button><button class="lenbtn stylebtn ${boss.strict?'on':''}" data-s="1"><b>🎓 Exam Day</b><span>Real-exam feel: directions, bubble sheet, data sheet only</span></button></div>
- <ul class="rules"><li>Answers and explanations show <b>at the end</b>, like the real exam.</li><li>Stuck? <b>🚩 Flag it</b>, move on, come back later.</li><li>Never leave one blank. Guess if you must.</li><li>Use a <b>non-programmable</b> calculator and scratch paper. Open the periodic table in the Reference panel.</li></ul>
+ <p class="tip" style="font-weight:900;margin:12px 0 0">What style?</p><div class="setup two" style="margin-top:6px"><button class="lenbtn stylebtn ${!boss.strict?'on':''}" data-s="0"><b>🎮 Practice</b><span>Hints and instant feedback; the clock pauses while you read</span></button><button class="lenbtn stylebtn ${boss.strict?'on':''}" data-s="1"><b>🎓 Exam Day</b><span>Real-exam feel: directions, bubble sheet, data sheet only</span></button></div>
+ <ul class="rules">${boss.strict?'<li>Answers and explanations show <b>at the end</b>, like the real exam.</li>':'<li><b>💡 Hint</b> and <b>✅ Check</b> on every question: you see right or wrong and the explanation at once. The clock <b>pauses while you read</b>.</li><li>A checked answer is locked in. Hints are fine; your results show which questions used one.</li>'}<li>Stuck? <b>🚩 Flag it</b>, move on, come back later.</li><li>Never leave one blank. Guess if you must.</li><li>Use a <b>non-programmable</b> calculator and scratch paper. Open the periodic table in the Reference panel.</li></ul>
  <div class="btnrow" style="grid-template-columns:1fr"><button class="btn coral" id="bossGo" style="font-size:19px">⚔️ Start the Battle</button></div>
  ${last?`<p class="tip" style="text-align:center;margin-top:10px">Last battle: <b>${scoreOf(last).pct}%</b> <button class="linkbtn" id="lastRes">See results and explanations</button></p>`:''}`;
  $('qArea').querySelectorAll('.stylebtn').forEach(b=>b.onclick=()=>{boss.strict=b.dataset.s==='1';LS.set('-strict',boss.strict);bossSetup(last)});
  $('qArea').querySelectorAll('.lenbtn:not(.exbtn):not(.stylebtn)').forEach(b=>b.onclick=()=>{boss.len=b.dataset.l;LS.set('-len',boss.len);bossSetup(last)});
  $('qArea').querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>{boss.exam[state.course]=b.dataset.e;LS.set('-examsel',boss.exam);bossStart()});
- $('bossGo').onclick=()=>{const ex=buildExam(boss.len);ex.strict=boss.strict;LS.set(EK(),ex);J.modes.boss=1;saveJ();bossRun(ex)};
+ $('bossGo').onclick=()=>{const ex=buildExam(boss.len);ex.strict=boss.strict;ex.learn=!boss.strict;ex.chk={};ex.hint={};LS.set(EK(),ex);J.modes.boss=1;saveJ();bossRun(ex)};
  if(last)$('lastRes').onclick=()=>bossResult(last)}
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function examDirections(ex){const cfg=COURSES[ex.course],one=ex.course[0]==='1';practiceChrome(false);document.body.classList.add('examday');
  $('qArea').innerHTML=`<div class="booklet"><h3>📝 Exam Day directions</h3><ul><li>This exam has <b>${ex.qids.length} multiple-choice questions</b>. You have <b>${Math.round(ex.dur/60)} minutes</b>. The clock starts when you press Begin.</li><li>Pick the <b>one best answer</b> for each question. Tap the choice or fill in its bubble on the answer sheet.</li><li>Your score is the <b>number you get right</b>, so answer every question. A blank is always wrong.</li><li>Allowed: a non-programmable calculator, scratch paper and the data sheet (periodic table${one?' plus constants':''}). No notes, hints or videos.</li><li>You get a warning with 5 minutes left. Results and explanations appear after you submit.</li><li>🔒 <b>Exam Day locks the game.</b> Other modes, the course picker, hints and videos stay hidden until you <b>🏁 Submit</b> or press <b>✖ Quit battle</b> at the bottom of the page.</li></ul></div><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="btn coral" id="eBegin" style="font-size:19px">✏️ Begin exam</button><button class="btn plain" id="eBack">◀ Back</button></div>`;
  $('eBegin').onclick=()=>{ex.begun=true;LS.set(EK(),ex);bossRun(ex)};$('eBack').onclick=()=>{LS.del(EK());document.body.classList.remove('examday');bossSetup(null)}}
 function bossRun(ex){boss.ex=ex;boss.confirm=0;clearInterval(boss.tick);if(ex.strict&&!ex.begun)return examDirections(ex);document.body.classList.toggle('examday',!!ex.strict);let lastT=Date.now();
- boss.tick=setInterval(()=>{const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(document.visibilityState!=='visible'||dt>5)return;ex.used+=dt;{const cq=ex.qids[ex.i];ex.tq=ex.tq||{};ex.tq[cq]=(ex.tq[cq]||0)+dt}if(Math.round(ex.used)%5===0)LS.set(EK(),ex);
-  const left=ex.dur-ex.used,t=$('timer');if(t){t.textContent='⏱ '+fmt(left);t.classList.toggle('low',left<300)}if(left<300&&!ex.warned){ex.warned=1;LS.set(EK(),ex);toast('⏰ 5 minutes left!')}paceTxt();if(left<=0){toast("⏰ Time's up! Scoring your battle…");bossSubmit(true)}},1000);
+ boss.tick=setInterval(()=>{const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(document.visibilityState!=='visible'||dt>5)return;if(ex.learn&&ex.chk&&ex.chk[ex.qids[ex.i]]){const t=$('timer');if(t&&!t.classList.contains('paused')){t.classList.add('paused');t.textContent='⏸ '+fmt(ex.dur-ex.used)}return} /* Practice style: the clock stops while the student reads a checked answer's explanation */ex.used+=dt;{const cq=ex.qids[ex.i];ex.tq=ex.tq||{};ex.tq[cq]=(ex.tq[cq]||0)+dt}if(Math.round(ex.used)%5===0)LS.set(EK(),ex);
+  const left=ex.dur-ex.used,t=$('timer');if(t){t.classList.remove('paused');t.textContent='⏱ '+fmt(left);t.classList.toggle('low',left<300)}if(left<300&&!ex.warned){ex.warned=1;LS.set(EK(),ex);toast('⏰ 5 minutes left!')}paceTxt();if(left<=0){toast("⏰ Time's up! Scoring your battle…");bossSubmit(true)}},1000);
  bossRender()}
 function paceTxt(){const ex=boss.ex,p=$('pace');if(!p)return;const answered=Object.keys(ex.ans).length,target=ex.used/(ex.dur/ex.qids.length);
  p.textContent=answered+1>=target?'🟢 On pace':'🟠 Speed up a little: skip and flag the long ones'}
 function bossRender(){const ex=boss.ex,id=ex.qids[ex.i],q=BYID[id],n=ex.qids.length,answered=Object.keys(ex.ans).length,o=ex.ord[id];
+ const L=!!ex.learn,done=L&&!!(ex.chk&&ex.chk[id]),mine=ex.ans[id];
+ const optCls=k=>done?(k===0?'right':k===mine?'wrong':''):(mine===k?'sel':'');
+ const learnRow=!L?'':done?`<div class="fb ${mine===0?'good':'bad'} bfb">${mine===0?'✅ <b>Right!</b> ':'❌ <b>Not quite.</b> The answer is <b>'+optHTML(q,0)+'</b>. '}${ex.hint&&ex.hint[id]?'<small>(💡 hint used)</small> ':''}<br>${q.w}${whyHTML(q,mine)}<p class="tip" style="margin:6px 0 0">⏸ The clock is paused while you read. Press <b>Next ▶</b> to go on.</p></div>`
+  :`${ex.hint&&ex.hint[id]?`<div class="hintbox on bhint">💡 ${q.h}</div>`:''}<div class="lrow"><button class="btn hint" id="bHint" ${ex.hint&&ex.hint[id]?'disabled':''}>💡 Hint</button><button class="btn check" id="bCheck" ${mine==null?'disabled':''}>✅ Check answer</button></div>`;
  $('qArea').innerHTML=`<div class="ebar"><span class="qcount">Question ${ex.i+1} / ${n}</span><span class="timer ${ex.dur-ex.used<300?'low':''}" id="timer">⏱ ${fmt(ex.dur-ex.used)}</span>
   ${ex.strict?`<span class="qcount" style="font-size:14px;color:#5c6a75">${answered}/${n} answered</span></div><p class="tip" style="margin:6px 2px 0">🔒 Exam Day mode is locked. To leave, use <b>✖ Quit battle</b> at the bottom.</p>`:`<div class="hp"><small><span>👾 Boss HP</span><span>${answered}/${n} answered</span></small><div class="hpbar"><div class="hpfill" style="width:${100-answered/n*100}%"></div></div></div></div><div class="pace" id="pace" style="margin-top:6px"></div>`}
   ${ex.strict?`<div class="meta">${ex.flag[id]?'<span class="chip" style="background:#fff3c9;border-color:#efd27a">🚩 Flagged</span>':''}</div>`:`<div class="meta"><span class="chip">${topicIcon(q.course,q.t)} ${esc(topicName(q.course,q.t))}</span>${q.k?'<button type="button" class="chip calc">🧮 Calculator</button>':''}${ex.flag[id]?'<span class="chip" style="background:#fff3c9;border-color:#efd27a">🚩 Flagged</span>':''}</div>`}
-  <p class="prompt">${ex.strict?`<b>${ex.i+1}.</b> `:''}${qHTML(q)}</p><div class="options">${o.map((k,i)=>`<button class="opt ${ex.ans[id]===k?'sel':''}" data-k="${k}" aria-pressed="${ex.ans[id]===k}"><span class="L">${'ABCD'[i]}</span><span>${optHTML(q,k)}</span></button>`).join('')}</div>
-  <div class="enav"><button class="btn plain" id="ePrev" ${ex.i===0?'disabled':''}>◀ Back</button><button class="btn flagb ${ex.flag[id]?'flagon':'plain'}" id="eFlag">🚩 ${ex.flag[id]?'Unflag':'Flag'}</button><button class="btn check" id="eNext">${ex.i===n-1?'Review ▸':'Next ▶'}</button></div>
+  <p class="prompt">${ex.strict?`<b>${ex.i+1}.</b> `:''}${qHTML(q)}</p><div class="options">${o.map((k,i)=>`<button class="opt ${optCls(k)}" data-k="${k}" aria-pressed="${ex.ans[id]===k}" ${done?'disabled':''}><span class="L">${'ABCD'[i]}</span><span>${optHTML(q,k)}</span></button>`).join('')}</div>
+  ${learnRow}<div class="enav"><button class="btn plain" id="ePrev" ${ex.i===0?'disabled':''}>◀ Back</button><button class="btn flagb ${ex.flag[id]?'flagon':'plain'}" id="eFlag">🚩 ${ex.flag[id]?'Unflag':'Flag'}</button><button class="btn check" id="eNext">${ex.i===n-1?'Review ▸':'Next ▶'}</button></div>
   ${ex.strict?`<div class="h3" style="font-size:16px">✏️ Answer sheet</div><div class="sheet" style="${sheetStyle(n)}">${ex.qids.map((x,i)=>`<div class="brow ${i===ex.i?'cur':''} ${ex.flag[x]?'flag':''}"><button class="bn" data-i="${i}">${i+1}</button>${[0,1,2,3].map(L=>`<button class="bub ${ex.ans[x]!=null&&ex.ord[x][L]===ex.ans[x]?'on':''}" data-i="${i}" data-l="${L}" aria-label="Question ${i+1} choice ${'ABCD'[L]}">${'ABCD'[L]}</button>`).join('')}</div>`).join('')}</div>`:`<details class="qjump" id="qJump" ${jumpOpen()?'open':''}><summary>🔢 Jump to a question <small>${answered}/${n} answered</small></summary><div class="grid">${ex.qids.map((x,i)=>`<button class="gq ${ex.ans[x]!=null?'ans':''} ${ex.flag[x]?'flag':''} ${i===ex.i?'cur':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
   <div class="legend"><span>🟦 answered</span><span>🟡 flagged</span><span>⬜ blank</span></div></details>`}
   <div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="btn coral" id="eSubmit">🏁 Submit Final</button><button class="btn plain" id="eQuit">✖ Quit battle</button></div>`;
  paceTxt();if($('qJump'))$('qJump').ontoggle=()=>{if(MQ700.matches)boss.jump=$('qJump').open};
- $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ex.ans[id]=+b.dataset.k;LS.set(EK(),ex);bossRender()});
+ $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;ex.ans[id]=+b.dataset.k;LS.set(EK(),ex);bossRender()});
+ if($('bHint'))$('bHint').onclick=()=>{ex.hint=ex.hint||{};ex.hint[id]=1;LS.set(EK(),ex);bossRender()};
+ if($('bCheck'))$('bCheck').onclick=()=>{if(ex.ans[id]==null)return;ex.chk=ex.chk||{};ex.chk[id]=1;LS.set(EK(),ex);bossRender();const f=$('qArea').querySelector('.bfb');if(f&&f.getBoundingClientRect().top>innerHeight*.6)f.scrollIntoView({behavior:'smooth',block:'start'})};
  $('ePrev').onclick=()=>{ex.i--;bossRender()};$('eNext').onclick=()=>{if(ex.i<n-1){ex.i++;bossRender()}else{const f=ex.qids.findIndex(x=>ex.flag[x]||ex.ans[x]==null);if(f>=0){ex.i=f;bossRender();toast('Jumped to your first flagged/blank question')}else toast('All answered! Press 🏁 Submit when ready.')}};
  $('eFlag').onclick=()=>{ex.flag[id]=!ex.flag[id];LS.set(EK(),ex);bossRender()};
  $('qArea').querySelectorAll('.gq,.bn').forEach(b=>b.onclick=()=>{ex.i=+b.dataset.i;bossRender()});
@@ -1808,7 +1827,7 @@ function bossRender(){const ex=boss.ex,id=ex.qids[ex.i],q=BYID[id],n=ex.qids.len
 function sheetStyle(n){const w=($('qArea')&&$('qArea').clientWidth)||700,cols=Math.max(1,Math.min(4,Math.floor((w-24)/192)));return `grid-template-columns:repeat(${cols},max-content);grid-template-rows:repeat(${Math.ceil(n/cols)},auto);grid-auto-flow:column;justify-content:space-around`}
 function scoreOf(ex){const r=ex.qids.filter(id=>ex.ans[id]===0).length;return {r,n:ex.qids.length,pct:Math.round(r/ex.qids.length*100)}}
 function bossSubmit(timeUp){const ex=boss.ex;clearInterval(boss.tick);if(ex.done)return;ex.done=true;ex.timeUp=timeUp;LS.set(EK(),ex);
- ex.bid=ex.bid||Math.random().toString(36).slice(2,10);holdSave=1;try{ex.qids.forEach(id=>record(BYID[id],ex.ans[id]===0,ex.ans[id],{ex:ex.bid,sec:Math.min(3600,Math.round((ex.tq||{})[id]||0)),blank:ex.ans[id]==null}))}finally{holdSave=0}saveR();saveJ();
+ ex.bid=ex.bid||Math.random().toString(36).slice(2,10);holdSave=1;try{ex.qids.forEach(id=>{const h=ex.learn&&ex.hint&&ex.hint[id];record(BYID[id],ex.ans[id]===0,ex.ans[id],{ex:h?'':ex.bid,sec:Math.min(3600,Math.round((ex.tq||{})[id]||0)),blank:ex.ans[id]==null,mode:ex.learn?(h?'Boss Battle (Practice, hint)':'Boss Battle (Practice)'):''})})}finally{holdSave=0}saveR();saveJ();
  const s=scoreOf(ex),c=bossKey(ex.course,ex.exam),b=J.boss[c]||(J.boss[c]={n:0,fullBest:null,halfBest:null,last:0});b.n++;b.last=s.pct;
  if(ex.len==='full')b.fullBest=Math.max(b.fullBest||0,s.pct);else b.halfBest=Math.max(b.halfBest||0,s.pct);
  J.correct+=s.r;addXP(s.r*5+25);checkBadges();if(s.pct>=70)confetti(110);bossResult(ex)}
@@ -1824,14 +1843,14 @@ function bossResult(ex){clearInterval(boss.tick);document.body.classList.remove(
  const tops=examTopics(ex.course).map(([t,name,ic,m])=>{const ids=ex.qids.filter(id=>m(BYID[id]));if(!ids.length)return null;const r=ids.filter(id=>ex.ans[id]===0).length;return {t,name,ic,r,n:ids.length,p:r/ids.length}}).filter(Boolean);
  const weak=tops.slice().sort((a,b)=>a.p-b.p).filter(x=>x.p<.7).slice(0,3);
  const list=ex.qids.map((id,i)=>({id,i,q:BYID[id],ok:ex.ans[id]===0,a:ex.ans[id]})).filter(x=>boss.view==='all'||!x.ok);
- $('qArea').innerHTML=`<div class="result"><div style="font-size:54px">${win?'🏆':'👾'}</div><div class="big">${s.pct}%</div><div class="sub">${s.r} of ${s.n} correct • ${fmt(Math.min(ex.used,ex.dur))} used${ex.timeUp?" • time ran out":''} • ${ex.len==='full'?'Full':'Half'} Battle${cfg.exams?' • '+examDef(ex.course,ex.exam).name:''}</div>
+ $('qArea').innerHTML=`<div class="result"><div style="font-size:54px">${win?'🏆':'👾'}</div><div class="big">${s.pct}%</div><div class="sub">${s.r} of ${s.n} correct • ${fmt(Math.min(ex.used,ex.dur))} used${ex.timeUp?" • time ran out":''} • ${ex.len==='full'?'Full':'Half'} Battle${cfg.exams?' • '+examDef(ex.course,ex.exam).name:''}${ex.learn?` • Practice style${(()=>{const h=ex.qids.filter(id=>ex.hint&&ex.hint[id]).length;return h?` • 💡 ${h} hint${h>1?'s':''}`:''})()}`:''}</div>
   <p style="font-weight:900;font-size:20px;margin:10px 0 4px">${win?'Boss defeated! You are final-ready. 🎉':s.pct>=55?'So close! The boss is wobbling. 💪':'The boss survived this time. Train and come back! 🩹'}</p>
   <div class="hp" style="max-width:420px;margin:6px auto 0"><small><span>👾 Boss HP left</span><span>${100-s.pct}%</span></small><div class="hpbar"><div class="hpfill" style="width:${100-s.pct}%"></div></div></div></div>
   ${weak.length?`<div class="fb bad" style="margin-top:14px"><b>📌 Study next:</b> ${weak.map(w=>`${w.ic} ${esc(w.name)} (${w.r}/${w.n})${acsOf(ex.course,w.t)?` <small>(ACS guide ${acsOf(ex.course,w.t)[0]})</small>`:''}`).join(' • ')}<br><small>Use 🎯 Topic Training on these, then 🩹 Weak Spots.</small></div>`:''}
   ${ACS_CH[ex.course]?(()=>{const rows=ACS_CH[ex.course].map(([k,name,ts])=>{const ids=ex.qids.filter(id=>ts.includes(BYID[id].t)||ts.includes(BYID[id].course+':'+BYID[id].t));if(!ids.length)return null;const r=ids.filter(id=>ex.ans[id]===0).length;return {k,name,r,n:ids.length,p:r/ids.length}}).filter(Boolean);return `<div class="h3">📘 Score by ACS study-guide chapter</div><table class="tbl">${rows.map(x=>`<tr><td><b>${x.k}</b> ${esc(x.name)}</td><td style="width:34%"><div class="mini"><i style="width:${Math.round(x.p*100)}%;background:${barColor(x.p)}"></i></div></td><td>${x.r}/${x.n}</td></tr>`).join('')}</table><p class="tip" style="margin-top:4px">Chapters of <i>Preparing for Your ACS Examination in ${ex.course[0]==='2'?'Organic':'General'} Chemistry: The Official Guide</i>. Each has worked examples and practice questions.</p>`})():''}
   <div class="h3">📊 Score by topic</div><table class="tbl">${tops.map(x=>`<tr><td>${x.ic} ${esc(x.name)}</td><td style="width:40%"><div class="mini"><i style="width:${Math.round(x.p*100)}%;background:${barColor(x.p)}"></i></div></td><td>${x.r}/${x.n}</td></tr>`).join('')}</table>
   <div class="h3" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">🔍 Review <span class="seg"><button data-v="missed" class="${boss.view==='missed'?'on':''}">Missed</button><button data-v="all" class="${boss.view==='all'?'on':''}">All</button></span></div>
-  ${list.length?list.map(x=>`<details class="rev"><summary>${x.ok?'✅':x.a==null?'⬜':'❌'} Q${x.i+1} • ${esc(topicName(x.q.course,x.q.t))}</summary><div class="rb"><p>${qHTML(x.q)}</p>${x.ok?'':`<p class="yours">Your answer: ${x.a==null?'(blank)':optHTML(x.q,x.a)}</p>`}<p class="correct">✔ Correct: ${optHTML(x.q,0)}</p><p>${x.q.w}</p>${whyHTML(x.q,x.a)}</div></details>`).join(''):'<p class="tip">Nothing missed. Flawless victory! 🏆</p>'}
+  ${list.length?list.map(x=>`<details class="rev"><summary>${x.ok?'✅':x.a==null?'⬜':'❌'} Q${x.i+1} • ${esc(topicName(x.q.course,x.q.t))}${ex.learn&&ex.hint&&ex.hint[x.id]?' • 💡 hint':''}</summary><div class="rb"><p>${qHTML(x.q)}</p>${x.ok?'':`<p class="yours">Your answer: ${x.a==null?'(blank)':optHTML(x.q,x.a)}</p>`}<p class="correct">✔ Correct: ${optHTML(x.q,0)}</p><p>${x.q.w}</p>${whyHTML(x.q,x.a)}</div></details>`).join(''):'<p class="tip">Nothing missed. Flawless victory! 🏆</p>'}
   <div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="btn coral" id="again">⚔️ New Boss Battle</button><button class="btn plain" id="toWeak">🩹 Practice my misses</button></div>`;
  $('qArea').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{boss.view=b.dataset.v;bossResult(ex)});
  $('again').onclick=()=>bossSetup(ex);$('toWeak').onclick=()=>goMode('weak');renderIntel()}
@@ -2057,6 +2076,8 @@ fetchBanks([state.course]).then(()=>{if(!BANK_JSON[state.course]&&!BANK_DATA[sta
 .cgjoin .sub{color:#5d6d79;font-weight:700}.cgjoin .lurl{font-weight:900;font-size:1.15em;color:#2f6fa3;word-break:break-all}.cgjoin .lcode{font-weight:900;font-size:3.6em;letter-spacing:.14em;line-height:1.05}
 .cgjoin .cgnote{color:#5d6d79;font-size:.8em;max-width:18em}.cgjoin .big{border:0;border-radius:16px;font:inherit;font-weight:900;padding:.45em 1.2em;cursor:pointer;color:#fff;background:#5b9fd3;min-height:52px}
 #cg .lurl{font-weight:900;font-size:1.15em;color:#2f6fa3;word-break:break-all}#cg .lcode{font-weight:900;font-size:3.6em;letter-spacing:.14em;line-height:1.05;margin:.05em 0 .1em}
+#cg.crowd .lobby{gap:.8em;margin:0 0 .2em}#cg.crowd .lobby .qrb{width:min(20vh,8em);height:min(20vh,8em)}#cg.crowd .lcode{font-size:2.4em}#cg.crowd .lobby .sub,#cg.crowd .lobby .cgnote{font-size:.8em}#cg.crowd .h1{margin:.1em 0}#cg.crowd .steams{grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.4em;max-width:none}#cg.crowd .stx{min-height:26px;padding:0 .45em}#cg.crowd .steam{padding:.2em .45em}#cg.crowd .stm .nm{font-size:.62em;padding:.04em .45em}#cg.crowd .sth{font-size:.9em}
+#cg .steams{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.55em;max-width:1300px;margin:0 auto}#cg .steam{border:3px solid var(--tc);background:#fff;border-radius:16px;padding:.35em .55em;animation:cgPop .4s}#cg .sth{display:flex;align-items:center;gap:.4em;font-weight:900}#cg .sth .stn{margin-left:auto;font-size:.85em;color:#5d6d79}#cg .stx{border:0;background:#f3f5f7;border-radius:999px;font:inherit;font-size:.7em;font-weight:900;padding:.15em .55em;cursor:pointer;color:#8a3a33;min-height:32px}#cg .stm{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.3em}#cg .stm .nm{font-size:.72em}
 #cg .names{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;max-width:1200px;margin:0 auto}#cg .names .nm{border:3px solid var(--tc);background:#fff;border-radius:999px;font:inherit;font-weight:800;padding:.12em .7em;cursor:pointer;font-size:.85em;color:#263440;animation:cgPop .4s}
 #cg .opt .cnt{margin-left:auto;flex:none;font-weight:900;background:#eef3f7;border-radius:999px;padding:.05em .55em;min-width:1.7em;text-align:center}#cg .opt.right .cnt{background:#3f9a5c;color:#fff}
 #cg .tile .tla{margin-left:.35em;font-size:.75em;border:2px solid currentColor;border-radius:8px;padding:0 .3em;opacity:.8}
@@ -2078,7 +2099,7 @@ body.cgOn .ddfb-float{display:none!important}
 body.classonly #daily,body.classonly .howto,body.classonly #modes,body.classonly .side,body.classonly #examLine{display:none!important}
 body.classonly .main{display:block}body.classonly #practice{max-width:1200px;margin:0 auto}body.classonly .cgset{font-size:1.12em}body.classonly .hero .subtitle .s2{display:inline}body.cgOn .confetti{z-index:950}
 body.cgProj #cg{font-size:clamp(22px,min(2.35vw,3.6vh),48px)}
-body.cgProj #cg .body.rev .qtext{font-size:1.15em;margin-bottom:.35em}body.cgProj #cg .body.rev .opts{gap:.35em}body.cgProj #cg .body.rev .opt{font-size:1em;min-height:1.9em;padding:.2em .7em}body.cgProj #cg .body.rev .why{font-size:.78em;margin-top:.45em;padding:.45em .8em}body.cgProj #cg .body.rev .cgnote{margin-top:.4em!important}body.cgProj #cg .body.rev .tiles{font-size:.85em;margin-top:.4em}body.cgProj #cg .qtext{line-height:1.3}body.cgProj #cg .qtext svg{max-height:min(36vh,10em)}body.cgProj #cg .qtext .fig svg{height:min(30vh,8.5em)}body.cgProj #cg .opt svg{max-height:min(22vh,5.5em)}body.cgProj #cg .fpart svg{max-height:min(16vh,4.6em);width:auto}
+body.cgProj #cg .body.rev .qtext{font-size:1.15em;margin-bottom:.35em}body.cgProj #cg .body.rev .opts{gap:.35em}body.cgProj #cg .body.rev .opt{font-size:1em;min-height:1.9em;padding:.2em .7em}body.cgProj #cg .body.rev .why{font-size:.78em;margin-top:.45em;padding:.45em .8em}body.cgProj #cg .body.rev .cgnote{margin-top:.4em!important}body.cgProj #cg .body.rev .tiles{font-size:.85em;margin-top:.4em}body.cgProj #cg .qtext{line-height:1.3}body.cgProj #cg .qtext svg{max-height:min(36vh,10em)}body.cgProj #cg .qtext .fig svg{height:min(30vh,8.5em)}body.cgProj #cg .opt svg{max-height:min(22vh,5.5em)}body.cgProj #cg .fpart svg{max-height:min(16vh,4.6em);width:auto}body.cgProj #cg .qtext .fpart svg.fsvg{max-height:min(22vh,7em)}
 body.cgProj #cg .tb.on{background:#263440;color:#fff;border-color:#263440}#cg .tb.on{background:#263440;color:#fff}
 body.cgProj.cgOn.cgIdle,body.cgProj.cgOn.cgIdle *{cursor:none!important}
 body.cgProj.classonly .cgset{font-size:1.35em}body.cgProj.classonly .hero{padding-top:6px;padding-bottom:6px}body.cgProj .ddfb-float{display:none!important}body.cgOn .toast{z-index:960}
@@ -2097,6 +2118,15 @@ body.cgProj.classonly .cgset{font-size:1.35em}body.cgProj.classonly .hero{paddin
 #cg .qtext{font-size:1.45em;font-weight:700;line-height:1.35;margin:.2em 0 .6em}
 #cg .qtext svg{max-height:36vh;width:auto;max-width:100%}
 #cg .qtext .fig svg{height:30vh;width:auto}#cg .feq{font-size:1.05em!important}#cg .fig{max-width:100%}
+/* particle legend: keep each dot the size of its label so "● = He" stays on one line (the generic "#cg svg{width:auto}" rules made the dots page-wide) */
+#cg .flegend{font-size:.85em;gap:.3em 1.1em}#cg .flegend svg,body.cgProj #cg .flegend svg{flex:none;width:1.25em!important;height:1.25em!important;max-height:none!important}
+#cg .qtext .qeq{font-size:.9em;margin:.25em auto;padding:.05em .6em}#cg .qtext .qdata{font-size:.78em;margin:.3em auto}
+/* 5+ given values: two column pairs side by side, so the table stays short on a projector */
+.qdata:has(>.qd:nth-child(5)){display:grid;grid-template-columns:auto auto auto auto;width:fit-content;max-width:100%}.qdata:has(>.qd:nth-child(5))>.qd{display:contents}.qdata:has(>.qd:nth-child(5)) .qk,.qdata:has(>.qd:nth-child(5)) .qv{display:block;margin:0 -.75px -1.5px 0}
+@media(max-width:560px){.qdata:has(>.qd:nth-child(5)){grid-template-columns:auto auto}}
+/* projector: the teacher's tool buttons (remote, music, sound, projector, exit) stay small so the top bar keeps one row */
+body.cgProj #cg .top>.tb{font-size:.62em;min-height:40px;padding:.3em .6em}body.cgProj #cg .top{gap:.45em}body.cgProj #cg .top>.pill{font-size:.85em}
+@media(max-width:480px){.qdata{font-size:.86em}.qk,.qv{padding:.15em .45em}}
 #cg .opts{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
 #cg .opt{display:flex;gap:.6em;align-items:center;background:#fff;border:3px solid #dfe7ee;border-radius:18px;padding:.5em .8em;font-size:1.2em;font-weight:700;min-height:2.6em;transition:opacity .3s,transform .3s,border-color .3s}
 #cg .opt .L{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
@@ -2122,16 +2152,22 @@ body.cgProj.classonly .cgset{font-size:1.35em}body.cgProj.classonly .hero{paddin
 #cg .tile.steal.on{background:#e8973a;border-color:#e8973a}
 #cg .cgnote{color:#5d6d79;font-size:.8em;text-align:center;margin-top:.4em}
 #cg .board{display:flex;flex-direction:column;gap:.4em;max-width:1100px;width:100%;margin:0 auto}
-#cg .brow{display:grid;grid-template-columns:2.2em minmax(6em,12em) 1fr 5.5em;align-items:center;gap:.6em;font-weight:900}
+#cg .brow{display:grid;grid-template-columns:2.2em minmax(6em,12em) 1fr 4.6em 5.5em;align-items:center;gap:.6em;font-weight:900}
 #cg .brow .rk{font-size:1.1em;text-align:center}
 #cg .brow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cg .brow .track{height:1.5em;background:#e9eef2;border-radius:999px;overflow:hidden;position:relative}
 #cg .brow .fill{display:block;height:100%;background:var(--tc);border-radius:999px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 #cg .brow .sc{text-align:right;font-variant-numeric:tabular-nums}
-#cg .brow .dl{position:absolute;right:.5em;top:50%;transform:translateY(-50%);font-size:.8em;color:#2d6b40;animation:cgPop .5s}
-#cg .brow .dl.neg{color:#c0473b}
+#cg .brow .dlc{text-align:center}
+#cg .brow .dl{display:inline-block;background:#2f8a4e;color:#fff;border-radius:999px;padding:.08em .5em;font-size:.9em;line-height:1.25;white-space:nowrap;box-shadow:0 2px 0 #0002;animation:cgPop .5s}#cg .brow .dl small{font-size:.75em}
+#cg .brow .dl.neg{background:#c0473b}
+/* more than 6 teams: two columns (1-6 left, 7-12 right), so every team and the Boss fit on one projector screen */
+#cg .board.two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);grid-template-columns:1fr 1fr;column-gap:1.6em;row-gap:.35em;max-width:1500px}
+#cg .board.two .brow{grid-template-columns:1.6em minmax(4em,9em) 1fr 3.9em 3.9em;gap:.4em;font-size:.92em}
+#cg .board.two .brow .track{height:1.2em}
+@media (max-width:700px){#cg .board.two{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none}#cg .board.two .brow{font-size:1em}}
 #cg .flame{font-size:.8em;color:#c0645a}
-#cg .bossrow{display:flex;align-items:center;gap:.8em;max-width:1100px;width:100%;margin:.6em auto 0;background:#fff;border-radius:18px;padding:.4em .8em;border:2px solid #f0d4cf}
+#cg .bossrow{display:flex;align-items:center;gap:.8em;max-width:1100px;width:100%;margin:.1em auto .6em;background:#fff;border-radius:18px;padding:.4em .8em;border:2px solid #f0d4cf}
 #cg .bossrow .fbInst{width:4.6em;flex:none}
 #cg .bossrow .fbcap{display:none}
 #cg .bhp{flex:1;height:1.1em;background:#f6e3e0;border-radius:999px;overflow:hidden}
@@ -2160,7 +2196,7 @@ body.cgProj.classonly .cgset{font-size:1.35em}body.cgProj.classonly .hero{paddin
 @keyframes cgGlow{to{box-shadow:0 0 18px #f2c35b}}
 @keyframes cgRise{from{transform:scaleY(0);transform-origin:bottom}}
 @media (prefers-reduced-motion:reduce){#cg *{animation:none!important;transition:none!important}}
-@media (max-width:760px){#cg .opts{grid-template-columns:1fr}#cg .brow{grid-template-columns:1.8em 1fr 4.5em}#cg .brow .track{display:none}#cg .banner{font-size:2em}}
+@media (max-width:760px){#cg .opts{grid-template-columns:1fr}#cg .brow,#cg .board.two .brow{grid-template-columns:1.8em minmax(0,1fr) auto 4.5em;gap:.4em}#cg .brow .track{display:none}#cg .banner{font-size:2em}}
 </style>
 <div id="cg" class="hidden" role="dialog" aria-modal="true" aria-label="Class Game"></div>
 <script src="assets/mascots.js"></script>
@@ -2190,6 +2226,29 @@ const CG_MOCKS={'3A':[{id:'m1',name:'Mock Final Version 1',ids:[382, 427, 423, 4
  '28B':[{id:'m1',name:'Mock Final Version 1',ids:["28A-911","28A-781","28A-787","28A-29","28A-169","28A-1079","28A-428","28A-451","28A-266","28A-285","28A-524","28A-213","28A-55","28A-119","28A-401","28A-235","28A-328",63,86,509,328,339,205,409,378,265,305,9,38,462,154,540,560,228,721],ord:[[0,1,2,3],[1,2,3,0],[0,1,2,3],[1,2,3,0],[1,0,2,3],[1,2,0,3],[1,0,2,3],[3,2,0,1],[1,2,0,3],[2,1,0,3],[0,1,2,3],[1,2,3,0],[0,1,2,3],[1,0,2,3],[1,2,3,0],[1,2,0,3],[1,0,2,3],[0,1,2,3],[1,2,0,3],[1,2,3,0],[0,1,2,3],[1,2,0,3],[1,0,2,3],[1,2,3,0],[1,2,0,3],[1,0,2,3],[1,2,3,0],[0,1,2,3],[1,2,0,3],[0,1,2,3],[3,0,2,1],[1,0,2,3],[1,3,2,0],[0,1,2,3],[1,0,2,3]]},
   {id:'m2',name:'Mock Final Version 2',ids:["28A-907","28A-778","28A-365","28A-786","28A-1083","28A-439","28A-458","28A-287","28A-262","28A-560","28A-215","28A-210","28A-80","28A-131","28A-400","28A-1047","28A-864",66,65,494,348,319,171,411,422,263,273,16,11,436,138,523,877,248,884],ord:[[1,2,0,3],[0,1,2,3],[1,0,2,3],[1,2,3,0],[1,2,0,3],[2,0,3,1],[1,2,3,0],[1,2,0,3],[0,1,2,3],[0,1,2,3],[1,0,2,3],[0,1,2,3],[1,2,0,3],[1,0,2,3],[1,2,3,0],[1,0,2,3],[0,1,2,3],[1,2,0,3],[1,2,3,0],[0,1,2,3],[1,3,2,0],[1,0,2,3],[1,2,0,3],[1,2,3,0],[1,2,3,0],[0,1,2,3],[1,0,2,3],[1,2,0,3],[1,2,0,3],[1,2,3,0],[1,0,2,3],[0,1,2,3],[1,2,0,3],[0,1,2,3],[1,0,2,3]]},{id:'m3',name:'Mock Final Version 3',ids:["28A-890","28A-370","28A-35","28A-154","28A-1084","28A-454","28A-299","28A-279","28A-972","28A-530","28A-217","28A-202","28A-57","28A-127","28A-386","28A-240","28A-335",94,103,519,317,355,798,399,368,275,309,32,27,708,144,561,886,222,442],ord:[[0,1,2,3],[3,2,0,1],[1,0,2,3],[1,2,3,0],[1,0,2,3],[2,3,0,1],[0,1,2,3],[1,2,3,0],[1,0,2,3],[1,2,3,0],[0,1,2,3],[1,0,2,3],[1,2,3,0],[0,1,2,3],[0,1,2,3],[1,0,2,3],[1,2,3,0],[1,0,2,3],[1,2,3,0],[0,1,2,3],[1,2,0,3],[1,2,0,3],[2,1,0,3],[0,1,2,3],[1,2,3,0],[2,1,0,3],[1,0,2,3],[1,0,2,3],[1,2,0,3],[0,1,2,3],[1,2,0,3],[1,2,3,0],[1,2,0,3],[0,1,2,3],[1,0,2,3]]},{id:'m4',name:'Mock Final Version 4',ids:["28A-894","28A-508","28A-341","28A-945","28A-145","28A-1075","28A-419","28A-799","28A-286","28A-971","28A-551","28A-198","28A-70","28A-123","28A-382","28A-246","28A-188",87,101,345,326,182,421,373,277,616,20,46,649,153,224,889,201,453,141],ord:[[0,1,2,3],[1,2,3,0],[1,0,3,2],[0,1,2,3],[1,2,3,0],[3,0,1,2],[1,2,3,0],[0,1,2,3],[1,0,2,3],[0,1,2,3],[1,2,3,0],[1,0,2,3],[0,1,2,3],[2,0,3,1],[1,2,3,0],[2,3,0,1],[1,2,0,3],[1,0,2,3],[1,2,0,3],[1,2,3,0],[0,1,2,3],[0,1,2,3],[1,0,2,3],[1,2,3,0],[1,2,0,3],[1,2,0,3],[1,0,2,3],[1,2,0,3],[0,1,2,3],[1,2,0,3],[1,2,3,0],[1,2,3,0],[0,1,2,3],[1,0,2,3],[3,2,0,1]]}]};
 const cg={g:null,tick:null,muted:LS.get('-cgmute',false),setup:LS.get('-cgsetup',null)};
+/* 🙋 Students make the teams (phones, team or mix mode): phones send a team name (players/<uid>/tn); the classroom computer
+   makes the team and the phone then joins it. In the lobby a team that empties is marked gone (never removed), so team
+   numbers on the phones never shift. At Start the gone and empty teams drop out: g.tmap maps old team numbers to new ones
+   and g.tver counts the renumbering; each phone rewrites its own team (with tv = tver), and until it does, cgTeamFix
+   reads its old number through the map. */
+const cgSelfOn=s=>(s.how==='team'||s.how==='mix')&&(s.self??(s.how==='mix'));
+function cgTeamFix(P){const g=cg.g;if(!g||!g.tver||!g.tmap)return P;const out={};Object.keys(P).forEach(u=>{const p=P[u];
+ if(p&&p.team!=null&&+p.team>=0&&(+p.tv||0)!==g.tver){const n=g.tmap[+p.team];out[u]=Object.assign({},p,{team:n==null?-1:+n})}else out[u]=p});return out}
+function cgSelfSync(){const g=cg.g,P=cgN.players;let ch=0;const live=()=>g.teams.filter(t=>!t.gone);
+ Object.keys(P).sort((a,b)=>(+(P[a]||{}).t||0)-(+(P[b]||{}).t||0)).forEach(u=>{const p=P[u];if(!p||p.name==null||!p.tn||(p.team!=null&&+p.team>=0))return;
+  if(g.teams.some(t=>!t.gone&&t.by===u)||live().length>=CG_COLORS.length)return;
+  let nm=String(p.tn).replace(/\s+/g,' ').trim().slice(0,18);if(nm.length<1)return;if(window.cgBadName&&cgBadName(nm))nm='Team '+(live().length+1);
+  const base=nm;for(let k=2;live().some(t=>t.name.toLowerCase()===nm.toLowerCase());k++)nm=base+' '+k;
+  const usedC=new Set(live().map(t=>t.color)),usedM=new Set(live().map(t=>t.m)),pm=p.m!=null&&+p.m>=0&&+p.m<CG_M.length?+p.m:null;
+  const T={name:nm,color:CG_COLORS.find(c=>!usedC.has(c)),m:pm!=null&&!usedM.has(pm)?pm:Math.max(0,CG_M.findIndex((_,i)=>!usedM.has(i))),score:0,streak:0,right:0,by:u};
+  const gi=g.teams.findIndex(t=>t.gone);if(gi>=0)g.teams[gi]=T;else g.teams.push(T);ch=1});
+ g.teams.forEach((t,i)=>{if(t.gone)return;const has=Object.keys(P).some(u=>P[u]&&P[u].name!=null&&+P[u].team===i),wait=t.by&&P[t.by]&&P[t.by].tn&&!(+P[t.by].team>=0);if(!has&&!wait){t.gone=1;ch=1}});
+ if(ch)cgSave()}
+function cgSelfStart(){const g=cg.g,P=cgN.players,keep=[];
+ g.teams.forEach((t,i)=>{if(!t.gone&&Object.keys(P).some(u=>P[u]&&P[u].name!=null&&+P[u].team===i))keep.push(i)});
+ if(!keep.length){toast('No teams yet: students start a team on their phones.');return false}
+ const map={};keep.forEach((o,n)=>map[o]=n);g.teams=keep.map(i=>{const t=Object.assign({},g.teams[i]);delete t.by;delete t.gone;return t});
+ g.tver=(g.tver||0)+1;g.tmap=map;cgN.players=cgTeamFix(cgN.players);g.bossMax=Math.max(4,Math.round(g.ids.length*g.teams.length*.6));g.boss=g.bossMax;return true}
 function cgDefaults(){return {section:'',season:'week',pu:true,conf:true,how:'boards',n:15,sec:90,teams:6,names:CG_NAMES.slice(),topic:'all',dbl:true,streak:true,wager:true,boss:true}}
 function cgSet(){if(!cg.setup||cg.setup.v!==1)cg.setup=Object.assign(cgDefaults(),{v:1});return cg.setup}
 function cgSave(){if(cg.g)LS.set('-class',cg.g);else LS.del('-class');if(window.cgPub)cgPub()}
@@ -2218,7 +2277,8 @@ function classSetup(){clearInterval(cg.tick);const c=state.course,s=cgSet();if(!
  <p class="tl">Seconds per question</p><div class="row">${[60,90,120,150].map(n=>`<button class="chipb cgS ${s.sec===n?'on':''}" data-v="${n}">${n} s</button>`).join('')}</div>
  <p class="tl">How do students answer?</p><div class="row">${[['boards','✍️ Whiteboards'],['team','👥 One phone per team'],['solo','📱 Every student\'s phone'],['mix','📱👥 Every phone, in teams']].map(([v,n])=>`<button class="chipb cgH ${(s.how||'boards')===v?'on':''}" data-v="${v}" ${v!=='boards'&&!(window.CGNET&&CGNET.ready)?'disabled':''}>${n}</button>`).join('')}</div>
  <p class="tip" style="margin:4px 0 0">${!(window.CGNET&&CGNET.ready)?'Phone answering turns on once the free Firebase database is set up.':(s.how||'boards')==='boards'?'Teams hold up A–D on whiteboards and you tap the teams that got it.':(s.how==='team'?'Each team answers on one phone. The game marks the teams that got it, and you can still fix a mark.':s.how==='mix'?'Every student answers on their own phone and joins a team. A team scores its share of right answers: 3 of 4 right earns 75 of 100 points.':'Every student answers on their own phone with a nickname. The game scores everyone and shows the top 10.')+(window.CGNET&&CGNET.kind==='local'?' <b>(test mode: phones on this computer only)</b>':'')}</p>
- ${s.how==='solo'?'':`<p class="tl">Teams</p><div class="row">${[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="chipb cgT ${s.teams===n?'on':''}" data-v="${n}" aria-label="${n} teams">${n}</button>`).join('')}</div>
+ ${(s.how==='team'||s.how==='mix')&&window.CGNET&&CGNET.ready?`<p class="tl">Who makes the teams?</p><div class="row"><button class="chipb cgSelf ${cgSelfOn(s)?'on':''}" data-v="1">🙋 Students make them</button><button class="chipb cgSelf ${cgSelfOn(s)?'':'on'}" data-v="0">👩‍🏫 I set them</button></div><p class="tip" style="margin:4px 0 0">${cgSelfOn(s)?'On their phones, students start a team or join one, and can switch teams until you press Start. Empty teams drop out when the game starts (up to 12 teams).':'You pick how many teams and their names; students choose one of your teams.'}</p>`:''}
+${s.how==='solo'||cgSelfOn(s)?'':`<p class="tl">Teams</p><div class="row">${[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="chipb cgT ${s.teams===n?'on':''}" data-v="${n}" aria-label="${n} teams">${n}</button>`).join('')}</div>
  <div class="cgteams">${Array.from({length:s.teams},(_,i)=>`<label style="--tc:${CG_COLORS[i]}"><button type="button" class="cgMas" data-i="${i}" title="Change this team's mascot" aria-label="Team ${i+1} mascot ${cgML((s.mas||[])[i]??i)}" aria-expanded="false">${cgMI((s.mas||[])[i]??i)}</button><input class="cgName" data-i="${i}" maxlength="18" value="${attrEsc(s.names[i]||CG_NAMES[i])}" aria-label="Team ${i+1} name"></label>`).join('')}</div><div id="cgMasPick" class="cgmaspick" hidden></div>`}
  <p class="tl">Fun extras</p><div class="cgopts">
   <label><input type="checkbox" id="cgDbl" ${s.dbl?'checked':''}><span>⚡ <b>Double Points</b><small>About 1 in 5 questions, announced with a flash.</small></span></label>
@@ -2238,6 +2298,7 @@ function classSetup(){clearInterval(cg.tick);const c=state.course,s=cgSet();if(!
  $('qArea').querySelectorAll('.cgS').forEach(b=>b.onclick=()=>{s.sec=+b.dataset.v;re()});
  $('qArea').querySelectorAll('.cgH').forEach(b=>b.onclick=()=>{s.how=b.dataset.v;re()});
  $('qArea').querySelectorAll('.cgT').forEach(b=>b.onclick=()=>{s.teams=+b.dataset.v;re()});
+ $('qArea').querySelectorAll('.cgSelf').forEach(b=>b.onclick=()=>{s.self=b.dataset.v==='1';re()});
  $('qArea').querySelectorAll('.cgMas').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.i,box=$('cgMasPick');s.mas=s.mas||[];
   if(!box.hidden&&box.dataset.i==i){box.hidden=true;b.setAttribute('aria-expanded','false');return}
   const used=new Set(Array.from({length:s.teams},(_,j)=>j===i?-1:(s.mas[j]??j))),cur=s.mas[i]??i;
@@ -2265,12 +2326,16 @@ function cgGo(){}
 function cgNew(mock){const cgPrev=cg.g;const s=cgSet(),c=state.course;let pool=mock?[]:shuf(cgPool(c,s.topic));const seen=new Set(),ids=mock?mock.ids.map(n=>typeof n==='string'&&n.includes('-')?n:c+'-'+n).filter(id=>BYID[id]):[];
  /* spread topics when mixed: take one per topic in turn; never two near-twins (same g tag) */
  const byT={};pool.forEach(q=>(byT[q.t]=byT[q.t]||[]).push(q));const ts=shuf(Object.keys(byT));
- if(!mock)for(let r=0;ids.length<s.n&&ts.some(t=>byT[t].length);r++)for(const t of ts){if(ids.length>=s.n)break;let q;while((q=byT[t].shift())&&q.g&&seen.has(q.g));if(q){if(q.g)seen.add(q.g);ids.push(q.id)}}
+ /* q.sub marks a narrow sub-topic: "colligative" (inside 1A solutions, and the whole 1B colligative topic) and "unitcell" (1A solids):
+   at most 1 of each per random game, at Dr. Dan's call (not on the 1A final) */
+ const subN={},subMax=1;
+ if(!mock)for(let r=0;ids.length<s.n&&ts.some(t=>byT[t].length);r++)for(const t of ts){if(ids.length>=s.n)break;let q;while((q=byT[t].shift())&&((q.g&&seen.has(q.g))||(q.sub&&(subN[q.sub]||0)>=subMax)));if(q){if(q.g)seen.add(q.g);if(q.sub)subN[q.sub]=(subN[q.sub]||0)+1;ids.push(q.id)}}
  if(!mock&&ids.length>2){const o=mixTopics(ids,id=>BYID[id].t);ids.length=0;ids.push(...o)}
  if(!ids.length){toast('No questions for that topic yet.');return}
  const n=ids.length,last=s.wager&&n>=5?n-1:-1;const dbl=[];if(s.dbl){const cand=shuf([...Array(n).keys()].filter(i=>i>0&&i!==last));dbl.push(...cand.slice(0,Math.max(1,Math.round(n/5))))}
- const teams=Array.from({length:s.teams},(_,i)=>({name:(s.names[i]||CG_NAMES[i]).trim()||CG_NAMES[i],color:CG_COLORS[i],m:(s.mas||[])[i]??i,score:0,streak:0,right:0}));
- cg.g={v:1,section:(s.section||'').trim(),course:c,topic:s.topic,ids,i:0,sec:s.sec,left:s.sec*1000,opts:{streak:s.streak,boss:s.boss,conf:s.conf!==false,pu:s.pu!==false&&!!s.how&&s.how!=='boards',spd:s.spd!==false&&!!s.how&&s.how!=='boards'&&!(mock&&!['rematch','ext','daily'].includes(mock.id))},puUsed:{},ddNow:{},cutNow:{},dbl,wagerAt:last,wagers:{},teams,ords:mock&&ids.length===mock.ids.length?mock.ord:null,mock:mock?mock.name:null,phase:'intro',marks:[],steal:[],stealMode:false,hist:[],bossMax:Math.max(4,Math.round(n*s.teams*.6)),boss:0,per:[],order:shuf([0,1,2,3]),date:Date.now()};
+ const selfT=cgSelfOn(s)&&!!(window.CGNET&&CGNET.ready);
+ const teams=selfT?[]:Array.from({length:s.teams},(_,i)=>({name:(s.names[i]||CG_NAMES[i]).trim()||CG_NAMES[i],color:CG_COLORS[i],m:(s.mas||[])[i]??i,score:0,streak:0,right:0}));
+ cg.g={v:1,section:(s.section||'').trim(),course:c,topic:s.topic,ids,i:0,sec:s.sec,left:s.sec*1000,opts:{streak:s.streak,boss:s.boss,conf:s.conf!==false,pu:s.pu!==false&&!!s.how&&s.how!=='boards',spd:s.spd!==false&&!!s.how&&s.how!=='boards'&&!(mock&&!['rematch','ext','daily'].includes(mock.id))},puUsed:{},ddNow:{},cutNow:{},dbl,wagerAt:last,wagers:{},teams,ords:mock&&ids.length===mock.ids.length?mock.ord:null,selfT:selfT?1:0,mock:mock?mock.name:null,phase:'intro',marks:[],steal:[],stealMode:false,hist:[],bossMax:Math.max(4,Math.round(n*s.teams*.6)),boss:0,per:[],order:shuf([0,1,2,3]),date:Date.now()};
  if(s.att&&c==='3A'&&(s.how==='solo'||s.how==='mix'))cg.g.att={seed:Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10),open:true};cg.g.boss=cg.g.bossMax;if(cgPrev&&cgPrev.rtok){cg.g.rtok=cgPrev.rtok;cg.g.rok=cgPrev.rok||{};if(!cg.g.net&&cgPrev.rcode&&!cgPrev.net)cg.g.rcode=cgPrev.rcode;else if(cgPrev.rcode&&!cgPrev.net)cgRemEnd(cgPrev)}if(mock)cg.g.mockDef={id:mock.id,name:mock.name,ids:mock.ids,ord:mock.ord};if(s.how&&s.how!=='boards'&&window.CGNET&&CGNET.ready)cgNetNew(cg.g,s,cgPrev);J.modes.class=1;saveJ();cgSave();cgOpen()}
 
 /* ---------- the projector view ---------- */
@@ -2283,7 +2348,7 @@ const cgIsDbl=()=>!cgIsTb()&&(cg.g.dbl.includes(cg.g.i)||cgIsRage()),cgIsWager=(
 const cgMult=t=>cg.g.opts.streak&&t.streak>=3?1.5:1;
 function cgTop(extra=''){const g=cg.g,q=cgQ();return `<div class="top">${cgAttOn(g)&&g.phase!=='lobby'?`<button class="pill attp" id="cgAttP" title="Attendance code. Tap twice to close check-in.">📋 <b class="attcode">${cgAttCode(g,cgAttW())}</b></button>`:''}${g.mock?`<span class="pill">${g.mockDef&&g.mockDef.id==='rematch'?'🔁':g.mockDef&&g.mockDef.id==='ext'?'📺':g.mockDef&&g.mockDef.id==='daily'?'📅':'📄'} ${esc(g.mock.replace('Mock Final ',''))}</span>`:''}${cgIsTb()?`<span class="pill tbp">⚔️ Tie-breaker: ${g.tb.teams.map(i=>esc(g.teams[i].name)).join(' vs ')}</span>`:`<span class="pill">Q ${Math.min(g.i+1,g.ids.length-(g.tb?g.tb.n:0))} / ${g.ids.length-(g.tb?g.tb.n:0)}</span>`}${cgIsRage()&&g.phase!=='end'?'<span class="pill ragep">👾 Boss rage</span>':''}${q&&g.phase!=='end'&&g.phase!=='lobby'?`<span class="pill">${topicIcon(q.course,q.t)} ${esc(topicName(q.course,q.t))}</span>`:''}${q&&g.phase!=='end'&&g.phase!=='board'&&g.phase!=='lobby'?(cgIsWager()?'<span class="pill wag">💰 Final Wager</span>':(cgIsTb()?'<span class="pill tbp">First right answer wins</span>':`<span class="pill ${cgIsDbl()?'dbl':''}">${cgIsDbl()?'⚡ DOUBLE • 200 pts':'100 pts'}</span>`)):''}${extra}<span class="sp"></span>
  ${g.net&&g.phase!=='lobby'?`<button class="tb" id="cgJoinBtn" title="Show the join code so students can join or rejoin (J)">📱 Join: ${g.net.code}</button>`:''}<button class="tb ${window.cgR&&cgR.n?'on':''}" id="cgRemBtn" title="Run the game from your phone (R)">🎮 Remote${window.cgR&&cgR.n?' ✓':''}</button><button class="tb" id="cgMute" title="Sound on/off">${cg.muted?'🔇':'🔊'}</button><button class="tb ${cg.proj?'on':''}" id="cgFs" title="Projector view: big text, full screen (F)" aria-pressed="${cg.proj?'true':'false'}">🖥️ ${cg.proj?'Projector on':'Projector'}</button><button class="tb" id="cgX" title="Leave (the game is saved)">✖ Exit</button></div>`}
-function cgWireTop(){if($('cgAttP'))$('cgAttP').onclick=()=>{const b=$('cgAttP');if(!b.dataset.arm){b.dataset.arm=1;b.innerHTML='📋 Close check-in?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;cgDraw()}},3000);return}cg.g.att.open=false;cgSave();cgDraw();toast('📋 Attendance check-in closed')};if($('cgJoinBtn'))$('cgJoinBtn').onclick=cgJoinPop;if($('cgRemBtn'))$('cgRemBtn').onclick=cgRemPop;$('cgMute').onclick=()=>{cg.muted=!cg.muted;LS.set('-cgmute',cg.muted);$('cgMute').textContent=cg.muted?'🔇':'🔊';if(cg.muted)cgMusic.stop();else if(cg.g&&cg.g.phase==='lobby')cgMusic.start()};$('cgFs').onclick=cgFull;$('cgX').onclick=()=>{if(!cgX.arm){cgX.arm=1;$('cgX').textContent='Tap again';setTimeout(()=>{cgX.arm=0;if($('cgX'))$('cgX').textContent='✖ Exit'},3000);return}cgX.arm=0;cgClose()}}
+function cgWireTop(){if($('cgAttP'))$('cgAttP').onclick=()=>{const b=$('cgAttP');if(!b.dataset.arm){b.dataset.arm=1;b.innerHTML='📋 Close check-in?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;cgDraw()}},3000);return}cg.g.att.open=false;cgSave();cgDraw();toast('📋 Attendance check-in closed')};if($('cgJoinBtn'))$('cgJoinBtn').onclick=cgJoinPop;if($('cgRemBtn'))$('cgRemBtn').onclick=cgRemPop;$('cgMute').onclick=()=>{cg.muted=!cg.muted;LS.set('-cgmute',cg.muted);$('cgMute').textContent=cg.muted?'🔇':'🔊';if(cg.muted)cgMusic.stop();else if(cg.g&&cg.g.phase==='lobby')cgMusic.start();else if(cg.g&&cg.g.phase==='q')cgMusic.start('think')};$('cgFs').onclick=cgFull;$('cgX').onclick=()=>{if(!cgX.arm){cgX.arm=1;$('cgX').textContent='Tap again';setTimeout(()=>{cgX.arm=0;if($('cgX'))$('cgX').textContent='✖ Exit'},3000);return}cgX.arm=0;cgClose()}}
 function cgX(){}
 function cgFull(){cgProj(!cg.proj);if(cg.g&&!$('cg').classList.contains('hidden')){const b=$('cgFs');if(b){b.classList.toggle('on',cg.proj);b.setAttribute('aria-pressed',cg.proj);b.textContent='🖥️ '+(cg.proj?'Projector on':'Projector')}}else if(state.mode==='class')classSetup()}
 /* Projector view: bigger text everywhere in the Class Game, plus full screen when the browser allows it.
@@ -2296,7 +2361,7 @@ function cgProj(on){cg.proj=!!on;LS.set('-cgproj',cg.proj);document.body.classLi
  else if(!cg.proj&&fsEl){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}}}
 function cgQBody(reveal){const g=cg.g,q=cgQ();return `<div class="qtext">${qHTML(q)}</div><div class="opts">${g.order.map((k,i)=>`<div class="opt ${reveal?(k===0?'right':'dim'):''}"><span class="L">${'ABCD'[i]}</span><span>${optHTML(q,k)}</span>${reveal&&g.dist?`<span class="cnt" title="answers">${g.dist[i]}</span>`:''}</div>`).join('')}</div>`}
 function cgDraw(){const g=cg.g;clearInterval(cg.tick);if(!g)return;const el=$('cg');el.classList.toggle('rage',g.phase!=='end'&&g.phase!=='lobby'&&cgIsRage());
- if(g.phase==='lobby')return cgDrawLobby();cgMusic.stop();
+ if(g.phase==='lobby')return cgDrawLobby();el.classList.remove('crowd');if(cgMusic.kind!=='think'||g.phase!=='q')cgMusic.stop();
  if(g.phase==='intro'){ /* wager setup comes before the last question; double points flashes in */
   if(cgIsWager()&&!g.wagerSet){g.phase='wager';cgSave();return cgDraw()}
   g.phase='q';g.left=g.sec*1000;g.round=1;g.spd={};g.ddNow={};g.cutNow={};g.r1=null;g.order=g.ords?g.ords[g.i].slice():shuf([0,1,2,3]);g.marks=[];g.tl=null;g.dist=null;g.whyI=null;g.frac=null;g.mem=null;g.rc=null;g.pa=null;g.tcf=null;g.conf=null;g.fast=null;g.steal=[];g.stealMode=false;cgSave();
@@ -2312,14 +2377,18 @@ function cgDraw(){const g=cg.g;clearInterval(cg.tick);if(!g)return;const el=$('c
  if(g.phase==='end')return cgDrawEnd()}
 function cgClock(){const g=cg.g,s=Math.max(0,Math.ceil(g.left/1000)),f=Math.max(0,g.left/(g.sec*1000));const c=$('cgClock'),b=$('cgFill');if(!c)return;
  c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.className='clock'+(s<=10?' low':s<=30?' warn':'');b.style.width=(f*100)+'%';b.style.background=s<=10?'#e0675a':s<=30?'#f2c35b':'#5fae78'}
-function cgDrawQ(){const g=cg.g;
+function cgDrawQ(){const g=cg.g;clearInterval(cg.tick); /* Pause/Resume redraw this screen: without this each redraw left an old clock running, which kept firing Boards up (a pulsing banner) after the question ended */
  $('cg').innerHTML=cgTop(`${g.net?cgAnsPill():''}<span class="clock" id="cgClock"></span>`)+`<div class="tbar"><div class="tfill" id="cgFill"></div></div><div class="body">${cgQBody(false)}</div>
   <div class="bar"><button class="big plain" id="cgPause">${g.paused?'▶ Resume':'⏸ Pause'}</button><button class="big plain" id="cgAdd">+30 s</button><button class="big" id="cgUp">${g.net?'⏱️ Stop the clock':'✋ Boards up now'}</button></div>${g.paused?'<div class="paused" id="cgPaused">⏸ Paused<br><small style="font-size:.4em">tap or press Space</small></div>':''}`;
- cgWireTop();cgClock();fitSvgText&&fitSvgText($('cg'));
+ cgWireTop();cgClock();fitSvgText&&fitSvgText($('cg'));cgThinkBtn();
+ if(g.paused)cgMusic.stop();else cgMusic.start('think');
  if(g.round===2&&$('cgUp'))$('cgUp').insertAdjacentHTML('beforebegin','<span class="pill dbl" style="align-self:center">🗳️ Second vote</span>');$('cgPause').onclick=cgPause;$('cgAdd').onclick=()=>{g.left+=30000;cgClock();cgSave()};$('cgUp').onclick=cgBoardsUp;if($('cgPaused'))$('cgPaused').onclick=cgPause;
  let last=Date.now(),lastS=Math.ceil(g.left/1000);
- cg.tick=setInterval(()=>{const now=Date.now(),dt=now-last;last=now;if(g.paused||dt>3000)return;g.left-=dt;cgClock();const s=Math.ceil(g.left/1000);
+ const tk=cg.tick=setInterval(()=>{if(cg.g!==g||g.phase!=='q'||cg.tick!==tk){clearInterval(tk);return}const now=Date.now(),dt=now-last;last=now;if(g.paused||dt>3000)return;g.left-=dt;cgClock();const s=Math.ceil(g.left/1000);
   if(s!==lastS){lastS=s;if(s<=5&&s>0)cgSfx.tick();if(s%5===0)cgSave()}if(g.left<=0)cgBoardsUp()},200)}
+function cgThinkBtn(){const sp=$('cg').querySelector('.top .sp');if(!sp)return;const mb=document.createElement('button');mb.className='tb';mb.id='cgMusicBtn';const on=()=>LS.get('-cgmusic',true)!==false;
+ const lab=()=>{mb.textContent=on()?'🎵 '+CG_SONGS[cgSongNow()].name:'🎵 off';mb.title='Question music '+(on()?'on: a different song each question':'off')+' (M)';mb.setAttribute('aria-pressed',on())};lab();sp.after(mb);
+ mb.onclick=()=>{LS.set('-cgmusic',!on());lab();if(on())cgMusic.start('think');else cgMusic.stop()}}
 function cgPause(){const g=cg.g;if(g.phase!=='q')return;g.paused=!g.paused;cgSave();cgDrawQ()}
 function cgBoardsUp(){const g=cg.g;clearInterval(cg.tick);g.left=Math.max(0,g.left);g.paused=false;g.phase='up';cgSave();cgSfx.buzz();cgDrawUp()}
 function cgDrawUp(){const g=cg.g,canRe=g.round!==2&&!cgIsWager()&&!cgIsTb();
@@ -2393,9 +2462,9 @@ function cgBossAnim(){const g=cg.g,b=$('cgBhp'),m=$('cgBoss');if(!b)return;const
 function cgRanked(){return cg.g.teams.map((t,i)=>({t,i})).sort((a,b)=>b.t.score-a.t.score||a.i-b.i)}
 function cgDrawBoard(fresh){const g=cg.g,lastQ=g.i>=g.ids.length-1,max=Math.max(100,...g.teams.map(t=>t.score));const tbNext=lastQ&&cgTbTied()&&!(g.tb&&g.tb.n>=3)&&cgTbPick();const nxt=lastQ?(tbNext?'⚔️ Tie-breaker! ▸':'🏆 Final results'):(g.i+1===g.wagerAt?'💰 Final Wager ▸':'Next question ▸');
  $('cg').classList.toggle('rage',g.rage>0&&g.boss>0&&g.i+1>=g.rage&&!lastQ&&!cgIsTb());
- const solo=g.net&&g.net.how==='solo';const rows=cgRanked().slice(0,solo?10:99).map(({t,i},r)=>{const d=fresh&&g.delta?g.delta[i]:0;const before=t.score-d;return `<div class="brow" style="--tc:${t.color}"><span class="rk">${['🥇','🥈','🥉'][r]||r+1}</span><span class="nm">${cgTN(t)}${cgMult(t)>1?' <span class="flame">🔥×1.5</span>':''}</span><span class="track"><span class="fill" data-w="${Math.max(0,t.score)/max*100}" style="width:${Math.max(0,fresh?before:t.score)/max*100}%"></span>${d?`<span class="dl ${d<0?'neg':''}">${d>0?'+':''}${d}${fresh&&g.sb&&g.sb[i]?` <small>⏱️+${g.sb[i]}</small>`:''}</span>`:''}</span><span class="sc">${t.score.toLocaleString()}</span></div>`}).join('');
+ const solo=g.net&&g.net.how==='solo';const rows=cgRanked().slice(0,solo?10:99).map(({t,i},r)=>{const d=fresh&&g.delta?g.delta[i]:0;const before=t.score-d;return `<div class="brow" style="--tc:${t.color}"><span class="rk">${['🥇','🥈','🥉'][r]||r+1}</span><span class="nm">${cgTN(t)}${cgMult(t)>1?' <span class="flame">🔥×1.5</span>':''}</span><span class="track"><span class="fill" data-w="${Math.max(0,t.score)/max*100}" style="width:${Math.max(0,fresh?before:t.score)/max*100}%"></span></span><span class="dlc">${d?`<span class="dl ${d<0?'neg':''}">${d>0?'+':''}${d}${fresh&&g.sb&&g.sb[i]?` <small>⏱️+${g.sb[i]}</small>`:''}</span>`:''}</span><span class="sc">${t.score.toLocaleString()}</span></div>`}).join('');
  const nR=g.per.length?g.per[g.per.length-1][1]:0;
- $('cg').innerHTML=cgTop()+`<div class="body"><div class="h1">📊 Scoreboard</div><p class="sub">${cgIsTb()?(g.tb.win!=null?`⚔️ <b>${esc(g.teams[g.tb.win].name)}</b> wins the tie-breaker (+50)!`:'⚔️ Nobody got the tie-breaker.'):`${nR} of ${g.teams.length} ${solo?'players':'teams'} got question ${g.i+1}${g.stealMode&&g.steal.length?' • 🦹 a steal!':''}`}</p>${cgBadgeLine(g.bNew)}<div class="board">${rows}</div>${solo&&g.teams.length>10?`<p class="cgnote">…and ${g.teams.length-10} more. Everyone sees their own score and rank on their phone.</p>`:''}${cgBossHTML()}</div>
+ $('cg').innerHTML=cgTop()+`<div class="body"><div class="h1">📊 Scoreboard</div><p class="sub">${cgIsTb()?(g.tb.win!=null?`⚔️ <b>${esc(g.teams[g.tb.win].name)}</b> wins the tie-breaker (+50)!`:'⚔️ Nobody got the tie-breaker.'):`${nR} of ${g.teams.length} ${solo?'players':'teams'} got question ${g.i+1}${g.stealMode&&g.steal.length?' • 🦹 a steal!':''}`}</p>${cgBadgeLine(g.bNew)}${cgBossHTML()}<div class="board${Math.min(g.teams.length,solo?10:99)>6?' two':''}" style="--rows:${Math.ceil(Math.min(g.teams.length,solo?10:99)/2)}">${rows}</div>${solo&&g.teams.length>10?`<p class="cgnote">…and ${g.teams.length-10} more. Everyone sees their own score and rank on their phone.</p>`:''}</div>
   <div class="bar"><button class="big plain" id="cgUndo">↩ Undo this round</button><button class="big blue" id="cgNext">${nxt}</button></div>`;
  cgWireTop();
  if(fresh){requestAnimationFrame(()=>requestAnimationFrame(()=>$('cg').querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')))}
@@ -2433,7 +2502,7 @@ function cgDrawEnd(){const g=cg.g,R=cgRanked(),top=R.slice(0,3),N=g.per.length,r
  $('cgAgain').onclick=()=>{cgNew(g.mockDef||(g.mock?(CG_MOCKS[g.course]||[]).find(m=>m.name===g.mock):undefined))};$('cgDone').onclick=()=>{if(g.net)cgNetEnd(g);cgRemEnd(g);cg.g=null;cgSave();cgClose()}}
 /* projector auto-fit: biggest text that still fits the screen, never smaller than the normal view */
 function cgFit(){const el=$('cg');if(!el||el.classList.contains('hidden'))return;el.style.fontSize='';if(!cg.proj)return;const b=el.querySelector('.body');if(!b)return;
- const base=20;let px=parseFloat(getComputedStyle(el).fontSize);
+ const base=el.classList.contains('crowd')?15:20;let px=parseFloat(getComputedStyle(el).fontSize); /* a crowded lobby (24+ phones) may shrink further so every team stays on one screen */
  for(let n=0;n<30&&px>base&&b.scrollHeight>b.clientHeight+2;n++){px=Math.max(base,px*.95);el.style.fontSize=px+'px'}}
 {let raf=0;const sched=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(cgFit)};new MutationObserver(sched).observe($('cg'),{childList:true});addEventListener('resize',sched)}
 cg.proj=!!LS.get('-cgproj',false);if(cg.proj&&state.classOnly)document.body.classList.add('cgProj');
@@ -2443,6 +2512,7 @@ document.addEventListener('keydown',e=>{const g=cg.g;if(!g||$('cg').classList.co
  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return; /* Cmd+R reloads, a held Enter does not run Award and Next */
  const k=e.key;
  if(k==='f'||k==='F'){cgFull();e.preventDefault();return}
+ if((k==='m'||k==='M')&&$('cgMusicBtn')){$('cgMusicBtn').click();e.preventDefault();return}
  if((k==='j'||k==='J')&&g.net){cgJoinPop();e.preventDefault();return}
  if(k==='r'||k==='R'){cgRemPop();e.preventDefault();return}
  if(k==='Escape'&&$('cgRemOv')){cgRemPop();e.preventDefault();return}
@@ -2470,7 +2540,7 @@ async function cgNetAttach(){const g=cg.g;cgN.un.forEach(u=>u());cgN.un=[];if(cg
  try{await cgN.net.update('games/'+g.net.code,{host:cgN.net.uid,made:CGNET.TS})}
  catch(e){g.net.code=CGNET.code();LS.set('-class',g);return cgNetAttach()}
  const base='games/'+g.net.code;cg.lastPub=null;cgPub();
- cgN.un.push(cgN.net.on(base+'/players',v=>{cgN.players=cgCleanPlayers(v||{});cgNetPlayers()}));
+ cgN.un.push(cgN.net.on(base+'/players',v=>{cgN.players=cgTeamFix(cgCleanPlayers(v||{}));cgNetPlayers()}));
  cgN.un.push(cgN.net.on(base+'/wag',v=>{cgN.wag=v||{};cgNetWagers()}));
  cgN.un.push(cgN.net.on(base+'/pu',v=>cgNetPU(v||{})));
  cgN.net.onConn(ok=>{cg.netOK=ok;if(!ok)toast('⚠️ Phone link lost. Reconnecting…')});
@@ -2481,7 +2551,8 @@ function cgPub(){const g=cg.g;if(!g||!g.net||!cgN.net)return;cgNetWatchAns();
  const q=BYID[g.ids[g.i]],ph=g.phase,rank={};g.teams.forEach((t,i)=>{rank[i]=1+g.teams.filter(u=>u.score>t.score).length});
  const sc={};g.teams.forEach((t,i)=>{const k=g.net.how==='solo'?t.pid:String(i);if(k)sc[k]=[t.score,rank[i],g.delta?g.delta[i]||0:0,g.delta&&g.sb?g.sb[i]||0:0]});
  const p={gid:g.date||0,mode:g.net.how,phase:ph,i:g.i,ik:cgAK(),round:g.round||1,n:g.ids.length,nP:g.teams.length,sc,course:g.course,q:{dbl:!!cgIsDbl(),wager:!!cgIsWager()}};
- if(g.net.how==='team'||g.net.how==='mix')p.teams=g.teams.map(t=>({name:t.name,color:t.color,m:t.m??null}));
+ if(g.net.how==='team'||g.net.how==='mix')p.teams=g.teams.map(t=>t.gone?{x:1}:Object.assign({name:t.name,color:t.color,m:t.m??null},t.by&&ph==='lobby'?{by:t.by}:{}));
+ if(g.selfT){p.self=1;if(g.tver){p.tver=g.tver;p.tmap=g.tmap}if(g.teams.filter(t=>!t.gone).length>=CG_COLORS.length)p.full=1}
  if(cgIsTb()){p.q.tb=g.tb.teams.map(i=>g.net.how==='solo'?g.teams[i].pid:String(i));p.q.tbn=g.tb.teams.map(i=>g.teams[i].name)}
  if(cgIsRage())p.q.rage=1;if(g.bdg&&Object.keys(g.bdg).length)p.bd=g.bdg;
  p.q.conf=!!(g.opts&&g.opts.conf);p.q.spd=!!(g.opts&&g.opts.spd)&&!cgIsTb()&&!cgIsWager();
@@ -2504,6 +2575,7 @@ function cgNetPlayers(){const g=cg.g;if(!g||!g.net)return;const P=cgN.players;
   if(g.phase==='lobby'){const n=g.teams.length;g.teams=g.teams.filter(t=>P[t.pid]&&P[t.pid].name);if(g.teams.length!==n)ch=1}
   if(ch)cgSave()}
  else if(g.phase==='lobby'&&g.net.how==='team'){let ch=0;Object.keys(P).map(u=>P[u]).filter(p=>p&&p.m!=null&&p.team!=null&&+p.team>=0&&g.teams[+p.team]).sort((a,b)=>(+a.t||0)-(+b.t||0)).forEach(p=>{const tm=g.teams[+p.team];if(tm.m!==+p.m&&+p.m<CG_M.length){tm.m=+p.m;ch=1}});if(ch)cgSave()}
+ if(g.selfT&&g.phase==='lobby')cgSelfSync();
  if(g.phase==='lobby')cgDrawLobby(true);else cgNetAnsUpdate()}
 /* each team's answer (letter position 0–3) or null; with several phones on a team the latest answer counts */
 function cgNetTeamFull(){const g=cg.g,P=cgN.players,A=cgN.ans,out=g.teams.map(()=>null),cf=g.teams.map(()=>null),tt=g.teams.map(()=>-1);
@@ -2582,35 +2654,71 @@ function cgDrawWagerSolo(){const g=cg.g;const n=Object.keys(g.wagers||{}).length
  cgWireTop();$('cgWgo').onclick=()=>{g.wagerSet=1;g.phase='intro';cgDraw()}}
 function cgDrawLobby(soft){const g=cg.g;if(!g||!g.net||g.phase!=='lobby'||$('cg').classList.contains('hidden'))return;const url=cgPlayURL(g.net.code),P=cgN.players,team=g.net.how==='team',mix=g.net.how==='mix';
  const joined=Object.keys(P).map(u=>[u,P[u]]).filter(([u,p])=>p&&p.name!=null);
- const list=mix?`<div class="tiles">${g.teams.map((t,i)=>{const n=joined.filter(([u,p])=>+p.team===i).length;return `<div class="tile ${n?'on':''}" style="--tc:${t.color}"><span class="n">${(i+1)%10}</span>${cgTN(t)}<span class="chk">${n?'👤'+n:''}</span></div>`}).join('')}</div><div class="names" style="margin-top:.5em">${joined.map(([u,p])=>`<button class="nm" data-u="${attrEsc(u)}" style="--tc:${(g.teams[+p.team]||{}).color||'#999'}" title="Tap twice to remove">${cgMOk(p.m)?cgMI(p.m)+' ':''}${esc(p.name)}</button>`).join('')}</div>`
+ $('cg').classList.toggle('crowd',joined.length>=24); /* a full class: smaller QR and name chips so every team fits on the projector */
+ const selfList=()=>{const T=g.teams.map((t,i)=>({t,i})).filter(x=>!x.t.gone),solo=joined.filter(([u,p])=>!(+p.team>=0&&g.teams[+p.team]&&!g.teams[+p.team].gone));
+  return (T.length?`<div class="steams">${T.map(({t,i})=>{const M=joined.filter(([u,p])=>+p.team===i);return `<div class="steam" style="--tc:${t.color}"><div class="sth">${cgTN(t)}<span class="stn">${M.length?'👤'+M.length:'…'}</span><button class="stx" data-i="${i}" title="Tap twice to remove this team" aria-label="Remove team ${attrEsc(t.name)}">✖</button></div><div class="stm">${M.map(([u,p])=>`<button class="nm" data-u="${attrEsc(u)}" style="--tc:${t.color}" title="Tap twice to remove">${cgMOk(p.m)?cgMI(p.m)+' ':''}${esc(p.name||'📱')}</button>`).join('')||'<span class="cgnote">making the team…</span>'}</div></div>`}).join('')}</div>`:'<p class="cgnote" style="font-size:1em">Waiting for students to start teams on their phones…</p>')
+   +(solo.length?`<div class="names" style="margin-top:.5em"><span class="cgnote" style="margin:0 .3em 0 0">No team yet:</span>${solo.map(([u,p])=>`<button class="nm" data-u="${attrEsc(u)}" style="--tc:#999" title="Tap twice to remove">${cgMOk(p.m)?cgMI(p.m)+' ':''}${esc(p.name||'📱')}</button>`).join('')}</div>`:'')};
+ const list=g.selfT?selfList():mix?`<div class="tiles">${g.teams.map((t,i)=>{const n=joined.filter(([u,p])=>+p.team===i).length;return `<div class="tile ${n?'on':''}" style="--tc:${t.color}"><span class="n">${(i+1)%10}</span>${cgTN(t)}<span class="chk">${n?'👤'+n:''}</span></div>`}).join('')}</div><div class="names" style="margin-top:.5em">${joined.map(([u,p])=>`<button class="nm" data-u="${attrEsc(u)}" style="--tc:${(g.teams[+p.team]||{}).color||'#999'}" title="Tap twice to remove">${cgMOk(p.m)?cgMI(p.m)+' ':''}${esc(p.name)}</button>`).join('')}</div>`
   :team?`<div class="tiles">${g.teams.map((t,i)=>{const n=joined.filter(([u,p])=>+p.team===i).length;return `<div class="tile ${n?'on':''}" style="--tc:${t.color}"><span class="n">${(i+1)%10}</span>${cgTN(t)}<span class="chk">${n?'📱'+(n>1?'×'+n:''):''}</span></div>`}).join('')}</div>`
   :`<div class="names">${g.teams.map(t=>`<button class="nm" data-u="${attrEsc(t.pid)}" style="--tc:${t.color}" title="Tap twice to remove">${cgTN(t)}</button>`).join('')||'<span class="cgnote">Waiting for the first player…</span>'}</div>`;
- const cnt=mix?`${joined.length} joined • ${g.teams.filter((t,i)=>joined.some(([u,p])=>+p.team===i)).length} of ${g.teams.length} teams`:team?`${g.teams.filter((t,i)=>joined.some(([u,p])=>+p.team===i)).length} of ${g.teams.length} teams have a phone`:`${g.teams.length} joined`;
- const wire=()=>$('cg').querySelectorAll('.names .nm').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='✖ Remove?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;cgDrawLobby(true)}},3000);return}cgN.net.remove(`games/${g.net.code}/players/${b.dataset.u}`)});
+ const cnt=g.selfT?`${joined.length} joined • ${g.teams.filter(t=>!t.gone).length} team${g.teams.filter(t=>!t.gone).length===1?'':'s'}`:mix?`${joined.length} joined • ${g.teams.filter((t,i)=>joined.some(([u,p])=>+p.team===i)).length} of ${g.teams.length} teams`:team?`${g.teams.filter((t,i)=>joined.some(([u,p])=>+p.team===i)).length} of ${g.teams.length} teams have a phone`:`${g.teams.length} joined`;
+ const wire=()=>{$('cg').querySelectorAll('.stx').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='✖ Remove?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✖'}},3000);return}const t=g.teams[+b.dataset.i];if(t){t.gone=1;cgSave();cgDrawLobby(true)}});$('cg').querySelectorAll('.names .nm,.stm .nm').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='✖ Remove?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;cgDrawLobby(true)}},3000);return}cgN.net.remove(`games/${g.net.code}/players/${b.dataset.u}`)})};
  if(soft&&$('cgLobbyList')){$('cgLobbyList').innerHTML=list;$('cgLobbyN').textContent=cnt;wire();cgFit();return}
- $('cg').innerHTML=cgTop()+`<div class="body"><div class="lobby"><div class="qrb" id="cgJoinQr" role="img" aria-label="QR code to join the game"></div><div class="li"><div class="sub" style="text-align:left">Scan the code, or go to</div><div class="lurl">${esc(url.replace(/^https?:\/\//,'').split('?')[0])}</div><div class="sub" style="text-align:left">and type the code</div><div class="lcode">${g.net.code}</div><div class="cgnote" style="text-align:left;margin:0">${g.att&&g.att.open?'📋 Then check in for attendance with the code below. ':''}${team?'One phone per team: pick your team on the phone.':mix?'Everyone joins on their own phone: pick your team, then a school-friendly nickname.':'Everyone joins with a school-friendly nickname.'}</div></div></div>${cgAttBox(g)}
-  <p class="h1" style="font-size:1.25em"><span id="cgLobbyN">${cnt}</span></p><div id="cgLobbyList">${list}</div>${team?'':'<p class="cgnote">Tap a name twice to remove it.</p>'}${cgSeasonLine(g.course,g.section)}</div>
+ $('cg').innerHTML=cgTop()+`<div class="body"><div class="lobby"><div class="qrb" id="cgJoinQr" role="img" aria-label="QR code to join the game"></div><div class="li"><div class="sub" style="text-align:left">Scan the code, or go to</div><div class="lurl">${esc(url.replace(/^https?:\/\//,'').split('?')[0])}</div><div class="sub" style="text-align:left">and type the code</div><div class="lcode">${g.net.code}</div><div class="cgnote" style="text-align:left;margin:0">${g.att&&g.att.open?'📋 Then check in for attendance with the code below. ':''}${g.selfT?(team?'On one phone per team: start your team, or join one a teammate started.':'On your own phone: start a team, or join one your friends started. You can switch until the game starts.'):team?'One phone per team: pick your team on the phone.':mix?'Everyone joins on their own phone: pick your team, then a school-friendly nickname.':'Everyone joins with a school-friendly nickname.'}</div></div></div>${cgAttBox(g)}
+  <p class="h1" style="font-size:1.25em"><span id="cgLobbyN">${cnt}</span></p><div id="cgLobbyList">${list}</div>${g.selfT?'<p class="cgnote">Tap a name twice to remove it, or ✖ twice to remove a team.</p>':team?'':'<p class="cgnote">Tap a name twice to remove it.</p>'}${cgSeasonLine(g.course,g.section)}</div>
   <div class="bar"><button class="big green" id="cgStart">▶ Start the game</button></div>`;
  cgWireTop();cgQR($('cgJoinQr'),url);wire();$('cgStart').onclick=cgNetStart;
  const mb=document.createElement('button');mb.className='tb';mb.id='cgMusicBtn';const on=LS.get('-cgmusic',true)!==false;mb.textContent=on?'🎵 Music on':'🎵 Music off';mb.title='Lobby music on/off';
  const tb=$('cg').querySelector('.top .sp');if(tb)tb.after(mb);mb.onclick=()=>{const now=LS.get('-cgmusic',true)===false;LS.set('-cgmusic',now);mb.textContent=now?'🎵 Music on':'🎵 Music off';now?cgMusic.start():cgMusic.stop()};cgMusic.start()}
 /* lobby music: chiptune-style loop while students join (C–G–Am–F, 120 bpm), quiet; follows 🔊 and its own 🎵 switch */
-const cgMusic={on:false,t:null,step:0,next:0,
- start(){if(this.on||cg.muted||LS.get('-cgmusic',true)===false)return;try{cgAC=cgAC||new (window.AudioContext||window.webkitAudioContext)();if(cgAC.state==='suspended')cgAC.resume()}catch(e){return}
-  this.on=true;this.step=0;this.next=cgAC.currentTime+.08;this.t=setInterval(()=>this.tick(),25)},
- stop(){this.on=false;clearInterval(this.t);this.t=null},
- tick(){if(!this.on||!cgAC)return;const spb=.25;while(this.next<cgAC.currentTime+.12){this.note(this.step,this.next);this.step=(this.step+1)%32;this.next+=spb}},
+/* Soft synth music, no audio files: 'lobby' (bouncy) while phones join, 'think' while a question's clock runs.
+   Think music rotates through CG_SONGS, one song per question (the 🎵 button names it). It stops by itself on pause,
+   boards up, time's up or leaving the question, and speeds up in the last 10 s. One setting (🎵) covers both; 🔊 mutes everything. */
+const CG_SONGS=[{name:'Lab Night',spb:.3},{name:'Soft Focus',spb:.34},{name:'Bubbles',spb:.26},{name:'Countdown',spb:.28}];
+const cgSongNow=()=>{const g=cg.g;return g?((g.i||0)+((g.date||0)>>10))%CG_SONGS.length:0};
+const cgMusic={on:false,kind:null,t:null,step:0,next:0,
+ thinkOK(){const g=cg.g;return !!g&&g.phase==='q'&&!g.paused&&g.left>0&&!$('cg').classList.contains('hidden')},
+ start(kind){kind=kind||'lobby';if(this.on&&this.kind===kind)return;if(this.on)this.stop();if(cg.muted||LS.get('-cgmusic',true)===false)return;if(kind==='think'&&!this.thinkOK())return;try{cgAC=cgAC||new (window.AudioContext||window.webkitAudioContext)();if(cgAC.state==='suspended')cgAC.resume()}catch(e){return}
+  this.on=true;this.kind=kind;this.song=kind==='think'?cgSongNow():0;this.step=0;this.next=cgAC.currentTime+.08;this.t=setInterval(()=>this.tick(),25)},
+ stop(){this.on=false;this.kind=null;clearInterval(this.t);this.t=null},
+ tick(){if(!this.on||!cgAC)return;if(this.kind==='think'&&!this.thinkOK())return this.stop();
+  const think=this.kind==='think',spb=think?CG_SONGS[this.song].spb*(cg.g.left<=10000?.67:1):.25;while(this.next<cgAC.currentTime+.12){think?this.tnote(this.step,this.next):this.note(this.step,this.next);this.step=(this.step+1)%32;this.next+=spb}},
+ /* think songs (32 steps each, 4 chords x 8 steps) */
+ tnote(i,t){const f=n=>440*Math.pow(2,(n-69)/12),c=Math.floor(i/8);
+  const play=(fr,dur,type,vol,at)=>{const t0=at||t,o=cgAC.createOscillator(),g=cgAC.createGain();g.gain.value=.0001;o.type=type;o.frequency.setValueAtTime(fr,t0);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(cgAC.destination);o.start(t0);o.stop(t0+dur+.03)};
+  const hat=vol=>{const n=cgAC.createBufferSource(),b=cgAC.createBuffer(1,1100,44100),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(1-k/d.length);n.buffer=b;const hp=cgAC.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;const g=cgAC.createGain();g.gain.value=vol;g.gain.setValueAtTime(vol,t);n.connect(hp).connect(g).connect(cgAC.destination);n.start(t)};
+  const s=this.song;
+  if(s===0){ /* Lab Night: gentle minor arpeggio over a soft clock-like pulse (Am F C G) */
+   const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]][c];
+   if(i%4===0)play(f(ch[0]-24),.5,'sine',.06);
+   play(f(ch[[0,1,2,1][i%4]]+(i%8<4?0:12)),.28,'triangle',.028);
+   if(i%2===1)play(2000,.03,'sine',.012)}
+  else if(s===1){ /* Soft Focus: warm pad and a slow bell melody (Fmaj7 Em7 Dm7 Cmaj7) */
+   const ch=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]][c];
+   if(i%8===0){ch.forEach(n=>play(f(n),2.6,'sine',.0095));play(f(ch[0]-12),2.4,'sine',.034)}
+   if(i%2===0)play(f(ch[[3,1,2,0][(i/2)%4]]+12),.6,'sine',.019)}
+  else if(s===2){ /* Bubbles: bright pentatonic plucks over a light bass (C Am F G) */
+   const P=[60,62,64,67,69,72,74,76],root=[36,33,41,43][c];
+   if(i%8===0||i%8===5)play(f(root),.35,'triangle',.07);
+   if(i%4!==3)play(f(P[(i*5+c*3)%8]),.16,'sine',.042);
+   if(i%8===6)play(f(P[(i+c)%8]+12),.08,'sine',.02)}
+  else{ /* Countdown: soft bass pulse, hi-hat ticks and a long lead (Em C G D) */
+   const ch=[[52,55,59],[48,52,55],[55,59,62],[50,54,57]][c];
+   if(i%2===0)play(f(ch[0]-(i%4===0?24:12)),.16,'square',.04);
+   if(i%2===1)hat(.04);
+   if(i%8===0)play(f(ch[2]+12),1.4,'triangle',.04);
+   if(i%8===4)play(f(ch[1]+12),.9,'triangle',.03)}},
  note(i,t){const ch=[[48,52,55],[43,47,50],[45,48,52],[41,45,48]][Math.floor(i/8)],f=n=>440*Math.pow(2,(n-69)/12);
-  const play=(fr,dur,type,vol)=>{const o=cgAC.createOscillator(),g=cgAC.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(cgAC.destination);o.start(t);o.stop(t+dur+.02)};
+  const play=(fr,dur,type,vol)=>{const o=cgAC.createOscillator(),g=cgAC.createGain();g.gain.value=vol;o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(cgAC.destination);o.start(t);o.stop(t+dur+.02)};
   if(i%2===0)play(f(ch[0]-12),.22,'triangle',.07);
   const mel=[0,1,2,1,2,0,1,2][i%8];play(f(ch[mel]+12),.16,'square',.018);
-  if(i%4===2){const n=cgAC.createBufferSource(),b=cgAC.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(1-k/d.length);n.buffer=b;const g=cgAC.createGain();g.gain.setValueAtTime(.05,t);n.connect(g).connect(cgAC.destination);n.start(t)}}};
+  if(i%4===2){const n=cgAC.createBufferSource(),b=cgAC.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(1-k/d.length);n.buffer=b;const g=cgAC.createGain();g.gain.value=.05;g.gain.setValueAtTime(.05,t);n.connect(g).connect(cgAC.destination);n.start(t)}}};
 /* join code during the game: late arrivals and dropped phones (a phone that comes back goes straight into the game) */
 function cgJoinPop(){const o=$('cgJoinOv');if(o){o.remove();return}const g=cg.g;if(!g||!g.net)return;const url=cgPlayURL(g.net.code);
  const d=document.createElement('div');d.id='cgJoinOv';d.className='cgjoin';d.setAttribute('role','dialog');d.setAttribute('aria-label','Join code');
  d.innerHTML=`<div class="jbox"><div class="qrb" id="cgJoinQr2" role="img" aria-label="QR code to join the game"></div><div class="li"><div class="sub" style="text-align:left">Join or rejoin: scan the code, or go to</div><div class="lurl">${esc(url.replace(/^https?:\/\//,'').split('?')[0])}</div><div class="sub" style="text-align:left">and type</div><div class="lcode">${g.net.code}</div>${cgAttOn(g)?`<div class="cgnote" style="text-align:left;margin:.3em 0;font-size:1.3em">📋 Attendance code: <b class="attcode" style="letter-spacing:.12em">${cgAttCode(g,cgAttW())}</b></div>`:''}<div class="cgnote" style="text-align:left;margin:0">Dropped out? Open the same link on the same phone and you go right back in, score and all.</div><button class="big blue" id="cgJoinX" style="margin-top:.6em">✓ Back to the game</button></div></div>`;
  document.body.appendChild(d);cgQR($('cgJoinQr2'),url);d.onclick=e=>{if(e.target===d)d.remove()};$('cgJoinX').onclick=()=>d.remove()}
-function cgNetStart(){const g=cg.g;if(g.net.how==='solo'){if(!g.teams.length){toast('Nobody has joined yet.');return}g.bossMax=Math.max(4,Math.round(g.ids.length*g.teams.length*.6));g.boss=g.bossMax}
+function cgNetStart(){const g=cg.g;if(g.selfT&&!g.tver&&!cgSelfStart())return;if(g.net.how==='solo'){if(!g.teams.length){toast('Nobody has joined yet.');return}g.bossMax=Math.max(4,Math.round(g.ids.length*g.teams.length*.6));g.boss=g.bossMax}
  g.phase='intro';cgDraw()}
 function cgNetEnd(g){if(cgN.net&&g.net)cgN.net.remove('games/'+g.net.code).catch(()=>{});cgN.un.forEach(u=>u());cgN.un=[];if(cgN.ansUn)cgN.ansUn();cgN.ansUn=null}
 </script>
@@ -2815,4 +2923,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cgRep'))cgRepClose()});
 #cgRep small{color:#5d6d79}#cgRep .rd{white-space:nowrap}#cgRep .rw{color:#b23b30}
 @media print{body.cgRepOn>*:not(#cgRep){display:none!important}#cgRep{position:static;overflow:visible;background:#fff}#cgRep .rtop button{display:none}#cgRep .rt{font-size:11px}#cgRep tr{break-inside:avoid}}
 </style>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script>
+/* first-time tour (games/brand/tour.v2.js): once per device for a new student, never on the teacher's Class Game page or a
+   deep link (class set, a mode or topic link, a textbook box); 🧭 Tour replays it any time */
+if(window.ddTour&&!state.classOnly)ddTour.init({id:'finalexam',button:'#tourSlot',isNew:()=>!J.xp&&!Object.keys(J.modes||{}).length,
+ auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('set')&&!P.get('topic')&&!P.get('exam')},steps:[
+ ['#coursePick','Pick your class first. Every mode below uses that class’s questions.'],
+ ['#modes','The modes. <b>⏱️ Boss Battle</b> is a timed practice final. <b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints.'],
+ ['#daily','🗓️ <b>Daily 5</b>: five quick questions on what you missed or haven’t seen lately. A good warm-up.'],
+ ['#practice','Your work area. For a Boss Battle, pick how long and which style, then <b>Start the Battle</b>.'],
+ ['#refPanel','🧠 <b>Reference</b>: the periodic table, the exam data sheet and a calculator, just like on exam day.'],
+ ['#journey','<b>Chemistry Journey</b>: your XP, level and badges. Saved on this device.']]});
+</script>
 </body></html>

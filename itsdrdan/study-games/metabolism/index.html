@@ -219,11 +219,14 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 html.dd-embedded{scroll-padding-top:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.res-mark{margin-left:.45em;font-weight:800}.choice.right .res-mark,.step.ok .res-mark{color:var(--mint-ink)}.choice.wrong .res-mark,.step.bad .res-mark{color:var(--rose-ink)}.field.is-ok>span:first-child::after{content:" ✓";color:var(--mint-ink)}.field.is-bad>span:first-child::after{content:" ✗";color:var(--rose-ink)}
+/* 🧭 Tour button (games/brand/tour.v2.js) sits under the intro text */
+.tour-slot{margin-top:8px}.tour-slot:empty{display:none}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -243,7 +246,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 </div></header>
 
 <div class="wrap">
- <section class="intro"><img id="introLogo" alt="Metabolic Marathon logo: a mitochondrion running a race"><div><p class="eyebrow">CHEM 3B · Metabolism (carbs, energy, lipids and proteins)</p><h1><span class="a">Metabolic</span> <span class="b">Marathon</span></h1><p class="lede">Follow fuel from your plate to ATP: pathways, ATP counts, reaction types and what your body does when fed, fasting or sprinting.</p></div></section>
+ <section class="intro"><img id="introLogo" alt="Metabolic Marathon logo: a mitochondrion running a race"><div><p class="eyebrow">CHEM 3B · Metabolism (carbs, energy, lipids and proteins)</p><h1><span class="a">Metabolic</span> <span class="b">Marathon</span></h1><p class="lede">Follow fuel from your plate to ATP: pathways, ATP counts, reaction types and what your body does when fed, fasting or sprinting.</p><div id="tourSlot" class="tour-slot"></div></div></section>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
   <div class="cats" id="cats"></div>
@@ -2501,6 +2504,15 @@ function boot() {
   let sp; try { sp = new URLSearchParams(location.search); } catch (e) { sp = new URLSearchParams(); }
   const MODE_MAP = { order: ['order'], count: ['count', 'fatty'], rxn: ['rxn'], fates: ['fates'], enz: ['enzclass', 'vit'] };
   const topics = (sp.get('topic') || '').split(',').filter(t => TOPICS[t]);
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'metabolism', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.boss, auto: () => !['mode', 'topic', 'src', 'view'].some(k => sp.has(k)), steps:()=>[
+    ['#refBtn', 'The book button at the top opens the <b>Reference</b> sheet: pathways, ATP counts, and coenzymes in one place.'],
+    ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.prep-row', '<b>Exam Prep Check</b> is 10 mixed questions, then a study plan. <b>Final Boss Questions</b> are final-exam style.'],
+    ['#emptyBox', 'Your question shows up here once you pick a box above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['section[aria-labelledby="progressTitle"]', 'Your XP, streak, and achievements. Saved on this device.'],
+    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos on the reactions behind each step. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   if (sp.get('mode') === 'exam') { renderStats(); renderChooser(); setMood('idle'); openBoss(); paintIcons(); return; }
   state.sel = new Set(topics.length ? topics : MODE_MAP[sp.get('mode')] || (P.sel || []).filter(t => TOPICS[t]));
   renderStats(); renderChooser(); setVideoFor('redox');

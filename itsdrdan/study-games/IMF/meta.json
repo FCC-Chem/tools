@@ -54,5 +54,12 @@
     "daily 5",
     "typed answers"
   ],
-  "status": "working"
+  "status": "working",
+  "provides": [
+    {
+      "what": "Solutions Lab, Bond Lab and Curve Lab",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Solutions Lab\")"
+    }
+  ]
 }

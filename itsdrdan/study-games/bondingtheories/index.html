@@ -295,6 +295,7 @@ body{background:radial-gradient(circle at 90% 120px,#e3f0ff 0,transparent 430px)
 .eyebrow{color:#7a4fc9}
 .intro h1 .t1{color:var(--ink)}
 .intro h1 .t2{background:linear-gradient(90deg,#e0577f,#9b5de5 45%,#3a7fc4 75%,#1f9a63);-webkit-background-clip:text;background-clip:text;color:transparent}
+.howto-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 14px}.howto-row>.howto{margin:0}
 .howto li{border:2px solid var(--line2);box-shadow:0 3px 0 var(--line2)}.howto i{background:linear-gradient(135deg,#9b5de5,#5b4fd1)}
 .stepnum{background:linear-gradient(135deg,#9b5de5,#5b4fd1)}
 .seg{background:#ece9f8}.seg button.active{background:var(--accent);box-shadow:0 3px 0 var(--edge)}
@@ -357,6 +358,7 @@ svg.studio .oatom.bad circle{stroke:#c4475d;stroke-width:3.5;fill:#fdedf0}
 .topicbox .resetsel{align-self:flex-start;border:0;background:none;color:var(--accent-d);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;min-height:40px}
 </style>
 
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
@@ -375,7 +377,7 @@ svg.studio .oatom.bad circle{stroke:#c4475d;stroke-width:3.5;fill:#fdedf0}
   <h1><span class="t1">Orbital</span> <span class="t2">Overlap</span></h1>
   <p class="lede">Bonding theories: valence bond, hybridization, σ and π bonds, and MO diagrams.</p>
  </div></div>
- <ul class="howto"><li><i>1</i>Pick a tile</li><li><i>2</i>Learn, Practice or Challenge</li><li><i>3</i>Tap to answer</li></ul>
+ <div class="howto-row"><ul class="howto" aria-label="How to play"><li><i>1</i>Pick a tile</li><li><i>2</i>Learn, Practice or Challenge</li><li><i>3</i>Tap to answer</li></ul><div id="tourSlot"></div></div>
 
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to work on? <small>Pick one or more.</small></h2>
@@ -408,7 +410,7 @@ svg.studio .oatom.bad circle{stroke:#c4475d;stroke-width:3.5;fill:#fdedf0}
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you’ll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
 
- <section class="panel section" aria-labelledby="progressTitle">
+ <section class="panel section" id="progressSec" aria-labelledby="progressTitle">
   <div class="section-head"><h2 id="progressTitle">Progress &amp; achievements</h2><span id="achCount"></span></div>
   <div class="stat-row"><div class="stat rank"><strong id="rankLine">Lone Electron</strong><div class="xpbar" aria-hidden="true"><span id="xpFill"></span></div><small id="xpText">0 XP</small></div><div class="stat"><strong id="sCorrect">0</strong><small>Correct</small></div><div class="stat"><strong id="sTried">0</strong><small>Tried</small></div><div class="stat"><strong id="sStreak">0</strong><small>Streak</small></div><div class="stat"><strong id="sBest">0</strong><small>Best streak</small></div></div>
   <div class="badges" id="achGrid"></div>
@@ -3125,6 +3127,17 @@ function init() {
   /* deep link for the Demo Library: ?topic=mixer (or a comma list, e.g. ?topic=builder,ranker) opens Practice on just those topics */
   else { let tp = []; try { tp = (new URLSearchParams(location.search).get('topic') || '').split(',').map(s => s.trim()).filter(t => TOPICS[t]); } catch (e) {}
     if (tp.length) { state.sel = new Set(tp); state.mode = 'practice'; state.ch = null; save(); renderChooser(); newQuestion(true); scrollToPlay(); } }
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student (nothing tried in either course); never over a ?mode= or ?topic= deep link; 🧭 Tour replays it */
+  let dl = !!m; try { dl = dl || new URLSearchParams(location.search).has('topic'); } catch (e) {}
+  if (window.ddTour) ddTour.init({ id: 'bondingtheories', button: '#tourSlot', isNew: () => !COURSES.some(k => PALL[k] && (PALL[k].tried || PALL[k].xp)), auto: () => !dl, steps: () => [
+    ['#course', 'Pick your class first: <b>CHEM 1A</b> or <b>CHEM 1B</b>. It sets which questions you get.'],
+    ['#sheetBtn', 'The <b>Bonding Sheet</b> (the book button at the top) has the rules and tables. Open it any time.'],
+    ['#cats', '<b>Step 1:</b> tap one or more tiles to pick what you want to work on.'],
+    ['#modes', '<b>Learn</b> shows a worked example. <b>Practice</b> gives hints. <b>Challenge</b> has no hints. Short rounds like <b>Daily 5</b> are just below.'],
+    ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b> or <b>Show step</b>. <b>Video</b> plays a matching lesson.'],
+    ['#progressSec', 'Your XP, streak, and achievements. Saved on this device.']
+  ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 </script>

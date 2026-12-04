@@ -34,6 +34,13 @@
     "ACS exam review",
     "interactive lab"
   ],
-  "version": "12",
-  "status": "working"
+  "version": "13",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Photoelectric Bench",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Photoelectric\")"
+    }
+  ]
 }

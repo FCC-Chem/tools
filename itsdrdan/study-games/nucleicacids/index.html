@@ -313,11 +313,14 @@ table.data.mut .seq{font-size:1.1rem}table.data.mut td.aas{color:var(--muted);fo
 #art{flex-direction:column;align-items:center}
 @media(max-width:760px){#art{align-items:flex-start}#art>table,#art>.minichart,#art>p{align-self:stretch}}
 
+/* 🧭 Tour button (games/brand/tour.v2.js) sits under the intro text */
+.tour-slot{margin-top:8px}.tour-slot:empty{display:none}
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
@@ -329,7 +332,7 @@ table.data.mut .seq{font-size:1.1rem}table.data.mut td.aas{color:var(--muted);fo
 </div></header>
 
 <div class="wrap">
- <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" onerror="this.onerror=null;this.src='logo.svg'" alt="Helix Hustle logo"><div><p class="eyebrow">CHEM 3B · Chapter 12: Nucleic Acids and Protein Synthesis</p><h1>Helix Hustle</h1><p class="lede">Read DNA and RNA, copy it, transcribe it, and crack the genetic code.</p></div></section>
+ <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" onerror="this.onerror=null;this.src='logo.svg'" alt="Helix Hustle logo"><div><p class="eyebrow">CHEM 3B · Chapter 12: Nucleic Acids and Protein Synthesis</p><h1>Helix Hustle</h1><p class="lede">Read DNA and RNA, copy it, transcribe it, and crack the genetic code.</p><div id="tourSlot" class="tour-slot"></div></div></section>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
   <div class="cats" id="cats"></div>
@@ -1748,6 +1751,15 @@ function init() {
   const m = OLD_MODES[sp.get('mode')] || sp.get('mode'), tp = sp.get('topic');
   state.sel = new Set((P.sel || []).filter(t => TOPICS[t] && t !== 'final'));
   renderStats(); renderChooser(); wireArt(); paintIcons(); setMood('idle');
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'nucleicacids', button: '#tourSlot', isNew: () => !P.xp && !P.tried, auto: () => !['mode', 'topic', 'view'].some(k => sp.has(k)), steps:()=>[
+    ['#rulesBtn', 'The book button at the top opens the <b>Reference</b> sheet, with the full codon chart.'],
+    ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.cards2', '<b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Final-exam review</b> is Final Boss nucleic acid questions.'],
+    ['#emptyBox', 'Your question shows up here once you pick a box above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>.'],
+    ['section[aria-labelledby="progressTitle"]', 'Your XP, streak, and achievements. Saved on this device.'],
+    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos on DNA, RNA, and protein synthesis. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   if (m === 'final') return startFinal();
   const c = CATEGORIES.find(x => x.id === m); if (c) { state.sel = new Set(c.topics); afterSelect(); return; }
   if (tp && TOPICS[tp]) { state.sel = new Set([tp]); afterSelect(); return; }

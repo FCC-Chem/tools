@@ -284,6 +284,7 @@ table.data{border-collapse:collapse;font-size:.95rem;background:#fff;width:100%}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v1.js"></script><!-- shared number reading (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <style id="theme">
 /* v5 theme: matches the Study Hub / MCAT hub (soft pastel gradients, rainbow title, chunky cards with a solid bottom edge) */
 :root{--accent:#5b4fd1;--accent-d:#4a3fb8;--accent-soft:#efecfd;--edge:#3f2d8f;--bg:#f7f5fc;--line2:#d9d6ea}
@@ -474,6 +475,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 .howuse{margin:10px 0 4px;background:#fff;border:2px solid var(--line2);border-radius:16px;box-shadow:0 3px 0 var(--line2)}
 .howuse>summary{list-style:none;cursor:pointer;padding:10px 16px;min-height:46px;display:flex;align-items:center;font-family:var(--font-display);font-weight:600;font-size:1.02rem}
 .howuse>summary::-webkit-details-marker{display:none}.howuse>summary::after{content:'▾';margin-left:auto;color:var(--faint)}.howuse[open]>summary::after{transform:rotate(180deg)}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px}.howto-row>.howuse{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:50px;border-radius:16px;white-space:nowrap}
 .howuse ul{margin:0;padding:0 18px 14px 34px;display:grid;gap:6px;line-height:1.4}
 .pick-title.step2{margin-top:18px}
 .mode-switch{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -537,7 +539,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
   <p class="lede">Intermolecular forces: what makes molecules stick, and what that does to boiling points and mixing.</p>
  </div></div>
  <div class="focusbar" id="focusBar" hidden><span class="fb-text"><small>Working on</small><b id="focusText"></b></span><button type="button" class="btn" id="focusChange">Change topics or mode</button></div>
- <details class="howuse" id="howUse"><summary>How to use this game</summary><ul><li><b>Pick your course</b> at the top, then tap one or more tiles. Tap <b>Go to your question</b> to jump down to it.</li><li><b>Learn</b> shows a worked example. <b>Practice</b> gives hints and feedback. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.</li><li><b>Lab questions:</b> make a prediction, and the lab opens under the question so you can test it.</li><li><b>Stuck?</b> Tap Hint (many questions have a second hint), then Show answer. The Sticky Sheet (top right) has the rules and the data.</li><li><b>Tap all that apply:</b> some questions have more than one right choice. Tap each one, then Check.</li><li><b>Missed one?</b> A question like it comes back a little later so you can try again. Three right in a row with no hint masters a topic.</li><li><b>On a keyboard:</b> press 1, 2, 3 or 4 to pick a choice, and Enter for the next question.</li><li><b>Want to explore?</b> Open “Labs and more” below the practice modes.</li></ul></details>
+ <div class="howto-row"><details class="howuse" id="howUse"><summary>How to use this game</summary><ul><li><b>Pick your course</b> at the top, then tap one or more tiles. Tap <b>Go to your question</b> to jump down to it.</li><li><b>Learn</b> shows a worked example. <b>Practice</b> gives hints and feedback. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.</li><li><b>Lab questions:</b> make a prediction, and the lab opens under the question so you can test it.</li><li><b>Stuck?</b> Tap Hint (many questions have a second hint), then Show answer. The Sticky Sheet (top right) has the rules and the data.</li><li><b>Tap all that apply:</b> some questions have more than one right choice. Tap each one, then Check.</li><li><b>Missed one?</b> A question like it comes back a little later so you can try again. Three right in a row with no hint masters a topic.</li><li><b>On a keyboard:</b> press 1, 2, 3 or 4 to pick a choice, and Enter for the next question.</li><li><b>Want to explore?</b> Open “Labs and more” below the practice modes.</li></ul></details><span id="tourSlot"></span></div>
 
  <section class="chooser" id="chooserSec" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to work on? <small>Pick one or more.</small></h2>
@@ -690,7 +692,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you’ll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
 
- <section class="panel section" aria-labelledby="progressTitle">
+ <section class="panel section" id="progressSec" aria-labelledby="progressTitle">
   <div class="section-head"><h2 id="progressTitle">Progress &amp; achievements</h2><span id="achCount"></span></div>
   <div class="stat-row"><div class="stat rank"><strong id="rankLine">Lone Molecule</strong><div class="xpbar" aria-hidden="true"><span id="xpFill"></span></div><small id="xpText">0 XP</small></div><div class="stat"><strong id="sCorrect">0</strong><small>Correct</small></div><div class="stat"><strong id="sTried">0</strong><small>Tried</small></div><div class="stat"><strong id="sStreak">0</strong><small>Streak</small></div><div class="stat"><strong id="sBest">0</strong><small>Best streak</small></div></div>
   <details class="achbox"><summary>Show all achievements</summary><div class="badges" id="achGrid"></div></details>
@@ -3697,6 +3699,16 @@ function init() {
   if (['daily', 'challenge'].includes(m)) startRound(m); else if (m === 'lab') openLab(); else if (m === 'curve' && TOPICS.curve.courses.includes(state.course)) openHC(); else if (m === 'diagram' && TOPICS.curve.courses.includes(state.course)) openPD(); else if (m === 'cell') openCL(); else if (m === 'solutions' && ['3A', '1A'].includes(state.course)) openCG(); else if (m === 'fold' && state.course === '3B') openFL(); else if (LABS.some(x => x.url === m && x.courses.includes(state.course))) LABS.find(x => x.url === m).open(); else if (m === 'learn' || m === 'practice') setMode(m);
   if (state.ch || (!inlineLab && LABS.some(L => L.on()))) setFocus(true);   /* not for a lab that is only showing under a practice question */
   if (m) ddLabView(['play']);
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student (no answers tried in any course); never over a ?mode= deep link; 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'imf', button: '#tourSlot', isNew: () => !COURSES.some(k => PALL[k] && (PALL[k].tried || PALL[k].xp)), auto: () => !m, steps: () => [
+    ['#course', 'Pick your class first: <b>CHEM 3A</b>, <b>CHEM 1A</b> or <b>CHEM 3B</b>. It sets which topics you get.'],
+    ['#sheetBtn', 'The <b>Sticky Sheet</b> (the book button at the top) has the rules and the data. Open it any time.'],
+    ['#cats', '<b>Step 1:</b> tap one or more tiles to pick what you want to work on.'],
+    ['#modes', '<b>Step 2:</b> pick how to practice. <b>Learn</b> shows an example. <b>Practice</b> gives hints. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.'],
+    ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['#progressSec', 'Your XP, streak, and achievements. Three right in a row with no hint masters a topic. Saved on this device.']
+  ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 </script>
