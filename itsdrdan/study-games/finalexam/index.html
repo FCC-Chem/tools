@@ -2326,11 +2326,16 @@ function cgGo(){}
 function cgNew(mock){const cgPrev=cg.g;const s=cgSet(),c=state.course;let pool=mock?[]:shuf(cgPool(c,s.topic));const seen=new Set(),ids=mock?mock.ids.map(n=>typeof n==='string'&&n.includes('-')?n:c+'-'+n).filter(id=>BYID[id]):[];
  /* spread topics when mixed: take one per topic in turn; never two near-twins (same g tag) */
  const byT={};pool.forEach(q=>(byT[q.t]=byT[q.t]||[]).push(q));const ts=shuf(Object.keys(byT));
+ /* questions this computer used in recent random games of this course go to the back of each topic's list, so back-to-back
+    games feel new; a topic with nothing fresh left still draws (oldest-seen first) */
+ const SEENK='-cgseen-'+c,seenL=(!mock&&LS.get(SEENK,[]))||[],seenAt={};seenL.forEach((id,i)=>seenAt[id]=i);
+ if(!mock)Object.keys(byT).forEach(t=>{const L=byT[t];byT[t]=L.filter(q=>seenAt[q.id]==null).concat(L.filter(q=>seenAt[q.id]!=null).sort((a,b)=>seenAt[a.id]-seenAt[b.id]))});
  /* q.sub marks a narrow sub-topic: "colligative" (inside 1A solutions, and the whole 1B colligative topic) and "unitcell" (1A solids):
    at most 1 of each per random game, at Dr. Dan's call (not on the 1A final) */
  const subN={},subMax=1;
  if(!mock)for(let r=0;ids.length<s.n&&ts.some(t=>byT[t].length);r++)for(const t of ts){if(ids.length>=s.n)break;let q;while((q=byT[t].shift())&&((q.g&&seen.has(q.g))||(q.sub&&(subN[q.sub]||0)>=subMax)));if(q){if(q.g)seen.add(q.g);if(q.sub)subN[q.sub]=(subN[q.sub]||0)+1;ids.push(q.id)}}
  if(!mock&&ids.length>2){const o=mixTopics(ids,id=>BYID[id].t);ids.length=0;ids.push(...o)}
+ if(!mock&&ids.length)LS.set(SEENK,seenL.filter(id=>!ids.includes(id)).concat(ids).slice(-300));
  if(!ids.length){toast('No questions for that topic yet.');return}
  const n=ids.length,last=s.wager&&n>=5?n-1:-1;const dbl=[];if(s.dbl){const cand=shuf([...Array(n).keys()].filter(i=>i>0&&i!==last));dbl.push(...cand.slice(0,Math.max(1,Math.round(n/5))))}
  const selfT=cgSelfOn(s)&&!!(window.CGNET&&CGNET.ready);
