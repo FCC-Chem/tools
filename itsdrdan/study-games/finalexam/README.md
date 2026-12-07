@@ -40,6 +40,7 @@ Start with your course link, then add any of these, each starting with `&`:
 |---|---|---|
 | `&mode=topic&topic=KEY` | Topic Training on one topic (keys below) | `?course=1A&mode=topic&topic=gases` |
 | `&topic=KEY1,KEY2` | Several topics mixed, for a chapter that spans two | `?course=3A&topic=measure,matter` |
+| `&topic=gen` | 🔢 New numbers every time: calculation questions whose numbers change each time (CHEM 1A only, for now) | `?course=1A&mode=topic&topic=gen` |
 | `&mode=boss` | Opens the Boss Battle (timed practice final) | `?course=1B&mode=boss` |
 | `&exam=mid` or `&exam=final` | CHEM 3B only: Organic Midterm or Biochem Final Boss Battle | `?course=3B&exam=final` |
 | `&len=half` | Half Battle (half the questions and time) | `?course=1A&len=half` |

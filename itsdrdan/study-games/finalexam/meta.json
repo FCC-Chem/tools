@@ -10,7 +10,7 @@
     "CHEM 28A": "Organic chemistry I final review (structure, stereochemistry, substitution/elimination, additions, radicals, IR/MS/NMR)",
     "CHEM 28B": "Organic chemistry II final review (alcohols, ethers, conjugation, aromatics, carbonyls, enolates, amines, biomolecules)"
   },
-  "description": "Practice for standardized multiple-choice chemistry finals in CHEM 3A (intro chem), 3B (organic and biochem), 1A (gen chem I), 1B (gen chem II), 28A and 28B (organic chemistry I and II for majors). Boss Battle timed practice exams (Practice style or Exam Day style with directions, bubble sheet and data sheet only), Topic Training with hints and step-by-step explanations, Weak Spots review of missed questions, Quick 10, Blitz speed rounds, and a Class Game for teams on whiteboards, run from the projector. 5,556 original questions, with an explanation for every wrong answer, a TI-36X Pro style practice calculator, matched ItsDrDan videos, a periodic table and data sheet, XP and badges. CHEM 3B has a separate Organic Midterm and Biochem Final. Add ?course=3A, 3B, 1A, 1B, 28A or 28B to open a course; INSTRUCTORS.md lists every link option and topic key.",
+  "description": "Practice for standardized multiple-choice chemistry finals in CHEM 3A (intro chem), 3B (organic and biochem), 1A (gen chem I), 1B (gen chem II), 28A and 28B (organic chemistry I and II for majors). Boss Battle timed practice exams (Practice style or Exam Day style with directions, bubble sheet and data sheet only), Topic Training with hints and step-by-step explanations (CHEM 1A also has 🔢 New numbers: calculation questions whose numbers change every time), Weak Spots review of missed questions, Quick 10, Blitz speed rounds, and a Class Game for teams on whiteboards, run from the projector. 5,556 original questions, with an explanation for every wrong answer, a TI-36X Pro style practice calculator, matched ItsDrDan videos, a periodic table and data sheet, XP and badges. CHEM 3B has a separate Organic Midterm and Biochem Final. Add ?course=3A, 3B, 1A, 1B, 28A or 28B to open a course; INSTRUCTORS.md lists every link option and topic key.",
   "tags": [
     "chemistry",
     "final exam",
@@ -36,7 +36,7 @@
   ],
   "logo": "logo.png",
   "status": "working",
-  "version": "v96",
+  "version": "v97",
   "provides": [
     {
       "what": "Class Game phone link over Firebase",
@@ -68,6 +68,11 @@
       "what": "Stem markup for projector-friendly questions: equation line, given-values table, stacked fractions",
       "where": "index.html CSS .qeq / .qdata > .qd > .qk + .qv (copy in play/index.html); allowed by tools/validate_bank.js",
       "use": "In a question stem write <span class=\"qeq\">equation</span> or <span class=\"qdata\"><span class=\"qd\"><span class=\"qk\">R</span> <span class=\"qv\">8.314 J mol⁻¹ K⁻¹</span></span> …</span>. Spans only (stems sit inside <p>); 5+ rows show as two column pairs. Stacked fraction (any field): <span class=\"frac\"><span class=\"nu\">a</span><span class=\"fs\">/</span><span class=\"de\">b</span></span> (hidden slash keeps plain text reading a/b)."
+    },
+    {
+      "what": "New-numbers calculation templates: random values, wrong choices from real mistakes with reasons, same seed same question",
+      "where": "assets/gen.js (CHEM 1A pilot, 11 templates; needs games/brand/chemparse.v2.js)",
+      "use": "FBGEN.make('1A:molarity', seed) → question with c[0] the key; add a template with add(course, name, topic, difficulty, build) and a solver in tools/check_gen.js"
     }
   ]
 }
