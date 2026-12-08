@@ -55,7 +55,7 @@ Four lab changes Dr. Dan asked for.
 - **Energy Well:** the "Shine light to add energy" slider now sits above the diagram, so on a phone it is reachable without scrolling past the picture.
 - **Electron Coin-Flip shows two atoms.** Atom 1 is the coin flip. Atom 2's electrons are pushed the same way, so a δ+ side always faces a δ− side, and a dashed "attract" line between them gets thicker as the clouds get more lopsided. On an even split it reads "no pull this instant".
 - **Protein Fold Lab** has three new predictions that send the student to the slider: which link lets go first, which are still holding at 60 °C, and how the shape changes from 25 to 100 °C. In this model the hydrogen bond lets go near 54 °C, the salt bridge near 59 °C and the hydrophobic core near 65 °C.
-- **Seven new lab questions** in all (3 Protein Fold, 2 Coin-Flip, 2 H-Bond Lab), numbers 37 to 43 in `REVIEW-NEW-QUESTIONS.md`. Dr. Dan has not read these yet.
+- **Seven new lab questions** in all (3 Protein Fold, 2 Coin-Flip, 2 H-Bond Lab), numbers 37 to 43 in `REVIEW-NEW-QUESTIONS.md`. Dr. Dan approved them on 2026-12-08, with two feedback edits (the "breaks into shorter pieces" choice in 39 and the "break apart into H and O atoms" choice in 42).
 
 ## New in v19 (2026-11-13)
 
