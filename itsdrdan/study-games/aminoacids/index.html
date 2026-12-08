@@ -104,7 +104,7 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .celebrate{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
 .confetti{position:absolute;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 .source-note{margin-top:16px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "side" "ref" "vid"}.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -738,6 +738,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
@@ -1888,7 +1889,7 @@ function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{
  if(q.kind==='mc'){const grid=`<div class="options cols${q.cols||2}${q.struct?' struct-opts':''}" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<button type="button" class="option" data-key="${esc(o.key)}" aria-pressed="false"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-body">${o.html}</span></button>`).join('')}</div>`;
   area.innerHTML=q.html+grid;
   area.querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(state.done)return;state.selected=b.dataset.key;area.querySelectorAll('.option').forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.classList.remove('wrong');x.setAttribute('aria-pressed',on?'true':'false')})})}
- else{area.innerHTML='';q.mount(area,{check})}
+ else{area.innerHTML='';q.mount(area,{check:checkShow})}
  area.querySelectorAll('details.chartbox').forEach(d=>{d.open=chartOpen;d.addEventListener('toggle',()=>{chartOpen=d.open;try{localStorage.setItem('itsdrdan-amino-chart',d.open?'1':'0')}catch{}})});
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);$('showBtn').hidden=!!q.showAfter&&!(q.tries>=q.showAfter);$('progressLabel').textContent=`${MODES.find(m=>m.id===state.mode).short}`;updateStats()}
 /* ===== Exam Practice: Final Boss questions via the shared FBX module ===== */
@@ -1907,7 +1908,7 @@ function finish(){ddLog(!state.revealed);state.done=true;['checkBtn','hintBtn','
  if(q.kind==='mc')$('questionArea').querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.key===q.answer)b.classList.add('right')});else if(q.lock)q.lock();
  if(state.revealed){state.assisted++;state.streak=0;mascot('thinking');fb('good','👀 <b>Why it’s right:</b> '+q.why+'<br><small>Assisted: this question earns no point. Try the next one on your own.</small>'+whyAllP(q));awardXP(true)}
  else{state.correct++;state.streak++;confetti();fb('good','✅ <b>Correct!</b> <b>Why it’s right:</b> '+q.why+whyAllP(q));awardXP(false);mascot(state.streak>=3?'wow':'happy')}updateStats();
- const f=$('feedback'),r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ if(window.ddView)return;const f=$('feedback'),r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function ddLog(ok){try{const q=state.q;if(!q||q.ddLogged||!window.ddTrack)return;q.ddLogged=1;const m=MODES.find(x=>x.id===state.mode);ddTrack({game:'aminoacids',course:'3B',mode:'Practice',topic:m?m.title:state.mode,correct:!!ok,item:q.ddItem||state.mode,pick:ok?0:(state.revealed?3:1),key:0,ver:'out1'});}catch(e){}}
 /* wrong-choice reason for the current question, from the shared question bank */
 function qbWhyQ(q,k){try{const sk={aa:'amino-acids',build:'condense-hydrolyze',codon:'codons',name:'name-peptides',levels:'protein-structure',interact:'r-group-interactions'}[q.mode||state.mode];if(!sk||!q.options)return '';const t=o=>o.html,o=q.options,a=o.find(x=>x.key===q.answer),p=o.find(x=>x.key===k);if(!a||!p)return '';return qbWhy({skill:'aminoacids.'+sk,prompt:q.html,choices:o.map(t),answer:t(a),explain:q.why||''},t(p),{AA:typeof AA!=='undefined'?AA:undefined})}catch(e){return ''}}
@@ -1928,7 +1929,7 @@ function check(){if(state.done||!state.q)return;const q=state.q;
  const r=q.checkI();if(r.ok===null){fb('bad','👆 '+r.msg);return}if(!r.ok){wrong(r.msg);return}finish()}
 function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+state.q.hint;$('hintBox').className='hintbox show'}
 function show(){if(state.done||!state.q)return;state.revealed=true;if(state.q.kind==='mc')state.selected=state.q.answer;else state.q.revealI();finish()}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).get('embed')==='1')return;const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).get('embed')==='1')return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 
 /* ===== Reference ===== */
 function renderRef(){const rows=['np','pn','ac','ba'].map(c=>`<tr class="clsrow"><th colspan="4" style="background:${CLSCOL[c]}">${CLS[c]}${c==='np'?' (hydrophobic)':c==='pn'?' (hydrophilic, no charge)':c==='ac'?' (− at pH 7.4)':' (+ at pH 7.4)'}</th></tr>`+AAK.filter(k=>AA[k].cls===c).map(k=>`<tr><td><b>${nm(k)}</b>${AA[k].ess?' <span class="ess" title="essential">E</span>':''}</td><td>${k}</td><td>${AA[k].one}</td><td>${esc(FEAT[k].replace(/^R = /,''))}</td></tr>`).join('')).join('');
@@ -1950,7 +1951,15 @@ function initVideos(){$('vidList').innerHTML=VIDS.map(v=>`<button type="button" 
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ui))}catch{}};
  [['howTo',false],['refDetails',false],['journey',false],['videoDetails',false]].forEach(([id,def])=>{const el=$(id);const st=ui[id];el.open=st!==undefined?st:(def==='desk'?!phone():def);el.addEventListener('toggle',()=>{ui[id]=el.open;save()})});
 })();
-$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=nextQ;
+/* Check shows the feedback without pushing the question off the top; Next puts the new question at the top of the screen
+   (ddView: embed.js, also inside Canvas, where the old "is it below innerHeight?" test never fired) */
+function revealFb(){if(window.ddView&&$('feedback').innerHTML)ddView.reveal($('feedback'),{keep:$('questionArea')})}
+function checkShow(){check();revealFb()}
+$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{show();revealFb()};$('nextBtn').onclick=()=>{nextQ();if(window.ddView&&state.mode!=='exam')ddView.toQuestion($('practice'))};
+/* Exam Practice (the generated FBX block, not edited here): same moves after its own Check and New Question */
+$('practice').addEventListener('click',e=>{  // on the parent, so it runs after FBX's own click handler on #fbxHost
+ if(!window.ddView)return;const h=$('fbxHost'),card=h.querySelector('.fbx-card');if(!card)return;
+ if(e.target.closest('.fbx-next'))ddView.toQuestion(card);else if(e.target.closest('.fbx-check'))ddView.reveal(h.querySelector('.fbx-fb'),{keep:h.querySelector('.fbx-q')})});
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ?view=lab: compact view for a textbook box. Shows only the demo (and whatever it needs) plus a link to the full game,
    so the box can stay short on a phone and the student can still scroll the textbook page around it (2026-11-14). */

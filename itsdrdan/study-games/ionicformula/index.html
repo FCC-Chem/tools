@@ -237,6 +237,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -1348,7 +1349,9 @@ function showSolution() {
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   // shared helper: works inside Canvas frames too
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: smooth(), block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
@@ -1398,12 +1401,12 @@ function showReport() {
   state.quiz = null; renderChooser();
   $('quizAgain').onclick = startQuiz;
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed); afterSelect(); scrollToPlay(); };
-  if (score >= 8) confetti();
+  if (score >= 8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); salMood('victory', 4000); toast(a[3], 'Achievement unlocked!', a[1], achImg(a[0])); confetti(); } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); salMood('victory', 4000); toast(a[3], 'Achievement unlocked!', a[1], achImg(a[0])); (window.ddParty&&ddParty.big(),confetti()); } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) { salMood('victory', 4000); toast('medal', 'New rank!', r.name); } P.rankSeen = r.name; }
   save(); renderStats();
 }
@@ -1412,8 +1415,8 @@ function toast(badge, title, text, img) {
   $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
 }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#72c9a8', '#f28aa3', '#ffd36b', '#9fb0ff'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += 0.1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 110) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();

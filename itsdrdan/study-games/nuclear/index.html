@@ -148,7 +148,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#a0453c}
 .vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
-.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
 @media(max-width:700px){.app{padding:8px}.card{padding:12px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1}
  .btnrow{grid-template-columns:1fr 1fr}.btnrow .check{grid-column:1/-1}.toprow h2{font-size:23px}.prompt{font-size:17.5px}.lab{padding:7px}
@@ -162,6 +162,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -1052,7 +1053,7 @@ let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e)
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 Object.assign(state,{mode:MODES.some(m=>m.id===ui.mode)?ui.mode:MODES[0].id,q:null,sel:null,done:false,correct:0,streak:0,assist:0,taskOk:true,logged:false});
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,modes:{},badges:{}});let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
 const BADGES=[['first','🌱','First Answer','Answer a question',j=>j.correct>=1],['ten','🔟','Ten Correct','10 on your own',j=>j.correct>=10],['fifty','🏅','Fifty Correct','50 on your own',j=>j.correct>=50],
  ['s5','🔥','Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡','Critical Mass','10 in a row',j=>j.best>=10],
@@ -1113,7 +1114,7 @@ function quizPick(){stopLabs();clearInterval(startQuiz.tk);state.quiz=null;state
 function chainParts(q){const a=[];for(let p=q;p;p=p.prev)a.unshift({prompt:p.prompt,ans:ansText(p),why:p.why,yours:p.yours||''});return a}
 function yours(q){if(q.type==='num'){const i=$('numIn');return i&&i.value.trim()?esc(i.value.trim())+(q.unit?' '+q.unit:''):''}
  if(q.type==='nuc'){const b=$('nucBox');return b?[...b.querySelectorAll('.blank')].map(k=>`${esc(k.querySelector('.bA').value)}/${esc(k.querySelector('.bZ').value)} ${esc(k.querySelector('.bS').value)}`).join(', '):''}return state.sel||''}
-function quizSummary(){const Q=state.quiz,n=Q.res.filter(r=>r.ok).length,tot=Q.res.length,X=Q.kind==='exam',secs=Math.round((Date.now()-Q.t0)/1000);Q.over=true;clearInterval(startQuiz.tk);
+function quizSummary(){const Q=state.quiz,n=Q.res.filter(r=>r.ok).length,tot=Q.res.length,X=Q.kind==='exam',secs=Math.round((Date.now()-Q.t0)/1000);Q.over=true;if(window.ddParty&&n>=Math.ceil(tot*.8))ddParty.celebrate({big:true});/* finished a Skill Check: big celebration (party.v1.js) */clearInterval(startQuiz.tk);
  J.bestQuiz=Math.max(J.bestQuiz||0,Math.round(n/tot*10));
  if(X){J.xp+=10*n;J.correct+=n;J.modes.quiz=(J.modes.quiz||0)+n}/* exam points are given at the end, so no right/wrong shows during the exam */
  try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}earn();renderJ();
@@ -1160,7 +1161,7 @@ function bodyHTML(q){if(q.type==='num')return numHTML(q);if(q.type==='nuc')retur
 function optsHTML(q){return `<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-i="${i}"><span class="L" aria-hidden="true">${i+1}</span><span>${o}</span></button>`).join('')}</div>`}
 function nucBody(q){return `<div class="nucrow"><span class="tip">Fill each yellow box: top number, bottom number, symbol.</span><button type="button" class="chip ins" data-nins="−" aria-label="Make the bottom number negative (minus sign)">−</button><button type="button" class="chip ins" data-nins="γ" aria-label="Type gamma">γ</button><button type="button" class="chip" id="ptBtn" aria-expanded="false" aria-controls="ptBox">🔍 Element finder</button></div><div class="ptbox hidden" id="ptBox"><label>Atomic number<input id="ptIn" inputmode="numeric" autocomplete="off" placeholder="90"></label><output id="ptOut" aria-live="polite">Type the bottom number to find the element.</output><button type="button" class="chip" id="ptUse" disabled>Use this symbol</button></div><div class="qbox" id="nucBox">${eqWithBlanks(q)}</div>`}
 function wireBody(q){wireIns();
- if(q.type==='nuc'){const box=$('nucBox');box.querySelectorAll('input').forEach(i=>{i.addEventListener('focus',()=>{wireBody.last=i});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():check()}})});
+ if(q.type==='nuc'){const box=$('nucBox');box.querySelectorAll('input').forEach(i=>{i.addEventListener('focus',()=>{wireBody.last=i});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow()}})});
   $('qArea').querySelectorAll('[data-nins]').forEach(b=>{const keep=e=>e.preventDefault();b.addEventListener('pointerdown',keep);b.addEventListener('mousedown',keep);
    b.onclick=()=>{const want=b.dataset.nins==='γ'?'bS':'bZ';let i=wireBody.last&&wireBody.last.isConnected&&wireBody.last.classList.contains(want)?wireBody.last:null;if(!i){const blk=wireBody.last&&wireBody.last.closest('.blank');i=(blk||box).querySelector('.'+want)}if(!i||i.readOnly)return;
     if(want==='bS')i.value='γ';else i.value=i.value.startsWith('-')?i.value.slice(1):'-'+i.value.replace(/^\+/,'');i.focus()}})}
@@ -1202,7 +1203,7 @@ function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','
   const div=document.createElement('div');div.innerHTML=`<p class="prompt"><b>${n.label||'Step 2 of 2:'}</b> ${n.prompt}</p>`+bodyHTML(n);$('qArea').appendChild(div);wireBody(n);
   const head=revealed?`👀 <b>${ansText(q)}</b><br>${q.why}`:(q.type==='nuc'?'✅ Equation balanced! '+(q.why1||''):'✅ Right! '+q.why);
   if(X)fb('saved',`📝 Answer saved. On to ${n.label?n.label.replace(':',''):'step 2'} ↓`);else fb('good',head+`<br>${n.label?'On to '+n.label.replace(':','')+' ↓':'Now name the kind of reaction ↓'}`);$('hintBox').className='hintbox';video();
-  setTimeout(()=>div.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
+  /* step 2 is the new question: bring it to the top (ddView also moves the Canvas page, on iPhone too) */if(window.ddView)ddView.toQuestion(div);else setTimeout(()=>div.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
  if(state.chainAssist&&!revealed&&!quizWrong){revealed=true}
  q.rev=!!revealed;
  if(!revealed&&!quizWrong&&q.fixQ&&state.fix){const c=state.fix.code;if(J.slips&&J.slips[c])J.slips[c]--;J.fixed=(J.fixed||0)+1}
@@ -1266,12 +1267,14 @@ function video(){const v=VIDEO_FOR[state.q?.video];const src=v?`https://www.yout
 function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;$('videoPanel').scrollIntoView({behavior:'smooth',block:'center'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 $('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('');
-$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{if(!state.done){state.taskOk=true;finish(true)}};$('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad',exam()?'Answer this question first. (Each question gets one try.)':'Answer this question first. Stuck? Tap 💡 Hint or 👀 Show Answer.');next()};
+/* Check shows the feedback without pushing the question off the top (ddView: embed.js, also inside Canvas) */
+function checkShow(){const n=$('qArea').children.length;check();/* a step 2 just added has already been brought up */if(window.ddView&&$('fb').innerHTML&&$('qArea').children.length===n)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}
+$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{if(!state.done){state.taskOk=true;finish(true);if(window.ddView)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}};$('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad',exam()?'Answer this question first. (Each question gets one try.)':'Answer this question first. Stuck? Tap 💡 Hint or 👀 Show Answer.');next();/* keep the new question on screen (also in Canvas) */if(window.ddView)ddView.toQuestion($('practice'))};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}$('resetBtn').textContent='Reset progress';renderJ()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():check();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
  const bs=[...$('qArea').querySelectorAll('.opt:not(:disabled)')];if(/^[1-9]$/.test(e.key)&&bs[e.key-1]){bs[e.key-1].click();return}
- if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?next():check()}});
+ if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?next():checkShow()}});
 document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.disabled)e.preventDefault()},{passive:false});
 /* Deep links: ?mode=decay|balance|shield|half|power|ideas|quiz opens that mode; &sys=<sample> picks a Decay or Half-Life Lab sample (e.g. ?mode=decay&sys=c14). For this visit only. */
 (()=>{const P=new URLSearchParams(location.search),m=P.get('mode'),y=P.get('sys');

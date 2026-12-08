@@ -670,6 +670,7 @@ body.mock-on .topbar{position:relative}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="classes.js"></script>
 <script>if (!window.SR_CLASSES) document.write('<script src="https://itsdrdan.github.io/labpractical/classes.js"><\/script>');</script>
 </head>
@@ -3122,7 +3123,9 @@ function setupHint(q) {
   const safe = out.split(/(<[^>]*>)/).map(t => (t[0] === '<' ? t : hide(t))).join('');
   return /\d/.test(safe.replace(/<[^>]+>/g, '')) ? safe : '';
 }
-function nextQ(force) { newQuestion(force); try { $('play').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} try { const i = $('qParts').querySelector('input'); (i && matchMedia('(hover:hover)').matches ? i : $('qBox')).focus({ preventScroll: true }); } catch (e) {} }
+/* put a new question / station at the top of the screen: shared ddView helper (also moves Canvas, even on iPhones) */
+function toQuestion(el, smooth) { if (window.ddView) return ddView.toQuestion(el); try { el.scrollIntoView(smooth ? { block: 'start', behavior: 'smooth' } : { block: 'start' }); } catch (e) {} }
+function nextQ(force) { newQuestion(force); toQuestion($('play'), true); try { const i = $('qParts').querySelector('input'); (i && matchMedia('(hover:hover)').matches ? i : $('qBox')).focus({ preventScroll: true }); } catch (e) {} }
 function toggleLab(id) { state.sel.has(id) ? state.sel.delete(id) : state.sel.add(id); renderLabTiles(); save(); if (!state.q || state.done || !state.sel.has(state.q.lab)) newQuestion(); }
 function newQuestion(force) {
   const pool = [...state.sel].filter(id => labSet().includes(id));
@@ -3311,7 +3314,7 @@ function nextVersionMock(v) {
   document.body.classList.remove('v-a', 'v-b', 'v-c'); document.body.classList.add('mock-on', 'v-' + v.toLowerCase());
   toast(`Now you are <b>Version ${v}</b> (${VCOL[v]}). Same stations: answer only Version ${v}.`, 'stars');
   renderStation();
-  try { $('mockView').scrollIntoView({ block: 'start' }); } catch (e) {}
+  toQuestion($('mockView'));
 }
 function stationIdx() { return mock.order[mock.pos]; }
 function saveCurrent() { if (!mock) return; const root = $('mockRun').querySelector('.sheet'); if (!root) return; const i = stationIdx(); mock.answers[i] = readParts(root, mock.stations[i].versions[mock.ver].parts); }
@@ -3333,7 +3336,7 @@ function renderStation() {
   paintIcons($('mockRun'));
   $('doneStation').onclick = () => endStation();
   bindQuit();
-  try { $('mockView').scrollIntoView({ block: 'start' }); } catch (e) {}
+  toQuestion($('mockView'));
   try { const h = $('mockRun').querySelector('.station h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } catch (e) {}
   if (mock.timer === 'real') { mock.deadline = Date.now() + 240000; tick = setInterval(() => { const left = (mock.deadline - Date.now()) / 1000; const c = $('clock'), c2 = $('clock2'); if (c2) { c2.textContent = fmtClock(left) + (left < 30 ? ' left' : ''); c2.classList.toggle('low', left < 30); } if (c) { c.textContent = fmtClock(left); c.classList.toggle('low', left < 30); } if (left <= 0) endStation(true); }, 250); }
 }
@@ -3360,7 +3363,7 @@ function startWrap() {
   $('mockRun').innerHTML = mockBar('Wrap-up: finish your work', mock.timer === 'off' ? '––:––' : '5:00') + `<div class="station wrapup"><h2>Wrap-up</h2><p class="small-note">Finish any math and fill in blanks. Then turn in your answer sheet.</p>${rows}<div class="check-row"><button type="button" class="btn primary" id="turnIn">Turn in my answer sheet <span data-icon="check" aria-hidden="true"></span></button></div></div>`;
   paintIcons($('mockRun')); bindQuit();
   $('turnIn').onclick = turnIn;
-  try { $('mockView').scrollIntoView({ block: 'start' }); } catch (e) {}
+  toQuestion($('mockView'));
   if (mock.timer === 'real') { const until = Date.now() + 300000; tick = setInterval(() => { const left = (until - Date.now()) / 1000; const c = $('clock'); if (c) { c.textContent = fmtClock(left); c.classList.toggle('low', left < 30); } if (left <= 0) turnIn(); }, 250); }
 }
 function turnIn() {
@@ -3384,13 +3387,13 @@ function turnIn() {
     <p class="small-note">Graded like the real practical. <b>Readings:</b> accuracy 4, precision 4, units 2. <b>Calculations:</b> answer 8, sig figs 1, units 1. A known setup mistake earns half the answer points. <b>Equipment:</b> a partial name earns 2 of 5. On the real practical most calculation points come from your written setup, so show every conversion.</p>${rows}
     <div class="check-row">${weak.length ? `<button type="button" class="btn" id="practiceWeak">Practice what I missed (${[...new Set(weak)].length} lab${[...new Set(weak)].length === 1 ? '' : 's'})</button>` : ''}${nextVer ? `<button type="button" class="btn primary" id="nextVer">Same stations as Version ${nextVer} <span data-icon="loop" aria-hidden="true"></span></button>` : ''}<button type="button" class="btn${nextVer ? '' : ' primary'}" id="newMock">New mock practical <span data-icon="loop" aria-hidden="true"></span></button></div></div>`;
   paintIcons($('mockRun'));
-  if (pct >= 90) confetti();
+  if (pct >= 90) (window.ddParty&&ddParty.big(),confetti());
   $('newMock').onclick = () => { quitMock(); };
   if ($('nextVer')) $('nextVer').onclick = () => nextVersionMock(nextVer);
   if ($('practiceWeak')) $('practiceWeak').onclick = () => { const w = [...new Set(weak)]; quitMock(); state.sel = new Set(w); state.q = null; setMode('practice'); renderLabTiles(); if (!state.q) newQuestion(); };
   $('mockRun').querySelectorAll('[data-practice]').forEach(b => (b.onclick = () => { const id = b.dataset.practice; quitMock(); state.sel = new Set([id]); state.q = null; setMode('practice'); renderLabTiles(); if (!state.q) newQuestion(); }));
   document.body.classList.remove('v-a', 'v-b', 'v-c'); document.body.classList.add('v-' + mock.ver.toLowerCase());
-  try { $('mockView').scrollIntoView({ block: 'start' }); } catch (e) {}
+  toQuestion($('mockView'));
 }
 
 /* ---------- PhET bench ---------- */
@@ -4201,7 +4204,7 @@ function vlCheck(reveal) {
   }
   renderStats(); save(); checkAch();
 }
-function vlFinish() { VL.step = VL.bench.steps.length; P.vlab = P.vlab || {}; P.vlab[VL.bench.id] = (P.vlab[VL.bench.id] || 0) + 1; P.xp += 15; renderStats(); save(); checkAch(); try { confetti(); } catch (e) {} const card = $('vlGrid').querySelector(`[data-vlb="${VL.bench.id}"] .sc-status`); if (card) { card.textContent = `Finished ${P.vlab[VL.bench.id]}×`; card.classList.add('done'); } }
+function vlFinish() { VL.step = VL.bench.steps.length; P.vlab = P.vlab || {}; P.vlab[VL.bench.id] = (P.vlab[VL.bench.id] || 0) + 1; P.xp += 15; renderStats(); save(); checkAch(); try { (window.ddParty&&ddParty.big(),confetti()); } catch (e) {} const card = $('vlGrid').querySelector(`[data-vlb="${VL.bench.id}"] .sc-status`); if (card) { card.textContent = `Finished ${P.vlab[VL.bench.id]}×`; card.classList.add('done'); } }
 
 /* ===================== TI-36X Pro-style calculator =====================
    A practice calculator with the keys this game needs. MathPrint-style entry:
@@ -4436,11 +4439,11 @@ function renderStats() {
   $('achGrid').innerHTML = ACH.map(a => `<div class="badge${P.ach[a[0]] ? ' got' : ''}"><img src="assets/ach-${a[0]}.webp" data-fb="${a[3]}" onerror="this.onerror=null;this.src='${BADGE(a[3])}'" alt=""><b>${a[1]}</b><small>${a[2]}</small></div>`).join('');
   $('achCount').textContent = `${ACH.filter(a => P.ach[a[0]]).length} / ${ACH.length}`;
 }
-function checkAch() { ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = 1; toast(`<b>Achievement:</b> ${a[1]}`, a[3], `assets/ach-${a[0]}.webp`); confetti(); } }); renderStats(); save(); }
+function checkAch() { ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = 1; toast(`<b>Achievement:</b> ${a[1]}`, a[3], `assets/ach-${a[0]}.webp`); (window.ddParty&&ddParty.big(),confetti()); } }); renderStats(); save(); }
 function toast(html, badge, src) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<img src="${src || BADGE(badge || 'stars')}" onerror="this.onerror=null;this.src='${BADGE(badge || 'stars')}'" alt=""><span>${html}</span>`; $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4400); }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#7fd39b', '#ffd84d', '#b89cff', '#7884ea', '#f9a8c0'], bits = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.4, v: 2 + Math.random() * 3, a: Math.random() * 6, c: pick(cols) }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); bits.forEach(b => { b.y += b.v; b.x += Math.sin((b.a += 0.05)) * 1.2; x.fillStyle = b.c; x.fillRect(b.x, b.y, 7, 11); }); if (++f < 140) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();
 }

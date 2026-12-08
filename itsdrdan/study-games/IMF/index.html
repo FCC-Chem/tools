@@ -522,6 +522,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 </style>
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -2489,6 +2490,10 @@ function setFocus(on) { focusOn = !!on; $('chooserSec').hidden = focusOn; $('how
 function showEmpty() { setFocus(false); closeLab(); state.q = null; $('emptyBox').hidden = false; $('playArea').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playTitle').textContent = state.mode === 'learn' ? 'Learn' : 'Practice'; $('skipBtn').hidden = true; }
 const smoothB = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch (e) { return 'auto'; } };
 function scrollToPlay() { try { $('play').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} }
+/* Next / New question / New prediction: put the new question at the top of the screen (ddView also works inside Canvas) */
+function toQuestion() { if (window.ddView) ddView.toQuestion($('play')); else scrollToPlay(); }
+/* after an answer: show the feedback and Next button, but never push the question off the top */
+function revealFeedback() { if (window.ddView && !$('playArea').hidden) ddView.reveal($('nextBtn').hidden ? $('feedback') : $('nextBtn'), { keep: $('playArea') }); }
 
 /* ---------- making questions ---------- */
 function weightedTopic(pool) {
@@ -2714,8 +2719,8 @@ function showHint() {
   const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint${steps.length > 1 ? ` ${n} of ${steps.length}` : ''}:</b> ${txt}`; hintLabel();
 }
 function next() {
-  if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); scrollToPlay(); return; } }
-  newQuestion(true); scrollToPlay();
+  if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); toQuestion(); return; } }
+  newQuestion(true); toQuestion();
 }
 function clearWork() { state.work = initWork(state.q.parts[state.pi]); rerenderCurrent(); }
 
@@ -2769,19 +2774,19 @@ function showReport() {
   const kind = z.kind; state.ch = null; renderChooser();
   $('chAgain').onclick = () => { if (kind === 'daily') { state.mode = 'practice'; if (!state.sel.size) tiles().forEach(T => tTopics(T).forEach(t => state.sel.add(t))); save(); renderChooser(); refresh(); } else startRound(kind); };
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed); state.mode = 'practice'; save(); renderChooser(); newQuestion(true); scrollToPlay(); };
-  setMood(frac >= 0.8 ? 'victory' : frac >= 0.6 ? 'correct' : 'thinking'); if (frac >= 0.8) confetti();
+  setMood(frac >= 0.8 ? 'victory' : frac >= 0.6 ? 'correct' : 'thinking'); if (frac >= 0.8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  achFor().forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[4], 'Achievement unlocked!', a[1], a[3]); confetti(); setMood('victory'); } });
+  achFor().forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[4], 'Achievement unlocked!', a[1], a[3]); (window.ddParty&&ddParty.big(),confetti()); setMood('victory'); } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) toast('medal', 'New rank!', r.name); P.rankSeen = r.name; }
   save(); renderStats();
 }
 function toast(b, title, text, own) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `${badgeImg(own || '', b)}<div><b>${title}</b><br>${text}</div>`; $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200); }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#8fb8f0', '#f6a99a', '#ffd36b', '#72c9a8'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += 0.1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 110) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();
@@ -2897,7 +2902,7 @@ function bindLab() {
   $('labStep').onclick = () => { labAdvance(0.25); labDraw(); labReadout(); };
   $('labLabels').onchange = e => labSet('labels', e.target.checked);
   $('labReduce').onchange = e => labSet('reduce', e.target.checked);
-  $('labNew').onclick = () => { labPrediction(); scrollToPlay(); };
+  $('labNew').onclick = () => { labPrediction(); toQuestion(); };
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (lab.open && labSize().W !== lab.W) { labBuild(); labRun(); } }, 200); });
   document.addEventListener('visibilitychange', () => { lab.last = 0; });
 }
@@ -3000,7 +3005,7 @@ function bindHC() {
   $('hcBox').addEventListener('click', e => { const c = e.target.closest('[data-hcchoice]'); if (c) hcAnswer(+c.dataset.hcchoice); });
   $('hcHeat').onclick = () => hcGo(1); $('hcCool').onclick = () => hcGo(-1); $('hcPause').onclick = () => hcGo(0);
   $('hcRange').addEventListener('input', e => { if (hc.locked) return; hc.dir = 0; hc.u = +e.target.value / 100; hcControls(); if (hc.reduce) hcAdvance(0.5); hcPaint(); });
-  $('hcNew').onclick = () => { hcPrediction(); scrollToPlay(); };
+  $('hcNew').onclick = () => { hcPrediction(); toQuestion(); };
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hc.open && hcSize() !== hc.W) { hcBuild(); hcRun(); } }, 200); });
   document.addEventListener('visibilitychange', () => { hc.last = 0; });
 }
@@ -3102,7 +3107,7 @@ function bindPD() {
   $('pdFig').addEventListener('keydown', e => { if (pd.locked || !e.target.closest('#pdPt')) return; const S = pd.S, dT = (S.T[1] - S.T[0]) / 100, k = e.key; if (!/^Arrow/.test(k)) return; e.preventDefault(); pdStop(); if (k === 'ArrowLeft') pdMove(pd.T - dT, pd.P); if (k === 'ArrowRight') pdMove(pd.T + dT, pd.P); if (k === 'ArrowUp') pdMove(pd.T, pd.P * 1.12); if (k === 'ArrowDown') pdMove(pd.T, pd.P / 1.12); });
   $('pdRT').addEventListener('input', e => { pdStop(); pdMove(+e.target.value, pd.P); });
   $('pdRP').addEventListener('input', e => { pdStop(); pdMove(pd.T, Math.pow(10, +e.target.value / 100)); });
-  $('pdNew').onclick = () => { pdStop(); pdPrediction(); scrollToPlay(); };
+  $('pdNew').onclick = () => { pdStop(); pdPrediction(); toQuestion(); };
   document.addEventListener('visibilitychange', () => { pd.last = 0; });
 }
 
@@ -3200,7 +3205,7 @@ function bindCL() {
   $('clStep').onclick = () => { clAdvance(1); clPaint(); clReadout(); };
   $('clFresh').onclick = () => { if (cl.locked) return; clNewCell(); clPaint(); clReadout(); clRun(); };
   $('clReduce').onchange = e => clSet('reduce', e.target.checked);
-  $('clNew').onclick = () => { clPrediction(); scrollToPlay(); };
+  $('clNew').onclick = () => { clPrediction(); toQuestion(); };
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cl.open && clSize() !== cl.W) { clBuild(); clRun(); } }, 200); });
   document.addEventListener('visibilitychange', () => { cl.last = 0; });
 }
@@ -3279,7 +3284,7 @@ function bindCG() {
   $('cgRM').addEventListener('input', e => { cg.m = +e.target.value / 100; cgPaint(); });
   $('cgRT').addEventListener('input', e => { cg.T = +e.target.value / 10; cgPaint(); });
   $('cgRX').addEventListener('input', e => { cg.X = +e.target.value / 100; cgPaint(); });
-  $('cgNew').onclick = () => { cgPrediction(); scrollToPlay(); };
+  $('cgNew').onclick = () => { cgPrediction(); toQuestion(); };
 }
 
 /* ---------- Protein Fold Lab (CHEM 3B): predict first, then heat or cool one short chain ---------- */
@@ -3347,7 +3352,7 @@ function flAnswer(k) {
 function bindFL() {
   $('flBox').addEventListener('click', e => { const c = e.target.closest('[data-flchoice]'); if (c) return flAnswer(+c.dataset.flchoice); const g = e.target.closest('[data-flgo]'); if (g && !fl.locked) { fl.T = Math.max(25, Math.min(100, fl.T + +g.dataset.flgo)); setMood(+g.dataset.flgo > 0 ? 'heated' : 'chilly', 1200); flPaint(); } });
   $('flRT').addEventListener('input', e => { fl.T = +e.target.value; flPaint(); });
-  $('flNew').onclick = () => { flPrediction(); scrollToPlay(); };
+  $('flNew').onclick = () => { flPrediction(); toQuestion(); };
 }
 
 /* ---------- small labs built on one shared shell: predict first, then explore ---------- */
@@ -3382,7 +3387,7 @@ function mkLab(cfg) {
   };
   L.openIt = () => { showLabBox(key, cfg.title); L.open = true; setMood('thinking'); if (cfg.init) cfg.init(); L.predict(); renderChooser(); paintIcons($(key + 'Box')); setVideoFor(cfg.video); };
   L.close = () => { L.open = false; $(key + 'Box').hidden = true; };
-  L.mount = () => { $('playArea').insertAdjacentHTML('beforebegin', labBoxHTML(key, cfg.label, cfg.side, cfg.note, null, cfg.top)); $(key + 'Box').addEventListener('click', e => { const c = e.target.closest('[data-gchoice]'); if (c) return L.answer(+c.dataset.gchoice); if (!L.locked && cfg.click) cfg.click(e); }); $(key + 'Box').addEventListener('input', e => { if (!L.locked && cfg.input) cfg.input(e); }); $(key + 'New').onclick = () => { L.predict(); scrollToPlay(); }; };
+  L.mount = () => { $('playArea').insertAdjacentHTML('beforebegin', labBoxHTML(key, cfg.label, cfg.side, cfg.note, null, cfg.top)); $(key + 'Box').addEventListener('click', e => { const c = e.target.closest('[data-gchoice]'); if (c) return L.answer(+c.dataset.gchoice); if (!L.locked && cfg.click) cfg.click(e); }); $(key + 'Box').addEventListener('input', e => { if (!L.locked && cfg.input) cfg.input(e); }); $(key + 'New').onclick = () => { L.predict(); toQuestion(); }; };
   GEN_LABS.push(L); return L;
 }
 
@@ -3655,8 +3660,8 @@ function bind() {
     const cat = t.closest('[data-cat]'); if (cat) return toggleCat(cat.dataset.cat);
     if (t.closest('[data-allon]')) { tiles().filter(catOn).forEach(c => tTopics(c).forEach(x => state.sel.add(x))); return afterSelect(); }
     const tp = t.closest('[data-topic]'); if (tp) return toggleTopic(tp.dataset.topic);
-    const ch = t.closest('#parts .part.current [data-choice]'); if (ch) return choose(+ch.dataset.choice);
-    if (t.closest('#parts [data-check]')) return checkCurrent();
+    const ch = t.closest('#parts .part.current [data-choice]'); if (ch) { choose(+ch.dataset.choice); return revealFeedback(); }
+    if (t.closest('#parts [data-check]')) { checkCurrent(); return revealFeedback(); }
     const pm = t.closest('#parts [data-pm]'); if (pm) { const el = $(pm.dataset.pm); el.value = /^\s*[-−–]/.test(el.value) ? el.value.replace(/^\s*[-−–]\s*/, '') : '-' + el.value.trim(); try { el.focus({ preventScroll: true }); } catch (e) {} return; }
     if (t.closest('#parts [data-clear]')) return clearWork();
     const mo = t.closest('#parts .part.current [data-multi]'); if (mo) { const w = state.work, i = +mo.dataset.multi; if (state.done || !w) return; w.on = w.on.includes(i) ? w.on.filter(x => x !== i) : w.on.concat(i); return rerenderCurrent(`[data-multi="${i}"]`); }
@@ -3669,15 +3674,15 @@ function bind() {
     const v = t.closest('[data-video]'); if (v) { setVideoFor(v.dataset.video); const pl = $('player'); pl.src = pl.dataset.src; }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.closest && e.target.closest('#parts input')) { e.preventDefault(); return checkCurrent(); }
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('#parts input')) { e.preventDefault(); checkCurrent(); return revealFeedback(); }
     /* number keys pick a choice (1 = first) when the keyboard is not in a text box, slider or dialog */
     if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') && !document.querySelector('dialog[open]') && !$('playArea').hidden && state.q && !state.done) { const b = document.querySelectorAll('#parts .part.current .choice')[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } }
   });
   $('exBtn').onclick = () => { const q = state.q; if (!q) return; const t = q.topic; state.sel.add(t); state.mode = 'learn'; state.ch = null; markMode('learn'); state.learn = { tile: TOPICS[t].tile, topic: t }; save(); renderChooser(); showLearn(); scrollToPlay(); };
   /* in a round, Skip reveals the rest of the question and counts it as missed; it never re-rolls a round slot */
-  $('skipBtn').onclick = () => { if (state.ch) { if (state.q && !state.done) { while (!state.done) showStep(); } return; } newQuestion(true); scrollToPlay(); };
+  $('skipBtn').onclick = () => { if (state.ch) { if (state.q && !state.done) { while (!state.done) showStep(); revealFeedback(); } return; } newQuestion(true); toQuestion(); };
   $('nextBtn').onclick = () => { setFocus(true); next(); }; $('goPlay').onclick = () => { setFocus(true); scrollToPlay(); };
-  $('hintBtn').onclick = showHint; $('solBtn').onclick = showStep;
+  $('hintBtn').onclick = showHint; $('solBtn').onclick = () => { showStep(); revealFeedback(); };
   $('sheetBtn').onclick = () => { renderSheet(); try { $('sheetDialog').showModal(); } catch (e) { $('sheetDialog').setAttribute('open', ''); } };
   $('closeSheet').onclick = () => $('sheetDialog').close();
   $('sheetDialog').addEventListener('click', e => { if (e.target === $('sheetDialog')) $('sheetDialog').close(); });

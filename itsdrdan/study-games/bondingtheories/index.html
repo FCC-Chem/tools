@@ -361,6 +361,7 @@ svg.studio .oatom.bad circle{stroke:#c4475d;stroke-width:3.5;fill:#fdedf0}
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -2539,7 +2540,7 @@ function startRound(kind) {
   if (kind === 'faceoff') plan = FACEOFF_PLAN.slice();
   if (kind === 'daily') { const pickN = (list, n) => { const out = []; let pool = list.filter(t => t !== 'boss' || state.sel.has('boss')); while (out.length < n && pool.length) { const t = weightedTopic(pool); out.push(t); pool = pool.filter(x => x !== t); } return out; }; plan = [...pickN(TIER.easy, 2), ...pickN(TIER.medium, 2), ...pickN(TIER.hard, 1)]; }
   state.ch = { kind, plan, i: 0, results: [], expanded: state.sel.has('expanded') }; state.learn = null;
-  renderChooser(); newQuestion(true); scrollToPlay();
+  renderChooser(); newQuestion(true); toQuestion();
 }
 const strict = () => !!(state.ch && ROUND[state.ch.kind].strict);
 function markMode(m) { P.modes = Object.assign({}, P.modes, { [m]: 1 }); }
@@ -2559,6 +2560,10 @@ function refresh() {
 function showEmpty() { state.q = null; $('emptyBox').hidden = false; $('playArea').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playTitle').textContent = state.mode === 'learn' ? 'Learn' : 'Practice'; $('skipBtn').hidden = true; }
 const smoothB = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch (e) { return 'auto'; } };
 function scrollToPlay() { try { $('play').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }
+/* Next / New question: put the new question at the top of the screen (ddView also works inside Canvas) */
+function toQuestion() { if (window.ddView) ddView.toQuestion($('play')); else scrollToPlay(); }
+/* after an answer: show the feedback and Next button, but never push the question off the top */
+function revealFeedback() { if (window.ddView && !$('playArea').hidden) ddView.reveal($('nextBtn').hidden ? $('feedback') : $('nextBtn'), { keep: $('playArea') }); }
 
 /* ---------- making questions ---------- */
 function weightedTopic(pool) {
@@ -2864,8 +2869,8 @@ function vseprChartHTML() {
 }
 function showHint() { const p = state.q && state.q.parts[state.pi]; if (!p) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = nfmt(`<b>Hint:</b> ${p.hint || 'Go back to the Professor Tip above.'}`) + (VSEPR_HINT_TOPICS.has(state.q.topic) ? `<details class="vs-hint" open><summary>VSEPR chart</summary>${vseprChartHTML()}</details>` : '') + (['bondenergy', 'bequick'].includes(state.q.topic) ? `<details class="vs-hint"><summary>Full bond energy table (OpenStax Table 7.3)</summary>${beFullTable()}</details>` : ''); }
 function next() {
-  if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); scrollToPlay(); return; } }
-  newQuestion(true); scrollToPlay();
+  if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); toQuestion(); return; } }
+  newQuestion(true); toQuestion();
 }
 
 /* ---------- interactive pieces ---------- */
@@ -2997,19 +3002,19 @@ function showReport() {
   const kind = z.kind; state.ch = null; renderChooser();
   $('chAgain').onclick = () => { if (kind === 'daily') { state.mode = 'practice'; renderChooser(); refresh(); } else startRound(kind); };
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed.map(t => TOPICS[t] ? t : ({ scHyb: 'groups', scAtom: 'tagger', scBO: 'read', scTerm: 'termhyb', scWhy: 'why', scMOe: 'builder' })[t])); state.mode = 'practice'; save(); renderChooser(); newQuestion(true); scrollToPlay(); };
-  setMood(frac >= 0.8 ? 'victory' : frac >= 0.6 ? 'correct' : 'thinking'); if (frac >= 0.8) confetti();
+  setMood(frac >= 0.8 ? 'victory' : frac >= 0.6 ? 'correct' : 'thinking'); if (frac >= 0.8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); toast(a[3], 'Achievement unlocked!', a[1], 'ach-' + a[0]); confetti(); setMood('victory'); } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); toast(a[3], 'Achievement unlocked!', a[1], 'ach-' + a[0]); (window.ddParty&&ddParty.big(),confetti()); setMood('victory'); } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) toast('medal', 'New rank!', r.name); P.rankSeen = r.name; }
   save(); renderStats();
 }
 function toast(b, title, text, own) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `${own ? artImg(own, b) : `<img src="${BADGE(b)}" alt="" onerror="this.style.visibility='hidden'">`}<div><b>${title}</b><br>${text}</div>`; $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200); }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#8fb8f0', '#f6a99a', '#ffd36b', '#72c9a8'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += 0.1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 110) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();
@@ -3059,8 +3064,8 @@ function bind() {
     const cat = t.closest('[data-cat]'); if (cat) return toggleCat(cat.dataset.cat);
     if (t.closest('[data-allon]')) { TILES.filter(catOn).forEach(c => c.topics.forEach(x => state.sel.add(x))); return afterSelect(); }
     const tp = t.closest('[data-topic]'); if (tp) return toggleTopic(tp.dataset.topic);
-    const ch = t.closest('#parts .part.current [data-choice]'); if (ch) return choose(+ch.dataset.choice);
-    if (t.closest('#parts [data-check]')) return checkCurrent();
+    const ch = t.closest('#parts .part.current [data-choice]'); if (ch) { choose(+ch.dataset.choice); return revealFeedback(); }
+    if (t.closest('#parts [data-check]')) { checkCurrent(); return revealFeedback(); }
     if (t.closest('#parts [data-clear]')) return clearWork();
     const sc = t.closest('#stem [data-cyc^="scratch:"]'); if (sc) return scratchCycle(sc.dataset.cyc);
     if (t.closest('#stem [data-scratchclear]')) { state.scratch = null; return scratchRender(); }
@@ -3102,12 +3107,12 @@ function bind() {
   document.addEventListener('keydown', e => {
     const g = e.target.closest && e.target.closest('#parts [role="button"], #stem [role="button"]');
     if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
-    if (e.key === 'Enter' && e.target.closest && e.target.closest('#parts input')) { e.preventDefault(); checkCurrent(); }
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('#parts input')) { e.preventDefault(); checkCurrent(); revealFeedback(); }
   });
   /* v15: in any round (Daily 5 too) Skip reveals the rest of the question and counts it as missed; it never re-rolls a round slot */
-  $('skipBtn').onclick = () => { if (state.ch) { if (state.q && !state.done) { while (!state.done) showStep(); } return; } newQuestion(true); scrollToPlay(); };
+  $('skipBtn').onclick = () => { if (state.ch) { if (state.q && !state.done) { while (!state.done) showStep(); revealFeedback(); } return; } newQuestion(true); toQuestion(); };
   $('nextBtn').onclick = next;
-  $('hintBtn').onclick = showHint; $('solBtn').onclick = showStep;
+  $('hintBtn').onclick = showHint; $('solBtn').onclick = () => { showStep(); revealFeedback(); };
   $('sheetBtn').onclick = () => { renderSheet(); try { $('sheetDialog').showModal(); } catch (e) { $('sheetDialog').setAttribute('open', ''); } };
   $('closeSheet').onclick = () => $('sheetDialog').close();
   $('sheetDialog').addEventListener('click', e => { if (e.target === $('sheetDialog')) $('sheetDialog').close(); });

@@ -344,6 +344,7 @@ svg.fischer{width:200px;max-width:100%}svg.fischer .fl{font:800 17px Nunito,Inte
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
@@ -934,11 +935,11 @@ function renderDial(){const q=state.q,s=q.dial,st=q.stage,steps=[['predict','Pre
 function dialStage(q,st){q.stage=st;q.hint={predict:q.hint,try:'Move the slider to the named stop. Each stop redraws the amino acid in its main form there.',explain:'Compare the table at pH 7.4 with the table now: which groups gained or lost H⁺?',apply:'Use the same rules: strong acid → every –COO⁻ becomes –COOH; strong base → every –NH₃⁺ becomes –NH₂; at the pI the charges cancel. Then add up the groups.'}[st]||q.hint;renderDial();}
 function dialObserved(q){const s=q.dial,a=dialGroups(s.name,'zwit'),b=dialGroups(s.name,s.target);
  q.obs=`<div class="dial-obs"><div class="result-title"><span>👀</span> What changed</div><table><tr><th>Group</th><th>pH 7.4</th><th>${DIAL_STOPS[s.target]}</th></tr>${a.map((g,i)=>`<tr><td>${g[0].split(':')[0]}</td><td>${g[0].split(': ')[1]} (${sgnTxt(g[1])})</td><td>${b[i][0].split(': ')[1]} (${sgnTxt(b[i][1])})</td></tr>`).join('')}<tr><th>Net charge</th><th>${sgnTxt(s.q0)}</th><th>${sgnTxt(s.q1)}</th></tr></table><p>${q.pred===sgnTxt(s.q1)?'✅ Your prediction was right.':'Your prediction was <i>'+q.pred+'</i>. The dial says otherwise. That is fine: now figure out why.'}</p></div>`;
- dialStage(q,'explain');$('art').querySelector('.dial-obs')?.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'});}
+ dialStage(q,'explain');{const o=$('art').querySelector('.dial-obs');if(o){if(window.ddView)ddView.reveal(o,{keep:$('art')});else o.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'})}}}
 document.addEventListener('click',e=>{const q=state.q;if(!q||q.kind!=='lab'||state.done)return;const b=e.target.closest('button');if(!b||b.disabled)return;const s=q.dial;
  if(b.dataset.dp){e.stopImmediatePropagation();q.pred=b.dataset.dp;dialStage(q,'try');$('phDial')?.focus({preventScroll:true});return}
  if(b.dataset.de){e.stopImmediatePropagation();if(b.dataset.de===s.explain.answer){q.exMsg='';const m=mcq({topic:q.topic,tag:q.tag,prompt:s.apply.prompt,right:s.apply.answer,wrongs:s.opts.filter(o=>o!==s.apply.answer).map(o=>o===sgnTxt(s.q1)?[o,`That is ${s.name}'s charge here. ${s.other[0].toUpperCase()+s.other.slice(1)} has a different side chain (${AA[s.other][1]}), so count its groups again.`,'dial:apply-copied']:o===sgnTxt(dialNet(s.other,'zwit'))?[o,`That is ${s.other}'s charge at pH 7.4. In this solution the backbone groups change too.`,'dial:apply-stayed-7.4']:[o,`Go group by group for ${s.other}: α-amino, α-carboxyl, then the side chain, and add the charges.`,'dial:apply-count']),keep:s.opts,solution:s.apply.solution,hint:''});q.choices=m.choices;dialStage(q,'apply');q.kind='choice';$('choices').querySelector('.choice')?.focus({preventScroll:true});return}
-  q.exTried.push(b.dataset.de);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.de]||'Look at the table again.');renderDial();$('art').querySelector('.dial-exfb')?.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'});}},true);
+  q.exTried.push(b.dataset.de);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.de]||'Look at the table again.');renderDial();{const o=$('art').querySelector('.dial-exfb');if(o){if(window.ddView)ddView.reveal(o,{keep:$('art')});else o.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'})}}}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='phDial')return;const q=state.q;if(!q||!q.dial||q.stage!=='try')return;q.pos=+e.target.value;const s=q.dial,stop=s.stops[q.pos];
  $('dialNow').textContent=DIAL_STOPS[stop];e.target.setAttribute('aria-valuetext',DIAL_STOPS[stop]);const v=$('art').querySelector('.dial-view');if(v)v.outerHTML=dialView(q);
  if(stop===s.target){e.target.disabled=true;setTimeout(()=>{if(state.q===q&&q.stage==='try')dialObserved(q)},DIAL_RM()?200:900);}});
@@ -1200,7 +1201,9 @@ function showSolution() {
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   /* shared helper: also works inside Canvas (frame-relative checks below never fire there) */
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
@@ -1251,7 +1254,7 @@ function showReport() {
   $('quizAgain').onclick = startQuiz;
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed); afterSelect(); scrollToPlay(); };
   setMood(score >= 8 ? 'victory' : score >= 6 ? 'correct' : 'thinking');
-  if (score >= 8) confetti();
+  if (score >= 8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- Exam Practice: Final Boss carboxylic acid, amine and amide questions via the shared FBX module (textbook repo) ---------- */
@@ -1279,7 +1282,7 @@ function examAnswer(item, correct, info) {
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); confetti(); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); (window.ddParty&&ddParty.big(),confetti()); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) toast('ach-skill', 'medal', 'New rank!', r.name); P.rankSeen = r.name; }
   save(); renderStats();
 }
@@ -1288,8 +1291,8 @@ function toast(art, fb, title, text) {
   $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
 }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#72c9a8', '#f28aa3', '#ffd36b', '#9fb0ff', '#b9a3e6'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += 0.1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 110) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();

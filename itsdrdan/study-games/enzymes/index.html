@@ -348,6 +348,7 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
@@ -1263,6 +1264,8 @@ function ebSpec(fam,o){o=o||{};fam=fam||(EB_FAMS.length?EB_FAMS[Math.floor(Math.
 /*EBENCH-LOGIC-END*/
 
 const EB_RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* show bench feedback without pushing the question's top off the screen (also inside Canvas) */
+function ebReveal(sel){const el=$('art').querySelector(sel);if(!el)return;if(window.ddView)ddView.reveal(el,{keep:document.querySelector('#playArea .question')});else el.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}
 function genBench(fam){const s=ebSpec(fam);const cur={...s.start};
  return {kind:'lab',bench:s,cur,stage:'predict',tag:{temp:'temperature',pH:'pH · '+s.enzyme,sub:'substrate',inh:s.start.inh==='comp'?'inhibitor (competitive)':'inhibitor (noncompetitive)'}[s.fam],art:'',prompt:'',exTried:[],
   hint:'Only one control changes; everything else stays at body conditions. Think about collisions, the enzyme’s shape, and how many active sites are free.',
@@ -1290,11 +1293,11 @@ function renderBench(){const q=state.q,s=q.bench,st=q.stage,steps=[['predict','P
 const escAttr=s=>String(s).replace(/"/g,'&quot;');
 function benchStage(q,st){q.stage=st;q.hint={predict:q.hint,try:'Drag the slider (or use the arrow keys) to the target. The red dot shows the activity at each setting.',explain:'Compare the activity before and after. Did the enzyme slow down, lose its shape, run out of free active sites, or get blocked?',apply:'Use the same reasoning as the lab: which factor changed, and what does it do to collisions, shape or free active sites?'}[st]||q.hint;renderBench();}
 function benchObserved(q){const s=q.bench;q.obs=`<div class="eb-obs"><div class="result-title"><span>👀</span> What the bench showed</div><p>${s.x.label}: ${s.fam==='sub'||s.fam==='inh'?(s.start[s.x.key]<=2?'low':'high')+' → '+(s.target>=18?'maximum':'higher'):s.start[s.x.key]+' → '+s.target+(s.x.unit?' '+s.x.unit:'')}. Activity: <b>${s.a0}% → ${s.a1}%</b>${s.fam==='inh'?` (without the inhibitor it would be ${s.free}%)`:''}.</p><p>${q.pred===s.predict.answer?'✅ Your prediction was right.':'Your prediction was <i>'+q.predHTML+'</i>. The bench says otherwise. That is fine: now figure out why.'}</p></div>`;
- q.exOpts=s.explain.opts.slice().sort(()=>Math.random()-.5);benchStage(q,'explain');$('art').querySelector('.eb-obs')?.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}
+ q.exOpts=s.explain.opts.slice().sort(()=>Math.random()-.5);benchStage(q,'explain');ebReveal('.eb-obs');}
 document.addEventListener('click',e=>{const q=state.q;if(!q||q.kind!=='lab'||!q.bench||state.done)return;const b=e.target.closest('button');if(!b||b.disabled)return;const s=q.bench;
  if(b.dataset.ep){e.stopImmediatePropagation();q.pred=b.dataset.ep;q.predHTML=s.predict.opts.find(o=>o[0]===q.pred)[1];benchStage(q,'try');$('ebDial')?.focus({preventScroll:true});return}
  if(b.dataset.ee){e.stopImmediatePropagation();if(b.dataset.ee===s.explain.answer){q.exMsg='';const m=mcq({topic:q.topic,tag:q.tag,prompt:s.apply.q,right:s.apply.a,wrongs:s.apply.w.map(([t,why])=>[t,why,'bench:'+s.fam+'-apply']),solution:s.explain.right,hint:''});q.choices=m.choices;benchStage(q,'apply');q.kind='choice';$('choices').querySelector('.choice')?.focus({preventScroll:true});return}
-  q.exTried.push(b.dataset.ee);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.ee]||'Look at the graph again.');renderBench();$('art').querySelector('.eb-exfb')?.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}},true);
+  q.exTried.push(b.dataset.ee);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.ee]||'Look at the graph again.');renderBench();ebReveal('.eb-exfb');}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='ebDial')return;const q=state.q;if(!q||!q.bench||q.stage!=='try')return;const s=q.bench,k=s.x.key;q.cur[k]=+e.target.value;
  const v=$('art').querySelector('.eb-view');if(v)v.outerHTML=`<div class="eb-view">${ebGraph(q)}${ebReadout(q)}</div>`;const now=q.cur[k];$('ebNow').textContent=s.fam==='sub'||s.fam==='inh'?(now<=2?'low':now>=18?'very high':now>=10?'high':'medium'):now+(s.x.unit?' '+s.x.unit:'');e.target.setAttribute('aria-valuetext',now+(s.x.unit?' '+s.x.unit:''));
  if(now===s.target){e.target.disabled=true;setTimeout(()=>{if(state.q===q&&q.stage==='try')benchObserved(q)},EB_RM()?200:900);}});
@@ -1665,7 +1668,9 @@ function showSolution() {
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   // shared helper: works inside Canvas frames too
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
@@ -1716,7 +1721,7 @@ function showReport() {
   $('quizAgain').onclick = startQuiz;
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed); afterSelect(); scrollToPlay(); };
   setMood(score >= 8 ? 'victory' : score >= 6 ? 'correct' : 'thinking');
-  if (score >= 8) confetti();
+  if (score >= 8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- Exam Practice: Final Boss enzyme questions via the shared FBX module (textbook repo) ---------- */
@@ -1745,7 +1750,7 @@ function examAnswer(item, correct, info) {
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); confetti(); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); (window.ddParty&&ddParty.big(),confetti()); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) toast('ach-skill', 'medal', 'New rank!', r.name); P.rankSeen = r.name; }
   save(); renderStats();
 }
@@ -1754,8 +1759,8 @@ function toast(art, fb, title, text) {
   $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
 }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
+  const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#72c9a8', '#f28aa3', '#ffd36b', '#9fb0ff', '#b9a3e6'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
   let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += 0.1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }); if (++f < 110) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); c.hidden = true; } })();
