@@ -259,10 +259,15 @@ html.dd-autosize .calc-dock{position:absolute;bottom:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:420px){.ftab{display:block;max-width:100%;overflow-x:auto;font-size:13.5px}.ftab th,.ftab td{padding:4px 5px!important}}
 #coursePick button.loading{opacity:.55;cursor:progress}
+/* button + directions standard (2026-12-08): mode groups span the grid; directions hide where the old how-to did; on phones they sit above the modes */
+.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}
+body.classonly .dd-steps,body.classonly .dd-help,body.examday .dd-steps,body.examday .dd-help{display:none!important}
+@media(max-width:700px){.dd-steps,.dd-help{order:-2}}
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -276,21 +281,23 @@ html.dd-autosize .calc-dock{position:absolute;bottom:auto}
 <div class="logo" id="fbLogo"></div>
 </section>
 <div class="daily" id="daily"></div>
-<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
- <li><b>Pick your course</b>, then a mode.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your course</span></li><li><i>2</i><span>Pick a mode</span></li><li><i>3</i><span>Answer, then <b>Check</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+ <li><b>Pick your course</b>, then a mode. The modes go in order: <b>Practice</b> first, then <b>Test yourself</b>.</li>
  <li><b>⏱️ Boss Battle</b> is a timed practice final. <b>Practice</b> style checks each answer as you go (the clock pauses while you read); <b>Exam Day</b> shows answers at the end.</li>
- <li><b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints and step-by-step help.</li>
+ <li><b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints and step-by-step help. Stuck? <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> shows it (no point).</li>
+ <li><b>Skip ↻</b> gives you a different question. In <b>⚡ Quick 10</b> a skipped question counts as missed.</li>
  <li><b>🩹 Weak Spots</b> brings back what you missed. <b>💥 Blitz</b> races the clock.</li>
- <li><b>♿ DSPS extended time</b>: on the Boss Battle or Blitz start screen, pick <b>1.5×</b> or <b>2×</b> time. It stays on for this device.</li></ul></details><div id="tourSlot"></div></div>
+ <li><b>♿ DSPS extended time</b>: on the Boss Battle or Blitz start screen, pick <b>1.5×</b> or <b>2×</b> time. It stays on for this device.</li></ul></details></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
  <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats" id="statRow">
   <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
-  <button class="btn calcbtn" id="calcBtn" type="button" aria-label="Open the practice calculator">🧮 Calculator</button><button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+  <button class="btn calcbtn" id="calcBtn" type="button" aria-label="Open the practice calculator">🧮 Calculator</button><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button></div></div>
  <div id="topicRow"></div>
  <div id="qArea"></div>
- <div class="btnrow" id="btnRow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="btnrow dd-answer" id="btnRow"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="fbrow" id="fbRow"><div class="fbmini fbInst hidden" id="fbMini" data-face="n"></div><div class="fbcol"><div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div></div></div>
 </section>
 <details class="card side" id="refPanel" open><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
@@ -466,6 +473,7 @@ const COURSES={
  '28B':{name:'CHEM 28B',tag:'Organic II (majors)',n:70,min:110,given:'periodic table only',exam:'full-year organic chemistry final (ACS)',
   topics:[['alcohols','Alcohols & Phenols','🍷'],['ethers','Ethers, Epoxides & Sulfur','🔺'],['conjugated','Conjugation & Pericyclic','🎢'],['aromatic','Aromaticity','💍'],['eas','Aromatic Substitution','🎯'],['carbonyl','Aldehydes & Ketones','🍋'],['acidderiv','Acids & Derivatives','🍌'],['enolates','Enols & Enolates','🔁'],['amines','Amines & Heterocycles','🐟'],['spectro','Structure Determination','🔬'],['synthesis','Multistep Synthesis','🧭'],['biomol','Biomolecules','🧬']],
   mix:{from:'28A',topics:['structure','nomenclature','acidbase','conform','stereo','mechanism','subst','elim','addition','alkynes','radical','irms','nmr'],note:'Like the ACS full-year organic exam, about half the Boss Battle questions are first-term topics, drawn from the CHEM 28A bank.'}}};
+/* the tiles show in learning order (MODE_GROUPS below: Practice, then Test yourself); this list's order and ids are unchanged, so ?mode= links still work */
 const MODES=[
  {id:'boss',title:'Boss Battle',short:'Timed practice final',icon:'⏱️',mb:'#ffe9e5',ma:'#e0675a'},
  {id:'topic',title:'Topic Training',short:'Pick a topic • hints on',icon:'🎯',mb:'#e6f2ff',ma:'#5b9fd3'},
@@ -823,8 +831,10 @@ function buildCourses(){$('coursePick').innerHTML=COURSE_ORDER.map(c=>`<button c
  $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.c===state.course)return;const nc=b.dataset.c;b.classList.add('loading');fetchBanks([nc]).then(()=>{if(!BANK_JSON[nc]&&!BANK_DATA[nc]){b.classList.remove('loading');toast('📶 '+COURSES[nc].name+' isn’t saved on this device yet. Connect to the internet once to load it.');return}state.course=nc;ui.course=state.course;state.topic='all';ui.topic='all';saveUI();buildCourses();refs();renderIntel();start();fetchBanks(bankNeeds(nc))})});
  const c=C();renderDaily();$('examLine').innerHTML=c.exams?`🎯 ${c.name}: organic midterm + biochem final • <b>${c.n} questions • ${c.min} min</b> each • ${c.given}`:`🎯 ${c.name} final: <b>${c.n} questions • ${c.min} min</b> • ${c.given}`}
 const saveUI=()=>LS.set('-ui',ui);
-function buildModes(){$('modes').innerHTML=MODES.filter(m=>m.id!=='class').map(m=>`<button class="mode ${m.id===state.mode?'on':''}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();start();if(innerWidth<1000)$('practice').scrollIntoView({behavior:'smooth',block:'start'})})}
+/* learning order (button standard 2026-12-08): Practice before Test yourself; Class Game stays off the students' page */
+const MODE_GROUPS=[['Practice',['topic','weak','quick']],['Test yourself',['boss','blitz']]];
+function buildModes(){$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button class="mode ${m.id===state.mode?'on':''}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}</b><small>${m.short}</small></button>`).join('')).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();start();if(innerWidth<1000)toQ($('practice'))})}
 function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
 /* why each wrong choice is wrong: q.x is parallel to q.c (x[0] is the right answer, left blank) */
 function whyHTML(q,mine){return whyList(q,mine)+reportHTML(q)}
@@ -848,7 +858,7 @@ function start(){clearInterval(boss.tick);clearInterval(blitz.tick);if(typeof cg
  if(state.mode==='boss'){practiceChrome(false);bossStart();return}
  if(state.mode==='blitz'){practiceChrome(false);blitzSetup();return}
  if(state.mode==='class'){practiceChrome(false);if(typeof classSetup==='function')classSetup();else setTimeout(start,0);return}
- practiceChrome(true);$('newBtn').textContent='New Question ↻';
+ practiceChrome(true);$('newBtn').hidden=false;$('newBtn').textContent='Skip ↻';
  if(state.mode==='topic')topicChips();
  if(state.mode==='quick'&&state.setReq){const ids=state.setReq;state.setReq=null;state.quick={list:ids.map(id=>BYID[id]).filter(Boolean),i:0,score:0,res:[],set:ids};$('modeTitle').textContent='📱 Class practice set'}
  else if(state.mode==='quick'&&state.dailyReq){state.dailyReq=0;dailyRefresh();const c=state.course,done=DAILY.done[c]||0;const ids=DAILY.sets[c].slice(done);state.quick={list:ids.map(id=>BYID[id]),i:0,score:0,res:[],daily:1,n:5,off:done,day:DAILY.date,c};$('modeTitle').textContent='🗓️ Daily 5';if(!ids.length){renderDaily();practiceChrome(false);$('qArea').innerHTML=`<div class="fb info" style="margin-top:14px">🗓️ <b>Daily 5 is done for today.</b> Come back tomorrow!</div>`;return}}
@@ -887,10 +897,10 @@ function next(){const c=state.course;let q=null;state.sel=null;state.done=false;
  else if(state.mode==='topic'&&state.topic==='gen'&&GEN())q=genNext();
  else if(state.mode==='topic'){const g=state.topic.startsWith('grp:')?examDef(c,state.topic.slice(4)).topics:state.topic.startsWith('mix:')?state.topic.slice(4).split(','):null;const pool=state.topic==='acs'&&acsTraps(c).length?acsTraps(c):state.topic==='all'||state.topic==='gen'?BANK[c]:BANK[c].filter(x=>g?g.includes(x.t):x.t===state.topic);q=draw(pool,c+':'+state.topic)}
  else if(state.mode==='weak'){const w=weakPool();if(!w.missed.length&&!w.extra.length){$('qArea').innerHTML=`<div class="fb info" style="margin-top:14px">🎉 <b>No weak spots yet for ${C().name}.</b><br>Play a <b>Boss Battle</b> or <b>Quick 10</b> first. Anything you miss shows up here until you get it right twice.</div>`;
-   $('btnRow').classList.add('hidden');return}$('btnRow').classList.remove('hidden');
+   $('btnRow').classList.add('hidden');$('newBtn').hidden=true;return}$('btnRow').classList.remove('hidden');
   q=(w.missed.length&&(Math.random()<.75||!w.extra.length))?draw(w.missed,c+':missed'):draw(w.extra,c+':weakT');
   $('topicRow').innerHTML=`<p class="tip" style="margin-top:10px">🩹 ${w.missed.length} missed question${w.missed.length===1?'':'s'} to fix${w.weakT.length?` • weak topics: ${w.weakT.map(t=>esc(topicName(c,t))).join(', ')}`:''}</p>`}
- else if(state.mode==='quick'){const Q=state.quick;if(Q.i>=Q.list.length)return quickEnd();q=Q.list[Q.i];$('newBtn').textContent='Skip ▸'}
+ else if(state.mode==='quick'){const Q=state.quick;if(Q.i>=Q.list.length)return quickEnd();q=Q.list[Q.i];$('newBtn').textContent='Skip ↻'}
  state.q=q;state.lastId=q.id;state.order=shuf([0,1,2,3]);state.t0=Date.now();renderQ();video();stats()}
 /* ---------- Lewis / expanded structure drawer ----------
  q.s = [part, ...]; part = "+" | "→" | {a:[[el,x,y,lonePairs,charge,label]...], b:[[i,j,order]...], cap:"I", br:"2−"}
@@ -1696,7 +1706,7 @@ const optHTML=(q,k)=>(String(q.c[k]).startsWith('§')?'':stepList(q.c[k])||noWra
 function qMeta(q,extra=''){return `<div class="meta">${extra}<span class="chip">${topicIcon(q.course,q.t)} ${esc(topicName(q.course,q.t))}</span>${q.k?'<button type="button" class="chip calc">🧮 Calculator</button>':'<span class="chip">💭 Concept</span>'}<span class="chip lvl">${['','● Easy','●● Medium','●●● Hard'][q.d]||''}</span>${q.gen?'<span class="chip" title="The numbers change every time">🔢 New numbers</span>':''}</div>`}
 function renderQ(){const q=state.q;const quick=state.mode==='quick'?(state.quick.daily?`<span class="chip" style="background:#fff0f5;border-color:#f0c4d3">🗓️ Daily 5 • ${state.quick.off+state.quick.i+1} of 5</span>`:`<span class="chip" style="background:#e5f6ea;border-color:#bfe2c8">${state.quick.set?'📱':'⚡'} ${state.quick.i+1} of ${state.quick.list.length} • score ${state.quick.score}</span>`):'';
  $('qArea').innerHTML=qMeta(q,quick)+`<p class="prompt">${qHTML(q)}</p><div class="options">${state.order.map((k,i)=>`<button class="opt" data-k="${k}" aria-pressed="false"${optAria(q,k,'ABCD'[i])}><span class="L">${'ABCD'[i]}</span><span>${optHTML(q,k)}</span></button>`).join('')}</div>`;
- ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);
+ ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);$('btnRow').classList.remove('hidden');$('newBtn').hidden=false;$('newBtn').textContent='Skip ↻';
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=+b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))})})}
 function finish(revealed){state.done=true;const mine=state.fwId===state.q.id?state.fwK:null;state.fwId=null;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.k===0)b.classList.add('right')});
@@ -1706,7 +1716,9 @@ function finish(revealed){state.done=true;const mine=state.fwId===state.q.id?sta
  if(state.mode==='quick'){const Q=state.quick;const ok=!revealed&&state.tries===0;if(ok)Q.score++;Q.res.push([q.id,ok]);Q.i++;if(Q.daily)dailyFinish(ok);$('newBtn').textContent=Q.i>=Q.list.length?'See Results 🏁':'Next ▸'}
  else $('newBtn').textContent='Next Question ▸';
  const gm=(state.mode==='topic'||state.mode==='weak')&&(q.tpl||q.k&&genKeys(q.course,q.t).length);
- $('fb').insertAdjacentHTML('beforeend',`<div class="fbnext"><button class="btn ${$('newBtn').className.replace(/\bbtn\b/,'').trim()}" type="button" onclick="fbNext()">${esc($('newBtn').textContent)}</button>${gm?`<button class="btn plain" type="button" onclick="genMore()">🔢 ${q.tpl?'Same type, new numbers':'Practice '+esc(topicName(q.course,q.t))+' with new numbers'}</button>`:''}</div>`);
+ /* one filled button at a time (button standard 2026-12-08): Check, Hint, Show answer and Skip hide; the Next button sits under the explanation */
+ $('btnRow').classList.add('hidden');$('newBtn').hidden=true;
+ $('fb').insertAdjacentHTML('beforeend',`<div class="fbnext"><button class="btn dd-btn" type="button" onclick="fbNext()">${esc($('newBtn').textContent.replace('▸','→'))}</button>${gm?`<button class="btn dd-btn-quiet" type="button" onclick="genMore()">🔢 ${q.tpl?'Same type, new numbers':'Practice '+esc(topicName(q.course,q.t))+' with new numbers'}</button>`:''}</div>`);
  stats();renderIntel();if(state.mode==='topic')topicChips()}
 /* Phones: keep figure labels at least 10 px on screen, and hide the floating feedback button while an explanation is on screen. */
 function fitSvgText(root){const small=innerWidth<=700;(root||document).querySelectorAll('svg[viewBox]').forEach(sv=>{if(sv.closest('.fbInst'))return; /* the boss mascot animates (sloshing liquid): measuring it mid-motion resized it on every clock tick, so it shook */const vb=sv.viewBox.baseVal,w=sv.getBoundingClientRect().width;if(!vb||!vb.width||!w)return;const sc=w/vb.width;sv.querySelectorAll('text').forEach(t=>{if(t.dataset.fs0===undefined){if(!small)return;t.dataset.fs0=t.style.fontSize||''}t.style.fontSize=t.dataset.fs0;if(!small)return;const fs=parseFloat(getComputedStyle(t).fontSize);if(fs*sc<10)t.style.fontSize=(10/sc).toFixed(2)+'px'});
@@ -1723,10 +1735,10 @@ function keepFb(){if(window.ddView&&$('fb').textContent.trim())ddView.reveal($('
 function fbNext(){$('newBtn').click();toQ()}
 function check(){if(state.done)return;const q=state.q;if(state.sel==null)return fb('bad','Choose an answer first.');
  if(state.sel!==0){if(state.tries===0)record(q,false,state.sel);state.tries++;state.streak=0;stats();$('qArea').querySelector(`.opt[data-k="${state.sel}"]`)?.classList.add('wrong');const why=q.x&&q.x[state.sel];if(state.fwId!==q.id){state.fwId=q.id;state.fwK=state.sel}state.sel=null;
-  return fb('bad','🔎 Not quite. '+(why?why+'<br><small>💡 '+q.h+'</small>':q.h)+(state.tries>=2?' <br><small>Stuck? Press 👀 Show Answer to see the steps.</small>':''))}
+  return fb('bad','🔎 Not quite. '+(why?why+'<br><small>💡 '+q.h+'</small>':q.h)+(state.tries>=2?' <br><small>Stuck? Press 👀 Show answer to see the steps.</small>':''))}
  finish(false)}
 function hint(){if(state.done)return;const v=vidFor(state.q);$('hintBox').innerHTML='💡 '+state.q.h+(v?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:'');$('hintBox').className='hintbox on'}
-function quickEnd(){const Q=state.quick;practiceChrome(false);$('statRow').classList.remove('hidden');$('newBtn').textContent='Play Again ↻';
+function quickEnd(){const Q=state.quick;practiceChrome(false);$('statRow').classList.remove('hidden');$('newBtn').hidden=false;$('newBtn').textContent='Play Again ↻';
  if(Q.daily){J.modes.quick=1;checkBadges();if(dailyDone())confetti(70);const st=DAILY.dayStreak?` 🔥 ${DAILY.dayStreak}-day streak`:'';
   $('qArea').innerHTML=`<div class="result"><div style="font-size:54px">🗓️</div><div class="big">${Q.score} / ${Q.list.length}</div><div class="sub">${dailyDone()?'Daily 5 complete! +25 XP'+st:'Daily 5 paused'}</div></div>`+
    `<div class="h3">Today's five</div>`+Q.res.map(([id,ok],i)=>{const q=BYID[id];return `<details class="rev"><summary>${ok?'✅':'❌'} ${Q.off+i+1}. ${esc(topicName(q.course,q.t))}</summary><div class="rb"><p>${qHTML(q)}</p><p class="correct">✔ ${optHTML(q,0)}</p><p>${q.w}</p>${whyHTML(q)}</div></details>`}).join('')+
@@ -2969,9 +2981,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cgRep'))cgRepClose()});
 if(window.ddTour&&!state.classOnly)ddTour.init({id:'finalexam',button:'#tourSlot',isNew:()=>!J.xp&&!Object.keys(J.modes||{}).length,
  auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('set')&&!P.get('topic')&&!P.get('exam')},steps:[
  ['#coursePick','Pick your class first. Every mode below uses that class’s questions.'],
- ['#modes','The modes. <b>⏱️ Boss Battle</b> is a timed practice final. <b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints. In CHEM 1A, Topic Training’s <b>🔢 New numbers</b> topic gives endless calculation practice.'],
+ ['#modes','The modes go in order: <b>Practice</b>, then <b>Test yourself</b>. <b>🎯 Topic Training</b> and <b>⚡ Quick 10</b> give hints. <b>⏱️ Boss Battle</b> is a timed practice final. In CHEM 1A, Topic Training’s <b>🔢 New numbers</b> topic gives endless calculation practice.'],
  ['#daily','🗓️ <b>Daily 5</b>: five quick questions on what you missed or haven’t seen lately. A good warm-up.'],
  ['#practice','Your work area. For a Boss Battle, pick how long and which style, then <b>Start the Battle</b>. ♿ Students with DSPS extended time pick <b>1.5×</b> or <b>2×</b> here (Boss Battle and Blitz).'],
+ ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows it, but it counts as <b>👀 Assisted</b>. After you check, <b>Next Question →</b> shows up right under the explanation.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. (In Quick 10 a skipped question counts as missed.)'],
  ['#refPanel','🧠 <b>Reference</b>: the periodic table, the exam data sheet and a calculator, just like on exam day.'],
  ['#journey','<b>Chemistry Journey</b>: your XP, level and badges. Saved on this device.']]});
 </script>

@@ -4,6 +4,7 @@
 <meta name="description" content="Element names and symbols practice for CHEM 3A and CHEM 1A: name to symbol, symbol to name, tricky Latin symbols, groups, periods, families, metals and nonmetals, and common ions on a clickable periodic table.">
 <link rel="icon" type="image/webp" href="https://itsdrdan.github.io/games/assets/games/elements.webp">
 <style>
+html{touch-action:manipulation}
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
  --accent:#4b57d1;--accent-d:#3c47b8;--accent-soft:#eef0fe;--mint:#e8f6ef;--mint-ink:#23704f;--mint-line:#a9d9c2;
@@ -13,7 +14,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#eef0fb 0,var(--bg) 340px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 .ui{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -78,7 +79,8 @@ main.panel{padding:20px;scroll-margin-top:calc(var(--topbar) + 10px)}
 .play-title{margin:0;font-size:1.2rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:10px 16px;font-weight:750;color:#34416a;min-height:48px}.btn:hover{background:#f6f7fc}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;font-size:1.02rem}.btn.primary:hover{background:var(--accent-d)}
-.btn.pulse{border-color:var(--amber-line);background:var(--amber);color:var(--amber-ink)}
+.btn.pulse,.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink);box-shadow:0 0 0 3px #f6d48a}
+.chooser>.dd-group:first-child{margin-top:4px}.next-row:has(#nextBtn[hidden]){display:none}
 .btn[aria-pressed="true"]{background:var(--mint);border-color:var(--mint-line);color:var(--mint-ink)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tag{font-size:.78rem;font-weight:800;color:var(--muted);background:#f2f3f8;border-radius:99px;padding:4px 10px}.tag.quiz{background:var(--lav);color:#4b4590}
 .question{border:1px solid var(--line);border-radius:var(--r-md);background:#fbfbfe;padding:16px}
@@ -202,7 +204,7 @@ table.data{border-collapse:collapse;font-size:.95rem;width:100%;background:#fff}
 .foot{text-align:center;font-size:.82rem;color:var(--faint);margin:18px 0 6px}
 
 @media(max-width:760px){
- .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn .lbl{display:none}
+ .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn{flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;font-size:11px;line-height:1}.tb-btn .lbl{display:block} /* top-bar icons say what they are (button standard 2026-12-08) */
  .topbar{position:relative}
  .seg button{padding:8px 13px}
  .wrap{padding:10px 12px 40px}
@@ -256,36 +258,39 @@ html.dd-embedded{scroll-padding-top:8px}
 
 <div class="wrap">
  <section class="intro"><img class="intro-mascot" src="assets/mascot/kit-idle.webp" width="96" height="96" alt="Kit the meerkat, the Symbol Safari mascot, holding an element tile"><div><p class="eyebrow" id="eyebrow">CHEM 1A · Chapter 2: Atoms, Molecules, and Ions</p><h1>Symbol Safari</h1><p class="lede">Pick a tile, then type the symbol or name. Capital letters count.</p></div></section>
- <div class="howto-row"><details class="howto"><summary>How to play</summary><ul>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your class and a tile</span></li><li><i>2</i><span>Type it, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
   <li><b>Pick one or more tiles</b> below. Mix them for mixed practice, or take <b>Skill Check Prep</b> for a 10-question quiz and a study plan.</li>
   <li><b>Typing symbols:</b> first letter capital, second letter lowercase (Co is cobalt, CO is carbon monoxide). Names can be any case, and British spellings like aluminium, sulphur and caesium count.</li>
   <li><b>Where is it?</b> questions use the periodic table: tap an element, check what you tapped, then press <b>Check</b>.</li>
-  <li>Stuck? Use <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Missed elements go to your review list, and the game asks them more often.</li>
+  <li>Stuck? <b>💡 Hint</b> gives a clue. <b>Step by step</b> walks you through it. <b>👀 Show answer</b> shows it, but earns less XP. Missed elements go to your review list, and the game asks them more often.</li>
+  <li><b>Skip ↻</b> gives you a different question. <b>Rules</b> (top right) has the symbol rules and a periodic table.</li>
   <li>Use the <b>CHEM 3A / CHEM 1A</b> switch at the top. CHEM 3A focuses on the first 20, the health-science (body) elements and common ions. CHEM 1A adds the rest of the main group and common transition metals.</li>
- </ul></details><span id="tourSlot"></span></div>
+ </ul></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
+  <h2 class="dd-group" id="pickTitle"><i>1</i>Practice <small>· pick one or more</small></h2>
   <div class="cats" id="cats"></div>
-  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small"><span class="stepnum">2</span>Options <small>Tap to turn on or off.</small></h3><div class="chips" id="chips"></div></div>
+  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small">Options <small>Tap to turn on or off.</small></h3><div class="chips" id="chips"></div></div>
+  <h2 class="dd-group"><i>2</i>Test yourself</h2>
   <button type="button" class="skill-card" id="skillCard"><img src="assets/menu/mode-skill.webp" width="58" height="58" alt="" aria-hidden="true"><span><b>Skill Check Prep</b><small id="skillBlurb">10 mixed questions, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
  </section>
 
  <main class="panel" id="play">
-  <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="btn">New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="btn dd-btn-quiet">Skip ↻</button></div>
   <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick something above to get your first question.</div>
   <section id="reportBox" class="example" hidden></section>
   <div id="playArea" hidden>
    <div class="quiz-bar" id="quizBar" hidden><span></span></div>
    <div class="tags"><span class="tag" id="topicTag"></span><span class="tag" id="subTag"></span><span class="tag quiz" id="quizTag" hidden></span></div>
    <section class="question" id="qbox"><div class="equation" id="equation"></div><div id="art"></div><p class="prompt" id="prompt"></p></section>
-   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><span class="picked" id="picked" hidden></span><button type="button" class="btn primary" id="checkBtn">Check</button></div>
+   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><span class="picked" id="picked" hidden></span><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>
    <div class="choices" id="choices" hidden></div>
    <p class="typing-note" id="typingNote"></p>
    <div class="fb-row"><img class="kit-mood" id="kitMood" src="assets/mascot/kit-idle.webp" width="64" height="64" alt="" aria-hidden="true"><div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div></div>
-   <div class="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="guide" id="guide" hidden></div>
    <div class="detail" id="hintBox" hidden></div>
-   <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
    <div class="ptip" id="ptip"><span class="ico" data-icon="bulb" aria-hidden="true"></span><div><b class="lbl">Professor Tip</b><span id="ptipText"></span></div></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
@@ -939,11 +944,12 @@ function newQuestion(focus) {
   $('answerRow').hidden = isChoice; $('choices').hidden = !isChoice;
   const inp = $('answer'); inp.value = ''; inp.disabled = false; inp.placeholder = q.placeholder || 'Type your answer'; inp.hidden = isTable;
   $('picked').hidden = !isTable; $('picked').innerHTML = isTable ? 'Tapped: <b>—</b>' : '';
-  $('checkBtn').textContent = 'Check'; $('checkBtn').disabled = false;
+  $('checkBtn').textContent = 'Check'; $('checkBtn').disabled = false; $('checkBtn').hidden = false;
   if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('');
   $('typingNote').innerHTML = q.topic === 'n2s' || q.topic === 'latin' ? 'Capital first letter, lowercase second: <b>Co</b> is cobalt, <b>CO</b> is carbon monoxide.' : q.topic === 's2n' || q.topic === 'latinback' ? 'Any capitalization is fine for names. Aluminium, sulphur and caesium count too.' : isTable ? 'Tap an element. It turns blue. Tap another to change your pick.' : '';
   $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; kitMood('idle');
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
+  $('hintBtn').hidden = false; $('solBtn').hidden = false;
   $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
   $('ptipText').innerHTML = ' ' + (q.tip || capsTip(CORE[0]));
   setVideoFor(q.video || T.video);
@@ -1029,7 +1035,8 @@ function grade(ok, slip, note) {
 }
 function finishQuestion() {
   const q = state.q;
-  $('answer').disabled = true; $('checkBtn').textContent = 'Next';
+  $('answer').disabled = true; $('checkBtn').textContent = 'Next'; $('checkBtn').hidden = true; /* one filled button at a time: Next question → under the explanation */
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* nothing left to hint at; Step by step and Video stay for review */
   if (q.kind === 'choice') document.querySelectorAll('#choices .choice').forEach((b, i) => { b.disabled = true; if (q.choices[i].ok) b.classList.add('right'); });
   if (q.kind === 'table') { document.querySelectorAll('#art button.pt').forEach(b => { b.disabled = true; }); if (q.target.length === 1 || !q.target.includes(state.tableSel)) q.target.forEach(z => { const b = document.querySelector(`#art [data-z="${z}"]`); if (b && !b.classList.contains('wrong')) { b.classList.remove('sel'); b.classList.add('right'); } }); }
   if (q.artAfter) $('art').innerHTML = q.artAfter;
@@ -1216,10 +1223,12 @@ function init() {
   if (window.ddTour) ddTour.init({ id: 'elements', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].tried || PALL[k].xp || Object.keys(PALL[k].missed || {}).length)), steps: () => [
     ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which elements you practice.'],
     ['#rulesBtn', '<b>Rules</b> (the book button at the top) has the symbol rules and a periodic table.'],
-    ['#cats', 'Tap one or more tiles. Mix them for mixed practice.'],
-    ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan.'],
+    ['.dd-tips', '<b>More tips</b>: how typing symbols works, the periodic-table questions, and your review list.'],
+    ['#cats', '<b>Practice</b>: tap one or more tiles. Mix them for mixed practice.'],
+    ['#skillCard', '<b>Test yourself</b> when you are ready: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan.'],
     ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
-    ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide. After you check, <b>Next question →</b> shows up right under the explanation.'],
+    ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['#progressSec', 'Your XP and achievements. Missed elements go on a review list and come back more often. Saved on this device.']
   ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }

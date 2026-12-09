@@ -71,7 +71,8 @@ main.panel{padding:20px;scroll-margin-top:calc(var(--topbar) + 10px)}
 .play-title{margin:0;font-size:1.2rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:10px 16px;font-weight:750;color:#34416a;min-height:48px}.btn:hover{background:#f6f7fc}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;font-size:1.02rem}.btn.primary:hover{background:var(--accent-d)}
-.btn.pulse{border-color:var(--amber-line);background:var(--amber);color:var(--amber-ink)}
+.btn.pulse,.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink);box-shadow:0 0 0 3px #f6d48a}
+.chooser>.dd-group:first-child{margin-top:4px}.next-row:has(#nextBtn[hidden]){display:none}
 .btn[aria-pressed="true"]{background:var(--mint);border-color:var(--mint-line);color:var(--mint-ink)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tag{font-size:.78rem;font-weight:800;color:var(--muted);background:#f2f3f8;border-radius:99px;padding:4px 10px}.tag.quiz{background:var(--lav);color:#4b4590}.tag.cat-path{background:#fdeee8;color:#9a4a20}.tag.cat-atp{background:#e8f6ef;color:#23704f}.tag.cat-rxn{background:#eaf4fb;color:#2c5f9c}.tag.cat-fates{background:#f2e8f7;color:#76408a}
 .question{border:1px solid var(--line);border-radius:var(--r-md);background:#fbfbfe;padding:16px}
@@ -205,7 +206,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 .swipe{display:none;margin:-6px 0 8px;text-align:center;font-size:.8rem;font-weight:700;color:var(--faint)}
 @media(max-width:620px){.art-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px}.art-wrap svg.art.wide{min-width:540px;max-width:none}.swipe{display:block}}
 @media(max-width:760px){
- .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn .lbl,.course-pill{display:none}
+ .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.course-pill{display:none}.tb-btn{flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;font-size:11px;line-height:1}.tb-btn .lbl{display:block} /* top-bar icons say what they are (button standard 2026-12-08) */
  .topbar{position:relative}
  .intro img{width:84px;height:84px}
  .cats{grid-template-columns:1fr 1fr;gap:9px}.cat{min-height:150px;padding:12px 8px}.cat img{width:64px;height:64px}.cat b{font-size:1.02rem}.chip-row>span{min-width:100%}
@@ -249,11 +250,14 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 </div></header>
 
 <div class="wrap">
- <section class="intro"><img id="introLogo" alt="Metabolic Marathon logo: a mitochondrion running a race"><div><p class="eyebrow">CHEM 3B · Metabolism (carbs, energy, lipids and proteins)</p><h1><span class="a">Metabolic</span> <span class="b">Marathon</span></h1><p class="lede">Follow fuel from your plate to ATP: pathways, ATP counts, reaction types and what your body does when fed, fasting or sprinting.</p><div id="tourSlot" class="tour-slot"></div></div></section>
+ <section class="intro"><img id="introLogo" alt="Metabolic Marathon logo: a mitochondrion running a race"><div><p class="eyebrow">CHEM 3B · Metabolism (carbs, energy, lipids and proteins)</p><h1><span class="a">Metabolic</span> <span class="b">Marathon</span></h1><p class="lede">Follow fuel from your plate to ATP: pathways, ATP counts, reaction types and what your body does when fed, fasting or sprinting.</p></div></section>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick one or more boxes</span></li><li><i>2</i><span>Tap or type your answer</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>Tap one or more boxes. Each box opens its topics; turn each one on or off.</li><li>Most questions: tap an answer. ATP counts, orders and match-ups: fill them in, then press <b>Check</b>.</li><li><b>💡 Hint</b> gives a clue. <b>Step by step</b> walks you through it. <b>👀 Show answer</b> shows it, but earns less XP.</li><li><b>Reference</b> (top right) has the pathways, ATP counts and coenzymes in one place.</li><li>This game counts 2.5 ATP per NADH, 1.5 per FADH₂ and 32 ATP per glucose.</li><li><b>Skip ↻</b> gives you a different question.</li><li>Ready? <b>Exam Prep Check</b> is 10 mixed questions, then a study plan. <b>Final Boss Questions</b> are final-exam style.</li></ul></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
+  <h2 class="dd-group" id="pickTitle"><i>1</i>Practice <small>· pick one or more</small></h2>
   <div class="cats" id="cats"></div>
-  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small"><span class="stepnum">2</span>Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small">Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <h2 class="dd-group"><i>2</i>Test yourself</h2>
   <div class="prep-row">
    <button type="button" class="skill-card" id="prepCard"><img data-art="prep" data-fb="finish" alt=""><span><b>Exam Prep Check</b><small>10 mixed questions, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
    <button type="button" class="skill-card boss" id="bossCard"><img data-art="boss" data-fb="trophy" alt=""><span><b>Final Boss Questions</b><small>Final-exam style metabolism questions.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
@@ -261,7 +265,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
  </section>
 
  <main class="panel" id="play">
-  <div class="play-head"><div class="play-left"><img id="mito" class="mito" alt="Mito the mitochondrion is jogging in place" data-mood="idle"><h2 class="play-title" id="playTitle">Practice</h2></div><button type="button" id="skipBtn" class="btn" hidden>New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><div class="play-left"><img id="mito" class="mito" alt="Mito the mitochondrion is jogging in place" data-mood="idle"><h2 class="play-title" id="playTitle">Practice</h2></div><button type="button" id="skipBtn" class="btn dd-btn-quiet" hidden>Skip ↻</button></div>
   <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick something above to get your first question.</div>
   <section id="reportBox" class="example" hidden></section>
   <div id="bossHost" hidden></div>
@@ -271,10 +275,10 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <section class="question" id="qBox"></section>
    <p class="typing-note" id="typingNote"></p>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div>
-   <div class="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="guide" id="guide" hidden></div>
    <div class="detail" id="hintBox" hidden></div>
-   <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
@@ -2212,9 +2216,9 @@ function renderQ(q) {
   if (q.art) h += q.art.includes('art wide') ? `<div class="art-wrap">${q.art}</div><p class="swipe">↔ Swipe sideways to see the whole diagram</p>` : q.art;
   h += `<p class="prompt">${MT(q.prompt)}</p>`;
   if (q.kind === 'choice') h += `<div class="choices${q.one ? ' one' : ''}" role="group" aria-label="Answer choices">${q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${MT(c.html)}</button>`).join('')}</div>`;
-  if (q.kind === 'fields') h += `<div class="fields">${q.fields.map((fd, i) => `<label class="field"><span>${f(fd.label)}</span><input type="text" inputmode="decimal" autocomplete="off" id="fd${i}" data-fd="${i}"></label>`).join('')}</div><div class="check-row"><button type="button" class="btn primary" id="checkBtn">Check</button></div>`;
-  if (q.kind === 'multi') { q.sel = q.rows.map(() => null); h += `<div class="mrows">${q.rows.map((r, i) => `<div class="mrow" data-row="${i}"><span class="mlabel">${r.label}</span><div class="mchoices">${r.choices.map((c, k) => `<button type="button" class="choice" data-mr="${i}" data-mk="${k}" aria-pressed="false">${c.html}</button>`).join('')}</div></div>`).join('')}</div><div class="check-row"><button type="button" class="btn primary" id="checkBtn">Check</button></div>`; }
-  if (q.kind === 'order') { q.order = shuffle(q.seq); h += `<div class="seq" id="seq" aria-live="polite"><span class="ph">Your order shows up here…</span></div><div class="tiles" id="tiles">${q.order.map((s, i) => `<button type="button" class="tile" data-tile="${i}">${fe(s)}</button>`).join('')}</div><div class="order-tools"><button type="button" class="btn" id="undoBtn">Undo last</button><button type="button" class="btn" id="clearBtn">Start over</button><button type="button" class="btn primary" id="checkBtn" style="margin-left:auto">Check</button></div>`; }
+  if (q.kind === 'fields') h += `<div class="fields">${q.fields.map((fd, i) => `<label class="field"><span>${f(fd.label)}</span><input type="text" inputmode="decimal" autocomplete="off" id="fd${i}" data-fd="${i}"></label>`).join('')}</div><div class="check-row"><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>`;
+  if (q.kind === 'multi') { q.sel = q.rows.map(() => null); h += `<div class="mrows">${q.rows.map((r, i) => `<div class="mrow" data-row="${i}"><span class="mlabel">${r.label}</span><div class="mchoices">${r.choices.map((c, k) => `<button type="button" class="choice" data-mr="${i}" data-mk="${k}" aria-pressed="false">${c.html}</button>`).join('')}</div></div>`).join('')}</div><div class="check-row"><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>`; }
+  if (q.kind === 'order') { q.order = shuffle(q.seq); h += `<div class="seq" id="seq" aria-live="polite"><span class="ph">Your order shows up here…</span></div><div class="tiles" id="tiles">${q.order.map((s, i) => `<button type="button" class="tile" data-tile="${i}">${fe(s)}</button>`).join('')}</div><div class="order-tools"><button type="button" class="btn dd-btn-quiet" id="undoBtn">Undo last</button><button type="button" class="btn dd-btn-quiet" id="clearBtn">Start over</button><button type="button" class="btn primary dd-btn" id="checkBtn" style="margin-left:auto">Check</button></div>`; }
   $('qBox').innerHTML = h;
 }
 function newQuestion(focus) {
@@ -2231,7 +2235,7 @@ function newQuestion(focus) {
   $('typingNote').innerHTML = q.kind === 'fields' ? 'Type numbers only. Decimals are fine (like 118.5).' : q.kind === 'order' ? 'Tap a step to add it. Use Undo if you tap the wrong one.' : q.kind === 'multi' ? 'Pick one answer in each row, then press Check.' : '';
   $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
-  $('hintBtn').hidden = !q.hint; $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
+  $('hintBtn').hidden = !q.hint; $('solBtn').hidden = false; $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
   setVideoFor(q.video || T.video);
   renderChooser(); paintIcons($('play'));
   setMood('idle');
@@ -2340,6 +2344,7 @@ function lockQ() {
   if (q.kind === 'order') document.querySelectorAll('#qBox .tile, #undoBtn, #clearBtn').forEach(b => b.disabled = true);
   if (q.kind === 'multi') document.querySelectorAll('#qBox [data-mr]').forEach(b => { const i = +b.dataset.mr, k = +b.dataset.mk; b.disabled = true; b.classList.remove('wrong'); markRes(b, null); if (q.rows[i].choices[k].ok) { b.classList.add('right'); markRes(b, true); } });
   const cb = $('checkBtn'); if (cb) cb.hidden = true;
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* one filled button at a time: Next question → under the explanation; Step by step and Video stay for review */
 }
 function finishQuestion() {
   lockQ(); $('nextBtn').hidden = false;
@@ -2527,10 +2532,12 @@ function boot() {
   /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
   if (window.ddTour) ddTour.init({ id: 'metabolism', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.boss, auto: () => !['mode', 'topic', 'src', 'view'].some(k => sp.has(k)), steps:()=>[
     ['#refBtn', 'The book button at the top opens the <b>Reference</b> sheet: pathways, ATP counts, and coenzymes in one place.'],
-    ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
-    ['.prep-row', '<b>Exam Prep Check</b> is 10 mixed questions, then a study plan. <b>Final Boss Questions</b> are final-exam style.'],
+    ['#cats', '<b>Practice</b>: start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.prep-row', '<b>Test yourself</b> when you are ready: <b>Exam Prep Check</b> is 10 mixed questions, then a study plan. <b>Final Boss Questions</b> are final-exam style.'],
+    ['.dd-tips', '<b>More tips</b>: how each kind of question works, and the ATP counts this game uses.'],
     ['#emptyBox', 'Your question shows up here once you pick a box above.'],
-    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson. After you answer, <b>Next question →</b> shows up right under the explanation.'],
+    ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['section[aria-labelledby="progressTitle"]', 'Your XP, streak, and achievements. Saved on this device.'],
     ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos on the reactions behind each step. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   if (sp.get('mode') === 'exam') { renderStats(); renderChooser(); setMood('idle'); openBoss(); paintIcons(); return; }

@@ -155,6 +155,9 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
  .readout{grid-template-columns:1fr}.chip{font-size:14px;padding:6px 9px}.eq{font-size:21px}.eqline .eqbig .eq{font-size:20px}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.mode small{display:none}.mode{grid-template-columns:42px minmax(0,1fr);min-height:54px;min-width:0;padding:8px}.mode b{overflow-wrap:anywhere;font-size:15px}.mode .ic{width:40px;height:40px;font-size:18px}
  .blank input{width:50px}.blank input.bS{width:54px}.arr{width:34px}.qbox{padding:10px 6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* button + directions standard (2026-12-08): mode groups span the grid; a group's only mode spans it too; Skip sits by the title */
+.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}.modes>.mode.solo{grid-column:1/-1}.toprow h2{flex:1 1 auto}
+#practice.quizmode .btnrow.dd-answer{grid-template-columns:1fr}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
@@ -175,21 +178,23 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="112" height="112" style="width:100%;height:auto;display:block"></div>
 </header>
 <main id="main">
-<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
- <li><b>Start with ⚛️ Decay Lab</b>: tap α, β⁻, β⁺, EC or γ and watch the nucleus and its equation change.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+ <li><b>Start with ⚛️ Decay Lab</b>: tap α, β⁻, β⁺, EC or γ and watch the nucleus and its equation change. Then move down the list: <b>Learn → Practice → Test yourself</b>.</li>
  <li>Gold boxes say <b>👉 what to do in the lab</b>. Do it, watch, then answer.</li>
  <li><b>⚖️ Balance It!</b> has boxes: type the top number (mass), the bottom number (atomic number) and the symbol.</li>
- <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. <b>🎯 Skill Check</b> gives you a study plan.</li></ul></details><div id="tourSlot"></div></div>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
+ <li><b>Skip ↻</b> gives you a different question (not in the Skill Check).</li>
+ <li><b>🎯 Skill Check</b> gives you a study plan.</li></ul></details></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle" tabindex="-1">Mode</h2><div class="stats">
-  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
-  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+ <div class="toprow"><h2 id="modeTitle" tabindex="-1">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span></div></div>
  <div id="qArea"></div>
- <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="btnrow dd-answer"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
- <button type="button" class="btn dark hidden" id="nextBottom" style="width:100%;margin-top:12px;min-height:54px;font-size:18px">New Question ↻</button>
+ <button type="button" class="btn dd-btn dd-wide hidden" id="nextBottom" style="margin-top:12px">Next question →</button>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🌟 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
@@ -1118,7 +1123,8 @@ function log(ok){if(state.logged)return;state.logged=true;const q=state.q||{},Q=
  let it={item:'nuc-'+(q.topic||'other')};try{it=itemOf(q,ok,Q&&Q.kind==='exam')}catch(e){}
  try{window.ddTrack&&ddTrack({game:'nuclear',course:'3A',mode:Q?(Q.kind==='exam'?'Exam rehearsal':'Practice run'):state.fix?'Fix my mistakes':MODES.find(m=>m.id===state.mode).title,topic:q.topic||q.video||'',correct:!!ok,
   slip:q.firstSlip?'nuc-'+q.firstSlip:'',item:it.item,pick:it.pick,key:it.key,ver:it.ver,ex:Q?Q.ex:'',sec:q.t0?(Date.now()-q.t0)/1000:''})}catch(e){}}
-function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
+const MODE_GROUPS=[['Learn',['decay']],['Practice',['balance','shield','half','power','ideas','case']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
+function buildModes(){const fresh=!J.xp&&!J.correct&&!J.bestQuiz;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode${ids.length===1?' solo':''} ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m.id==='decay'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.fix=null;state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();next()})}
 /* labs */
 const LABS={decay:Decay,shield:Shield,half:Half,power:Power};const labHost=document.createElement('div');
@@ -1156,7 +1162,7 @@ function quizSummary(){const Q=state.quiz,n=Q.res.filter(r=>r.ok).length,tot=Q.r
  $('qArea').querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>{state.q={video:TOPICS[b.dataset.vid][2]};video();openVideo()});
  $('againBtn').onclick=()=>{startQuiz(Q.kind);next();$('modeTitle').focus()};$('otherBtn').onclick=()=>{startQuiz(X?'practice':'exam');next();$('modeTitle').focus()};$('againBtn').focus({preventScroll:true})}
 function next(){clearTimeout(taskPoll.t);
- $('practice').classList.remove('quizdone','quizpick');$('newBtn').textContent='New Question ↻';
+ $('practice').classList.remove('quizdone','quizpick');$('newBtn').textContent='Skip ↻';
  if(state.mode==='quiz'){if(!state.quiz||state.quiz.over){$('practice').classList.remove('quizmode');return quizPick()}else if(state.done&&state.q&&state.q.qi===state.quiz.i)state.quiz.i++;
   if(state.quiz.i>=state.quiz.plan.length){stopLabs();state.q={};state.done=true;return quizSummary()}$('newBtn').textContent='Next question →'}
  $('practice').classList.toggle('quizmode',exam());
@@ -1175,7 +1181,7 @@ function next(){clearTimeout(taskPoll.t);
  if(q.lab)h+=`<div id="labHere"></div>`;
  if(q.html)h+=`<div class="qbox"><span class="eq">${q.html}</span></div>`;
  h+=bodyHTML(q);
- $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);
+ $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});$('newBtn').hidden=state.mode==='quiz';/* Skip: not in the Skill Check */
  state.taskOk=!q.task;if(q.task)$('checkBtn').disabled=true;
  if($('fixStop'))$('fixStop').onclick=()=>{state.fix=null;next()};
  if(q.lab){$('labHere').appendChild(labHost);ensureLab(q.lab)}else stopLabs();
@@ -1229,18 +1235,20 @@ function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','
   const head=revealed?`👀 <b>${ansText(q)}</b><br>${MF.disp(q.why)}`:(q.type==='nuc'?'✅ Equation balanced! '+MF.disp(q.why1||''):'✅ Right! '+MF.disp(q.why));
   if(X)fb('saved',`📝 Answer saved. On to ${n.label?n.label.replace(':',''):'step 2'} ↓`);else fb('good',head+`<br>${n.label?'On to '+n.label.replace(':','')+' ↓':'Now name the kind of reaction ↓'}`);$('hintBox').className='hintbox';video();
   /* step 2 is the new question: bring it to the top (ddView also moves the Canvas page, on iPhone too) */if(window.ddView)ddView.toQuestion(div);else setTimeout(()=>div.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
+ /* one filled button at a time (button standard 2026-12-08): the question is over, so Check, Hint, Show answer and Skip hide; Next question → shows under the explanation */
+ ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('newBtn').hidden=true;
  if(state.chainAssist&&!revealed&&!quizWrong){revealed=true}
  q.rev=!!revealed;
  if(!revealed&&!quizWrong&&q.fixQ&&state.fix){const c=state.fix.code;if(J.slips&&J.slips[c])J.slips[c]--;J.fixed=(J.fixed||0)+1}
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i&&state.quiz.res.length===state.quiz.i)state.quiz.res.push({topic:q.topic,ok:!revealed&&!quizWrong&&!state.chainMiss,parts:X?chainParts(q):null});
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →';
-  if(X){$('qArea').querySelectorAll('.opt').forEach(b=>b.disabled=true);log(!quizWrong&&!state.chainMiss);fb('saved',`📝 Answer saved. Tap <b>${last?'See my results →':'Next question →'}</b>`);$('newBtn').focus({preventScroll:true});return}}
+  if(X){$('qArea').querySelectorAll('.opt').forEach(b=>b.disabled=true);log(!quizWrong&&!state.chainMiss);fb('saved',`📝 Answer saved. Tap <b>${last?'See my results →':'Next question →'}</b>`);setTimeout(()=>$('nextBottom').focus({preventScroll:true}),0);return}}
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
  const ansTxt=ansText(q),why=MF.disp(q.why),wl=q.type==='mc'?whyList(q):'';
  if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${why}${wl}`);return}
  if(revealed){state.assist++;state.streak=0;log(false);fb('good',`👀 <b>${ansTxt}</b><br>${why}${wl}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
  else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+why+wl);award(false)}stats();
- const a=document.activeElement;if(!a||a===document.body||a.disabled)$('newBtn').focus({preventScroll:true})}
+ const a=document.activeElement;if(!a||a===document.body||a.disabled||!a.getClientRects().length)setTimeout(()=>$('nextBottom').focus({preventScroll:true}),0)}
 function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','Type your answer first.');
  if(NUM.decimalComma(raw))return fb('bad','Use a period for decimals (type 1.5, not 1,5). Commas only for thousands, like 1,200.');
  const v=NUM.parseValue(raw);if(!isFinite(v))return fb('bad','Type one number, like 8.00 or 1.20E3.');
@@ -1294,9 +1302,11 @@ $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('play
 $('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${MF.ts(d)}</div></div>`).join('');
 /* Check shows the feedback without pushing the question off the top (ddView: embed.js, also inside Canvas) */
 function checkShow(){const n=$('qArea').children.length;check();/* a step 2 just added has already been brought up */if(window.ddView&&$('fb').innerHTML&&$('qArea').children.length===n)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}
-$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{if(!state.done){state.taskOk=true;finish(true);if(window.ddView)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}};$('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad',exam()?'Answer this question first. (Each question gets one try.)':'Answer this question first. Stuck? Tap 💡 Hint or 👀 Show Answer.');next();/* keep the new question on screen (also in Canvas) */if(window.ddView)ddView.toQuestion($('practice'))};
-/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows under the explanation after a wrong try or once the question is finished, with the top button's label, and does what the top button does */
-(function(){const b=$('nextBottom'),f=$('fb');if(!b||!f)return;const sync=()=>{const on=!!((state.done||(state.logged&&f.classList.contains('bad')))&&f.textContent.trim()&&!$('practice').classList.contains('quizdone'));b.classList.toggle('hidden',!on);const t=$('newBtn').textContent;if(on&&b.textContent!==t)b.textContent=t};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe($('practice'),{attributes:true,attributeFilter:['class']});b.onclick=()=>{$('newBtn').click();/* jump, not smooth: iOS Safari cancels a smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}})();
+$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{if(!state.done){state.taskOk=true;finish(true);if(window.ddView)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}};$('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad',exam()?'Answer this question first. (Each question gets one try.)':'Answer this question first. Stuck? Tap 💡 Hint or 👀 Show answer.');next();/* keep the new question on screen (also in Canvas) */if(window.ddView)ddView.toQuestion($('practice'))};
+/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows under the explanation after a wrong try or once the question is finished, and does what the top button does.
+   Button standard (2026-12-08): once the question is over it is the one filled button, "Next question →" (Skill Check: the top button's label, e.g. "See my results →");
+   after a wrong try it is a quiet "Skip ↻" (never in the Skill Check, where a question must be answered first) */
+(function(){const b=$('nextBottom'),f=$('fb');if(!b||!f)return;const sync=()=>{const quiz=state.mode==='quiz',on=!!((state.done||(!quiz&&state.logged&&f.classList.contains('bad')))&&f.textContent.trim()&&!$('practice').classList.contains('quizdone'));b.classList.toggle('hidden',!on);if(!on)return;const t=state.done?(quiz?$('newBtn').textContent:'Next question →'):'Skip ↻';b.classList.toggle('dd-btn',!!state.done);b.classList.toggle('dd-btn-quiet',!state.done);if(b.textContent!==t)b.textContent=t};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe($('practice'),{attributes:true,attributeFilter:['class']});b.onclick=()=>{$('newBtn').click();/* jump, not smooth: iOS Safari cancels a smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}})();
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}$('resetBtn').textContent='Reset progress';renderJ()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
@@ -1314,9 +1324,10 @@ document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.clos
 buildModes();renderJ();next();
 /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?sys= deep link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz&&!Object.keys(J.slips||{}).length,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('sys')},steps:()=>[
- ['#modes','All the modes. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
+ ['#modes','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
  ['#labHere .ctrls[aria-label="Decay buttons"]','The box above says <b>👉 what to do</b>. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. After the explanation, a second <b>New Question ↻</b> button sits right under it.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
  ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});

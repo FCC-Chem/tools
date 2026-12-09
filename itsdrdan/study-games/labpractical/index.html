@@ -324,7 +324,12 @@ body.compact .tourslot{float:right;margin:-6px 0 6px 10px}body.compact #modes{cl
 .lp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;margin:6px 0 4px 30px;font-size:.92rem}.lp-grid[hidden]{display:none}.lp-grid label{display:flex;gap:6px;align-items:center}
 .simframe{position:relative}.sim-shield{position:absolute;inset:0;z-index:2;border:0;background:linear-gradient(transparent 70%,#1f2a4455);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}.sim-shield span{background:#1f2a44e6;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;box-shadow:0 6px 18px #0004}
 .sim-release{position:absolute;top:8px;right:8px;z-index:3;display:none;border:0;border-radius:999px;background:#1f2a44e6;color:#fff;font-weight:800;padding:7px 14px;cursor:pointer}.simframe.live .sim-shield{display:none}.simframe.live .sim-release{display:block}
-body.lab-embed #intro,body.lab-embed .howto,body.lab-embed #labset,body.lab-embed #modes{display:none}body.compact .howto{display:none}body.compact .intro{margin-bottom:4px;gap:10px}body.compact .intro img{width:48px;height:48px}body.compact .intro .lede,body.compact .intro .eyebrow{display:none}body.compact .intro h1{font-size:1.5rem}
+body.lab-embed #intro,body.lab-embed .howto,body.lab-embed #labset,body.lab-embed #modes{display:none}
+/* ?bench=<id> (inside a study game, via games/brand/labbench.v1.js): only the one bench */
+body.bench-only{background:#fff}body.bench-only .topbar,body.bench-only .wrap>:not(#vlabView),body.bench-only #vlabView .section-head,body.bench-only #vlabView .pick-title,body.bench-only #vlGrid,body.bench-only .note-small,body.bench-only #progressSec{display:none!important}
+body.bench-only .wrap{padding:6px 4px 10px;margin:0;max-width:none}body.bench-only #vlabView>.panel{border:0;box-shadow:none;padding:4px;margin:0;background:none}body.bench-only .lvlpick{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:8px}body.bench-only .lvlpick .chip{margin:0;min-height:0;padding:8px 10px}
+body.bench-only .vl-head{flex-wrap:wrap;gap:8px}body.bench-only .vl-head h3{display:none}body.bench-only .vl-head{justify-content:flex-end}@media (max-width:520px){body.bench-only .lvlpick{grid-template-columns:1fr 1fr}body.bench-only .lvlpick>span{grid-column:1/-1}body.bench-only .lvlpick .chip small{display:none}}
+body.bench-only .calc-dock{position:absolute;top:8px;bottom:auto;right:6px;max-height:none;width:min(340px,calc(100vw - 12px))}body.compact .howto{display:none}body.compact .intro{margin-bottom:4px;gap:10px}body.compact .intro img{width:48px;height:48px}body.compact .intro .lede,body.compact .intro .eyebrow{display:none}body.compact .intro h1{font-size:1.5rem}
 body.compact .mode-switch{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}body.compact .mode-switch button{min-height:0;padding:6px 10px;gap:8px;border-radius:14px}body.compact .mode-switch small{display:none}body.compact .mode-switch b{font-size:1rem}body.compact .ms-ico,body.compact .ms-ico:has(.ms-pic){width:38px;height:38px}
 @media(max-width:760px){body.compact .mode-switch{grid-template-columns:1fr 1fr}}
 .cats.labs.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cats.labs.mini .cat{min-height:0;padding:7px 30px 7px 10px;flex-direction:column;align-items:flex-start;text-align:left;gap:0;border-radius:12px}.cats.labs.mini .cat img,.cats.labs.mini .cat small,.cats.labs.mini .cat .oldtag{display:none}.cats.labs.mini .cat b{font-size:.88rem;line-height:1.2}.cats.labs.mini .cat .labno{font-size:.68rem}
@@ -688,18 +693,17 @@ body.mock-on .topbar{position:relative}
 
 <div class="wrap" role="main">
  <section class="intro" id="intro"><img class="intro-logo" src="assets/logo-256.webp" data-fbsrc="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%20role%3D%22img%22%20aria-label%3D%22Station%20Rotation%20logo%3A%20a%20clipboard%20answer%20sheet%20with%20green%2C%20yellow%20and%20purple%20version%20tabs%20and%20a%20stopwatch%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22bg%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f6f4ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e4e8ff%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%3Crect%20x%3D%2274%22%20y%3D%2226%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%225%22%20fill%3D%22%237fd39b%22/%3E%3Crect%20x%3D%2274%22%20y%3D%2246%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%225%22%20fill%3D%22%23ffd84d%22/%3E%3Crect%20x%3D%2274%22%20y%3D%2266%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%225%22%20fill%3D%22%23b89cff%22/%3E%0A%3Crect%20x%3D%2222%22%20y%3D%2220%22%20width%3D%2260%22%20height%3D%2278%22%20rx%3D%229%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%234b57d1%22%20stroke-width%3D%224%22/%3E%0A%3Crect%20x%3D%2238%22%20y%3D%2214%22%20width%3D%2228%22%20height%3D%2212%22%20rx%3D%225%22%20fill%3D%22%234b57d1%22/%3E%0A%3Cpath%20d%3D%22M46%2036%20L46%2050%20L36%2070%20Q34%2075%2039%2075%20L65%2075%20Q70%2075%2068%2070%20L58%2050%20L58%2036%22%20fill%3D%22%23eaf4fb%22%20stroke%3D%22%232f4d70%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M41%2062%20L63%2062%20L68%2070%20Q70%2075%2065%2075%20L39%2075%20Q34%2075%2036%2070%20Z%22%20fill%3D%22%23a7d8f5%22/%3E%0A%3Cline%20x1%3D%2243%22%20y1%3D%2236%22%20x2%3D%2261%22%20y2%3D%2236%22%20stroke%3D%22%232f4d70%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cline%20x1%3D%2232%22%20y1%3D%2284%22%20x2%3D%2260%22%20y2%3D%2284%22%20stroke%3D%22%23c9cfe6%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2288%22%20cy%3D%2290%22%20r%3D%2217%22%20fill%3D%22%23fff%22%20stroke%3D%22%23d9577f%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2284%22%20y%3D%2268%22%20width%3D%228%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%23d9577f%22/%3E%0A%3Cpath%20d%3D%22M88%2090%20L88%2080%20M88%2090%20L95%2094%22%20stroke%3D%22%231f2a44%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E" onerror="this.onerror=null;this.src=this.dataset.fbsrc" alt="Station Rotation logo"><div class="intro-txt"><p class="eyebrow">CHEM 3A · Dr. Dan</p><h1>Station Rotation <span class="h1sub">Lab Practical Practice</span></h1><p class="lede">Get ready for the lab practical: read the glassware, crunch the data, name the equipment.</p></div><img class="tock intro-tock" src="assets/mascot/tock-idle.webp" alt="" aria-hidden="true" onerror="this.remove()"></section>
- <ol class="howto" aria-label="How to use this game">
-  <li><span><b>Pick a mode</b> below.</span></li>
-  <li><span><b>Answer</b> with a number, unit and the right sig figs. Smart typing: 3.2E-5 → 3.2×10⁻⁵, H2O → H₂O. <button type="button" class="link-btn" id="smartBtn"></button></span></li>
-  <li><span><b>Stuck?</b> In Practice, tap <b>Hint</b> (twice for the setup) or <b>Show answer</b>. <b>Reference</b> and <b>Calculator</b> are at the top right.</span></li>
- </ol>
- <div class="tourslot" id="tourSlot"></div>
+ <ol class="dd-steps" aria-label="How to use this game"><li><i>1</i><span>Pick a <b>mode</b></span></li><li><i>2</i><span>Number, unit, <b>sig figs</b></span></li><li><i>3</i><span>Stuck? Tap <b>Hint</b></span></li></ol>
+ <div class="dd-help"><div class="tourslot" id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li><b>Learn</b> hands-on with the PhET Lab Bench and the Virtual Lab, <b>practice</b> by lab with hints, then <b>test yourself</b> with a timed Mock Practical.</li><li><b>Answer</b> with a number, unit and the right sig figs. Smart typing: 3.2E-5 → 3.2×10⁻⁵, H2O → H₂O. <button type="button" class="dd-btn-quiet" id="smartBtn"></button></li><li><b>Stuck?</b> In Practice, tap <b>💡 Hint</b> (twice for the setup) or <b>👀 Show answer</b>. <b>Reference</b> and <b>Calculator</b> are at the top right.</li><li><b>Skip ↻</b> gives you a different question.</li></ul></details></div>
  <p class="labset" id="labset"></p>
  <div class="mode-switch" id="modes" role="group" aria-label="Choose a mode">
-  <button type="button" data-mode="mock"><span class="ms-ico" data-icon="stopwatch" aria-hidden="true"><img class="ms-pic" src="assets/modes/mock.webp" alt="" onerror="this.remove()"></span><span><b>Mock Practical</b><small>10 timed stations: 8 labs + 2 lab-skills stations. Follow your version color.</small></span></button>
-  <button type="button" data-mode="practice"><span class="ms-ico" data-icon="flask" aria-hidden="true"><img class="ms-pic" src="assets/modes/practice.webp" alt="" onerror="this.remove()"></span><span><b>Practice by Lab</b><small>Pick labs. No timer, hints on.</small></span></button>
+  <h3 class="dd-group"><i>1</i>Learn</h3>
   <button type="button" data-mode="bench"><span class="ms-ico" data-icon="sliders" aria-hidden="true"><img class="ms-pic" src="assets/modes/phet.webp" alt="" onerror="this.remove()"></span><span><b>PhET Lab Bench</b><small>Hands-on simulations with tasks.</small></span></button>
   <button type="button" data-mode="vlab"><span class="ms-ico" data-icon="beaker" aria-hidden="true"><img class="ms-pic" src="assets/modes/vlab.webp" alt="" onerror="this.remove()"></span><span><b>Virtual Lab</b><small>Weigh, pour, mix and measure, then do the math.</small></span></button>
+  <h3 class="dd-group"><i>2</i>Practice</h3>
+  <button type="button" data-mode="practice"><span class="ms-ico" data-icon="flask" aria-hidden="true"><img class="ms-pic" src="assets/modes/practice.webp" alt="" onerror="this.remove()"></span><span><b>Practice by Lab</b><small>Pick labs. No timer, hints on.</small></span></button>
+  <h3 class="dd-group"><i>3</i>Test yourself</h3>
+  <button type="button" data-mode="mock"><span class="ms-ico" data-icon="stopwatch" aria-hidden="true"><img class="ms-pic" src="assets/modes/mock.webp" alt="" onerror="this.remove()"></span><span><b>Mock Practical</b><small>10 timed stations: 8 labs + 2 lab-skills stations. Follow your version color.</small></span></button>
  </div>
 
  <!-- ===== Mock practical ===== -->
@@ -715,7 +719,7 @@ body.mock-on .topbar{position:relative}
    <h2 class="pick-title" style="margin:4px 0 0"><span class="stepnum">2</span>Timer</h2>
    <div class="timerpick" id="timerpick"><button type="button" class="chip on" data-t="real">Real: 4 min per station + 1 min to rotate</button><button type="button" class="chip" data-t="off">No timer</button></div>
    <ul class="rules-mini"><li>Every station shows Versions A, B and C. <b>Only answer your version.</b></li><li>When time is up, pens down and rotate. You get time at the end to finish your work.</li><li>10 stations: 8 of your labs, plus 2 general stations (equipment names and measurements). The labs rotate, so every lab comes up as you take more mocks.</li><li>Answers are free response: numbers, units and sig figs all count.</li></ul>
-   <div class="start-row"><button type="button" class="btn primary" id="mockStart">Start the practical <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="start-row"><button type="button" class="btn primary dd-btn" id="mockStart">Start the practical <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <div id="mockRun" hidden></div>
  </section>
@@ -723,23 +727,23 @@ body.mock-on .topbar{position:relative}
  <!-- ===== Practice ===== -->
  <section id="practiceView" hidden>
   <section class="chooser">
-   <div class="pick-title"><h2 style="margin:0;font:inherit;display:inline-flex;align-items:center;gap:10px"><span class="stepnum">1</span>Which labs? <small>Pick one or more.</small></h2><button type="button" class="btn primary small goq" id="goQ">Go to my question <span aria-hidden="true">↓</span></button><button type="button" class="link-btn" id="bigTiles" hidden>Show big tiles</button></div>
+   <div class="pick-title"><h2 style="margin:0;font:inherit;display:inline-flex;align-items:center;gap:10px"><span class="stepnum">1</span>Which labs? <small>Pick one or more.</small></h2><button type="button" class="dd-btn-quiet goq" id="goQ">Go to my question <span aria-hidden="true">↓</span></button><button type="button" class="link-btn" id="bigTiles" hidden>Show big tiles</button></div>
    <div class="cats labs" id="labTiles"></div>
    <div class="lvlpick" role="radiogroup" aria-label="Level"><span>Level</span><button type="button" class="chip" data-lvl="beg">Beginner<small>products given, pick from choices</small></button><button type="button" class="chip" data-lvl="int">Intermediate<small>like the real practical</small></button></div>
    <div class="pick-actions"><button type="button" class="btn" id="allLabs">Select all</button><button type="button" class="btn" id="noLabs">Clear</button></div>
   </section>
   <div class="panel mainpanel" id="play">
-   <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="btn">Skip <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="dd-btn-quiet">Skip ↻</button></div>
    <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick a lab above to get your first question.</div>
    <div id="playArea" hidden>
     <div class="tags"><span class="tag" id="labTag"></span><span class="tag" id="topicTag"></span><span class="tag again" id="againTag" hidden>Second look</span></div>
     <section class="question" id="qBox" tabindex="-1" aria-label="Question"></section>
     <div class="parts" id="qParts"></div>
-    <div class="check-row"><button type="button" class="btn primary" id="checkBtn">Check</button></div>
+    <div class="check-row"><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>
+    <div class="actions six"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="refBtn2"><span data-icon="book" aria-hidden="true"></span>Reference</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button><button type="button" class="btn dd-btn-quiet" id="simBtn"><span data-icon="sliders" aria-hidden="true"></span>PhET sim</button><button type="button" class="btn dd-btn-quiet" id="vlBtn"><span data-icon="beaker" aria-hidden="true"></span>Hands-on lab</button></div>
     <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div>
-    <div class="actions six"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="refBtn2"><span data-icon="book" aria-hidden="true"></span>Reference</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button><button type="button" class="btn" id="simBtn"><span data-icon="sliders" aria-hidden="true"></span>PhET sim</button><button type="button" class="btn" id="vlBtn"><span data-icon="beaker" aria-hidden="true"></span>Hands-on lab</button></div>
     <div class="detail" id="hintBox" hidden></div>
-    <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" id="againBtn" class="btn" hidden>Try one like it</button></div>
+    <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" id="againBtn" class="dd-btn-quiet" hidden>Try one like it</button></div>
    </div>
   </div>
  </section>
@@ -3184,7 +3188,7 @@ function newQuestion(force) {
   $('playTitle').textContent = 'Practice';
   $('labTag').textContent = labTitle(lab); $('topicTag').textContent = q.tag; $('againTag').hidden = !q.again; $('againBtn').hidden = true;
   $('qBox').innerHTML = qHTML(q); $('qParts').innerHTML = partsHTML(q.parts, 'pq', false);
-  $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; $('hintBox').hidden = true; if (lvl() === 'beg' && q.skill === 'calc' && q.hint) { $('hintBox').hidden = false; $('hintBox').innerHTML = `<b>Beginner tip:</b> ${mts(q.hint)}`; } $('nextBtn').hidden = true; $('checkBtn').hidden = false;
+  $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; $('hintBox').hidden = true; if (lvl() === 'beg' && q.skill === 'calc' && q.hint) { $('hintBox').hidden = false; $('hintBox').innerHTML = `<b>Beginner tip:</b> ${mts(q.hint)}`; } $('nextBtn').hidden = true; $('checkBtn').hidden = $('hintBtn').hidden = $('solBtn').hidden = false;
   $('simBtn').hidden = !PHET.some(s => s.labs.includes(lab));
   $('vlBtn').hidden = !VBENCH.some(b => b.labs.includes(lab));
   setVideoFor(q.video, lab);
@@ -3223,7 +3227,7 @@ function check() {
   renderStats(); save(); checkAch();
 }
 function bumpLab(id, ok) { const s = P.lab[id] || (P.lab[id] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
-function finish(offerAgain) { const had = $('play').contains(document.activeElement); state.done = true; $('nextBtn').hidden = false; $('againBtn').hidden = !offerAgain; $('checkBtn').hidden = true; renderLabTiles(); if (had) try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
+function finish(offerAgain) { const had = $('play').contains(document.activeElement); state.done = true; $('nextBtn').hidden = false; $('againBtn').hidden = !offerAgain; $('checkBtn').hidden = $('hintBtn').hidden = $('solBtn').hidden = true; renderLabTiles(); if (had) try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 function showSolution() {
   const q = state.q; if (!q || state.done) return;
   if (!state.logged) { P.tried++; bumpLab(q.lab, false); ddLog('Practice', q, false, 'revealed'); state.logged = true; }
@@ -4134,17 +4138,21 @@ const stShared = s => (s.hands ? `<div class="artbox"><p class="small-note">${mo
 
 /* ---------- engine ---------- */
 function renderVLab() {
-  const set = labSet(), list = VBENCH.filter(b => b.labs.some(l => set.includes(l)));
+  const set = labSet(), list = BENCH_ONLY ? [VL.bench].filter(Boolean) : VBENCH.filter(b => b.labs.some(l => set.includes(l)));
   P.vlab = P.vlab || {};
   $('vlGrid').classList.toggle('mini', !!VL.bench); $('vlGrid').innerHTML = list.map(b => cardHTML(`data-vlb="${b.id}"`, VL.bench && VL.bench.id === b.id, cardPic(VL_PIC[b.id] || 'modes/vlab'), b.labs.map(l => 'Exp ' + l).join(' · '), b.title, b.blurb, P.vlab[b.id] ? `Finished ${P.vlab[b.id]}×` : 'Not done yet', !!P.vlab[b.id], P.vlab[b.id] ? 'Do it again' : 'Start the lab')).join('');
   if (!VL.bench || !list.includes(VL.bench)) { $('vlArea').innerHTML = ''; return; }
   vlRenderAll();
 }
-function vlStart(id) { VL.run++; VL.mock = false; VL.bench = VBENCH.find(b => b.id === id); VL.s = VL.bench.setup(); VL.step = 0; VL.done = []; VL.sel = null; VL.tries = 0; VL.revealed = false; VL.busy = false; renderVLab(); try { $('vlArea').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+let BENCH_ONLY = false;
+// tell the study game holding this bench (games/brand/labbench.v1.js) about steps, the finish and the page height
+function benchPost(msg) { if (!BENCH_ONLY || window.parent === window) return; try { window.parent.postMessage(Object.assign({ ddBench: 1, bench: VL.bench ? VL.bench.id : null }, msg), '*'); } catch (e) {} }
+function vlStart(id) { VL.run++; VL.mock = false; VL.bench = VBENCH.find(b => b.id === id); VL.s = VL.bench.setup(); VL.step = 0; VL.done = []; VL.sel = null; VL.tries = 0; VL.revealed = false; VL.busy = false; renderVLab(); if (BENCH_ONLY) { benchPost({ type: 'start' }); return; } try { $('vlArea').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
 function vlRenderAll() {
   const b = VL.bench;
-  $('vlArea').innerHTML = `<div class="vl-head"><h3 class="play-title">${b.title}</h3><button type="button" class="btn" id="vlNew">New run <span data-icon="arrow" aria-hidden="true"></span></button></div><div class="vl-wrap"><div class="vl-scene" id="vlScene"></div><div class="vl-steps" id="vlSteps"></div></div>`;
+  $('vlArea').innerHTML = `<div class="vl-head"><h3 class="play-title">${b.title}</h3>${BENCH_ONLY ? '<button type="button" class="btn" id="vlCalc"><span data-icon="calc" aria-hidden="true"></span> Calculator</button>' : ''}<button type="button" class="btn" id="vlNew">New run <span data-icon="arrow" aria-hidden="true"></span></button></div><div class="vl-wrap"><div class="vl-scene" id="vlScene"></div><div class="vl-steps" id="vlSteps"></div></div>`;
   $('vlNew').onclick = () => vlStart(b.id);
+  if ($('vlCalc')) $('vlCalc').onclick = () => $('calcBtn').click();
   vlScene(); vlSteps(); paintIcons($('vlArea'));
 }
 function vlScene() {
@@ -4227,6 +4235,7 @@ function vlCheck(reveal) {
     paintIcons(fb);
     $('vlNext').onclick = () => { VL.step++; VL.tries = 0; vlScene(); if (VL.step >= b.steps.length || b.steps.slice(VL.step).every(x => x.skip && x.skip(VL.s))) vlFinish(); vlSteps(); };
     box.querySelectorAll('input,.opt').forEach(x => (x.disabled = true)); const c = $('vlCheck'); if (c) c.remove(); const sh = $('vlShow'); if (sh) sh.remove();
+    benchPost({ type: 'step', ok: !!ok && VL.tries === 0, step: st.title });
     try { window.ddTrack && window.ddTrack({ game: 'labpractical', course: '3A', mode: 'Virtual Lab', topic: `${b.title} · ${st.title}`, correct: ok, item: vlItem(b, st), pick: VL.tries === 0 ? (ok ? 0 : 3) : (VL.slip0 || 1), key: 0, ver: 'out1' }); } catch (e) {}
   } else {
     try { if (VL.tries === 0) { const bad = res.find(r => !r.ok); VL.slip0 = bad && bad.valueOk ? 2 : 1; } } catch (e) {}
@@ -4236,7 +4245,7 @@ function vlCheck(reveal) {
   }
   renderStats(); save(); checkAch();
 }
-function vlFinish() { VL.step = VL.bench.steps.length; P.vlab = P.vlab || {}; P.vlab[VL.bench.id] = (P.vlab[VL.bench.id] || 0) + 1; P.xp += 15; renderStats(); save(); checkAch(); try { (window.ddParty&&ddParty.big(),confetti()); } catch (e) {} const card = $('vlGrid').querySelector(`[data-vlb="${VL.bench.id}"] .sc-status`); if (card) { card.textContent = `Finished ${P.vlab[VL.bench.id]}×`; card.classList.add('done'); } }
+function vlFinish() { benchPost({ type: 'done' }); VL.step = VL.bench.steps.length; P.vlab = P.vlab || {}; P.vlab[VL.bench.id] = (P.vlab[VL.bench.id] || 0) + 1; P.xp += 15; renderStats(); save(); checkAch(); try { (window.ddParty&&ddParty.big(),confetti()); } catch (e) {} const card = $('vlGrid').querySelector(`[data-vlb="${VL.bench.id}"] .sc-status`); if (card) { card.textContent = `Finished ${P.vlab[VL.bench.id]}×`; card.classList.add('done'); } }
 
 /* ===================== TI-36X Pro-style calculator =====================
    A practice calculator with the keys this game needs. MathPrint-style entry:
@@ -4580,6 +4589,13 @@ function init() {
     else if (mp && PHET.some(x => x.id === mp[1])) { state.sim = mp[1]; setMode('bench'); }
     else if (mk && labById(mk[1]) && labById(mk[1]).K[mk[2]]) { state.sel = new Set([mk[1]]); state.q = null; setMode('practice'); nextQ({ lab: mk[1], kind: mk[2], wait: 0 }); }
   } catch (e) {}
+  // ?bench=<id> (a study game shows this bench through games/brand/labbench.v1.js): only that Virtual Lab bench.
+  // The student's saved mode is kept, so their next ordinary visit opens where they left it.
+  const bq = (sp.get('bench') || '').trim().toLowerCase();
+  if (bq && VBENCH.some(b => b.id === bq)) {
+    const keep = P.mode; BENCH_ONLY = true; document.body.classList.add('lab-embed', 'bench-only'); setMode('vlab'); vlStart(bq); P.mode = keep; save();
+    if (window.parent !== window) { const tell = () => benchPost({ type: 'height', h: Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom) + 8 }); try { new ResizeObserver(tell).observe(document.body); } catch (e) {} window.addEventListener('load', tell); tell(); }
+  }
   // embedded in a textbook page with one lab chosen (?mode=bench|vlab&labs=..): skip the intro and mode cards so the lab cards are on top
   let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
   if ((inFrame || sp.get('embed') === '1') && ['bench', 'vlab'].includes(m) && linkLabs.length) document.body.classList.add('lab-embed');
@@ -4597,7 +4613,10 @@ function tourInit() {
     steps: [
       ['#refBtn', 'Top right: a practice <b>Calculator</b>, like the one you bring, and the book button for the <b>Reference</b> sheet.'],
       ['#labset', 'These are the labs on <b>your</b> practical. Your professor’s link sets them; you can change them.'],
-      ['#modes', 'Four ways to get ready. <b>Mock Practical</b> is the real thing: 10 timed stations. <b>Practice by Lab</b> gives hints. <b>PhET Lab Bench</b> and <b>Virtual Lab</b> are hands-on.'],
+      ['#modes', 'Four ways to get ready, in order. <b>Learn</b>: the <b>PhET Lab Bench</b> and <b>Virtual Lab</b> are hands-on. <b>Practice by Lab</b> gives hints. <b>Test yourself</b>: the <b>Mock Practical</b> is the real thing, 10 timed stations.'],
+      ['.dd-tips', '<b>More tips</b> has the rest of the how-to, and the switch that turns <b>smart typing</b> on or off.'],
+      ['#play .actions', '<b>💡 Hint</b> gives a clue (tap twice for the setup). <b>👀 Show answer</b> shows the worked answer. After you finish, <b>Next question</b> shows up right under the feedback.'],
+      ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
       ['#vpick', 'Pick your answer sheet: <b>Version A</b>, <b>B</b>, <b>C</b> or <b>Surprise me</b>. Then the timer, then <b>Start the practical</b>. After you turn it in, you can run the <b>same stations</b> as the other versions.'],
       ['#progressSec', 'Your progress by lab and your achievements. Saved on this device.'],
       ['#videoSection', '<b>Learn with Dr. Dan</b>: short review videos.']] });
@@ -4605,4 +4624,17 @@ function tourInit() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tourInit); else tourInit();
 
 </script>
+<style>/* button + directions standard (2026-12-08): 3 short steps + Tour + More tips; modes grouped Learn → Practice → Test yourself;
+   Check is the one filled button, Hint + Show answer soft, the rest quiet; after a question is done Next question takes over */
+.dd-help .tourslot{margin:0}
+body.lab-embed .dd-steps,body.lab-embed .dd-tips,body.compact .dd-steps,body.compact .dd-tips{display:none}
+#modes .dd-group{grid-column:1/-1;margin:6px 0 -4px}#modes .dd-group:first-child{margin-top:0}body.compact #modes .dd-group{display:none}
+#setToggle{min-height:44px}.dd-tips #smartBtn{min-height:44px;margin-left:4px;vertical-align:middle}
+#play #hintBtn{background:var(--amber);border-color:var(--amber-line);color:var(--amber-ink)}
+#play #solBtn{background:var(--lav);border-color:#d9cff5;color:#5a4a99}
+#play .actions .dd-btn-quiet{background:#fff;border-color:var(--line2);color:var(--accent-d);min-height:44px;box-shadow:none}
+#play .actions [hidden],#checkBtn[hidden],#nextBtn[hidden]{display:none!important}
+.play-head #skipBtn{flex:none}.next-row{align-items:center}
+@media(max-width:760px){.check-row #checkBtn{flex:1 1 100%}}
+</style>
 </body></html>

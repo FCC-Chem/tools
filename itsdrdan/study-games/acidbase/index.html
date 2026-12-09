@@ -24,7 +24,7 @@ details.howto>summary::-webkit-details-marker{display:none}
 details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
 details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
 details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}#practice.quizmode #newBtn{display:none}
 .mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:52px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
 .mode.on{outline:3px solid var(--ma);outline-offset:3px}
@@ -32,10 +32,11 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .mode .ic{grid-row:span 2;width:50px;height:50px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:24px}
 .mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
-#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice{grid-area:card;position:relative;overflow:hidden}#benchCard{grid-area:card}#benchCard .toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#benchCard h2{margin:0}#benchCard .benchmore{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.mode.bench{border-style:dashed;border-bottom-style:solid}.mode.bench .ic{background:var(--ma)}.mode .labtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#fff;border:1px solid var(--ma);font-size:11px;font-weight:800;vertical-align:middle;color:#3b4650}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
 #practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#5db85a,#2f8fd0,#9a6fc0)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.toprow h2{margin:0;font-size:27px;font-weight:900}
+.toprow h2{margin:0;font-size:27px;font-weight:900;flex:1 1 auto}
 .stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stat{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;padding:5px 10px;border-radius:14px;line-height:1.05}
 .stat b{font-size:22px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
@@ -145,6 +146,7 @@ select.chip{padding-right:8px;max-width:100%}
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -156,26 +158,34 @@ select.chip{padding-right:8px;max-width:100%}
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="200" height="121" style="width:100%;height:auto;display:block"></div>
 </header>
 <main id="main">
-<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
- <li><b>Pick a mode</b> below. Start with 🔍 Acid or Base?, then try the labs.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? Start with <b>🔍 Acid or Base?</b>, then move down the list: <b>Learn → Practice → Test yourself</b>.</li>
  <li>Gold boxes say <b>👉 what to do in the lab</b>. Do it, then answer.</li>
  <li>Typed answers: pH gets as many <b>decimal places</b> as the concentration has sig figs. Type 2.4E-5 for 2.4 × 10⁻⁵.</li>
- <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. <b>🎯 Skill Check</b> ends with a study plan.</li></ul></details><div id="tourSlot"></div></div>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
+ <li><b>Skip ↻</b> gives you a different question.</li>
+ <li><b>🎯 Skill Check</b> is 10 questions, one try each, then a study plan.</li></ul></details></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats">
-  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
-  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+ <div class="toprow"><h2 id="modeTitle">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span></div></div>
  <div id="qArea"></div>
- <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="btnrow dd-answer" id="btnRow"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
- <button type="button" class="btn dark hidden" id="nextBottom" style="width:100%;margin-top:12px;min-height:54px;font-size:18px">New Question ↻</button>
+ <button type="button" class="btn check dd-btn dd-wide hidden" id="nextBottom" style="margin-top:12px">Next question →</button>
+</section>
+<section class="card hidden" id="benchCard" aria-labelledby="benchTitle">
+ <div class="toprow"><h2 id="benchTitle">Lab Bench</h2><span class="badge" id="benchCount"></span></div>
+ <p id="benchSay" style="margin:6px 2px 10px;line-height:1.5"></p>
+ <div id="benchMounts"></div>
+ <div class="benchmore"><button type="button" class="dd-btn-soft" id="benchQs">📝 Written questions from this lab</button></div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🌟 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
- <div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
+ <div class="badges" id="badges"></div><button type="button" class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></main></div>
 <script>
@@ -963,10 +973,94 @@ const _conjQ=conjQ;conjQ=function(){const q=_conjQ(),base=/conjugate base/.test(
 const _bufPartQ=bufPartQ;bufPartQ=function(){const q=_bufPartQ(),s=BUF_SYS[q.lab.cfg.sys],acid=/added HCl/.test(q.prompt);
  q.after=acid?rxPic(['H₃O⁺',s.A,'H₂O',s.HA],['+','→','+'],[0,1],'added H⁺ is grabbed',[[1,'buffer base part','#1f6aa5']]):rxPic([s.HA,'OH⁻',s.A,'H₂O'],['+','→','+'],[0,1],'H⁺ neutralizes OH⁻',[[0,'buffer acid part','#c0392b']]);return q};
 const _bufBloodQ=bufBloodQ;bufBloodQ=function(){const q=_bufBloodQ();q.after=rxPic(['H₃O⁺','HCO₃⁻','H₂O','H₂CO₃'],['+','→','+'],[0,1],'H⁺ moves',[[1,'bicarbonate','#1f6aa5'],[3,'→ CO₂ + H₂O (exhaled)','#5c6a75']]);return q};
+/* ---------- 🧪 From the CHEM 3A lab practical: Exp 12a (pH of household items, red cabbage) and Exp 12b (citric acid in soda) ----------
+ Copied from the practical's own generators (ItsDrDan/labpractical index.html, K12a and K12b, with its wrong-answer notes),
+ so the values, sig-fig rules and units match the practical exactly. Shown in the pH Lab (12a) and Titration Lab (12b),
+ and on their own from a Lab Bench card ("📝 Written questions from this lab"). */
+const PRAC=x=>`<span class="tagchip">🧪 From the lab practical · Exp ${x}</span> `;
+const prnd=(a,b,d)=>Number((a+Math.random()*(b-a)).toFixed(d));
+const P12_ITEMS=[['Lemon juice',2.0,2.6],['Vinegar',2.4,3.2],['Soda',2.5,3.5],['Orange juice',3.3,4.2],['Coffee',4.8,5.4],['Milk',6.4,6.8],['Baking soda solution',8.2,8.6],['Antacid',9.2,10.2],['Window cleaner',10.5,11.5],['Bleach',12.2,12.8]];
+const P12_CAB=[['#c8213a','Red','1–2',0],['#e0559a','Pink','3–4',0],['#8a4bb0','Purple','5–7',1],['#3d6fd6','Blue','8',2],['#20a99c','Blue-green','9–10',2],['#4bb54b','Green','11–12',2],['#e8cf2f','Yellow','13–14',2]];
+const P12_ACID=['Acidic','About neutral','Basic'],P12_ACIDWHY={Acidic:'red or pink (about pH 1–4)','About neutral':'purple (about pH 5–7)',Basic:'blue, blue-green, green or yellow (pH 8 and up)'};
+const P12_STD={1:'#c8213a',2:'#d23c62',3:'#dd5590',4:'#b85aa8',5:'#9a52b2',6:'#8a4bb0',7:'#7650b8',8:'#3d6fd6',9:'#2d8fbf',10:'#20a99c',11:'#3fb36a',12:'#8cc63a',13:'#e8cf2f'};
+const pMix=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.substr(i,2),16)+parseInt(b.substr(i,2),16))/2).toString(16).padStart(2,'0')).join('');
+const pTube=(c,lab)=>`<span><span class="cabsw" style="background:${c}"></span><small>${lab}</small></span>`;
+/* Exp 12a: measured pH → pOH, [H₃O⁺] or [OH⁻] */
+function prac12aFromPHQ(){const d=pick([1,2,2]),it=pick(P12_ITEMS),pH=prnd(it[1],it[2],d),want=pick(['h3o','poh','oh']),pOH=Number((14-pH).toFixed(d));
+ const P=PRAC('12a')+`The pH of <b>${it[0].toLowerCase()}</b> was measured as <b>${pH.toFixed(d)}</b>. Calculate `;
+ if(want==='poh')return {type:'num',kind:'log',dp:d,topic:'phc',video:'ph',prompt:P+'the pOH.',answer:pOH,
+  hint:'pOH = 14 − pH. Keep the same decimal places.',why:`pOH = 14 − ${pH.toFixed(d)} = <b>${pOH.toFixed(d)}</b>.`,slips:[[pH,'That is the pH you were given. Subtract it from 14.']]};
+ const h=Math.pow(10,-pH),oh=Math.pow(10,-pOH),v=want==='h3o'?h:oh;
+ return {type:'num',kind:'conc',sf:d,unit:'M',topic:'conc',video:'inv',prompt:P+(want==='h3o'?'[H₃O⁺].':'[OH⁻].'),answer:v,
+  hint:`${want==='h3o'?'[H₃O⁺] = 10^(−pH)':'Find pOH = 14 − pH, then [OH⁻] = 10^(−pOH)'}. The number of decimal places in pH = the number of sig figs in the concentration.`,
+  why:want==='h3o'?`10<sup>−${pH.toFixed(d)}</sup> = <b>${nf(v,d)} M</b> (${d} decimal place${d>1?'s':''} in pH → ${d} sig fig${d>1?'s':''}).`:`pOH = 14 − ${pH.toFixed(d)} = ${pOH.toFixed(d)}; 10<sup>−${pOH.toFixed(d)}</sup> = <b>${nf(v,d)} M</b>.`,
+  slips:want==='h3o'?[[oh,'That is [OH⁻]. For [H₃O⁺] use 10^(−pH) directly.']]:[[h,'That is [H₃O⁺]. Find pOH = 14 − pH first, then [OH⁻] = 10^(−pOH).']]}}
+/* Exp 12a: concentration → pH */
+function prac12aToPHQ(){const sf=pick([2,3]),e=rnd(2,11),coef=prnd(1.1,9.8,sf-1),c=coef*Math.pow(10,-e),base=Math.random()<0.4,pOH=-Math.log10(c),pH=base?14+Math.log10(c):-Math.log10(c);
+ const cs=c>=1e-3?nf(c,sf):`${coef.toFixed(sf-1)} × 10<sup>−${e}</sup>`;
+ return {type:'num',kind:'log',dp:sf,topic:'phc',video:'log',prompt:`${PRAC('12a')}A solution has ${base?'[OH⁻]':'[H₃O⁺]'} = <b>${cs} M</b>. What is its pH?`,answer:pH,
+  hint:`${base?'pOH = −log[OH⁻], then pH = 14 − pOH.':'pH = −log[H₃O⁺].'} ${sf} sig figs in the concentration → ${sf} decimal places in the pH.`,
+  why:base?`pOH = −log(${cs}) = ${pOH.toFixed(sf)}; pH = 14 − ${pOH.toFixed(sf)} = <b>${pH.toFixed(sf)}</b>.`:`pH = −log(${cs}) = <b>${pH.toFixed(sf)}</b>.`,
+  slips:base?[[pOH,'That is the pOH. Finish with pH = 14 − pOH.']]:[[14-pH,'[H₃O⁺] gives the pH directly: pH = −log[H₃O⁺]. No 14 − step.']]}}
+/* Exp 12a: read the red cabbage color */
+function prac12aCabbageQ(){const k=rnd(0,P12_CAB.length-1),c=P12_CAB[k],askRange=Math.random()<0.5;
+ const html=`<div class="cabrow"><div class="cabtube" style="background:${c[0]}" role="img" aria-label="A test tube with ${c[1].toLowerCase()} liquid"></div></div>`;
+ const base={topic:'ind',video:'ind',keepOrder:true,html,hint:'Red cabbage: red/pink in acid → purple near neutral → blue, green, then yellow as it gets more basic.',
+  prompt:`${PRAC('12a')}A few drops of red cabbage juice are added to a household product and it turns <b>${c[1].toLowerCase()}</b>. ${askRange?'About what pH is it?':'Is the product acidic, about neutral, or basic?'}`};
+ if(askRange){const others=shuf(P12_CAB.filter((x,j)=>j!==k)).slice(0,3),set=P12_CAB.filter(x=>x===c||others.includes(x));
+  return mc(Object.assign(base,{choices:set.map(x=>[`pH ${x[2]}`,x===c,x===c?`${c[1]} → about <b>pH ${c[2]}</b> (${P12_ACID[c[3]].toLowerCase()}).`:`Red cabbage is ${x[1].toLowerCase()} at about pH ${x[2]}, not ${c[1].toLowerCase()}.`])}))}
+ return mc(Object.assign(base,{choices:P12_ACID.map((a,j)=>[a,j===c[3],j===c[3]?`${c[1]} → about <b>pH ${c[2]}</b> (${a.toLowerCase()}).`:`${a} would be ${P12_ACIDWHY[a]}. ${c[1]} is about pH ${c[2]}.`])}))}
+/* Exp 12a: a color between two standards → estimate between them */
+function prac12aStandardsQ(){const a=pick([1,2,3,4,7,8,9,10,11,12]),mid=pMix(P12_STD[a],P12_STD[a+1]),who=pick(['Dante','Mai','Rosa','Jordan','Priya','Luis']),r=(a+0.5).toFixed(1),out=a>=2?(a-0.5).toFixed(1):(a+1.5).toFixed(1);
+ return mc({topic:'ind',video:'ind',keepOrder:true,prompt:`${PRAC('12a')}${who} adds red cabbage juice to a household product and holds the test tube between the two closest-matching <b>standard solutions</b>. Its color is between the two. How should ${who} record the pH of the test tube?`,
+  html:`<div class="cabrow"><div class="cabstd">${pTube(P12_STD[a],'pH '+a)}${pTube(mid,'Test tube')}${pTube(P12_STD[a+1],'pH '+(a+1))}</div></div>`,
+  hint:'The standards are whole pH units apart. If the color falls between them, estimate between them (one decimal place), like reading between marks on a scale.',
+  choices:[[String(a),false,`pH ${a} is the standard on one side. The color is between the two standards, so the pH is between them too.`],[r,true,`It falls between pH ${a} and pH ${a+1}, so record about <b>pH ${r}</b>.`],[String(a+1),false,`pH ${a+1} is the standard on the other side. The color is between the two, so estimate between them.`],[out,false,`pH ${out} is outside the two standards. The color sits between pH ${a} and pH ${a+1}.`]].sort((x,y)=>Number(x[0])-Number(y[0]))})}
+/* Exp 12a: grams of a strong acid or base → pH (the practical uses Sr(OH)₂ = 121.63 g/mol) */
+function prac12aMassQ(){if(Math.random()<0.5){const g=prnd(0.8,3.5,2),V=pick([0.250,0.500,0.750]),M=g/36.46/V,pH=-Math.log10(M),sf=Math.min(3,NUM.sfCount(g.toFixed(2)));
+  return {type:'num',kind:'log',dp:sf,topic:'phc',video:'stoich',prompt:`${PRAC('12a')}<b>${g.toFixed(2)} g HCl</b> is dissolved in water to make <b>${V.toFixed(3)} L</b> of solution. What is the pH?`,html:'<div class="givens"><span>HCl = 36.46 g/mol</span></div>',answer:pH,
+   hint:`g HCl → mol (36.46 g/mol) → M. HCl is a strong acid, so [H₃O⁺] = M. Then pH = −log[H₃O⁺]. ${sf} sig figs → ${sf} decimal places.`,
+   why:`${g.toFixed(2)} ÷ 36.46 ÷ ${V.toFixed(3)} = ${nf(M,sf+2)} M (keep extra digits). pH = −log(${nf(M,sf+2)}) = <b>${pH.toFixed(sf)}</b>.`,
+   slips:[[-Math.log10(g/V),'Change grams to moles first, using the molar mass.'],[14-pH,'HCl is an acid: pH = −log[H₃O⁺] directly.']]}}
+ const g=prnd(2.0,6.0,2),V=pick([0.500,0.750,1.00]),M=g/121.63/V,oh=2*M,pOH=-Math.log10(oh),pH=14-pOH,Vs=V.toFixed(V<1?3:2);
+ return {type:'num',kind:'log',dp:3,topic:'phc',video:'stoich',prompt:`${PRAC('12a')}<b>${g.toFixed(2)} g Sr(OH)₂</b> is dissolved to make <b>${Vs} L</b> of solution. What is the pH?`,html:'<div class="givens"><span>Sr(OH)₂ = 121.63 g/mol</span></div>',answer:pH,
+  hint:'Sr(OH)₂ = 121.63 g/mol, and each one gives 2 OH⁻. Find pOH, then pH = 14 − pOH.',
+  why:`${g.toFixed(2)} ÷ 121.63 ÷ ${Vs} = ${nf(M,5)} M Sr(OH)₂ → [OH⁻] = 2 × that = ${nf(oh,5)} M (keep extra digits). pOH = ${pOH.toFixed(4)}, pH = 14 − pOH = <b>${pH.toFixed(3)}</b>.`,
+  slips:[[14+Math.log10(M),'Each Sr(OH)₂ releases <b>2</b> OH⁻. Double the molarity first.'],[pOH,'That is the pOH. Finish with pH = 14 − pOH.']]}}
+/* Exp 12b: standardize the NaOH with oxalic acid dihydrate */
+function prac12bStandardizeQ(){const Vs=prnd(18,42,2),M=prnd(0.09,0.12,4),m=Number((M*Vs/1000/2*126.06).toFixed(4)),mol=m/126.06,Mx=mol*2/(Vs/1000);
+ return {type:'num',kind:'conc',sf:4,unit:'M',topic:'tit',video:'titrRatio',prompt:`${PRAC('12b')}<b>${m.toFixed(4)} g</b> of oxalic acid dihydrate needed <b>${Vs.toFixed(2)} mL</b> of NaOH to reach the endpoint. What is the molarity of the NaOH?`,
+  html:'<div class="rxn">H₂C₂O₄·2H₂O(aq) + 2 NaOH(aq) → Na₂C₂O₄(aq) + 4 H₂O(l)</div><div class="givens"><span>H₂C₂O₄·2H₂O = 126.06 g/mol</span></div>',answer:Mx,
+  hint:'g acid → mol acid → mol NaOH (× 2) → ÷ L NaOH.',
+  why:`${m.toFixed(4)} ÷ 126.06 = ${nf(mol,5)} mol × 2 = ${nf(mol*2,5)} mol NaOH ÷ ${(Vs/1000).toFixed(5)} L = <b>${nf(Mx,4)} M</b>.`,
+  slips:[[Mx/2,'Use the 1 : 2 ratio: each oxalic acid reacts with 2 NaOH.'],[Mx/1000,'Convert mL to L before dividing.']]}}
+/* Exp 12b: citric acid in a 10.00 mL soda sample, from the buret readings */
+function prac12bCitricQ(){const Mb=prnd(0.09001,0.11499,5),Vi=prnd(0.5,4,2),Vf=Number((Vi+prnd(5,13,2)).toFixed(2)),Vb=Vf-Vi,sf=Math.min(4,NUM.sfCount(Vb.toFixed(2))),C=Mb*Vb/1000/3/0.01000;
+ return {type:'num',kind:'conc',sf,unit:'M',topic:'tit',video:'titrRatio',prompt:`${PRAC('12b')}A 10.00 mL soda sample was titrated with <b>${Mb.toFixed(5)} M NaOH</b>. The buret went from <b>${Vi.toFixed(2)} mL</b> to <b>${Vf.toFixed(2)} mL</b>. What is the molarity of citric acid in the soda?`,
+  html:'<div class="rxn">H₃C₆H₅O₇(aq) + 3 NaOH(aq) → Na₃C₆H₅O₇(aq) + 3 H₂O(l)</div>',answer:C,
+  hint:'mol NaOH = M × L used (final − initial). mol citric acid = mol NaOH ÷ 3. Then ÷ 0.01000 L of soda.',
+  why:`NaOH used = ${Vf.toFixed(2)} − ${Vi.toFixed(2)} = ${Vb.toFixed(2)} mL. ${Mb.toFixed(5)} × ${(Vb/1000).toFixed(5)} L = ${nf(Mb*Vb/1000,5)} mol NaOH ÷ 3 = ${nf(Mb*Vb/3000,5)} mol citric acid ÷ 0.01000 L = <b>${nf(C,sf)} M</b>.`,
+  slips:[[C*3,'Each citric acid reacts with <b>3</b> NaOH, so divide mol NaOH by 3.'],[Mb*Vf/1000/3/0.01,'Use the volume used (final − initial), not the final reading.']]}}
+/* Exp 12b: titration technique and words (the practical's own choices and wrong-answer notes) */
+const P12B_TECH=[
+ ['What does the <b>endpoint</b> look like with phenolphthalein in this titration?',['A faint pink color that stays (persists) throughout the flask','Phenolphthalein is colorless in acid and pink in base. The endpoint is a <b>faint pink that lasts</b>. Bright pink means you overshot: redo it.'],[['Bright, dark pink','Dark pink means extra NaOH went in: you overshot. The endpoint is the first faint pink that lasts.'],['The solution turns clear after being pink','Pink that fades back to clear means you aren’t there yet. The endpoint is pink that stays.']]],
+ ['Why do you rinse the buret <b>three times with the NaOH solution</b> before filling it?',['So only NaOH is in the buret: leftover water would dilute it','Rinsing with the titrant leaves <b>only NaOH</b> in the buret, so it isn’t diluted by leftover water.'],[['To warm the buret','Rinsing doesn’t change the temperature. It replaces leftover water with NaOH so the NaOH isn’t diluted.'],['To make the endpoint pink','Phenolphthalein makes the pink. Rinsing keeps the NaOH from being diluted by leftover water.']]],
+ ['Why do you open the stopcock and run some NaOH into the waste beaker before the first reading?',['To push the air bubble out of the buret tip','Filling the tip removes the <b>air bubble</b>. A bubble that leaves during the titration would make the volume read wrong.'],[['To measure the NaOH','You measure with the buret readings, not the waste beaker. Running some out pushes the air bubble out of the tip.'],['To cool the NaOH','It isn’t about temperature. It clears the air bubble from the tip.']]],
+ ['A student uses about 15 mL of DI water to dissolve the oxalic acid instead of 10 mL. Does this change the moles of NaOH needed?',['No: water is not a reactant, so the moles of acid (and NaOH needed) are the same','Water is <b>not a reactant</b>. The moles of oxalic acid didn’t change, so the NaOH needed is the <b>same</b>.'],[['Yes: more water means more NaOH','Water isn’t a reactant. Only the moles of oxalic acid decide how much NaOH reacts.'],['Yes: more water means less NaOH','Water isn’t a reactant, so the NaOH needed stays the same.']]],
+ ['Why put a white piece of paper under the Erlenmeyer flask?',['To see the faint pink endpoint more easily','White paper makes the <b>faint pink</b> easier to see.'],[['To catch spills','The paper is for seeing color, not catching drips. The faint pink shows up against white.'],['To keep the flask warm','Paper doesn’t matter for temperature. White paper makes the faint pink easier to see.']]],
+ ['In this titration, which chemical is the <b>titrant</b> (the one with a known molarity, added from the buret)?',['NaOH (sodium hydroxide)','The <b>titrant</b> is NaOH: it goes in the buret and its molarity is known.'],[['Citric acid','Citric acid is what you are finding (it is in the flask), not what you add from the buret.'],['Oxalic acid','Oxalic acid is weighed into the flask to standardize the NaOH. It isn’t added from the buret.'],['Phenolphthalein','Phenolphthalein is the indicator: just 2–3 drops in the flask.']]],
+ ['What is the point of <b>standardizing</b> the NaOH with oxalic acid?',['To find the exact molarity of the NaOH','<b>Standardization</b> finds the NaOH’s exact molarity, using an acid you can weigh precisely.'],[['To make the soda less acidic','Standardizing happens before the soda, with oxalic acid. It finds something about the NaOH.'],['To turn the indicator pink','The pink comes at the endpoint of every titration. Standardizing is about the NaOH itself.'],['To find the mass of the soda','The soda is measured by volume (10.00 mL), not mass, and that is Part II. Standardizing is about the NaOH.']]],
+ ['Which flask is used to hold the sample during a titration?',['Erlenmeyer flask','An <b>Erlenmeyer flask</b>: you can swirl it without splashing.'],[['Volumetric flask','A volumetric flask holds one exact volume when filled to its line. You make solutions in it; you don’t pour out a measured amount or titrate in it.'],['Beaker','Beaker marks are rough and it splashes when swirled: good for holding and mixing, not for exact volumes or titrating.'],['Filter flask','A filter flask (side arm) is for vacuum filtration, not titration.']]]];
+function prac12bTechniqueQ(){const t=pickNew('p12bTech',P12B_TECH);
+ return mc({topic:'tit',video:'titr',prompt:PRAC('12b')+t[0],hint:'Think about the procedure steps in the lab manual.',choices:[[t[1][0],true,t[1][1]],...t[2].map(([w,y])=>[w,false,y])]})}
+function prac12aQ(){return pick([prac12aFromPHQ,prac12aToPHQ,prac12aCabbageQ,prac12aStandardsQ,prac12aMassQ])()}
+function prac12bQ(){return pick([prac12bStandardizeQ,prac12bCitricQ,prac12bCitricQ,prac12bTechniqueQ,prac12bTechniqueQ])()}
 /* blend the new items into the modes */
-GEN.ph=()=>(typeof PRELAB!=='undefined'&&PRELAB)||Math.random()<0.25?prelabQ():phQ();
+/* state.prac ('12a'/'12b'): only the lab practical's questions (from a Lab Bench card); otherwise they mix in now and then */
+const pracOn=x=>typeof state!=='undefined'&&state.prac===x;
+GEN.ph=()=>pracOn('12a')?prac12aQ():(typeof PRELAB!=='undefined'&&PRELAB)||Math.random()<0.25?prelabQ():Math.random()<0.12?prac12aQ():phQ();
 GEN.calc=()=>{const r=Math.random();return r<0.07?stomachBloodQ():r<0.17?pick([massPHQ,excessPHQ])():calcModeQ()};
-GEN.titrate=()=>Math.random()<0.08?citricQ():titrateQ();
+GEN.titrate=()=>pracOn('12b')?prac12bQ():Math.random()<0.08?citricQ():Math.random()<0.12?prac12bQ():titrateQ();
 GEN.buffer=()=>Math.random()<0.3?caseQ():bufferQ();
 const _topicQ=topicQ;topicQ=function(t){if(t==='buf'&&Math.random()<0.3){const q=caseQ();q.topic='buf';q.lab=null;q.task=null;return q}if(t==='tit'&&Math.random()<0.15){const q=citricQ();q.topic='tit';return q}return _topicQ(t)};
 /* ---------- question codes for Dr. Dan's class report (games/stats.html, "Questions to check") ----------
@@ -984,6 +1078,8 @@ const Q_TEMPLATES={classifyQ:q=>'id.classify.'+qBold(q),familyQ:q=>'id.family.'+
  cabbageColorQ:'ph.cabbageColor',cabbageMatchQ:'ph.cabbageMatch',massPHQ:'ph.massPH',excessPHQ:'ph.excessPH',stomachBloodQ:'calc.stomachBlood',bloodCalcQ:'calc.bloodPH',
  labelQ:'pairs.label',conjQ:q=>/conjugate base/.test(q.prompt)?'pairs.conj.base':'pairs.conj.acid',arrEqQ:q=>/Arrhenius acid/.test(q.prompt)?'pairs.arrEq.acid':'pairs.arrEq.base',pairPickQ:'pairs.pairPick',defsQ:'pairs.defs',
  titLabQ:'tit.lab',titCalcQ:'tit.calc',neutQ:'tit.neut',metalQ:'tit.metal',massTitQ:'tit.massTit',citricQ:'tit.citric',
+ prac12aFromPHQ:'prac.12a.fromPH',prac12aToPHQ:'prac.12a.toPH',prac12aCabbageQ:'prac.12a.cabbage',prac12aStandardsQ:'prac.12a.standards',prac12aMassQ:q=>/HCl/.test(q.prompt)?'prac.12a.acidMass':'prac.12a.baseMass',
+ prac12bStandardizeQ:'prac.12b.standardize',prac12bCitricQ:'prac.12b.citric',prac12bTechniqueQ:q=>'prac.12b.technique.'+qSlug(q.prompt.replace(/^<span[^>]*>.*?<\/span>/,''),24),
  bufCompareQ:'buf.compare',bufPartQ:'buf.part',bufCapQ:'buf.capacity',bufBloodQ:'buf.bloodLab',isBufferQ:'buf.isBuffer',abgQ:'buf.abg'};
 const Q_FIXED=new Set(['classifyQ','familyQ','pinkLabQ','bloodLabQ','waterLabQ','bufBloodQ']);
 Object.keys(Q_TEMPLATES).forEach(n=>{try{const f=globalThis[n],c=Q_TEMPLATES[n];if(typeof f!=='function')return;
@@ -1027,8 +1123,35 @@ function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist'
 function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
 function log(ok,how){if(state.logged)return;state.logged=true;try{window.ddTrack&&ddTrack({game:'acidbase',course:'3A',mode:MODES.find(m=>m.id===state.mode).title,topic:state.q.topic||state.q.video||'',correct:!!ok,...(typeof qItem==='function'?qItem(state.q,ok,how,state.sel):{})})}catch(e){}}
 const qFmt=q=>{try{if(!state.logged)q.fmt1=1}catch(e){}};/* first slip was sig figs / decimal places only → question code outcome 2 */
-function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();next()})}
+/* Learn → Practice → Test yourself (button standard, 2026-12-08); ids and ?mode= keys unchanged */
+const MODE_GROUPS=[['Learn',['id','ph']],['Practice',['calc','pairs','titrate','buffer']],['Test yourself',['quiz']]];
+/* 🧪 Lab Benches (2026-12-09): the CHEM 3A lab practical's own hands-on stations (ItsDrDan/labpractical ?bench=), shown through
+   games/brand/labbench.v1.js. Each sits right after the game's own lab it goes with (pH Lab, Titration Lab). ?mode=cabbage|soda opens one. */
+const BENCHES=[
+ {key:'cabbage',id:'ph',after:'ph',exp:'12a',icon:'🥬',mb:'#f3ecfa',ma:'#8a4bb0',title:'Lab Bench: Red Cabbage pH',name:'Red Cabbage Indicator',short:'Lab practical station (Exp 12a)',
+  say:'This is the same hands-on station you will see on the <b>CHEM 3A lab practical</b> (Exp 12a, pH of Household Items). Add a household product to a test tube, add red cabbage juice, read the color, then decide acid or base and calculate [H₃O⁺] or [OH⁻]. The <b>🌈 pH Lab</b> above is for exploring the whole pH scale; this bench is the practical, step by step. Pick <b>Beginner</b> if this is your first time.'},
+ {key:'soda',id:'titrate',after:'titrate',exp:'12b',icon:'🥤',mb:'#fdf0f5',ma:'#c2507f',title:'Lab Bench: Titrate the Soda',name:'Titrate the Soda',short:'Lab practical station (Exp 12b)',
+  say:'This is the same hands-on station you will see on the <b>CHEM 3A lab practical</b> (Exp 12b, Citric Acid in Soda). Pipet the soda into the flask, add phenolphthalein, read the buret, titrate with standardized NaOH to the first light pink that stays, then find the molarity of citric acid. The <b>⚗️ Titration Lab</b> above shows the pH curve and the particles; this bench is the practical, step by step. Pick <b>Beginner</b> if this is your first time.'}];
+state.bench=null;state.prac=null;
+function benchBtn(B){return `<button type="button" class="mode bench ${state.bench===B?'on':''}" aria-pressed="${state.bench===B}" data-b="${B.key}" style="--mb:${B.mb};--ma:${B.ma}"><span class="ic" aria-hidden="true">${B.icon}</span><b>${B.title}</b><small>${B.short}</small></button>`}
+function buildModes(){const fresh=!J.xp&&!J.correct&&!J.bestQuiz;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${!state.bench&&m.id===state.mode?'on':''}" aria-pressed="${!state.bench&&m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m.id==='id'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`+BENCHES.filter(B=>B.after===m.id).map(benchBtn).join('')).join('')).join('');
+ $('modes').querySelectorAll('.mode[data-m]').forEach(b=>b.onclick=()=>{exitBench();state.prac=null;state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();next()});
+ $('modes').querySelectorAll('.mode[data-b]').forEach(b=>b.onclick=()=>enterBench(b.dataset.b))}
+let benchRuns={};try{benchRuns=JSON.parse(localStorage.getItem(GAME_KEY+'-benchRuns')||'{}')}catch(e){}
+function exitBench(){if(!state.bench)return;state.bench=null;$('benchCard').classList.add('hidden');$('practice').classList.remove('hidden')}
+function enterBench(key){const B=BENCHES.find(x=>x.key===key);if(!B)return;stopLabs();state.lab=null;state.bench=B;buildModes();
+ $('practice').classList.add('hidden');$('benchCard').classList.remove('hidden');$('benchTitle').textContent='🧪 '+B.title;$('benchSay').innerHTML=B.say;
+ const n=benchRuns[B.key]||0;$('benchCount').textContent=n?n+' finished':'New';
+ $('benchMounts').querySelectorAll('[data-mount]').forEach(e=>e.hidden=e.dataset.mount!==B.key);
+ let el=$('benchMounts').querySelector(`[data-mount="${B.key}"]`);
+ if(!el){el=document.createElement('div');el.dataset.mount=B.key;el.id='benchMount-'+B.key;$('benchMounts').appendChild(el);
+  if(window.ddBench)ddBench.mount(el,B.id,{note:'',
+   onStep:(ok,step)=>{try{window.ddTrack&&ddTrack({game:'acidbase',course:'3A',mode:B.title,topic:B.name+' · '+step,correct:!!ok,item:'bench.'+B.id+'.'+String(step).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),pick:ok?0:1,key:0,ver:'out1'})}catch(e){}},
+   onDone:()=>{benchRuns[B.key]=(benchRuns[B.key]||0)+1;try{localStorage.setItem(GAME_KEY+'-benchRuns',JSON.stringify(benchRuns))}catch(e){}if(state.bench===B)$('benchCount').textContent=benchRuns[B.key]+' finished'}});
+  else{el.innerHTML=`<p class="tip">The lab bench could not load. <a href="https://itsdrdan.github.io/labpractical/?bench=${B.id}" target="_blank" rel="noopener">Open it in a new tab ↗</a></p>`}}
+ if(window.ddView)ddView.toQuestion($('benchCard'))}
+/* 📝 the written questions from that lab: the matching mode, lab practical questions only, until another mode is picked */
+$('benchQs').onclick=()=>{const B=state.bench;if(!B)return;exitBench();state.prac=B.exp;state.mode=B.after;buildModes();next();toQ()};
 /* labs: a fresh lab for every question, so each task starts from the same baseline */
 const labHost=document.createElement('div');
 function stopLabs(){Object.values(LABS).forEach(L=>L.stop())}
@@ -1040,12 +1163,12 @@ function startQuiz(){state.quiz={plan:shuf(QUIZ_PLAN.slice(0,4)).concat(shuf(QUI
 function quizSummary(){const Q=state.quiz,n=Q.res.filter(r=>r.ok).length;Q.over=true;if(window.ddParty&&n>=Math.ceil(Q.res.length*.8))ddParty.celebrate({big:true});/* finished a Skill Check: big celebration (party.v1.js) */J.bestQuiz=Math.max(J.bestQuiz||0,n);checkBadges();try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}renderJ();
  const miss={};Q.res.forEach(r=>{if(!r.ok)miss[r.topic]=(miss[r.topic]||0)+1});
  const rows=Object.keys(TOPICS).filter(t=>Q.res.some(r=>r.topic===t)).map(t=>{const R=Q.res.filter(r=>r.topic===t),k=R.filter(r=>r.ok).length;return `<tr><td>${k===R.length?'✅':'❌'}</td><td>${TOPICS[t][0]}</td><td>${k} / ${R.length}</td></tr>`}).join('');
- const plan=Object.keys(miss).map(t=>`<div class="item"><b>📌 ${TOPICS[t][0]}</b><br><button type="button" class="btn hint" data-go="${t}">Practice this</button><button type="button" class="btn show" data-vid="${t}">🎥 Watch Dr. Dan</button></div>`).join('');
+ const plan=Object.keys(miss).map(t=>`<div class="item"><b>📌 ${TOPICS[t][0]}</b><br><button type="button" class="btn hint" data-go="${t}">Practice this</button><button type="button" class="btn dd-btn-quiet" data-vid="${t}">🎥 Watch Dr. Dan</button></div>`).join('');
  const msg=n>=9?'🌟 Excellent! You are ready.':n>=7?'👍 Solid. Review the topics below.':n>=5?'📚 Getting there. Practice the topics below, then try again.':'🧭 Start with the topics below; the labs help a lot.';
  $('qArea').innerHTML=`<div class="qsum"><p class="prompt">Skill Check complete</p><div class="big">${n} / ${Q.res.length}</div><p>${msg}</p><table>${rows}</table>
   <h3 style="margin:14px 0 4px">Your study plan</h3>${plan?`<div class="plan">${plan}</div>`:'<p>Nothing to review: every topic was right. Try another Skill Check to be sure!</p>'}
-  <button type="button" class="btn check" id="againBtn" style="margin-top:14px">🎯 Start a new Skill Check</button></div>`;
- ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);fb('','');$('newBtn').textContent='New Skill Check ↻';$('practice').classList.add('quizdone');$('modeTitle').textContent='Skill Check results';
+  <button type="button" class="btn check dd-btn" id="againBtn" style="margin-top:14px">🎯 Start a new Skill Check</button></div>`;
+ ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);$('btnRow').classList.add('hidden');fb('','');$('newBtn').textContent='New Skill Check ↻';$('practice').classList.add('quizdone');$('modeTitle').textContent='Skill Check results';
  $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=TOPICS[b.dataset.go][1];ui.mode=state.mode;saveUI();buildModes();next();if(window.ddView)toQ();else $('practice').scrollIntoView({behavior:'smooth'})});
  $('qArea').querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>{state.q={video:TOPICS[b.dataset.vid][2]};video();openVideo()});
  $('againBtn').onclick=()=>{startQuiz();next();toQ()};$('againBtn').focus({preventScroll:true})}
@@ -1060,11 +1183,11 @@ function blShow(){document.querySelectorAll('.blReveal').forEach(g=>{if(g.datase
  try{am.beginElement()}catch(e){}})}
 function showAfter(q){if(!q.after)return;$('fb').insertAdjacentHTML('beforeend',`<div class="afterpic">${q.after}</div>`);blShow()}
 function next(){stopLabs();state.lab=null;
- $('practice').classList.toggle('quizmode',state.mode==='quiz');$('practice').classList.remove('quizdone');$('newBtn').textContent='New Question ↻';
+ $('practice').classList.toggle('quizmode',state.mode==='quiz');$('practice').classList.remove('quizdone');$('newBtn').textContent='Skip ↻';$('btnRow').classList.remove('hidden');
  if(state.mode==='quiz'){if(!state.quiz||state.quiz.over)startQuiz();else if(state.done&&state.q&&state.q.qi===state.quiz.i)state.quiz.i++;
   if(state.quiz.i>=state.quiz.plan.length){state.q={};state.done=true;return quizSummary()}$('newBtn').textContent='Next question →'}
  const q=GEN[state.mode]();if(state.mode==='quiz')q.qi=state.quiz.i;state.q=q;state.sel=null;state.done=false;state.logged=false;
- $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title+(state.mode==='quiz'?` · ${state.quiz.i+1} of ${state.quiz.plan.length}`:'');
+ $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title+(state.mode==='quiz'?` · ${state.quiz.i+1} of ${state.quiz.plan.length}`:'')+(state.prac?` · 🧪 Lab practical (Exp ${state.prac})`:'');
  $('hintBox').className='hintbox';fb('','');
  let h=(state.mode==='quiz'?`<div class="qprog" aria-hidden="true">${state.quiz.plan.map((t,i)=>`<i class="${i<state.quiz.res.length?(state.quiz.res[i].ok?'ok':'no'):i===state.quiz.i?'now':''}"></i>`).join('')}</div><p class="tip">One try per question. No hints until the end.</p>`:'');
  if(q.task)h+=`<div class="task" id="taskBox" role="status" aria-live="polite"><span>👉 ${q.task.say}</span></div>`;
@@ -1087,7 +1210,7 @@ function wireIns(){$('qArea').querySelectorAll('[data-ins]').forEach(b=>{if(b.da
   b.onclick=()=>{const n=$('numIn');if(!n||n.readOnly||n.disabled)return;n.value+=b.dataset.ins;n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(e){}}})}
 const ansText=q=>q.type==='num'?(q.kind==='log'?q.answer.toFixed(q.dp):nf(q.answer,q.sf)+(q.unit?' '+q.unit:'')):q.type==='label'?q.rows.map(x=>`${x.f} = ${ROLE_LONG[x.want]}`).join(', '):q.answer;
 function whyList(q){const others=q.options.filter(o=>o!==q.answer&&q.whys[o]);return others.length?`<ul class="why">${others.map(o=>`<li>❌ <b>${MF.ts(o)}</b>: ${MF.ts(q.whys[o])}</li>`).join('')}</ul>`:''}
-function finish(revealed,quizWrong){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;if($('numIn'))$('numIn').readOnly=true;
+function finish(revealed,quizWrong){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);/* one filled button at a time (button standard, 2026-12-08): the answer row hides and Next question → shows under the explanation */$('btnRow').classList.add('hidden');const q=state.q;if($('numIn'))$('numIn').readOnly=true;
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i&&state.quiz.res.length===state.quiz.i)state.quiz.res.push({topic:q.topic,ok:!revealed&&!quizWrong});
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →'}
  if(q.type==='label'){blShow();$('lb').classList.add('locked');if(revealed||quizWrong){q.rows.forEach((x,i)=>q.st[i]=x.want);lbSync(q)}$('lb').querySelectorAll('.lbrow').forEach(r=>{r.classList.remove('bad');r.classList.add('ok')})}
@@ -1096,7 +1219,7 @@ function finish(revealed,quizWrong){state.done=true;['checkBtn','hintBtn','showB
  if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${why}${more}`);showAfter(q);return}
  if(revealed){state.assist++;state.streak=0;log(false,'shown');fb('good',`👀 <b>${ansTxt}</b><br>${why}${more}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
  else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+why+more);award(false)}stats();showAfter(q);
- const a=document.activeElement;if(!a||a===document.body||a.disabled)$('newBtn').focus({preventScroll:true})}
+ const a=document.activeElement;if(!a||a===document.body||a.disabled||!a.getClientRects().length)$('nextBottom').focus({preventScroll:true})}
 function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','Type your answer first.');
  if(NUM.decimalComma(raw))return fb('bad','Use a period for decimals (type 1.5, not 1,5). Commas only for thousands, like 1,200.');
  const v=NUM.parseValue(raw);if(!isFinite(v))return fb('bad','Type one number, like 4.62 or 2.4E-5.');
@@ -1134,11 +1257,11 @@ function checkShow(){check();if(window.ddView&&$('fb').innerHTML)ddView.reveal($
 $('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
 $('showBtn').onclick=()=>{if(state.done)return;if(!state.taskOk){state.taskOk=true;const el=$('taskBox');if(el){el.className='task done';el.textContent='Skipped the lab step.'}}finish(true);if(window.ddView)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})};
 $('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad','Answer this question first. (Each question gets one try.)');next();toQ()};
-/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows under the explanation after a wrong try or once the question is finished, with the top button's label, and does what the top button does */
-(function(){const b=$('nextBottom'),f=$('fb');if(!b||!f)return;const sync=()=>{const on=!!((state.done||(state.logged&&f.classList.contains('bad')))&&f.textContent.trim()&&!$('practice').classList.contains('quizdone'));b.classList.toggle('hidden',!on);const t=$('newBtn').textContent;if(on&&b.textContent!==t)b.textContent=t};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe($('practice'),{attributes:true,attributeFilter:['class']});b.onclick=()=>{$('newBtn').click();/* jump, not smooth: iOS Safari cancels a smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}})();
+/* Next question → under the explanation (Dr. Dan, 2026-12-08; button standard): shows once the question is finished (right, shown, or a Skill Check miss) while the answer row hides. A wrong try keeps Check up; Skip ↻ is at the top. Does what the top button does. */
+(function(){const b=$('nextBottom'),f=$('fb');if(!b||!f)return;const sync=()=>{const on=!!(state.done&&f.textContent.trim()&&!$('practice').classList.contains('quizdone'));b.classList.toggle('hidden',!on);$('newBtn').classList.toggle('hidden',on);const t=state.mode==='quiz'?$('newBtn').textContent:'Next question →';if(on&&b.textContent!==t)b.textContent=t};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe($('practice'),{attributes:true,attributeFilter:['class']});b.onclick=()=>{$('newBtn').click();/* jump, not smooth: iOS Safari cancels a smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}})();
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}$('resetBtn').textContent='Reset progress';renderJ()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||state.bench)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
  const bs=[...$('qArea').querySelectorAll('.opt')];if(/^[1-9]$/.test(e.key)&&bs[e.key-1]&&!bs[e.key-1].disabled){bs[e.key-1].click();return}
  if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?$('newBtn').click():checkShow()}});
 /* disabled buttons: stop iOS double-tap zoom */
@@ -1149,6 +1272,8 @@ var PRELAB=new URLSearchParams(location.search).get('prelab')==='12a';if(PRELAB)
 /* a ?mode= deep link (textbook Explore It boxes) opens on that mode's lab question first, then plays normally */
 const FEATURE={id:()=>beakerQ(),ph:()=>pick([phColorQ,pOHLabQ,ratioLabQ,pinkLabQ,cabbageColorQ])(),pairs:()=>labelQ(),titrate:()=>titLabQ(),buffer:()=>bufCompareQ()};
 (()=>{const m=new URLSearchParams(location.search).get('mode');if(FEATURE[m]&&!PRELAB){const orig=GEN[m];GEN[m]=()=>{GEN[m]=orig;return FEATURE[m]()}}})();
+/* ?mode=cabbage|soda: open that Lab Bench (after load, so the deferred labbench.v1.js is there) */
+(()=>{const m=(new URLSearchParams(location.search).get('mode')||'').toLowerCase();if(!PRELAB&&BENCHES.some(B=>B.key===m))addEventListener('load',()=>enterBench(m))})();
 (()=>{const m=new URLSearchParams(location.search).get('mode');if(PRELAB||MODES.some(x=>x.id===m)){state.mode=PRELAB?'ph':m;addEventListener('load',()=>setTimeout(()=>{const e=$('modes');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-8)},150))}})();
 /* The shared Feedback pill is fixed bottom-right; on phones it covered Show Answer. Hide it while the answer buttons are on screen. */
 (()=>{const row=document.querySelector('.btnrow');if(!row||!('IntersectionObserver' in window))return;let vis=false;const apply=()=>{const f=document.querySelector('.ddfb-float');if(f)f.classList.toggle('eq-hide',vis)};
@@ -1156,10 +1281,14 @@ const FEATURE={id:()=>beakerQ(),ph:()=>pick([phColorQ,pOHLabQ,ratioLabQ,pinkLabQ
 buildModes();renderJ();next();
 /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?prelab= deep link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'acidbase',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('prelab')},steps:()=>[
- ['#modes','All the modes. New? Start with <b>Acid or Base?</b>, then try the labs. Tap a mode to switch any time.'],
+ ['#modes','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? Start with <b>Acid or Base?</b>. Tap a mode to switch any time. The two <b>🧪 Lab Bench</b> buttons (next to <b>pH Lab</b> and <b>Titration Lab</b>) are stations from the lab practical.'],
+ ['#modes [data-b="cabbage"]','<b>🧪 Lab Bench: Red Cabbage pH</b> is a real station from the <b>CHEM 3A lab practical</b> (Exp 12a): add a household product and red cabbage juice to a test tube, read the color, then do the pH math. Practice it now so lab day feels familiar.'],
+ ['#modes [data-b="soda"]','<b>🧪 Lab Bench: Titrate the Soda</b> is the practical\'s titration station (Exp 12b): read the buret, drip NaOH to the first light pink that stays, then find the citric acid molarity. Each bench also has <b>📝 Written questions</b> from that lab.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. (Not in a Skill Check: answer each one.)'],
  ['#qArea','Your question is here. Read it, then pick or type your answer.'],
  ['#taskBox','In a lab, this box says <b>👉 what to do in the lab</b>. Do it first, then answer.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. After the explanation, a second <b>New Question ↻</b> button sits right under it.'],
+ ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['.dd-tips','<b>More tips</b>: lab steps, decimal places for pH, and typing 2.4E-5.'],
  ['#refPanel','<b>🧠 Reference</b>: strong acids and bases, the pH four corners, and buffers. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 

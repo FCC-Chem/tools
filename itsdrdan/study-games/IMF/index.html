@@ -482,6 +482,17 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 .pick-title.step2{margin-top:18px}
 .mode-switch{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.mode-switch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* button + directions standard (2026-12-08): modes in learning order, Learn → Practice → Test yourself */
+.chooser>.dd-group:first-child{margin-top:4px}.next-row:has(#nextBtn[hidden]):has(#exBtn[hidden]){display:none}
+.mode-switch>.dd-group{margin:6px 0 -4px}
+@media(min-width:901px){#modes>.g-l{grid-area:1/1}#modes>.g-p{grid-area:1/2}#modes>.g-t{grid-area:1/3/2/5}#modes>[data-mode="learn"]{grid-area:2/1}#modes>[data-mode="practice"]{grid-area:2/2}#modes>[data-mode="challenge"]{grid-area:2/3}#modes>[data-mode="daily"]{grid-area:2/4}}
+@media(max-width:900px){#modes>.g-t{grid-column:1/-1}}
+.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink)}
+@media(max-width:760px){
+ .intro{gap:10px;margin-bottom:4px}.intro .mascot-big{width:56px;height:56px}.intro h1{font-size:1.55rem}.eyebrow{font-size:.68rem;letter-spacing:.06em}.lede{font-size:.92rem;line-height:1.35}
+ .cat{min-height:0;padding:10px 8px 12px}.cat .tile-art{width:54px;height:54px} /* tiles and modes show sooner on a phone */
+}
+@media(max-width:420px){.tb .seg button{padding:8px 6px;font-size:.86rem}.tb{gap:6px}.tb-streak{padding:7px 9px}} /* course switch, streak and Sticky Sheet fit on one row */
 .morebox{margin-top:14px}
 .morebox .specials{display:block;margin-top:0;padding:2px 16px 16px}
 .morebox .linkcard{margin-top:12px;max-width:520px}
@@ -544,17 +555,19 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
   <p class="lede">Intermolecular forces: what makes molecules stick, and what that does to boiling points and mixing.</p>
  </div></div>
  <div class="focusbar" id="focusBar" hidden><span class="fb-text"><small>Working on</small><b id="focusText"></b></span><button type="button" class="btn" id="focusChange">Change topics or mode</button></div>
- <div class="howto-row"><details class="howuse" id="howUse"><summary>How to use this game</summary><ul><li><b>Pick your course</b> at the top, then tap one or more tiles. Tap <b>Go to your question</b> to jump down to it.</li><li><b>Learn</b> shows a worked example. <b>Practice</b> gives hints and feedback. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.</li><li><b>Lab questions:</b> make a prediction, and the lab opens under the question so you can test it.</li><li><b>Stuck?</b> Tap Hint (many questions have a second hint), then Show answer. The Sticky Sheet (top right) has the rules and the data.</li><li><b>Tap all that apply:</b> some questions have more than one right choice. Tap each one, then Check.</li><li><b>Missed one?</b> A question like it comes back a little later so you can try again. Three right in a row with no hint masters a topic.</li><li><b>On a keyboard:</b> press 1, 2, 3 or 4 to pick a choice, and Enter for the next question.</li><li><b>Want to explore?</b> Open “Labs and more” below the practice modes.</li></ul></details><span id="tourSlot"></span></div>
+ <ol class="dd-steps" id="howUse" aria-label="How to play"><li><i>1</i><span>Pick one or more tiles</span></li><li><i>2</i><span>Pick a mode</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li><b>Pick your course</b> at the top, then tap one or more tiles. Tap <b>Go to your question</b> to jump down to it.</li><li><b>Learn</b> shows a worked example. <b>Practice</b> gives hints and feedback. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.</li><li><b>Lab questions:</b> make a prediction, and the lab opens under the question so you can test it.</li><li><b>Stuck?</b> Tap <b>💡 Hint</b> (many questions have a second hint), then <b>👀 Show answer</b>. The Sticky Sheet (top right) has the rules and the data.</li><li><b>Skip ↻</b> gives you a different question.</li><li><b>Tap all that apply:</b> some questions have more than one right choice. Tap each one, then Check.</li><li><b>Missed one?</b> A question like it comes back a little later so you can try again. Three right in a row with no hint masters a topic.</li><li><b>On a keyboard:</b> press 1, 2, 3 or 4 to pick a choice, and Enter for the next question.</li><li><b>Want to explore?</b> Open “Labs and more” below the practice modes.</li></ul></details></div>
 
  <section class="chooser" id="chooserSec" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to work on? <small>Pick one or more.</small></h2>
+  <h2 class="dd-group" id="pickTitle">Topics <small>· pick one or more</small></h2>
   <div class="cats" id="cats"></div>
   <div class="go-row" id="goRow" hidden><button type="button" class="btn primary" id="goPlay">Go to your question <span aria-hidden="true">↓</span></button><span class="go-note">It is ready below. Step 2 changes how you practice.</span></div>
   <details class="topicbox" id="chipsWrap" hidden><summary>Focus on specific topics <small id="topicCount"></small></summary><div class="chips" id="chips"></div></details>
-  <h2 class="pick-title step2" id="modeTitle"><span class="stepnum">2</span>How do you want to practice?</h2>
-  <div class="mode-switch" id="modes" role="group" aria-labelledby="modeTitle">
+  <div class="mode-switch" id="modes" role="group" aria-label="How do you want to practice?">
+   <h3 class="dd-group g-l"><i>1</i>Learn</h3><h3 class="dd-group g-p"><i>2</i>Practice</h3>
    <button type="button" data-mode="learn"><span class="ms-ico" data-icon="book" aria-hidden="true"></span><span><b>Learn</b><small>Professor Tips and a worked example, one step at a time.</small></span></button>
    <button type="button" data-mode="practice"><span class="ms-ico" data-icon="pencil" aria-hidden="true"></span><span><b>Practice</b><small>Your topics, with hints and feedback on every slip.</small></span></button>
+   <h3 class="dd-group g-t"><i>3</i>Test yourself</h3>
    <button type="button" data-mode="challenge"><span class="ms-ico" data-icon="target" aria-hidden="true"></span><span><b>Challenge</b><small>10 mixed questions from every tile. No hints.</small></span></button>
    <button type="button" data-mode="daily"><span class="ms-ico" data-icon="calendar" aria-hidden="true"></span><span><b>Daily 5</b><small id="dailySmall">2 easy, 2 medium, 1 hard.</small></span></button>
   </div>
@@ -562,7 +575,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
  </section>
 
  <main class="panel" id="play">
-  <div class="play-head"><div class="play-left"><span id="playMascot"></span><h2 class="play-title" id="playTitle">Practice</h2></div><button type="button" id="skipBtn" class="btn">New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><div class="play-left"><span id="playMascot"></span><h2 class="play-title" id="playTitle">Practice</h2></div><button type="button" id="skipBtn" class="btn dd-btn-quiet">Skip ↻</button></div>
   <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick a tile in step 1 to get started. Not sure where to begin? Tap the first tile, then Learn.</div>
   <section id="learnBox" class="example" hidden></section>
   <section id="reportBox" class="example" hidden></section>
@@ -690,9 +703,9 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
    <div id="tip"></div>
    <div id="parts"></div>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div>
-   <div class="actions" id="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" id="exBtn" class="btn dd-btn-quiet" hidden>See a worked example</button></div>
+   <div class="actions" id="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="detail" id="hintBox" role="status" hidden></div>
-   <div class="next-row"><button type="button" id="exBtn" class="btn" hidden>See a worked example</button><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you’ll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
@@ -2518,7 +2531,7 @@ function focusLabel() {
   const on = tiles().filter(catOn).map(T => T.title), what = on.length > 2 ? on.length + ' tiles' : on.join(' and ');
   return (what || 'Nothing picked yet') + ' · ' + (state.ch ? ROUND[state.ch.kind].title : state.mode === 'learn' ? 'Learn' : 'Practice');
 }
-function setFocus(on) { focusOn = !!on; $('chooserSec').hidden = focusOn; $('howUse').hidden = focusOn; $('focusBar').hidden = !focusOn; if (focusOn) $('focusText').textContent = focusLabel(); }
+function setFocus(on) { focusOn = !!on; $('chooserSec').hidden = focusOn; $('howUse').hidden = focusOn; const tips = document.querySelector('.dd-tips'); if (tips) tips.hidden = focusOn; $('focusBar').hidden = !focusOn; if (focusOn) $('focusText').textContent = focusLabel(); }
 function showEmpty() { setFocus(false); closeLab(); state.q = null; $('emptyBox').hidden = false; $('playArea').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playTitle').textContent = state.mode === 'learn' ? 'Learn' : 'Practice'; $('skipBtn').hidden = true; }
 const smoothB = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch (e) { return 'auto'; } };
 function scrollToPlay() { try { $('play').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} }
@@ -2591,9 +2604,9 @@ function doneHTML(p, i, n, t) {
 function partBody(p) {
   const w = state.work;
   if (p.kind === 'choice') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice" data-choice="${k}">${mT(c.html)}</button>`).join('')}</div>`;
-  if (p.kind === 'nums') return `<div class="fields">${p.fields.map(f => `<div class="field" id="field-${f.key}"><label for="in-${f.key}">${mT(f.label)}</label>${f.sign ? '<span class="pmrow">' : ''}<input id="in-${f.key}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${f.sign ? `<button type="button" class="btn pm" data-pm="in-${f.key}" aria-label="Change the sign: plus or minus">±</button></span>` : ''}</div>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>${p.note ? `<p class="typing-note">${mT(p.note)}</p>` : ''}`;
-  if (p.kind === 'multi') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice mopt${w.on.includes(k) ? ' on' : ''}" data-multi="${k}" aria-pressed="${w.on.includes(k)}">${mT(c.html)}</button>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>`;
-  if (p.kind === 'rank') return `<div class="ranklist">${p.items.map((s, i) => { const k = w.order.indexOf(i); return `<button type="button" class="rankbtn${k >= 0 ? ' on' : ''}" data-rank="${i}" aria-label="${esc(s.aria)}${k >= 0 ? ', position ' + (k + 1) : ''}"><span class="pos">${k >= 0 ? k + 1 : ''}</span><span>${mT(s.html)}</span></button>`; }).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button><button type="button" class="btn" data-clear>Clear</button></div>`;
+  if (p.kind === 'nums') return `<div class="fields">${p.fields.map(f => `<div class="field" id="field-${f.key}"><label for="in-${f.key}">${mT(f.label)}</label>${f.sign ? '<span class="pmrow">' : ''}<input id="in-${f.key}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${f.sign ? `<button type="button" class="btn pm" data-pm="in-${f.key}" aria-label="Change the sign: plus or minus">±</button></span>` : ''}</div>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary dd-btn" data-check>Check</button></div>${p.note ? `<p class="typing-note">${mT(p.note)}</p>` : ''}`;
+  if (p.kind === 'multi') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice mopt${w.on.includes(k) ? ' on' : ''}" data-multi="${k}" aria-pressed="${w.on.includes(k)}">${mT(c.html)}</button>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary dd-btn" data-check>Check</button></div>`;
+  if (p.kind === 'rank') return `<div class="ranklist">${p.items.map((s, i) => { const k = w.order.indexOf(i); return `<button type="button" class="rankbtn${k >= 0 ? ' on' : ''}" data-rank="${i}" aria-label="${esc(s.aria)}${k >= 0 ? ', position ' + (k + 1) : ''}"><span class="pos">${k >= 0 ? k + 1 : ''}</span><span>${mT(s.html)}</span></button>`; }).join('')}</div><div class="checkrow"><button type="button" class="btn primary dd-btn" data-check>Check</button><button type="button" class="btn dd-btn-quiet" data-clear>Clear</button></div>`;
   return '';
 }
 const stepHead = (i, n) => n === 1 ? '' : `<div class="pnum">Step ${i + 1} of ${n}</div>`;
@@ -2708,6 +2721,7 @@ function finishQuestion() {
   if (ok) setMood(newly || (solo && P.streak && P.streak % 5 === 0) ? 'victory' : 'correct');
   if (newly && !wasDue) confetti();
   $('exBtn').hidden = ok || !practice; $('hintBtn').disabled = $('solBtn').disabled = true;
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* one filled button at a time: Next question → right under the explanation; Video stays */
   if (state.ch) $('skipBtn').hidden = true;
   $('nextBtn').hidden = false; $('nextBtn').innerHTML = (state.ch && state.ch.i === state.ch.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {}
@@ -2786,7 +2800,7 @@ function renderLearn(TS, tile, topics) {
    ${q.tip ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${mD(q.tip, q.topic)}</span></div>` : ''}
    ${steps}
    ${L.shown < n ? `<div class="part current">${stepHead(L.shown, n)}<div class="ask">${mT(q.parts[L.shown].ask, q.topic)}</div></div>` : ''}
-   <div class="ex-actions">${L.shown < n ? `<button type="button" class="btn primary" data-learnnext>${n === 1 ? 'Show the answer' : `Show step ${L.shown + 1}`} ${ico('arrow')}</button>` : ''}<button type="button" class="btn" data-learnnew>Another example</button><button type="button" class="btn${L.shown >= n ? ' primary' : ''}" data-learntry>Try one yourself ${ico('pencil')}</button></div>`;
+   <div class="ex-actions">${L.shown < n ? `<button type="button" class="btn primary dd-btn" data-learnnext>${n === 1 ? 'Show the answer' : `Show step ${L.shown + 1}`} ${ico('arrow')}</button>` : ''}<button type="button" class="btn dd-btn-quiet" data-learnnew>Another example</button><button type="button" class="btn${L.shown >= n ? ' primary' : ''}" data-learntry>Try one yourself ${ico('pencil')}</button></div>`;
   paintIcons(box);
 }
 
@@ -3741,10 +3755,13 @@ function init() {
   if (window.ddTour) ddTour.init({ id: 'imf', button: '#tourSlot', isNew: () => !COURSES.some(k => PALL[k] && (PALL[k].tried || PALL[k].xp)), auto: () => !m, steps: () => [
     ['#course', 'Pick your class first: <b>CHEM 3A</b>, <b>CHEM 1A</b> or <b>CHEM 3B</b>. It sets which topics you get.'],
     ['#sheetBtn', 'The <b>Sticky Sheet</b> (the book button at the top) has the rules and the data. Open it any time.'],
+    ['.dd-tips', '<b>More tips</b>: labs, tap-all-that-apply questions, keyboard keys and more.'],
     ['#cats', 'Tap one or more tiles to pick what you want to work on.'],
-    ['#modes', 'Then pick how to practice. <b>Learn</b> shows an example. <b>Practice</b> gives hints. <b>Challenge</b> and <b>Daily 5</b> are short quizzes.'],
+    ['#modes', 'Then pick how: <b>1 Learn</b> shows an example. <b>2 Practice</b> gives hints. <b>3 Test yourself</b>: <b>Challenge</b> and <b>Daily 5</b> are short quizzes.'],
+    ['#moreBox', '<b>Labs and more</b>: free-play simulations. Predict first, then explore.'],
     ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
-    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson. When you finish, <b>Next question →</b> shows up right under the explanation.'],
+    ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['#progressSec', 'Your XP, streak, and achievements. Three right in a row with no hint masters a topic. Saved on this device.']
   ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }

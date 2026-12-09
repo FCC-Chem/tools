@@ -69,7 +69,8 @@ main.panel{padding:20px;scroll-margin-top:calc(var(--topbar) + 10px)}
 .play-title{margin:0;font-size:1.2rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:10px 16px;font-weight:750;color:#34416a;min-height:48px}.btn:hover{background:#f6f7fc}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;font-size:1.02rem}.btn.primary:hover{background:var(--accent-d)}
-.btn.pulse{border-color:var(--amber-line);background:var(--amber);color:var(--amber-ink)}
+.btn.pulse,.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink);box-shadow:0 0 0 3px #f6d48a}
+.chooser>.dd-group:first-child{margin-top:4px}.next-row:has(#nextBtn[hidden]){display:none}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tag{font-size:.78rem;font-weight:800;color:var(--muted);background:#f2f3f8;border-radius:99px;padding:4px 10px}.tag.quiz{background:var(--lav);color:#4b4590}
 .coach{display:flex;gap:10px;align-items:flex-start;background:var(--accent);color:#fff;border-radius:14px;padding:11px 15px;margin-bottom:12px;font-size:1.04rem;font-weight:700;line-height:1.4}.coach:empty{display:none}
 .question{border:1px solid var(--line);border-radius:var(--r-md);background:#fbfbfe;padding:16px}
@@ -175,7 +176,8 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 .foot{text-align:center;font-size:.82rem;color:var(--faint);margin:18px 0 6px}
 
 @media(max-width:760px){
- .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn .lbl{display:none}
+ .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn{flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;font-size:11px;line-height:1}.tb-btn .lbl{display:block} /* top-bar icons say what they are (button standard 2026-12-08) */
+ .tb-streak{order:1}.tb-btn{order:2}.seg{order:3}.tb-xp{order:4;flex:1 1 0;min-width:0}.tb-xp>div{min-width:0}.tb-xp b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-xp .xpbar{max-width:100%} /* two rows at 375 px, as in metric */
  .topbar{position:relative}
  .seg button{padding:8px 13px}.intro img{width:64px;height:64px}
  .mode-switch,.featured{grid-template-columns:1fr}.mode-switch button{min-height:70px}
@@ -244,6 +246,14 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 @media(max-width:760px){html{scroll-padding-top:8px}}
 html.dd-embedded{scroll-padding-top:8px}
 @media(max-width:560px){.pair-zoom{grid-template-columns:1fr;max-width:340px}}
+/* Lab Bench (Learn): the lab practical's Water Density Challenge + Density by Displacement stations */
+.skill-card.lab-card{margin-top:0;border-color:#cfe0f2;background:linear-gradient(135deg,#f6fbff,#eef4fb)}
+.skill-card.lab-card.on{border-color:#4b7fc0;box-shadow:0 0 0 3px #4b7fc026,var(--shadow)}
+.bench-panel{padding:20px;scroll-margin-top:calc(var(--topbar) + 10px)}
+.bench-panel .bench-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bench-panel h2{margin:0}
+.bench-panel .bench-note{margin:8px 0 0;color:var(--muted)}.bench-panel .chip-row{margin:10px 0 2px}.bench-panel .bench-more{display:flex;justify-content:flex-end;margin-top:6px}
+body.bench-on #play{display:none}
+@media(max-width:600px){.bench-panel{padding:12px}}
 
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
@@ -252,6 +262,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style math display (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -264,16 +275,29 @@ html.dd-embedded{scroll-padding-top:8px}
 </div></header>
 
 <div class="wrap">
- <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20role%3D%22img%22%20aria-label%3D%22Sig%20Fig%20Sleuth%20logo%3A%20a%20magnifying%20glass%20showing%20the%20significant%20digits%20of%200.0450%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bg%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f6f4ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e4e8ff%22%2F%3E%3C%2FradialGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff9fbd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9577f%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22hand%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c87f0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234b57d1%22%2F%3E%3C%2FlinearGradient%3E%0A%3CradialGradient%20id%3D%22lens%22%20cx%3D%2240%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e3f6ee%22%2F%3E%3C%2FradialGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Ctext%20x%3D%2212%22%20y%3D%2298%22%20font-family%3D%22Fredoka%2CNunito%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2217%22%20fill%3D%22%23b9bfd9%22%3E0.0%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M77%2077%20L101%20101%22%20stroke%3D%22url%28%23hand%29%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M80%2080%20L99%2099%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%2254%22%20cy%3D%2254%22%20r%3D%2233%22%20fill%3D%22url%28%23lens%29%22%20stroke%3D%22url%28%23rim%29%22%20stroke-width%3D%229%22%2F%3E%0A%3Ctext%20x%3D%2254%22%20y%3D%2264%22%20text-anchor%3D%22middle%22%20font-family%3D%22Fredoka%2CNunito%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2229%22%20fill%3D%22%2323704f%22%3E450%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M33%2040%20Q40%2028%2054%2026%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.9%22%2F%3E%0A%3Ccircle%20cx%3D%2293%22%20cy%3D%2224%22%20r%3D%225%22%20fill%3D%22%23ffd36b%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2238%22%20r%3D%223%22%20fill%3D%22%239fe0c4%22%2F%3E%0A%3C%2Fsvg%3E%0A'" alt="Sig Fig Sleuth logo"><div><p class="eyebrow" id="eyebrow">CHEM 3A · Chapter 1: Basics of Measurement</p><h1>Sig Fig Sleuth</h1><p class="lede">Find the digits that count, read lab equipment, and do math with the right sig figs.</p><div id="tourSlot"></div></div></section>
+ <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20role%3D%22img%22%20aria-label%3D%22Sig%20Fig%20Sleuth%20logo%3A%20a%20magnifying%20glass%20showing%20the%20significant%20digits%20of%200.0450%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bg%22%20cx%3D%2250%25%22%20cy%3D%2240%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f6f4ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e4e8ff%22%2F%3E%3C%2FradialGradient%3E%0A%3ClinearGradient%20id%3D%22rim%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff9fbd%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9577f%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22hand%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c87f0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234b57d1%22%2F%3E%3C%2FlinearGradient%3E%0A%3CradialGradient%20id%3D%22lens%22%20cx%3D%2240%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e3f6ee%22%2F%3E%3C%2FradialGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22112%22%20height%3D%22112%22%20rx%3D%2228%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Ctext%20x%3D%2212%22%20y%3D%2298%22%20font-family%3D%22Fredoka%2CNunito%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2217%22%20fill%3D%22%23b9bfd9%22%3E0.0%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M77%2077%20L101%20101%22%20stroke%3D%22url%28%23hand%29%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M80%2080%20L99%2099%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%2254%22%20cy%3D%2254%22%20r%3D%2233%22%20fill%3D%22url%28%23lens%29%22%20stroke%3D%22url%28%23rim%29%22%20stroke-width%3D%229%22%2F%3E%0A%3Ctext%20x%3D%2254%22%20y%3D%2264%22%20text-anchor%3D%22middle%22%20font-family%3D%22Fredoka%2CNunito%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2229%22%20fill%3D%22%2323704f%22%3E450%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M33%2040%20Q40%2028%2054%2026%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.9%22%2F%3E%0A%3Ccircle%20cx%3D%2293%22%20cy%3D%2224%22%20r%3D%225%22%20fill%3D%22%23ffd36b%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2238%22%20r%3D%223%22%20fill%3D%22%239fe0c4%22%2F%3E%0A%3C%2Fsvg%3E%0A'" alt="Sig Fig Sleuth logo"><div><p class="eyebrow" id="eyebrow">CHEM 3A · Chapter 1: Basics of Measurement</p><h1>Sig Fig Sleuth</h1><p class="lede">Find the digits that count, read lab equipment, and do math with the right sig figs.</p></div></section>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your class and a tile</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>Tap one or more tiles. Each tile opens its topics; turn each one on or off.</li><li><b>💡 Hint</b> gives a clue. <b>Step by step</b> walks you through it. <b>👀 Show answer</b> shows it, but earns less XP.</li><li><b>Rules</b> (top right) has every sig fig rule with examples.</li><li><b>Skip ↻</b> gives you a different question.</li><li>Ready? <b>Skill Check Prep</b> is 10 questions, then a study plan.</li></ul></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
+  <h2 class="dd-group"><i>1</i>Learn</h2>
+  <button type="button" class="skill-card lab-card" id="labBenchCard" aria-pressed="false"><img data-art="cat-lab" data-fb="burette" alt=""><span><b>🧪 Lab Bench: Water and Density</b><small>Hands-on: the same stations as the CHEM 3A lab practical (Exp 0a/1a).</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
+  <h2 class="dd-group" id="pickTitle"><i>2</i>Practice <small>· pick one or more</small></h2>
   <div class="cats" id="cats"></div>
-  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small"><span class="stepnum">2</span>Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small">Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <h2 class="dd-group"><i>3</i>Test yourself</h2>
   <button type="button" class="skill-card" id="skillCard"><img data-art="skillcheck" data-fb="trophy" alt=""><span><b>Skill Check Prep</b><small>10 questions, mostly lab readings, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
  </section>
 
+ <section class="panel bench-panel" id="benchPanel" aria-labelledby="benchTitle" hidden>
+  <div class="bench-top"><h2 id="benchTitle">🧪 Lab Bench</h2><span class="tag" id="benchCount"></span></div>
+  <p class="bench-note">This is the same hands-on station you will use on the <b>CHEM 3A lab practical</b> (Exp 0a and 1a). Pick a station:</p>
+  <div class="chip-row" id="benchPick" role="group" aria-label="Lab Bench station"><button type="button" class="chip" data-bench="water" aria-pressed="false">Water Density Challenge · Exp 0a/1a</button><button type="button" class="chip" data-bench="density" aria-pressed="false">Density by Displacement · Exp 1a</button></div>
+  <div id="benchMount"></div>
+  <div class="bench-more"><button type="button" class="btn dd-btn-quiet" id="benchWritten">📝 Written lab practical questions <span data-icon="arrow" aria-hidden="true"></span></button></div>
+ </section>
+
  <main class="panel" id="play">
-  <div class="play-head"><div class="play-left"><img id="sleuth" class="sleuth" src="assets/mascot/sleuth-idle.webp" alt="Sig Fig Sleuth is waiting" data-mood="idle" onerror="this.hidden=true"><h2 class="play-title" id="playTitle"></h2></div><button type="button" id="skipBtn" class="btn">New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><div class="play-left"><img id="sleuth" class="sleuth" src="assets/mascot/sleuth-idle.webp" alt="Sig Fig Sleuth is waiting" data-mood="idle" onerror="this.hidden=true"><h2 class="play-title" id="playTitle"></h2></div><button type="button" id="skipBtn" class="btn dd-btn-quiet">Skip ↻</button></div>
   <div class="coach" id="coach" role="status" aria-live="polite"></div>
   <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick something above to get your first question.</div>
   <section id="reportBox" class="example" hidden></section>
@@ -281,14 +305,14 @@ html.dd-embedded{scroll-padding-top:8px}
    <div class="quiz-bar" id="quizBar" hidden><span></span></div>
    <div class="tags"><span class="tag" id="topicTag"></span><span class="tag" id="subTag"></span><span class="tag quiz" id="quizTag" hidden></span></div>
    <section class="question"><div class="equation" id="equation"></div><div id="art"></div><div id="tapper"></div><p class="prompt" id="prompt"></p></section>
-   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><span class="unit" id="unit"></span><button type="button" class="btn primary" id="checkBtn">Check</button></div>
+   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><span class="unit" id="unit"></span><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>
    <div class="choices" id="choices" hidden></div>
    <p class="typing-note" id="typingNote"></p>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div>
-   <div class="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="guide" id="guide" hidden></div>
    <div class="detail" id="hintBox" hidden></div>
-   <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
@@ -508,13 +532,14 @@ const TOPICS = {
   glass: { label: 'Read the glassware', video: 'sf_intro' },
   digital: { label: 'Read digital equipment', video: 'sf_intro' },
   precision: { label: 'Accuracy vs precision', video: 'sf_intro' },
-  equipment: { label: 'Name that equipment', video: 'sf_intro' }
+  equipment: { label: 'Name that equipment', video: 'sf_intro' },
+  labprac: { label: '🧪 Lab practical questions', video: 'sf_intro' }
 };
 const CATEGORIES = [
   { id: 'counting', title: 'Counting Sig Figs', blurb: 'Which digits count?', art: 'cat-counting', fallback: 'checklist', topics: ['count', 'tap', 'exact'] },
   { id: 'rounding', title: 'Rounding', blurb: 'Round, decimal places, scientific notation', art: 'cat-rounding', fallback: 'balance', topics: ['round', 'decimal', 'sci'] },
   { id: 'math', title: 'Sig Figs in Math', blurb: '× ÷ and + − rules', art: 'cat-math', fallback: 'gperl', topics: ['muldiv', 'addsub', 'multi'] },
-  { id: 'lab', title: 'Lab Measurements', blurb: 'Glassware, digital readings, equipment names', art: 'cat-lab', fallback: 'burette', topics: ['glass', 'digital', 'precision', 'equipment'] }
+  { id: 'lab', title: 'Lab Measurements', blurb: 'Glassware, digital readings, equipment names', art: 'cat-lab', fallback: 'burette', topics: ['glass', 'digital', 'precision', 'equipment', 'labprac'] }
 ];
 
 function countSlip(str, sci, user) {
@@ -1166,9 +1191,9 @@ const PLACE = ['ones', 'tenths', 'hundredths', 'thousandths'];
 function genGlass(o = {}) {
   const roll = o.type || pick(['ruler', 'cyl10', 'cyl50', 'cyl100', 'cyl100', 'buret', 'buret', 'thermo', 'beaker', 'volumetric', 'delivered', 'displacement', 'compare']);
   if (roll === 'volumetric') return genVolumetric();
-  if (roll === 'delivered' || roll === 'displacement') return genDifference(roll);
+  if (roll === 'delivered' || roll === 'displacement') return genDifference(roll, o);
   if (roll === 'compare') return genCompareTools();
-  const g = GLASS[roll](), vStr = fmt(g.v, g.dp), sfN = sfOf(vStr.replace('-', ''));
+  const g = o.g || GLASS[roll](), vStr = fmt(g.v, g.dp), sfN = sfOf(vStr.replace('-', ''));
   const certain = g.dp === 0 ? 'tens' : PLACE[g.dp - 1], est = PLACE[g.dp];
   const extra = g.topDown ? ' <b>Careful:</b> buret numbers get bigger going <b>down</b>.' : g.unit === '°C' ? '' : g.name === 'ruler' ? '' : ' Read the bottom of the curve (the meniscus).';
   return {
@@ -1217,7 +1242,7 @@ function genVolumetric() {
     flags: { lab: 1 }
   };
 }
-function genDifference(type) {
+function genDifference(type, o = {}) {   /* o.cap, o.a, o.b: given readings (lab practical questions) */
   let a, b, dp, tol, opts, labels, prompt, name, aria, why;
   if (type === 'delivered') {
     a = +(rint(20, 950) / 100).toFixed(2); b = +(a + rint(1200, 3600) / 100).toFixed(2);
@@ -1227,8 +1252,9 @@ function genDifference(type) {
     prompt = 'Read both buret readings, then find the <b>volume delivered</b> (final − initial).'; aria = 'Zoomed-in views of a buret before and after a titration';
     why = 'Volume delivered = final reading − initial reading. Both readings go to the hundredths, so the answer does too.';
   } else {
-    const cap = pick([50, 100]); a = +(rint(150, cap === 50 ? 300 : 600) / 10).toFixed(1); b = +(a + rint(25, 120) / 10).toFixed(1);
+    const cap = o.cap || pick([50, 100]); a = +(rint(150, cap === 50 ? 300 : 600) / 10).toFixed(1); b = +(a + rint(25, 120) / 10).toFixed(1);
     if (Math.round(a * 10) % 10 === 0) a = +(a + 0.3).toFixed(1); if (Math.round(b * 10) % 10 === 0) b = +(b + 0.6).toFixed(1);
+    if (o.a != null) { a = o.a; b = o.b; }
     dp = 1; tol = 0.3; opts = { minor: 1, label: cap === 50 ? 5 : 10, fill: 'liquid', min: 0, max: cap, unit: 'mL' };
     labels = ['Water only', 'Water + metal']; name = 'Volume by displacement';
     prompt = `A metal sample is dropped into a ${cap} mL graduated cylinder of water. Read both levels and find the <b>volume of the metal</b>.`; aria = 'Zoomed-in views of a graduated cylinder before and after adding a metal sample';
@@ -1413,14 +1439,158 @@ function genEquipment(o = {}) {
   };
 }
 
-const GENERATORS = { count: genCount, tap: genTap, round: genRound, decimal: genDecimal, sci: genSci, muldiv: o => genCalc({ ...o, op: pick(['mul', 'div']) }), addsub: o => genCalc({ ...o, op: pick(['add', 'add', 'sub']) }), multi: genMulti, glass: genGlass, digital: genDigital, exact: genExactMC, precision: genPrecision, equipment: genEquipment };
+/* ---------- 🧪 Lab practical questions: from the CHEM 3A lab practical (ItsDrDan/labpractical, K0a Lab Exploration and
+   K1a Making Measurements), with the practical's own number ranges, recording rules, units and wrong-answer notes.
+   They sit under Lab Measurements; the Lab Bench (Learn) is the same practical's hands-on stations. ---------- */
+const lpRnd = (a, b, dp) => +(a + Math.random() * (b - a)).toFixed(dp);
+function lpOff(lo, hi, dp) { let v; do { v = lpRnd(lo, hi, dp); } while (Math.round(v * Math.pow(10, dp)) % 10 === 0); return v; }
+const LP_TAG = t => 'Lab practical · ' + t;
+// typed answer rounded to n sig figs; slips: [value, slip, note] for wrong set-ups, matched within 1%
+function lpSFCheck(exact, n, slips) {
+  const r = roundSF(exact, n), x = toNum(exact);
+  return raw => {
+    const u = parseEntry(raw); if (!u) return { ok: false, slip: 'format', note: 'Type a number.' };
+    const v = toNum(u.d) * (u.neg && u.d.m > 0n ? -1 : 1);
+    if (decEq(u.d, r)) return u.sf === n ? { ok: true } : { ok: false, slip: 'precision', note: `Right number, but it shows ${plural(u.sf, 'sig fig')}. You need ${n}.` };
+    if (u.sf > n && (decEq(roundSF(exact, u.sf), u.d) || decEq(truncSF(exact, u.sf), u.d))) return { ok: false, slip: 'calculator', note: `Too many digits. That’s the calculator answer. Round it to ${plural(n, 'sig fig')}: your answer can’t be more precise than your measurements.` };
+    if (u.sf < n && decEq(roundSF(exact, u.sf), u.d)) return { ok: false, slip: 'too-few', note: `Rounded too far: that shows ${plural(u.sf, 'sig fig')}. The measurements allow ${n}.` };
+    for (const [val, slip, note] of slips) if (Math.abs(v - val) <= Math.abs(val) * 0.01) return { ok: false, slip, note };
+    if (Math.abs(v - x) <= Math.abs(x) * 0.02) return u.sf !== n ? { ok: false, slip: 'wrong-sf', note: `Close, but it shows ${plural(u.sf, 'sig fig')}. The measurements allow ${n}.` } : { ok: false, slip: 'rounding', note: `Right number of sig figs. Recheck the rounding: the calculator shows ${calcShow(exact)}.` };
+    return { ok: false, slip: 'arithmetic', note: `Recheck the set-up. Your calculator should show about ${calcShow(exact)} before rounding.` };
+  };
+}
+const LAB_PRAC = {
+  // K0a.cyl: read a 10, 50 or 100 mL graduated cylinder
+  cyl() {
+    const cap = pick([10, 50, 100]), dp = cap === 10 ? 2 : 1, v = cap === 10 ? lpOff(1.5, 9.2, 2) : lpOff(cap * 0.15, cap * 0.92, 1);
+    const g = { v, dp, tol: cap === 10 ? 0.02 : 0.2, unit: 'mL', smallest: cap === 10 ? '0.1 mL' : '1 mL', name: `${cap} mL graduated cylinder`, what: 'volume',
+      svg: instrumentSVG(fullCylinder(cap, v), { minor: cap === 10 ? 0.1 : 1, label: cap === 10 ? 1 : cap === 50 ? 5 : 10, value: v, fill: 'liquid', min: 0, max: cap, unit: 'mL' }, `A ${cap} mL graduated cylinder with a zoomed-in view of the meniscus`) };
+    const q = genGlass({ g, type: 'cyl10' });   /* type only picks the plain-reading path; g holds the practical's reading */
+    return Object.assign(q, { topic: 'labprac', tag: LP_TAG('Exp 0a: graduated cylinder'), prompt: `Record the volume of liquid in this <b>${cap} mL graduated cylinder</b>. Read the bottom of the meniscus and estimate one digit past the smallest lines.`,
+      hint: `The smallest lines are ${cap === 10 ? '0.1' : '1'} mL apart, so record to the ${cap === 10 ? 'hundredths (0.01 mL)' : 'tenths (0.1 mL)'}.` });
+  },
+  // K0a.massWater: the first step of the Water Density Challenge
+  massWater() {
+    const emptyS = (rint(280000, 460000) / 10000).toFixed(4), waterS = (rint(498000, 499000) / 10000).toFixed(4), fullS = decStr(dAdd(dec(emptyS), dec(waterS)));
+    const full = toNum(dec(fullS)), empty = toNum(dec(emptyS));
+    return {
+      topic: 'labprac', tag: LP_TAG('Exp 0a: mass of water'), kind: 'num', unit: 'g', video: 'calc_add', placeholder: 'Type the mass of the water',
+      eq: `<table class="data"><tr><th>Mass of flask + stopper (empty)</th><td>${emptyS} g</td></tr><tr><th>Mass of flask + stopper + water</th><td>${fullS} g</td></tr></table>`,
+      prompt: 'A dry 50 mL volumetric flask (with stopper) is weighed, filled to the line with DI water, and weighed again. What is the <b>mass of the water</b>?',
+      check(raw) {
+        const u = parseEntry(raw); if (!u || u.sci) return { ok: false, slip: 'format', note: 'Type a regular number, like 49.8512.' };
+        const v = toNum(u.d);
+        if (decEq(u.d, dec(waterS))) return u.dp === 4 ? { ok: true } : { ok: false, slip: 'precision', note: 'Right value. Both balance readings have 4 decimal places, so the difference keeps <b>4 decimal places</b>.' };
+        if (Math.abs(v - (full + empty)) < 0.01) return { ok: false, slip: 'added', note: 'Subtract the empty flask from the full flask instead of adding.' };
+        if (Math.abs(v - full) < 0.0001 || Math.abs(v - empty) < 0.0001) return { ok: false, slip: 'one-reading', note: 'That is just one balance reading. Subtract: (flask + water) − (empty flask).' };
+        return { ok: false, slip: 'arithmetic', note: `Subtract: ${fullS} g − ${emptyS} g.` };
+      },
+      answer: `${waterS} g`, hint: 'Subtract: (flask + water) − (empty flask). Keep 4 decimal places.',
+      solution: `${fullS} − ${emptyS} = <b>${waterS} g</b> of water. Both readings have 4 decimal places, so the answer does too. (This is the first step of the Water Density Challenge on the lab practical.)`,
+      steps: [
+        { ask: 'How do you find the mass of the water?', choices: [{ html: '(Flask + water) − (empty flask)', ok: true }, { html: '(Flask + water) + (empty flask)' }], why: 'Subtracting removes the flask’s mass.' },
+        { ask: 'How many decimal places does the answer get?', choices: numChoices(4, 0), why: 'Subtraction: fewest decimal places. Both readings have 4.' },
+        { ask: 'Do the subtraction and type it above.', final: true }],
+      flags: { lab: 1, rule: 'dp' }
+    };
+  },
+  // K1a.displacement: volume of an object from two cylinder readings
+  displacement() {
+    const cap = pick([50, 100]), a = lpOff(cap * 0.3, cap * 0.55, 1), b = +(a + lpRnd(4, cap * 0.3, 1)).toFixed(1);
+    const q = genDifference('displacement', { cap, a, b });
+    return Object.assign(q, { topic: 'labprac', tag: LP_TAG('Exp 1a: displacement'), prompt: `A metal object was dropped into a ${cap} mL graduated cylinder of water. Read both levels and find the <b>volume of the object</b>.`,
+      hint: 'Volume of object = final − initial. Both readings go to 0.1 mL.' });
+  },
+  // K1a.densityDisp: density from a mass and two water levels
+  densityDisp() {
+    for (let t = 0; t < 60; t++) {
+      const ViS = lpRnd(20, 40, 1).toFixed(1), VfS = (+ViS + lpRnd(4, 18, 1)).toFixed(1), VS = decStr(dSub(dec(VfS), dec(ViS)));
+      const massS = (+VS * pick([2.70, 7.14, 7.87, 8.47, 8.96, 11.34]) * lpRnd(0.99, 1.01, 3)).toFixed(4), n = sfOf(VS);
+      const exact = dDiv(dec(massS), dec(VS)), r = roundSF(exact, n), std = stdForm(r);
+      if (std == null || std.endsWith('.')) continue;
+      const m = +massS, V = +VS;
+      return {
+        topic: 'labprac', tag: LP_TAG('Exp 1a: density by displacement'), kind: 'num', eq: 'd = m / V', unit: 'g/mL', video: 'calc_mul', placeholder: 'Type the density', calcTip: true,
+        prompt: `A metal sample has a mass of <b>${massS} g</b>. It is placed in a graduated cylinder: the water rises from <b>${ViS} mL</b> to <b>${VfS} mL</b>. What is the density?`,
+        check: lpSFCheck(exact, n, [[m / +VfS, 'final-volume', 'Use the volume of the object (final − initial), not the final reading.'], [m / +ViS, 'initial-volume', 'Use the volume of the object (final − initial), not the starting water level.'], [V / m, 'inverted', 'Density is mass ÷ volume: mass goes on top.']]),
+        answer: `${std} g/mL`, hint: 'Find the displaced volume first. The volume limits the sig figs.',
+        solution: `V = ${VfS} − ${ViS} = ${VS} mL. d = ${massS} g ÷ ${VS} mL = <b>${std} g/mL</b> (${plural(n, 'sig fig')} from the volume; the mass has ${sfOf(massS)}).`,
+        steps: [
+          { ask: 'What is the volume of the metal?', choices: shuffle(dedupeChoices([{ html: VS + ' mL', ok: true }, { html: VfS + ' mL' }, { html: decStr(dAdd(dec(VfS), dec(ViS))) + ' mL' }])), why: 'Volume of the object = final − initial water level.' },
+          { ask: 'Which measurement limits the sig figs of the density?', choices: [{ html: `The volume, ${VS} mL (${plural(n, 'sig fig')})`, ok: true }, { html: `The mass, ${massS} g (${plural(sfOf(massS), 'sig fig')})` }], why: '÷: the answer gets the fewest sig figs. The cylinder volume has fewer than the balance mass.' },
+          { ask: `Your calculator shows <b>${calcShow(exact)}</b>. Round it to ${plural(n, 'sig fig')} and type it above.`, final: true }],
+        flags: { lab: 1, rule: 'sf' }
+      };
+    }
+    return LAB_PRAC.displacement();
+  },
+  // K1a.rectVolume: volume of a bar from its ruler measurements
+  rectVolume() {
+    for (let t = 0; t < 60; t++) {
+      const ls = lpOff(2.0, 6.0, 2).toFixed(2), ws = lpOff(1.5, 4.0, 2).toFixed(2), hs = lpRnd(4.0, 11.5, 2).toFixed(2), n = Math.min(sfOf(ls), sfOf(ws), sfOf(hs));
+      const exact = dMul(dMul(dec(ls), dec(ws)), dec(hs)), r = roundSF(exact, n), std = stdForm(r);
+      if (std == null || std.endsWith('.')) continue;
+      return {
+        topic: 'labprac', tag: LP_TAG('Exp 1a: volume from dimensions'), kind: 'num', eq: 'V = l × w × h', unit: 'cm³', video: 'calc_mul', placeholder: 'Type the volume', calcTip: true,
+        art: `<table class="data"><tr><th>Length</th><td>${ls} cm</td></tr><tr><th>Width</th><td>${ws} cm</td></tr><tr><th>Height</th><td>${hs} cm</td></tr></table>`,
+        prompt: 'A metal bar was measured with a ruler. Calculate its <b>volume</b> in cm³.',
+        check: lpSFCheck(exact, n, [[+ls + +ws + +hs, 'added', 'Multiply the three dimensions (l × w × h). Don’t add them.'], [+ls * +ws, 'two-sides', 'That is only length × width. Multiply by the height too.']]),
+        answer: `${std} cm³`, hint: 'Multiply all three. The answer gets the fewest sig figs of the three measurements.',
+        solution: `${ls} × ${ws} × ${hs} = ${calcShow(exact)} → <b>${std} cm³</b> (${plural(n, 'sig fig')}).`,
+        steps: [
+          { ask: 'Which rule sets the sig figs?', choices: [{ html: '× and ÷: fewest significant figures', ok: true }, { html: '+ and −: fewest decimal places' }], why: 'V = l × w × h is multiplication.' },
+          { ask: 'Which measurement has the fewest sig figs?', choices: sfChoices([ls, ws, hs], sfOf, 'sig fig'), why: `So the volume gets ${plural(n, 'sig fig')}.` },
+          { ask: `Your calculator shows <b>${calcShow(exact)}</b>. Round it to ${plural(n, 'sig fig')} and type it above.`, final: true }],
+        flags: { lab: 1, rule: 'sf' }
+      };
+    }
+    return LAB_PRAC.cyl();
+  },
+  // K1a.densityIdea (wrong-answer notes from the practical's WRONG_WHY)
+  densityIdea() {
+    const same = chance(0.5), WHY_SIZE = 'Density is mass ÷ volume. A bigger piece has more mass AND more volume, so the ratio stays the same.';
+    const prompt = same ? 'Two metal blocks of different sizes both have a density of 7.87 g/cm³. Could they be made of the same metal?' : 'Two metal objects look the same but have different densities (no air bubbles inside). Could they be made of the same metal?';
+    const list = same ? [['Yes: density does not depend on how much you have, so same density fits the same metal', ''], ['No: different sizes always mean different metals', 'Size doesn’t decide what a metal is. One metal can come in any size; its density stays the same.'], ['No: a bigger block must have a bigger density', WHY_SIZE]]
+      : [['No: density is an intrinsic property, so different densities mean different substances', ''], ['Yes: a bigger object has a bigger density', WHY_SIZE], ['Yes: density changes with the shape of the object', 'Shape changes how the volume is arranged, not the mass ÷ volume ratio. Density is the same for any shape of one substance.']];
+    return {
+      topic: 'labprac', tag: LP_TAG('Exp 1a: density idea'), kind: 'choice', eq: '', art: '', prompt, video: 'sf_intro',
+      choices: shuffle(list.map(([h, why], i) => ({ html: h, ok: i === 0, why }))),
+      mc: { item: 'labprac.density-idea.' + (same ? 'same' : 'diff'), stem: prompt, choices: list.map(x => x[0]), key: 0 },
+      answer: list[0][0], hint: 'Density is intrinsic: it does not change with the amount of a substance.',
+      solution: 'Density is an <b>intrinsic property</b>. The same substance has the same density at any size, so different densities mean different substances.'
+    };
+  },
+  // K1a.errors: error analysis for density (the practical's three cases)
+  errors() {
+    const E = pick([
+      { k: 'bubble', prompt: 'A student finds the volume of a metal object by <b>displacement</b>. An <b>air bubble</b> stays stuck to the object under the water.', meas: ['Volume of the object (water level with the object)', 'Mass of the object'], dir: 'high', res: 'low', result: 'density (d = m/V)', sol: 'The bubble pushes the water up too, so the final water level and the <b>volume read too high</b>. Volume is on the bottom of d = m/V, so the <b>density comes out lower</b>.' },
+      { k: 'wet', prompt: 'A student measures the volume of a metal bar by displacement first, then puts the <b>still-wet bar</b> on the balance to get its mass.', meas: ['Mass of the bar', 'Volume of the bar'], dir: 'high', res: 'high', result: 'density (d = m/V)', sol: 'Water on the bar adds mass, so the <b>mass is too high</b>. Mass is on top of d = m/V, so the <b>density comes out higher</b>. Dry the object before weighing.' },
+      { k: 'ruler', prompt: 'Measuring the dimensions of a rectangular bar, a student lines the edge up with the <b>end of the ruler</b> instead of the 0 cm mark. The first 1 mm of the ruler (with the 0 mark) has worn off, so the end really sits at 0.1 cm.', meas: ['The length measurement', 'The mass'], dir: 'high', res: 'high', result: 'volume from the dimensions (V = l × w × h)', sol: 'The worn end sits at 0.1 cm, not 0, so each reading is about 0.1 cm <b>too high</b>, and V = l × w × h comes out <b>higher</b>. Always start at the 0 mark, not the end of the ruler.' }]);
+    const opts = ['Higher', 'Lower', 'No change'], key = E.res === 'high' ? 0 : 1, prompt = `${E.prompt} The ${E.result} would come out…`;
+    const top = E.result.startsWith('density') ? (E.k === 'wet' ? 'on top (numerator)' : 'on the bottom (denominator)') : 'multiplied in';
+    const why = ['That would need the affected value to push the result up. ' + E.sol.replace(/<[^>]+>/g, ''), 'That would need the affected value to push the result down. ' + E.sol.replace(/<[^>]+>/g, ''), `The mistake changes the ${E.meas[0].toLowerCase().replace(/ \(.*\)$/, '')}, and that value is in the equation, so the result changes too.`];
+    return {
+      topic: 'labprac', tag: LP_TAG('Exp 1a: error analysis'), kind: 'choice', eq: E.result.startsWith('density') ? 'd = m ÷ V' : 'V = l × w × h', art: '', prompt, video: 'sf_intro',
+      choices: opts.map((h, i) => ({ html: h, ok: i === key, why: why[i] })),
+      mc: { item: 'labprac.errors.' + E.k, stem: prompt, choices: opts, key },
+      answer: opts[key], hint: 'Write the equation for the result. Is the affected value on top (numerator) or on the bottom (denominator)?', solution: E.sol,
+      steps: [
+        { ask: 'Which measured value is directly affected?', choices: shuffle([{ html: E.meas[0], ok: true }, { html: E.meas[1] }]), why: E.sol.split('. ')[0].replace(/<[^>]+>/g, '') + '.' },
+        { ask: 'That measured value would be…', choices: [{ html: 'Too high', ok: E.dir === 'high' }, { html: 'Too low', ok: E.dir === 'low' }], why: `In the equation it is ${top}.` },
+        { ask: 'Now pick how the result changes, above.', final: true }]
+    };
+  }
+};
+function genLabPrac(o = {}) { return LAB_PRAC[o.type || pick(['cyl', 'massWater', 'displacement', 'densityDisp', 'densityDisp', 'rectVolume', 'densityIdea', 'errors'])](); }
+
+const GENERATORS = { labprac: genLabPrac, count: genCount, tap: genTap, round: genRound, decimal: genDecimal, sci: genSci, muldiv: o => genCalc({ ...o, op: pick(['mul', 'div']) }), addsub: o => genCalc({ ...o, op: pick(['add', 'add', 'sub']) }), multi: genMulti, glass: genGlass, digital: genDigital, exact: genExactMC, precision: genPrecision, equipment: genEquipment };
 var generate = function (topic, opts) { return GENERATORS[topic](opts || {}); };
 
 if (typeof module !== 'undefined') module.exports = { CATEGORIES, TOPICS, dec, norm, decEq, dAdd, dSub, dMul, dDiv, roundSF, roundDP, stdForm, sciParts, decStr, parseEntry, classify, sfOf, generate, GENERATORS, calcShow };
 
 </script>
 <script>
-/* ===================== Sig Fig Sleuth: game UI (v4) ===================== */
+/* ===================== Sig Fig Sleuth: game UI (v5: Lab Bench) ===================== */
 const $ = id => document.getElementById(id);
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;
 const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
@@ -1558,12 +1728,13 @@ function newQuestion(focus) {
   $('answerRow').hidden = isChoice; $('choices').hidden = !isChoice; $('choices').classList.toggle('grid', !!q.grid);
   $('unit').innerHTML = q.unit || '';
   const inp = $('answer'); inp.value = ''; inp.disabled = false; inp.placeholder = q.placeholder || 'Type your answer';
-  inp.hidden = isTap; $('unit').hidden = isTap; $('checkBtn').textContent = 'Check';
+  inp.hidden = isTap; $('unit').hidden = isTap; $('checkBtn').textContent = 'Check'; $('checkBtn').hidden = false;
   $('tapper').innerHTML = isTap ? tapperHTML(q) : '';
   if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('');
   $('typingNote').innerHTML = isChoice ? '' : isTap ? 'Tap a digit again to un-select it.' : typingNote(q);
   $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
+  $('hintBtn').hidden = false; $('solBtn').hidden = false;
   $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
   setVideoFor(q.video || T.video); $('videoBtn').hidden = q.topic === 'equipment';
   renderChooser(); paintIcons($('play'));
@@ -1572,7 +1743,7 @@ function newQuestion(focus) {
 }
 function typingNote(q) {
   if (q.topic === 'count' || q.topic === 'exact') return 'For an exact number, type <b>oo</b> (that means ∞).';
-  if (q.topic === 'glass' || q.topic === 'digital') return 'Type just the number. The unit is already there.';
+  if (q.topic === 'glass' || q.topic === 'digital' || q.topic === 'labprac') return 'Type just the number. The unit is already there.';
   if (q.topic === 'decimal') return 'Type the rounded number. Keep any zeros you need at the end.';
   let t = 'Scientific notation: type <b>4.5E-3</b> or <b>4.5 x 10^-3</b>.';
   if (q.calcTip) t += ' On the TI-36X Pro, use the <b>×10ⁿ</b> key and the <b>(−)</b> key for a negative exponent.';
@@ -1658,7 +1829,8 @@ function grade(ok, slip, note) {
   save(); renderStats(); checkAch();
 }
 function finishQuestion() {
-  $('answer').disabled = true; $('checkBtn').textContent = 'Next';
+  $('answer').disabled = true; $('checkBtn').textContent = 'Next'; $('checkBtn').hidden = true; /* one filled button at a time: Next question → under the explanation */
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* nothing left to hint at; Step by step and Video stay for review */
   if (state.q.kind === 'choice') document.querySelectorAll('#choices .choice').forEach((b, i) => { b.disabled = true; if (state.q.choices[i].ok) b.classList.add('right'); });
   $('nextBtn').hidden = false;
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
@@ -1784,8 +1956,42 @@ function renderRules() {
    <div class="rule wide"><h3>Accuracy vs precision</h3><p><b>Precise</b> = results close to each other. <b>Accurate</b> = close to the true value. Results can be both, either one, or neither.</p></div></div>`;
 }
 
+/* ---------- Lab Bench (Learn): the CHEM 3A lab practical's Water Density Challenge (Exp 0a/1a) and Density by Displacement
+   (Exp 1a) stations, shown through games/brand/labbench.v1.js (the benches themselves live once, in ItsDrDan/labpractical).
+   ?mode=bench opens it (add &bench=density for the second station; ?mode=water and ?mode=density work too). Picking a
+   Practice tile, a topic or Skill Check Prep leaves it. ---------- */
+const BENCH = { on: false, id: null, key: 'ddSigfigSleuth.benchRuns' };
+function benchRuns() { try { return +(localStorage.getItem(BENCH.key) || 0); } catch (e) { return 0; } }
+function benchCount() { const n = benchRuns(); $('benchCount').textContent = n ? `${n} finished` : 'New'; }
+function exitBench() {
+  if (!BENCH.on) return; BENCH.on = false;
+  document.body.classList.remove('bench-on'); $('benchPanel').hidden = true;
+  $('labBenchCard').classList.remove('on'); $('labBenchCard').setAttribute('aria-pressed', 'false');
+}
+function mountBench(id) {
+  document.querySelectorAll('#benchPick [data-bench]').forEach(b => { const on = b.dataset.bench === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if (BENCH.id === id) return; BENCH.id = id;
+  if (!window.ddBench) { $('benchMount').innerHTML = `<p class="bench-note">The lab bench could not load. <a href="https://itsdrdan.github.io/labpractical/?bench=${id}" target="_blank" rel="noopener">Open it in a new tab ↗</a></p>`; return; }
+  const title = (ddBench.info(id) || {}).title || id;
+  ddBench.mount($('benchMount'), id, {
+    onStep: (ok, step) => { try { window.ddTrack && ddTrack({ game: 'sigfig', course: state.course, mode: 'Lab Bench', topic: title + ' · ' + step, correct: !!ok, item: 'bench.' + id + '.' + (step.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'step'), pick: ok ? 0 : 1, key: 0, ver: 'out1' }); } catch (e) {} },
+    onDone: () => { try { localStorage.setItem(BENCH.key, benchRuns() + 1); } catch (e) {} benchCount(); }
+  });
+}
+function enterBench(id) {
+  BENCH.on = true; document.body.classList.add('bench-on'); $('benchPanel').hidden = false;
+  $('labBenchCard').classList.add('on'); $('labBenchCard').setAttribute('aria-pressed', 'true');
+  benchCount(); mountBench(id || BENCH.id || 'water'); paintIcons($('benchPanel'));
+  const el = $('benchPanel'); if (window.ddView) ddView.toQuestion(el);
+}
+
 /* ---------- wiring ---------- */
 function bind() {
+  $('labBenchCard').onclick = () => enterBench();
+  $('benchPick').addEventListener('click', e => { const b = e.target.closest('[data-bench]'); if (b) mountBench(b.dataset.bench); });
+  $('benchWritten').onclick = () => { exitBench(); state.sel = new Set(['labprac']); afterSelect(); scrollToQuestion(); };
+  // every other mode (a Practice tile, a topic, Skill Check Prep) leaves the Lab Bench first
+  document.addEventListener('click', e => { if (BENCH.on && e.target.closest('[data-cat],[data-topic],#skillCard')) exitBench(); }, true);
   $('course').addEventListener('click', e => { const b = e.target.closest('button[data-course]'); if (b && b.dataset.course !== state.course) setCourse(b.dataset.course); });
   document.addEventListener('click', e => {
     const cat = e.target.closest('[data-cat]'); if (cat) return toggleCat(cat.dataset.cat);
@@ -1820,17 +2026,24 @@ function init() {
   /* first-time tour (games/brand/tour.v2.js): once per device for a new student (no saved progress in either class); never over a
      ?topic= deep link (Demo Library, textbook); 🧭 Tour replays it. Steps are picked when the tour starts, so only the parts on screen count. */
   let dtopic = ''; try { dtopic = new URLSearchParams(location.search).get('topic') || ''; } catch (e) {}
+  // deep link: ?mode=bench (Water Density Challenge) or ?mode=bench&bench=density; ?mode=water / ?mode=density also work
+  let dmode = ''; try { const sp = new URLSearchParams(location.search), m = (sp.get('mode') || '').toLowerCase(), b = (sp.get('bench') || '').toLowerCase();
+    if (m === 'bench' || m === 'lab' || m === 'water' || m === 'density') dmode = m === 'density' || b === 'density' ? 'density' : 'water'; } catch (e) {}
+  if (dmode) { const go = () => enterBench(dmode); if (document.readyState === 'complete') go(); else addEventListener('load', go); }
   const TOUR = [
     ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>.'],
     ['#rulesBtn', '<b>Rules</b>: every sig fig rule in one place, with examples.'],
-    ['#cats', 'Pick what to practice. Tap one or more tiles. Each tile opens its topics, and you can turn each one on or off.'],
-    ['#skillCard', '<b>Skill Check Prep</b>: 10 questions, mostly lab readings, then a study plan.'],
+    ['#labBenchCard', '<b>Learn</b>: <b>🧪 Lab Bench</b> is a real station from the <b>CHEM 3A lab practical</b> (Exp 0a/1a): fill a flask to the line and weigh it for water’s density, or find a metal’s density by displacement. Practice it now so lab day feels familiar.'],
+    ['#benchPick', 'Pick a station. Each step is checked as you go, with the practical’s own Beginner or Intermediate level and Calculator.'],
+    ['#cats', '<b>Practice</b>: tap one or more tiles. Each tile opens its topics, and you can turn each one on or off. <b>Lab Measurements</b> also has <b>🧪 Lab practical questions</b> written like the real practical.'],
+    ['#skillCard', '<b>Test yourself</b> when you are ready: <b>Skill Check Prep</b> is 10 questions, mostly lab readings, then a study plan.'],
     ['#emptyBox', 'Your question shows up here. Some ask you to count digits, some to read a ruler or glassware. Answer, then press <b>Check</b>.'],
     /* only the help buttons this question has (no Step by step or Video on some) */
-    ['#play .actions', () => 'Stuck? <b>Hint</b> gives a clue.' + (shown('guideBtn') ? ' <b>Step by step</b> walks you through it.' : '') + ' <b>Show answer</b> shows it.' + (shown('videoBtn') ? ' <b>Video</b> opens a lesson.' : '')],
+    ['#play .actions', () => 'Stuck? <b>Hint</b> gives a clue.' + (shown('guideBtn') ? ' <b>Step by step</b> walks you through it.' : '') + ' <b>Show answer</b> shows it.' + (shown('videoBtn') ? ' <b>Video</b> opens a lesson.' : '') + ' After you check, <b>Next question →</b> shows up right under the explanation.'],
+    ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['section[aria-labelledby="progressTitle"]', 'Your XP, rank, and achievements. Each class keeps its own. Saved on this device.']];
   const shown = id => { const b = $(id); return !!b && !b.hidden; };
-  if (window.ddTour) ddTour.init({ id: 'sigfig', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].xp || PALL[k].tried)), auto: () => !dtopic, steps: () => TOUR.filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }).map(([q, t]) => [q, typeof t === 'function' ? t() : t]) });
+  if (window.ddTour) ddTour.init({ id: 'sigfig', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].xp || PALL[k].tried)), auto: () => !dtopic && !dmode, steps: () => TOUR.filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }).map(([q, t]) => [q, typeof t === 'function' ? t() : t]) });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
