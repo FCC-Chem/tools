@@ -4,6 +4,7 @@
 <meta name="description" content="Significant figures practice for CHEM 3A and CHEM 1A: count sig figs, round, decimal places, scientific notation, sig figs in calculations, reading instruments, accuracy and precision.">
 <link rel="icon" type="image/webp" href="assets/mascot/sleuth-idle.webp">
 <style>
+html{touch-action:manipulation}
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
  --accent:#4b57d1;--accent-d:#3c47b8;--accent-soft:#eef0fe;--mint:#e8f6ef;--mint-ink:#23704f;--mint-line:#a9d9c2;
@@ -13,7 +14,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#eef0fb 0,var(--bg) 340px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 .ui{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -251,6 +252,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style math display (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
@@ -1643,13 +1645,13 @@ function grade(ok, slip, note) {
     P.xp += xp; P.correct++; if (!state.helped && first) P.noHelp++;
     if (q.flags) { if (q.flags.tricky) P.tricky++; if (q.flags.exact) P.exactRight++; if (q.flags.carry) P.carry++; if (q.flags.rule === 'sf') P.ruleSf = 1; if (q.flags.rule === 'dp') P.ruleDp = 1; }
     setMood(first && (P.streak === 5 || P.streak === 10 || P.streak % 25 === 0) ? 'victory' : 'correct');
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great detective work!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great detective work!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${mD(q.solution)}</div>`);
     finishQuestion();
   } else {
     if (first) P.streak = 0;
     setMood('oops', 2200);
     let msg = `<b>Not quite.</b> ${note || 'Check the rule and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    if (state.quiz) { msg += `<div class="sol">${mD(`Answer: <b>${q.answer}</b>. ${q.solution}`)}</div>`; state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
     setFeedback('bad', msg);
   }
@@ -1662,13 +1664,18 @@ function finishQuestion() {
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 }
+/* OpenStax-style worked lines (shared games/brand/mathfmt.v1.js), display only: in a solution, a worked subtraction such as
+   "26.46 − 8.53 = 17.93 mL" (volume delivered, displacement, mass by difference) sits on its own centered line.
+   No italics here: this game has no algebra variables, and units and digits stay upright. */
+if (window.ddMath) ddMath.config({ vars: [] });
+const mD = h => (window.ddMath && h ? ddMath.disp(h) : h);
 function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = html; }
 function showSolution() {
   const q = state.q; if (!q) return;
   if (!state.done) {
     if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false }); }
     state.done = true; state.helped = true; save(); renderStats();
-    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${mD(q.solution)}</div>`); finishQuestion();
   }
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };

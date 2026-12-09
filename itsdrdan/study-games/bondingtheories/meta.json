@@ -42,6 +42,7 @@
     "daily 5",
     "typed answers"
   ],
+  "version": "25",
   "status": "working",
   "provides": [
     {

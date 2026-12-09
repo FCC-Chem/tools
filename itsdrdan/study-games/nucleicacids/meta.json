@@ -9,5 +9,6 @@
   "tags": ["CHEM 3B", "chemistry", "biochemistry", "nucleic acids", "DNA", "RNA", "nucleotides", "nucleosides", "purines", "pyrimidines", "ribose", "deoxyribose", "phosphodiester", "base pairing", "hydrogen bonds", "Chargaff", "double helix", "replication", "helicase", "DNA polymerase", "Okazaki fragments", "ligase", "transcription", "mRNA", "tRNA", "rRNA", "introns", "exons", "splicing", "genetic code", "codons", "anticodons", "translation", "ribosome", "mutations", "frameshift", "viruses", "reverse transcriptase", "skill check", "XP and achievements"],
   "icon": "🧬",
   "logo": "logo.png",
+  "version": "1.1",
   "status": "working"
 }

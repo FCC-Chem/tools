@@ -4,6 +4,7 @@
 <meta name="description" content="CHEM 3B nucleic acids practice: bases, ribose and deoxyribose, nucleosides and nucleotides, DNA structure and base pairing, replication, transcription and splicing, the genetic code, translation, mutations and viruses.">
 <link rel="icon" type="image/webp" href="assets/mascot/ribo-idle.webp">
 <style>
+html{touch-action:manipulation}
 
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
@@ -14,7 +15,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#eef0fb 0,var(--bg) 340px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 .ui{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -322,6 +323,7 @@ table.data.mut .seq{font-size:1.1rem}table.data.mut td.aas{color:var(--muted);fo
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations (ddMath): display only -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
@@ -1358,6 +1360,12 @@ var generate = function (topic, opts) { return GENERATORS[topic](opts || {}); };
 <script>
 /* ===================== Helix Hustle: game UI (Sig Fig Sleuth / Lipid Lab layout) ===================== */
 const $ = id => document.getElementById(id);
+/* OpenStax-style equations (games/brand/mathfmt.v1.js, display only: answers and grading never read this).
+   MD = worked answers and reasons (hydrogen-bond and codon counts like 4 A–T pairs × 2 + 1 G–C pair × 3 = 8 + 3 = 11 become centered lines),
+   MT = prompts, choices, hints. No italic variables here. Base and codon changes (T → A, GUC → GUU) and strand ends
+   (5′ end = phosphate) stay in the sentence. If the centered layout would drop a character, the text stays inline. */
+if (window.ddMath) ddMath.config({ vars: [], chem: true });
+const MD = h => { if (!window.ddMath || !h) return h; const o = ddMath.disp(h); return ddMath.verify(h, o).length ? ddMath.ts(h) : o; }, MT = h => window.ddMath ? ddMath.ts(h) : h;
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;
 const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
 const STORE = 'ddHelixHustle.v1';
@@ -1493,7 +1501,7 @@ function newQuestion(focus) {
   if (state.quiz) { $('quizTag').textContent = `Question ${state.quiz.i + 1} of ${state.quiz.plan.length}`; $('quizBar').firstElementChild.style.width = (state.quiz.i / state.quiz.plan.length * 100) + '%'; }
   $('equation').innerHTML = q.eq || '';
   $('art').innerHTML = q.art || '';
-  $('prompt').innerHTML = q.prompt;
+  $('prompt').innerHTML = MT(q.prompt);
   const isChoice = q.kind === 'choice', isAtom = q.kind === 'atom';
   $('answerRow').hidden = isChoice; $('choices').hidden = !isChoice; $('choices').classList.toggle('grid', !!q.grid);
   const longest = isChoice ? Math.max(...q.choices.map(c => stripTags(c.html).length)) : 0;
@@ -1502,7 +1510,7 @@ function newQuestion(focus) {
   const inp = $('answer'); inp.value = ''; inp.disabled = false; inp.placeholder = q.placeholder || 'Type your answer';
   inp.hidden = isAtom; $('unit').hidden = isAtom; $('checkBtn').textContent = 'Check';
   inp.setAttribute('inputmode', q.placeholder === 'number' || q.unit === '%' || q.placeholder === 'percent' ? 'decimal' : 'text'); inp.setAttribute('autocapitalize', /amino|e\.g\./.test(q.placeholder || '') ? 'words' : 'characters');
-  if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${q.grid || stripTags(c.html).length <= 2 ? '' : `<span class="letter">${'ABCDEF'[i]}</span>`}${c.html}</button>`).join('');
+  if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${q.grid || stripTags(c.html).length <= 2 ? '' : `<span class="letter">${'ABCDEF'[i]}</span>`}${MT(c.html)}</button>`).join('');
   $('typingNote').innerHTML = q.note || (isChoice ? '' : isAtom ? 'Tap a carbon in the sugar (a ring corner or the CH<sub>2</sub>), then press Check.' : 'Type a whole number.');
   $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
@@ -1534,7 +1542,7 @@ function choose(i) {
   const c = q.choices[i], btn = document.querySelector(`#choices [data-choice="${i}"]`);
   if (state.pick0 == null) state.pick0 = c.si;
   if (c.ok) { btn.classList.add('right'); grade(true, '', ''); }
-  else { btn.classList.add('wrong'); btn.disabled = true; (state.wrongPicks = state.wrongPicks || []).push(i); grade(false, c.slip || 'choice', c.why || ''); }
+  else { btn.classList.add('wrong'); btn.disabled = true; (state.wrongPicks = state.wrongPicks || []).push(i); grade(false, c.slip || 'choice', MD(c.why || '')); }
 }
 /* per-question stats: item = a stable code (topic.tag, or final.<bank id>); fixed-wording multiple choice sends the
    first choice picked in stored order (A); everything else sends an outcome bucket (B): 0 right first try, 1 wrong,
@@ -1566,13 +1574,13 @@ function grade(ok, slip, note) {
     P.xp += xp; P.correct++; if (!state.helped && first) P.noHelp++;
     if (q.flags && q.flags.base && !(P.bases || []).includes(q.flags.base)) P.bases = [...(P.bases || []), q.flags.base];
     setMood(first && (P.streak === 5 || P.streak === 10 || P.streak % 25 === 0) ? 'victory' : 'correct');
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great chemistry!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great chemistry!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + MD(note) : ''}<div class="sol">${MD(q.solution)}</div>`);
     finishQuestion();
   } else {
     if (first) P.streak = 0;
     setMood('oops', 2200);
-    let msg = `<b>Not quite.</b> ${note || 'Check the idea and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    let msg = `<b>Not quite.</b> ${MD(note) || 'Check the idea and try again.'}`;
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${MT(q.answer)}</b>. ${MD(q.solution)}</div>`; state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += `<br>Stuck? Try ${q.steps ? '<b>Step by step</b> or ' : ''}<b>Show answer</b>.`; $('solBtn').classList.add('pulse'); }
     setFeedback('bad', msg);
   }
@@ -1591,7 +1599,7 @@ function whyAll(q) {
   if (!q || q.kind !== 'choice' || !q.choices) return '';
   const T = h => String(h || '').replace(/<[^>]+>/g, '').trim(), picked = state.wrongPicks || [];
   const rows = q.choices.map((c, i) => { if (c.ok) return ''; const w = c.why || ''; if (T(w).length < 9) return '';
-    return `<li><span class="wa-x" aria-hidden="true">✗</span><span><b>${c.html}</b>${picked.includes(i) ? ' <small>(your pick)</small>' : ''}<br>${w}</span></li>`; }).filter(Boolean);
+    return `<li><span class="wa-x" aria-hidden="true">✗</span><span><b>${MT(c.html)}</b>${picked.includes(i) ? ' <small>(your pick)</small>' : ''}<br>${MD(w)}</span></li>`; }).filter(Boolean);
   return rows.length ? `<details class="whyall" open><summary>Why the other choices are wrong</summary><ul>${rows.join('')}</ul></details>` : '';
 }
 function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind;
@@ -1605,7 +1613,7 @@ function showSolution() {
     if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); if (state.quiz) P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false }); }
     if (!state.quiz) P.assisted = (P.assisted || 0) + 1; /* house rule: Show answer counts as Assisted and keeps the streak */
     state.done = true; state.helped = true; save(); renderStats();
-    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+    setFeedback('info', `<b>Answer: ${MT(q.answer)}</b><div class="sol">${MD(q.solution)}</div>`); finishQuestion();
   }
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
@@ -1634,9 +1642,9 @@ function renderGuide() {
   $('guide').innerHTML = q.steps.map((s, i) => {
     const cls = i < q._g.at ? 'done' : i === q._g.at ? 'current' : 'later', right = s.choices ? s.choices.find(c => c.ok) : null;
     let body = '';
-    if (!s.final && i < q._g.at) body = `<div class="gwhy"><b>${right.html}</b>. ${s.why || ''}</div>`;
-    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${c.html}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${q._g.msg[i]}</div>` : ''}`;
-    return `<div class="gstep ${cls}"><div class="gnum">Step ${i + 1} of ${q.steps.length}</div><div class="gask">${s.ask}</div>${body}</div>`;
+    if (!s.final && i < q._g.at) body = `<div class="gwhy"><b>${MT(right.html)}</b>. ${MD(s.why || '')}</div>`;
+    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${MT(c.html)}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${MD(q._g.msg[i])}</div>` : ''}`;
+    return `<div class="gstep ${cls}"><div class="gnum">Step ${i + 1} of ${q.steps.length}</div><div class="gask">${MT(s.ask)}</div>${body}</div>`;
   }).join('');
 }
 function guideChoose(i, k) {
@@ -1734,7 +1742,7 @@ function bind() {
   $('skipBtn').onclick = () => { if (state.quiz && !state.done) return showSolution(); if (state.quiz) return next(); newQuestion(true); scrollToQuestion(); };
   $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); state.done ? next() : check(); } });
   $('answer').addEventListener('focus', () => { if (!state.done && $('mascot').dataset.mood === 'idle') setMood('thinking'); });
-  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint:</b> ${state.q.hint}`; };
+  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint:</b> ${MT(state.q.hint)}`; };
   $('guideBtn').onclick = () => { setMood('thinking'); state.guideOn = $('guideBtn').getAttribute('aria-pressed') !== 'true'; if (state.guideOn) state.helped = true; setGuide(state.guideOn); };
   $('solBtn').onclick = showSolution;
   const openRules = () => { renderRules(); setMood('thinking', 2500); try { $('rulesDialog').showModal(); } catch (e) { $('rulesDialog').setAttribute('open', ''); } };

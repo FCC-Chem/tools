@@ -4,6 +4,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20role%3D%22img%22%20aria-label%3D%22Bond%20Voyage%20logo%3A%20a%20sailboat%20with%20a%20molecule%20sail%22%3E%0A%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2246%22%20fill%3D%22%23eaf5fd%22%20stroke%3D%22%23b8d4ea%22%20stroke-width%3D%223%22/%3E%0A%3Cpath%20d%3D%22M48%2014v52%22%20stroke%3D%22%235b4636%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M48%2017l23%206-23%206z%22%20fill%3D%22%23f7c968%22%20stroke%3D%22%23d6a43c%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M45%2020%20L45%2060%20L17%2060%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%233f94c9%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M21%2056%20L27%2049.5%20L33%2056%20L39%2049.5%22%20fill%3D%22none%22%20stroke%3D%22%232d3f4b%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M37.6%2049%20V40.5%20M40.6%2049%20V40.5%22%20stroke%3D%22%232d3f4b%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ctext%20x%3D%2239.1%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CHelvetica%2CArial%2Csans-serif%22%20font-size%3D%2210%22%20font-weight%3D%22900%22%20fill%3D%22%23c0392b%22%3EO%3C/text%3E%0A%3Cpath%20d%3D%22M51%2033%20L51%2060%20L70%2060%20Z%22%20fill%3D%22%23fde7e7%22%20stroke%3D%22%23d96b5f%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M14%2064%20H82%20L74%2076%20H22%20Z%22%20fill%3D%22%23d96b5f%22%20stroke%3D%22%23a9483e%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2234%22%20cy%3D%2270%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2270%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2270%22%20r%3D%222.4%22%20fill%3D%22%23fff%22/%3E%0A%3Cpath%20d%3D%22M10%2080%20q6%20-5%2012%200%20t12%200%20t12%200%20t12%200%20t12%200%20t12%200%20t12%200%22%20fill%3D%22none%22%20stroke%3D%22%234a9fd6%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M18%2087%20q6%20-4%2012%200%20t12%200%20t12%200%20t12%200%20t12%200%22%20fill%3D%22none%22%20stroke%3D%22%238fd8c8%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#287bb1;--blue-d:#3b82b4;}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -50,6 +52,9 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
 .action.secondary{background:#f1ece2}.action.secondary:hover{background:#e8e1d3}
 .action.next{background:#263840;color:#fff}.action:disabled{opacity:.55;cursor:default}
 #nextBtn{min-height:44px;padding:8px 18px}
+/* second New Question under the explanation (Dr. Dan, 2026-12-08) */
+.fb-next-row{display:flex;justify-content:flex-end;margin-top:10px}.fb-next-row[hidden]{display:none}#fbNextBtn{min-height:44px;padding:8px 18px}
+@media (max-width:700px){#fbNextBtn{flex:1 1 100%}}
 .footer-note{color:var(--muted);font-size:13px;margin:8px 0}
 .style-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px;font-weight:800;flex-wrap:wrap}
 .style-row select{min-height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:4px 10px;font-weight:700}
@@ -917,6 +922,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <div class="btn-row"><button class="action primary" id="checkBtn"><span class="bi-slot" data-i="check"></span>Check Answer</button><button class="action secondary" id="hintBtn"><span class="bi-slot" data-i="hint"></span>Hint</button><button class="action secondary" id="showBtn"><span class="bi-slot" data-i="show"></span>Show Answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
+<div class="fb-next-row" id="fbNextRow" hidden><button class="action next" id="fbNextBtn" type="button">New Question ↻</button></div>
 </section>
 <details class="card journey" id="journey"><summary>🌟 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
@@ -1954,6 +1960,8 @@ document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setRef(false)});}
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
 $('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=()=>{nextQ();/* keep the new question on screen, also in Canvas */if(window.ddView)ddView.toQuestion($('practice'))};
+/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows after a wrong try or once the question is finished (also in Exam Practice), and does what that mode's own New Question does */
+(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?!!(c.querySelector('.fbx-next.go')||(c.querySelector('.fbx-opt.wrong')&&c.querySelector('.fbx-fb').textContent.trim())):!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
@@ -2020,7 +2028,7 @@ else{buildModes();renderRef();renderJourney();nextQ();
   ['#modeGrid','All the modes. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
   ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
-  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
+  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point. After the explanation, a <b>New Question ↻</b> button sits right under it.'],
   ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
   ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }

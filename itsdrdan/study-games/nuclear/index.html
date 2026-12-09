@@ -159,6 +159,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations: italic variables, stacked fractions, centered equation lines (display only) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
@@ -188,6 +189,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
  <div id="qArea"></div>
  <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
+ <button type="button" class="btn dark hidden" id="nextBottom" style="width:100%;margin-top:12px;min-height:54px;font-size:18px">New Question ↻</button>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🌟 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
@@ -929,6 +931,29 @@ function topicQ(t){
  if(t==='dtype')return dtypeQ();if(t==='bomb')return bombQ();if(t==='halfcalc')return pick(HCALC)();if(t==='series')return seriesQ();if(t==='dose')return pick(DOSE)();
  if(t==='iso')return pick([pnQ,symQ,isoQ,()=>ideaQ(pick(ideasOf('iso')))])();
  return ideaQ(pickNew('t'+t,ideasOf(t)))}
+/* OpenStax-style equations (shared games/brand/mathfmt.v1.js): display only, never graded.
+   MF.ts: italic n (number of half-lives) and Z, stacked fractions; for prompts, options, hints, step prompts and reasons.
+   MF.disp: MF.ts plus centered lines in worked answers: math lines (n = 24.0 h ÷ 6.00 h = 4, Top: 237 = 233 + 4)
+   and nuclear equations written in prose (²₁H + ³₁H → ⁴₂He + ¹₀n). Kept upright: the neutron n (¹₀n, n Neutron, n → p, the symbol in a
+   drawn nuclide), A in "A − Z" and E = mc² are set by hand (A is also the article "A", E the E-notation key). */
+if(window.ddMath)window.ddMath.config({vars:['n','Z'],coef:['n'],units:['days','years','hours','minutes','mCi','MBq','Bq','Gy','rad','mSv','Sv','rem','mrem'],prose:['arrows','halve','double']});
+const MF={
+ V:x=>'<i class="dd-v">'+x+'</i>',
+ FR:(a,b)=>'<span class="dd-fr"><span>'+a+'</span><span>'+b+'</span></span>',
+ pre:s=>String(s).replace(/(\d[\d.,]*(?: [A-Za-z]+)?) ÷ (\d[\d.,]*(?: [A-Za-z]+\/[A-Za-z]+))/g,(m,a,b)=>MF.FR(a,b)).replace(/\bA(?= [−+] \d| stays| same)|(?<=numbers, )A(?=\))/g,()=>MF.V('A')).replace(/\bA − Z\b/g,()=>MF.V('A')+' − '+MF.V('Z')).replace(/\bE = mc²/g,()=>'<span style="white-space:nowrap">'+MF.V('E')+' = '+MF.V('m')+MF.V('c')+'²</span>'),
+ post:s=>s.replace(/([₀-₉]|<span class="sy"[^>]*>|<sub>0<\/sub><\/span><span class="sy"[^>]*>)<i class="dd-v">n<\/i>/g,'$1n').replace(/<i class="dd-v">n<\/i>(?= Neutron)/g,'n').replace(/(\d p, \d+ |p → )<i class="dd-v">n<\/i>/g,'$1n').replace(/<i class="dd-v">n<\/i>(?= → p)/g,'n'),
+ ts:s=>window.ddMath&&s?MF.post(window.ddMath.ts(MF.pre(s))):s,
+ NUC:/^(?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ])(?: \+ (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ]))* → (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ])(?: \+ (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ]))*$/,
+ line(p){const body=p.replace(/\.\s*$/,''),t=body.replace(/<[^>]*>/g,'');
+  if(MF.NUC.test(t))return window.ddMath.eq(body);
+  const m=body.match(/^([\s\S]*?(?:\(for example |: |, so |For example ))([\s\S]*?)(\)?)$/);
+  if(m&&MF.NUC.test(m[2].replace(/<[^>]*>/g,'')))return m[1].replace(/ $/,'')+window.ddMath.eq(m[2])+m[3];
+  return p},
+ disp(s){if(!window.ddMath||!s)return s;
+  const h=window.ddMath.ts(MF.pre(s)).replace(/(\d) × (?=10)/g,'$1 × ');
+  return MF.post(h.split(/(<br\s*\/?>|<ul[\s\S]*?<\/ul>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>)/).map((seg,i)=>{if(i%2)return seg;const out=[];let run=[];
+   const flush=()=>{if(run.length)out.push(window.ddMath.disp(run.join(' ')));run=[]};
+   for(const p of seg.split(/(?<=[.;])\s+(?=\S)/)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')}).join(''))}};
 const GEN={
  decay(){const sys=state.labSys&&DL_SYS.some(d=>d[0]===state.labSys)?state.labSys:pick(DL_SYS)[0];return pickNew('dl'+sys,DLQ.filter(d=>d.for.includes(sys))).f(sys)},
  balance(){return pickNew('bal',[balProd,balProd,balPart,balWords,bombQ,bombQ,dtypeQ,multiQ,seriesQ])()},
@@ -1145,7 +1170,7 @@ function next(){clearTimeout(taskPoll.t);
  if(state.mode==='quiz')h+=`<div class="qprog" aria-hidden="true">${state.quiz.plan.map((t,i)=>`<i class="${i<state.quiz.res.length?(exam()?'did':state.quiz.res[i].ok?'ok':'no'):i===state.quiz.i?'now':''}"></i>`).join('')}</div><p class="tip">${exam()?`📝 One try each, no hints. Answers come at the end. ⏱ <b id="qclock">${mmss(Math.round((Date.now()-state.quiz.t0)/1000))}</b>`:'🎯 Hints and retries are on. Only first tries count toward your score.'}</p>`;
  if(state.fix)h+=`<p class="tip">🔧 Practicing: <b>${SLIPS[state.fix.code][0]}</b> · <button type="button" class="linkbtn" id="fixStop">stop</button></p>`;
  if(q.story)h+=`<div class="story">${q.story}</div>`;
- h+=`<p class="prompt">${q.prompt}</p>`;
+ h+=`<p class="prompt">${MF.ts(q.prompt)}</p>`;
  if(q.task)h+=`<div class="task" id="taskBox" role="status" aria-live="polite"><span aria-hidden="true">👉</span><span>${q.task.say}</span></div>`;
  if(q.lab)h+=`<div id="labHere"></div>`;
  if(q.html)h+=`<div class="qbox"><span class="eq">${q.html}</span></div>`;
@@ -1158,7 +1183,7 @@ function next(){clearTimeout(taskPoll.t);
  $('qArea').querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{state.labSys=b.dataset.sys;next()});
  video();stats()}
 function bodyHTML(q){if(q.type==='num')return numHTML(q);if(q.type==='nuc')return nucBody(q);return optsHTML(q)}
-function optsHTML(q){return `<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-i="${i}"><span class="L" aria-hidden="true">${i+1}</span><span>${o}</span></button>`).join('')}</div>`}
+function optsHTML(q){return `<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-i="${i}"><span class="L" aria-hidden="true">${i+1}</span><span>${MF.ts(o)}</span></button>`).join('')}</div>`}
 function nucBody(q){return `<div class="nucrow"><span class="tip">Fill each yellow box: top number, bottom number, symbol.</span><button type="button" class="chip ins" data-nins="−" aria-label="Make the bottom number negative (minus sign)">−</button><button type="button" class="chip ins" data-nins="γ" aria-label="Type gamma">γ</button><button type="button" class="chip" id="ptBtn" aria-expanded="false" aria-controls="ptBox">🔍 Element finder</button></div><div class="ptbox hidden" id="ptBox"><label>Atomic number<input id="ptIn" inputmode="numeric" autocomplete="off" placeholder="90"></label><output id="ptOut" aria-live="polite">Type the bottom number to find the element.</output><button type="button" class="chip" id="ptUse" disabled>Use this symbol</button></div><div class="qbox" id="nucBox">${eqWithBlanks(q)}</div>`}
 function wireBody(q){wireIns();
  if(q.type==='nuc'){const box=$('nucBox');box.querySelectorAll('input').forEach(i=>{i.addEventListener('focus',()=>{wireBody.last=i});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow()}})});
@@ -1182,7 +1207,7 @@ function wirePT(){const btn=$('ptBtn'),box=$('ptBox'),inp=$('ptIn'),out=$('ptOut
 /* Step Map: revealed one step at a time; only text and new rows are added (no re-render), so iPhone taps stay reliable */
 function wireMap(q){const d=$('smap');if(!d)return;const M=stepsOf(q);if(!M)return;let i=0;const body=$('smapBody');
  const add=()=>{if(i>=M.steps.length){const e=document.createElement('div');e.className='send';e.textContent='✅ '+M.end;body.appendChild(e);return}
-  const st=M.steps[i],r=document.createElement('div');r.className='srow';r.innerHTML=`<div class="sp">Step ${i+1}. ${st.p}</div><input inputmode="decimal" autocomplete="off" aria-label="Step ${i+1} answer"><button type="button" class="chip">✓ Check step</button><span class="smsg" role="status"></span>`;body.appendChild(r);
+  const st=M.steps[i],r=document.createElement('div');r.className='srow';r.innerHTML=`<div class="sp">Step ${i+1}. ${MF.ts(st.p)}</div><input inputmode="decimal" autocomplete="off" aria-label="Step ${i+1} answer"><button type="button" class="chip">✓ Check step</button><span class="smsg" role="status"></span>`;body.appendChild(r);
   const inp=r.querySelector('input'),msg=r.querySelector('.smsg'),go=()=>{const v=NUM.parseValue(inp.value.trim());if(!isFinite(v)){msg.textContent='Type a number.';return}
    const ok=st.int?Math.abs(v-st.a)<1e-9:Math.abs(v-st.a)<=Math.abs(st.a)*0.006+1e-12;r.classList.toggle('bad',!ok);
    if(!ok){msg.textContent='Not yet. 💡 '+st.h;return}r.classList.add('ok');msg.textContent='✓';inp.readOnly=true;r.querySelector('button').disabled=true;i++;add()};
@@ -1191,7 +1216,7 @@ function wireMap(q){const d=$('smap');if(!d)return;const M=stepsOf(q);if(!M)retu
 /* ×10ⁿ button: the iPhone number keypad has no E key. Keep the keypad open and add to the end. */
 function wireIns(){$('qArea').querySelectorAll('[data-ins]').forEach(b=>{if(b.dataset.w)return;b.dataset.w=1;const keep=e=>e.preventDefault();b.addEventListener('pointerdown',keep);b.addEventListener('mousedown',keep);
   b.onclick=()=>{const n=$('numIn');if(!n||n.readOnly)return;n.value+=b.dataset.ins;n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(e){}}})}
-function whyList(q){const others=q.options.filter(o=>o!==q.answer&&q.whys[o]);return others.length?`<ul class="why">${others.map(o=>`<li>❌ <b>${o}</b>: ${q.whys[o]}</li>`).join('')}</ul>`:''}
+function whyList(q){const others=q.options.filter(o=>o!==q.answer&&q.whys[o]);return others.length?`<ul class="why">${others.map(o=>`<li>❌ <b>${MF.ts(o)}</b>: ${MF.ts(q.whys[o])}</li>`).join('')}</ul>`:''}
 function ansText(q){if(q.type==='num')return `${q.loose?plain(q.answer):nf(q.answer,q.sf)}${q.unit?' '+q.unit:''}`;if(q.type==='nuc')return eqHTML(q.L.map(t=>({x:t.x,coef:t.coef})),q.R.map(t=>({x:t.x,coef:t.coef})));return q.answer}
 function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;if(X)q.yours=yours(q);if($('numIn')){$('numIn').readOnly=true;$('numIn').blur()}
  if(q.type==='nuc'){if(X)$('nucBox').querySelectorAll('input').forEach(i=>i.readOnly=true);else fillNuc(q,revealed||quizWrong);const f=document.activeElement;if(f&&f.closest&&f.closest('#nucBox'))f.blur()}
@@ -1200,8 +1225,8 @@ function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','
   $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(!X&&q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
   ['numIn','smap','smapBody','nucBox','ptBtn','ptBox','ptIn','ptOut','ptUse'].forEach(id=>{const e=$(id);if(e)e.removeAttribute('id')});/* the next part brings its own */
   state.q=n;n.t0=Date.now();state.sel=null;state.done=false;state.logged=false;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);
-  const div=document.createElement('div');div.innerHTML=`<p class="prompt"><b>${n.label||'Step 2 of 2:'}</b> ${n.prompt}</p>`+bodyHTML(n);$('qArea').appendChild(div);wireBody(n);
-  const head=revealed?`👀 <b>${ansText(q)}</b><br>${q.why}`:(q.type==='nuc'?'✅ Equation balanced! '+(q.why1||''):'✅ Right! '+q.why);
+  const div=document.createElement('div');div.innerHTML=`<p class="prompt"><b>${n.label||'Step 2 of 2:'}</b> ${MF.ts(n.prompt)}</p>`+bodyHTML(n);$('qArea').appendChild(div);wireBody(n);
+  const head=revealed?`👀 <b>${ansText(q)}</b><br>${MF.disp(q.why)}`:(q.type==='nuc'?'✅ Equation balanced! '+MF.disp(q.why1||''):'✅ Right! '+MF.disp(q.why));
   if(X)fb('saved',`📝 Answer saved. On to ${n.label?n.label.replace(':',''):'step 2'} ↓`);else fb('good',head+`<br>${n.label?'On to '+n.label.replace(':','')+' ↓':'Now name the kind of reaction ↓'}`);$('hintBox').className='hintbox';video();
   /* step 2 is the new question: bring it to the top (ddView also moves the Canvas page, on iPhone too) */if(window.ddView)ddView.toQuestion(div);else setTimeout(()=>div.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
  if(state.chainAssist&&!revealed&&!quizWrong){revealed=true}
@@ -1211,10 +1236,10 @@ function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →';
   if(X){$('qArea').querySelectorAll('.opt').forEach(b=>b.disabled=true);log(!quizWrong&&!state.chainMiss);fb('saved',`📝 Answer saved. Tap <b>${last?'See my results →':'Next question →'}</b>`);$('newBtn').focus({preventScroll:true});return}}
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
- const ansTxt=ansText(q),wl=q.type==='mc'?whyList(q):'';
- if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${q.why}${wl}`);return}
- if(revealed){state.assist++;state.streak=0;log(false);fb('good',`👀 <b>${ansTxt}</b><br>${q.why}${wl}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
- else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+q.why+wl);award(false)}stats();
+ const ansTxt=ansText(q),why=MF.disp(q.why),wl=q.type==='mc'?whyList(q):'';
+ if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${why}${wl}`);return}
+ if(revealed){state.assist++;state.streak=0;log(false);fb('good',`👀 <b>${ansTxt}</b><br>${why}${wl}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
+ else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+why+wl);award(false)}stats();
  const a=document.activeElement;if(!a||a===document.body||a.disabled)$('newBtn').focus({preventScroll:true})}
 function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','Type your answer first.');
  if(NUM.decimalComma(raw))return fb('bad','Use a period for decimals (type 1.5, not 1,5). Commas only for thousands, like 1,200.');
@@ -1223,7 +1248,7 @@ function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','
  if(close(v,q.answer)||(!q.loose&&close(v,target))){if(!q.loose&&NUM.sfCount(raw)!==q.sf){const nudge=slip('sf');return fb('bad',`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b> (for example, 2.50 and 0.125 each have 3). Trailing zeros only count with a decimal point.${nudge}`)}return finish(false)}
  const sl=(q.slips||[]).find(([x])=>isFinite(x)&&close(v,x)&&!close(x,q.answer));const nudge=sl?slip(sl[2]):'';
  if(exam())return finish(false,true);if(state.mode==='quiz')state.chainMiss=true;
- state.streak=0;log(false);stats();return fb('bad',`🔎 Not quite. ${sl?sl[1]+' ':''}<br>💡 ${q.hint}${nudge}`)}
+ state.streak=0;log(false);stats();return fb('bad',`🔎 Not quite. ${sl?MF.ts(sl[1])+' ':''}<br>💡 ${MF.ts(q.hint)}${nudge}`)}
 /* ---- nuclear equation boxes ---- */
 const ALIAS={alpha:['he','α','alpha','a'],beta:['e','β','β-','β⁻','e-','e⁻','b','beta'],positron:['e','β','β+','β⁺','e+','e⁺','positron'],gamma:['γ','g','y','gamma'],neutron:['n'],proton:['h','p']};
 function readZ(s){s=String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'');if(/^[+-]?\d+$/.test(s))return +s;let m=s.match(/^(\d+)([+-])$/);if(m)return m[2]==='-'?-m[1]:+m[1];return NaN}
@@ -1250,26 +1275,28 @@ function checkNuc(q){const errs=nucErrors(q);if(errs.length&&errs[0][0]==='empty
  if(!errs.length)return finish(false);
  const nudge=slip((errs.find(e=>e[2])||[])[2]);
  if(exam())return finish(false,true);if(state.mode==='quiz')state.chainMiss=true;
- state.streak=0;log(false);stats();return fb('bad',`🔎 Almost. ${[...new Set(errs.map(e=>e[1]))].slice(0,2).join(' ')}<br>💡 ${q.hint}${nudge}`)}
+ state.streak=0;log(false);stats();return fb('bad',`🔎 Almost. ${[...new Set(errs.map(e=>e[1]))].slice(0,2).join(' ')}<br>💡 ${MF.ts(q.hint)}${nudge}`)}
 function check(){if(state.done)return;const q=state.q;if(!state.taskOk)return fb('bad','👉 Do the lab step in the gold box first, then answer.');
  if(q.type==='num')return checkNum(q);if(q.type==='nuc')return checkNuc(q);
  if(!state.sel)return fb('bad','Choose an answer first.');
  const i=q.options.indexOf(state.sel),el=[...$('qArea').querySelectorAll('.opt')].filter(b=>!b.disabled)[i];
  const mcode=state.sel!==q.answer?({dtype:'type',pen:'pen'})[q.topic]:null;const nudge=mcode?slip(mcode):'';
  if(state.sel!==q.answer&&exam())return finish(false,true);
- if(state.sel!==q.answer){if(state.mode==='quiz')state.chainMiss=true;state.streak=0;log(false);stats();el?.classList.add('wrong');const w=q.whys[state.sel];state.sel=null;return fb('bad',`🔎 Not quite. ${w?w+' ':''}<br>💡 ${q.hint}${nudge}`)}
+ if(state.sel!==q.answer){if(state.mode==='quiz')state.chainMiss=true;state.streak=0;log(false);stats();el?.classList.add('wrong');const w=q.whys[state.sel];state.sel=null;return fb('bad',`🔎 Not quite. ${w?MF.ts(w)+' ':''}<br>💡 ${MF.ts(q.hint)}${nudge}`)}
  finish(false)}
-function hint(){if(state.done)return;$('hintBox').innerHTML='💡 '+state.q.hint+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:'');$('hintBox').className='hintbox on'}
+function hint(){if(state.done)return;$('hintBox').innerHTML='💡 '+MF.ts(state.q.hint)+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:'');$('hintBox').className='hintbox on'}
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const v=VIDEO_FOR[state.q?.video];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/${FALLBACK_VIDEO}?rel=0`;
  $('vidCard').innerHTML=v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:'<small>📺 Introduction to nuclear chemistry</small>';
  $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
 function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;$('videoPanel').scrollIntoView({behavior:'smooth',block:'center'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
-$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('');
+$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${MF.ts(d)}</div></div>`).join('');
 /* Check shows the feedback without pushing the question off the top (ddView: embed.js, also inside Canvas) */
 function checkShow(){const n=$('qArea').children.length;check();/* a step 2 just added has already been brought up */if(window.ddView&&$('fb').innerHTML&&$('qArea').children.length===n)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}
 $('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{if(!state.done){state.taskOk=true;finish(true);if(window.ddView)ddView.reveal($('fb'),{keep:$('qArea').querySelector('.prompt')||$('practice')})}};$('newBtn').onclick=()=>{if(state.mode==='quiz'&&state.quiz&&!state.quiz.over&&!state.done)return fb('bad',exam()?'Answer this question first. (Each question gets one try.)':'Answer this question first. Stuck? Tap 💡 Hint or 👀 Show Answer.');next();/* keep the new question on screen (also in Canvas) */if(window.ddView)ddView.toQuestion($('practice'))};
+/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows under the explanation after a wrong try or once the question is finished, with the top button's label, and does what the top button does */
+(function(){const b=$('nextBottom'),f=$('fb');if(!b||!f)return;const sync=()=>{const on=!!((state.done||(state.logged&&f.classList.contains('bad')))&&f.textContent.trim()&&!$('practice').classList.contains('quizdone'));b.classList.toggle('hidden',!on);const t=$('newBtn').textContent;if(on&&b.textContent!==t)b.textContent=t};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});new MutationObserver(sync).observe($('practice'),{attributes:true,attributeFilter:['class']});b.onclick=()=>{$('newBtn').click();/* jump, not smooth: iOS Safari cancels a smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}})();
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}$('resetBtn').textContent='Reset progress';renderJ()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(e.target.id==='numIn'&&e.key==='Enter'){e.preventDefault();state.done?$('newBtn').click():checkShow();return}if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
@@ -1289,7 +1316,7 @@ buildModes();renderJ();next();
 if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz&&!Object.keys(J.slips||{}).length,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('sys')},steps:()=>[
  ['#modes','All the modes. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
  ['#labHere .ctrls[aria-label="Decay buttons"]','The box above says <b>👉 what to do</b>. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point. After the explanation, a second <b>New Question ↻</b> button sits right under it.'],
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
  ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});

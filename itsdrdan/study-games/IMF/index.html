@@ -7,6 +7,7 @@
 <meta name="description" content="Sticky Molecules: intermolecular forces practice for CHEM 3A, 1A and 3B. Name the forces, win boiling point battles, and predict what mixes.">
 <link rel="icon" href="assets/logo.png">
 <style>
+html{touch-action:manipulation}
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
  --accent:#4b57d1;--accent-d:#3c47b8;--accent-soft:#eef0fe;--mint:#e8f6ef;--mint-ink:#23704f;--mint-line:#a9d9c2;
@@ -17,7 +18,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#eef0fb 0,var(--bg) 340px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.6}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.6}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 .ui{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -285,6 +286,7 @@ table.data{border-collapse:collapse;font-size:.95rem;background:#fff;width:100%}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v1.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations: italic variables, stacked fractions, centered equation lines (display only) -->
 <style id="theme">
 /* v5 theme: matches the Study Hub / MCAT hub (soft pastel gradients, rainbow title, chunky cards with a solid bottom edge) */
 :root{--accent:#5b4fd1;--accent-d:#4a3fb8;--accent-soft:#efecfd;--edge:#3f2d8f;--bg:#f7f5fc;--line2:#d9d6ea}
@@ -500,7 +502,7 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 .mx-fall{animation:mxfall 1.1s cubic-bezier(.45,0,.55,1) both}.mx-two{animation:mxtwo 2.4s ease-in-out both}.mx-in{animation:mxin 1s ease-out both}.mx-fade{animation:mxfade .5s ease-out both}.mx-jig{animation:mxjig 3s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.mx-fall,.mx-two,.mx-in,.mx-fade,.mx-jig{animation:none}}
 .simq-locked #mxAsk{display:none}.mx-replay{margin-top:8px}
-.simq-inline.simq-locked .lab-lock{display:grid!important}.simq-locked .lab-side,.simq-locked fieldset,.simq-locked .lab-btns{opacity:.55}
+.simq-inline.simq-locked .lab-lock{display:grid!important;font-size:0}.simq-inline.simq-locked .lab-lock::after{content:"Answer the question above. Then this simulation unlocks.";font-size:1rem}.simq-inline.simq-locked.simq-tried .lab-lock::after{content:"Keep going on the question above. The simulation unlocks when you finish it."}.simq-locked .lab-side,.simq-locked fieldset,.simq-locked .lab-btns{opacity:.55}
 .chip .ctag{background:#e7edff;color:#3c47b8;border-radius:99px;padding:0 6px;font-size:.72rem;font-weight:800}
 .choice.right::before{content:'✓ ';font-weight:900}.choice.wrong::before{content:'✗ ';font-weight:900}
 .choice.out{opacity:.6;text-decoration:line-through}
@@ -519,6 +521,8 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 .pmrow{display:flex;gap:6px}.pmrow input{flex:1;min-width:0}.btn.pm{min-width:54px;min-height:54px;padding:0 10px;font-size:1.3rem;font-weight:800}
 .next-row{flex-wrap:wrap}
 @media(max-width:760px){.next-row .btn{width:100%}}
+/* 320px phones (iPhone SE): keep the page from scrolling sideways */
+@media(max-width:380px){.seg button{padding:8px 8px;font-size:.9rem}}
 </style>
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
@@ -2152,7 +2156,7 @@ const FOLD_PRED = [
   { id: 'first', T: 25, q: 'You are going to raise the temperature a little at a time. Which link do you predict will let go <b>first</b>?', test: 'Move the slider up slowly from 25 °C. Write down the temperature where each link disappears from the list.', c: [['The hydrogen bond between Ser and Gln', true, 'One hydrogen bond is the weakest of these links. In this model it lets go near 54 °C, before the salt bridge (near 59 °C) and the hydrophobic core (near 65 °C).'], ['The salt bridge between Lys and Asp', false, 'The attraction between two full charges is stronger than one hydrogen bond, so the salt bridge holds a little longer.', 'side-chain-salt'], ['The disulfide bond between the two Cys', false, SLIP['disulfide-is-covalent'] + ' It does not let go at all.', 'disulfide-is-covalent']] },
   { id: 'at60', T: 25, q: 'You are going to set the temperature to 60 °C. Which links do you predict will still be holding?', test: 'Slide to 60 °C and read the list of links beside the picture.', c: [['The hydrophobic core and the covalent bonds', true, 'In this model the hydrogen bond and the salt bridge have let go by 60 °C. The nonpolar side chains are still clustered, and no covalent bond has broken.'], ['Every link: 60 °C is too cool to change anything', false, 'By 60 °C the hydrogen bond and the salt bridge have already let go in this model.'], ['Only the peptide bonds', false, 'The disulfide bond is covalent too, and at 60 °C the nonpolar side chains are still clustered together.', 'disulfide-is-covalent']] },
   { id: 'shape', T: 25, q: 'You are going to drag the temperature from 25 °C up to 100 °C. How do you predict the shape of the chain will change?', test: 'Drag the slider from one end to the other and watch the dark backbone line.', c: [['It opens from a compact fold into a loose, floppy chain', true, 'As the attractions between side chains let go, nothing holds the fold together. The backbone is the same length, and still in one piece.'], ['It breaks into shorter pieces as the peptide bonds snap', false, 'That would need peptide bonds to break. Heating to 100 °C breaks the attractions between side chains, not the covalent bonds of the backbone, so the chain stays in one piece.', 'boil-breaks-bonds'], ['It curls up tighter, because heat pulls the side chains closer', false, 'Heat makes every part of the chain move more, which pulls the fold apart.']] },
-  { id: 'peptide', T: 25, q: 'This chain of 12 amino acids is held together by 11 peptide bonds. It is heated until it is completely unfolded. How many peptide bonds will break?', test: 'Heat it all the way and look at the dark backbone line.', c: [['None', true, 'Peptide bonds are covalent. Heat unfolds the chain by breaking attractions, and the backbone stays in one piece.'], ['All 11', false, 'That would cut the protein into separate amino acids. ' + SLIP['boil-breaks-bonds'], 'boil-breaks-bonds'], ['About half', false, 'No peptide bond breaks. Only the attractions that hold the folded shape let go.', 'boil-breaks-bonds']] }
+  { id: 'peptide', T: 25, q: 'This chain of 12 amino acids is held together by 11 peptide bonds. It is heated until it is completely unfolded. How many peptide bonds will break?', test: 'Heat it all the way and look at the dark backbone line.', c: [['None', true, 'Peptide bonds are covalent. Heat unfolds the chain by breaking attractions, and the backbone stays in one piece.'], ['All 11', false, 'That would cut the protein into separate amino acids. Heating breaks the attractions that hold the fold, not the covalent peptide bonds.', 'boil-breaks-bonds'], ['About half', false, 'No peptide bond breaks. Only the attractions that hold the folded shape let go.', 'boil-breaks-bonds']] }
 ];
 function genFats() { const q = genFatsCore(); q.stem += `<div class="figure">${packFig()}</div>`; return q; }
 
@@ -2325,6 +2329,34 @@ if (typeof module !== 'undefined') module.exports = { M, PAIRS, FAMILIES, TRIPLE
 const $ = id => document.getElementById(id);
 const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;
+/*MATHFMT-START*/
+/* OpenStax-style equations (shared games/brand/mathfmt.v1.js): italic variables, stacked fractions, centered equation lines.
+   Display only: answers, grading and wording never change (tools/check-mathfmt.js). Only the colligative-property topics
+   use it, because elsewhere these letters are not variables (T in an A–T base pair, P in a phosphate). */
+const MATH_TOPICS = new Set(['colligq', 'conc', 'fpbp', 'osmoticp', 'raoult', 'vanthoff', 'simcell', 'simsol']);
+if (window.ddMath) ddMath.config({ vars: ['Π', 'i', 'M', 'R', 'T', 'P', 'X', 'm'], delta: 'T', prose: ['Measured'] });
+const mathOn = t => !!(window.ddMath && MATH_TOPICS.has(t !== undefined ? t : state.q && state.q.topic));
+function mathPre(h) {
+  const M = window.ddMath, kv = s => s.replace(/K<sub>([fb])<\/sub>/g, '<i class="dd-v">K</i><sub>$1</sub>');
+  return kv(String(h))
+    /* × inside a denominator: no-break spaces, so the line-wrapping never splits a stacked fraction */
+    .replace(/÷ \(([^()]*)\)/g, (m, d) => '÷ (' + d.replace(/ × /g, '\u00a0×\u00a0') + ')')
+    .replace(/ i K m\b/g, ' i <i class="dd-v">K</i> m').replace(/\(i\)/g, '(<i class="dd-v">i</i>)')
+    /* grams ÷ molar mass: the whole unit g mol⁻¹ goes under the bar */
+    .replace(/(\d[\d.]*) g ÷ (\d[\d.]*) g mol⁻¹/g, (m, a, b) => M.fr(a + ' g', b + ' g mol⁻¹'))
+    /* rearranged colligative equations: ΔT ÷ (K m) as a stacked fraction */
+    .replace(/(ΔT<sub>[fb]<\/sub>) ÷ \(([^()]*)\)/g, (m, a, b) => M.fr(M.ts(a), M.ts(b)))
+    /* Raoult: (P_total − P°_B) ÷ (P°_A − P°_B), operands with subscripts */
+    .replace(/\(([^()]*<sub>[^()]*)\) ÷ \(([^()]*<sub>[^()]*)\)/g, (m, a, b) => M.fr(M.ts(a), M.ts(b)));
+}
+const mT = (h, t) => h && mathOn(t) ? ddMath.ts(mathPre(h)) : h;                          // prompts, choices, hints, labels
+function mD(h, t) {   // answers and explanations (a "·" list stays on one line)
+  if (!h || !mathOn(t)) return h;
+  const o = (/ · /.test(h) ? ddMath.ts : ddMath.disp)(mathPre(h)), k = o.indexOf('<span class="dd-eq">');
+  /* a long product of factors with units, (i)(M)(R)(T), may wrap between factors on a phone */
+  return k < 0 || o.lastIndexOf(')(', k) >= 0 ? o : o.slice(0, k) + o.slice(k).replace(/\)\(/g, ')</span><span class="dd-nw">(');
+}
+/*MATHFMT-END*/
 const STORE = 'ddStickyMolecules.v1';
 const COURSES = ['3A', '1A', '3B'];
 const EYEBROW = { '3A': 'CHEM 3A · Intermolecular forces (Chapters 6–7)', '1A': 'CHEM 1A · OpenStax Ch 10: Liquids and Solids', '3B': 'CHEM 3B · Intermolecular forces in organic and biological molecules' };
@@ -2535,8 +2567,8 @@ function newQuestion(focus) {
   $('playArea').setAttribute('style', tileVars(tile.id)); $('tileTag').textContent = tile.title; $('topicTag').innerHTML = T.label + (q.tag && q.tag !== T.label ? ' · ' + q.tag : '');
   $('quizTag').hidden = !state.ch; $('quizBar').hidden = !state.ch;
   if (state.ch) { $('quizTag').textContent = `Question ${state.ch.i + 1} of ${state.ch.plan.length}`; $('quizBar').firstElementChild.style.width = (state.ch.i / state.ch.plan.length * 100) + '%'; }
-  $('stem').innerHTML = q.stem || ''; $('stem').hidden = !q.stem;
-  $('tip').innerHTML = q.tip && !strict() ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${q.tip}</span></div>` : '';
+  $('stem').innerHTML = mT(q.stem) || ''; $('stem').hidden = !q.stem;
+  $('tip').innerHTML = q.tip && !strict() ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${mD(q.tip)}</span></div>` : '';
   $('hintBtn').hidden = strict(); $('solBtn').hidden = strict(); $('actions').style.gridTemplateColumns = strict() ? '1fr' : '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('exBtn').hidden = true; $('solBtn').classList.remove('pulse'); $('againTag').hidden = !q.review; $('hintBtn').disabled = $('solBtn').disabled = false; hintLabel();
   setFeedback('', '');
@@ -2549,32 +2581,32 @@ const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } c
 function focusPart() { if (coarse()) return; const el = document.querySelector('#parts .part.current input, #parts .part.current .choice, #parts .part.current .rankbtn'); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
 
 /* ---------- rendering parts ---------- */
-function doneHTML(p, i, n) {
+function doneHTML(p, i, n, t) {
   /* a missed step (strict rounds) shows the student's answer struck through and the reason, in coral; a revealed step shows as "Answer shown" */
   const sr = (state.stepRes || [])[i] || {}, cls = sr.miss ? ' missed' : sr.shown ? ' shown' : '';
   const one = n === 1, head = sr.miss ? `${ico('x')} ${one ? 'Missed' : `Step ${i + 1} of ${n}: missed`}` : sr.shown ? `${ico('eye')} ${one ? 'Answer shown' : `Step ${i + 1} of ${n}: answer shown`}` : `${ico('check')} ${one ? 'Answer' : `Step ${i + 1} of ${n}`}`;
-  const given = sr.miss ? `${sr.given ? `<div class="pgiven">Your answer: ${sr.given}</div>` : ''}${sr.why ? `<div class="pwhy">${sr.why}</div>` : ''}<div class="pnum" style="color:var(--mint-ink)">Correct answer</div>` : '';
-  return `<div class="part done${cls}"><div class="pnum">${head}</div><div class="ask">${p.ask}</div>${given}<div class="pans"${sr.miss ? ' style="color:var(--mint-ink)"' : ''}>${p.answer}</div>${p.solution ? `<div class="psol">${p.solution}</div>` : ''}</div>`;
+  const given = sr.miss ? `${sr.given ? `<div class="pgiven">Your answer: ${sr.given}</div>` : ''}${sr.why ? `<div class="pwhy">${mD(sr.why, t)}</div>` : ''}<div class="pnum" style="color:var(--mint-ink)">Correct answer</div>` : '';
+  return `<div class="part done${cls}"><div class="pnum">${head}</div><div class="ask">${mT(p.ask, t)}</div>${given}<div class="pans"${sr.miss ? ' style="color:var(--mint-ink)"' : ''}>${mT(p.answer, t)}</div>${p.solution ? `<div class="psol">${mD(p.solution, t)}</div>` : ''}</div>`;
 }
 function partBody(p) {
   const w = state.work;
-  if (p.kind === 'choice') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice" data-choice="${k}">${c.html}</button>`).join('')}</div>`;
-  if (p.kind === 'nums') return `<div class="fields">${p.fields.map(f => `<div class="field" id="field-${f.key}"><label for="in-${f.key}">${f.label}</label>${f.sign ? '<span class="pmrow">' : ''}<input id="in-${f.key}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${f.sign ? `<button type="button" class="btn pm" data-pm="in-${f.key}" aria-label="Change the sign: plus or minus">±</button></span>` : ''}</div>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>${p.note ? `<p class="typing-note">${p.note}</p>` : ''}`;
-  if (p.kind === 'multi') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice mopt${w.on.includes(k) ? ' on' : ''}" data-multi="${k}" aria-pressed="${w.on.includes(k)}">${c.html}</button>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>`;
-  if (p.kind === 'rank') return `<div class="ranklist">${p.items.map((s, i) => { const k = w.order.indexOf(i); return `<button type="button" class="rankbtn${k >= 0 ? ' on' : ''}" data-rank="${i}" aria-label="${esc(s.aria)}${k >= 0 ? ', position ' + (k + 1) : ''}"><span class="pos">${k >= 0 ? k + 1 : ''}</span><span>${s.html}</span></button>`; }).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button><button type="button" class="btn" data-clear>Clear</button></div>`;
+  if (p.kind === 'choice') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice" data-choice="${k}">${mT(c.html)}</button>`).join('')}</div>`;
+  if (p.kind === 'nums') return `<div class="fields">${p.fields.map(f => `<div class="field" id="field-${f.key}"><label for="in-${f.key}">${mT(f.label)}</label>${f.sign ? '<span class="pmrow">' : ''}<input id="in-${f.key}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">${f.sign ? `<button type="button" class="btn pm" data-pm="in-${f.key}" aria-label="Change the sign: plus or minus">±</button></span>` : ''}</div>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>${p.note ? `<p class="typing-note">${mT(p.note)}</p>` : ''}`;
+  if (p.kind === 'multi') return `<div class="choices${p.choices.length === 2 ? ' two' : ''}">${p.choices.map((c, k) => `<button type="button" class="choice mopt${w.on.includes(k) ? ' on' : ''}" data-multi="${k}" aria-pressed="${w.on.includes(k)}">${mT(c.html)}</button>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>`;
+  if (p.kind === 'rank') return `<div class="ranklist">${p.items.map((s, i) => { const k = w.order.indexOf(i); return `<button type="button" class="rankbtn${k >= 0 ? ' on' : ''}" data-rank="${i}" aria-label="${esc(s.aria)}${k >= 0 ? ', position ' + (k + 1) : ''}"><span class="pos">${k >= 0 ? k + 1 : ''}</span><span>${mT(s.html)}</span></button>`; }).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button><button type="button" class="btn" data-clear>Clear</button></div>`;
   return '';
 }
 const stepHead = (i, n) => n === 1 ? '' : `<div class="pnum">Step ${i + 1} of ${n}</div>`;
 function renderParts() {
   const q = state.q, n = q.parts.length; let h = '';
   for (let i = 0; i < Math.min(state.pi, n); i++) h += doneHTML(q.parts[i], i, n);
-  if (state.pi < n) { const p = q.parts[state.pi]; h += `<div class="part current">${stepHead(state.pi, n)}<div class="ask">${p.ask}</div>${partBody(p)}</div>`; }
+  if (state.pi < n) { const p = q.parts[state.pi]; h += `<div class="part current">${stepHead(state.pi, n)}<div class="ask">${mT(p.ask)}</div>${partBody(p)}</div>`; }
   $('parts').innerHTML = h; paintIcons($('parts'));
 }
 function rerenderCurrent(keepFocusSel) {
   const cur = document.querySelector('#parts .part.current'); if (!cur) return;
   const p = state.q.parts[state.pi];
-  cur.innerHTML = `${stepHead(state.pi, state.q.parts.length)}<div class="ask">${p.ask}</div>${partBody(p)}`;
+  cur.innerHTML = `${stepHead(state.pi, state.q.parts.length)}<div class="ask">${mT(p.ask)}</div>${partBody(p)}`;
   if (keepFocusSel) { const el = cur.querySelector(keepFocusSel); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
 }
 
@@ -2611,10 +2643,11 @@ function ddLog(ok, slip) {
 function wrong(slip, why) {
   const p = state.q.parts[state.pi];
   if (!state.wrong) { state.wrong = true; ddLog(false, slip); if (P.streak) { P.streak = 0; save(); renderStats(); } }
+  if (state.q.sim && inlineLab === state.q.sim.k) $(inlineLab + 'Box').classList.add('simq-tried');   /* inline sim lock: say to keep going, not "predict first" */
   setMood('oops', 2200);
-  if (strict()) { state.missed.push(state.pi + 1); state.stepRes[state.pi] = { miss: true, given: givenText(p), why: why || '' }; setFeedback('bad', `<b>Not quite.</b> ${why || ''}<div class="sol">Answer: <b>${p.answer}</b>. ${p.solution || ''}</div>`); advancePart(true); return; }
+  if (strict()) { state.missed.push(state.pi + 1); state.stepRes[state.pi] = { miss: true, given: givenText(p), why: why || '' }; setFeedback('bad', `<b>Not quite.</b> ${mD(why) || ''}<div class="sol">Answer: <b>${mT(p.answer)}</b>. ${mD(p.solution) || ''}</div>`); advancePart(true); return; }
   state.tries = (state.tries || 0) + 1;
-  setFeedback('bad', `<b>Not quite.</b> ${why || 'Check that step and try again.'}${state.tries >= 2 ? '<br>Stuck? Try <b>Hint</b> or <b>Show answer</b>.' : ''}`);
+  setFeedback('bad', `<b>Not quite.</b> ${mD(why) || 'Check that step and try again.'}${state.tries >= 2 ? '<br>Stuck? Try <b>Hint</b> or <b>Show answer</b>.' : ''}`);
   if (state.tries >= 2) $('solBtn').classList.add('pulse');
 }
 function givenText(p) {
@@ -2629,7 +2662,7 @@ function givenText(p) {
 function right(why) {
   const p = state.q.parts[state.pi];
   state.lastWhy = why || p.solution || '';
-  setFeedback('good', `<b>${pick(['Correct!', 'Nice!', 'Yes!', 'Exactly right!'])}</b> ${state.lastWhy}`);
+  setFeedback('good', `<b>${pick(['Correct!', 'Nice!', 'Yes!', 'Exactly right!'])}</b> ${mD(state.lastWhy)}`);
   setMood('correct', 1600);
   advancePart(false);
 }
@@ -2664,7 +2697,7 @@ function finishQuestion() {
   if (state.ch) state.ch.results.push({ topic: q.topic, tag: q.tag, ok, steps: q.parts.length, missed: (state.missed || []).slice() });
   const many = q.parts.length > 1, now = mastery(q.topic), practice = !state.ch, newly = now === 3 && was < 3;
   if (practice && !ok) queueReview(q.topic);
-  const why = /sfnote/.test(state.lastWhy || '') ? state.lastWhy : (state.lastWhy || '') + (state.sfNote || ''), xpPop = `<span class="xp-pop">+${xp} XP</span>`;
+  const why = /sfnote/.test(state.lastWhy || '') ? mD(state.lastWhy) : (mD(state.lastWhy) || '') + (state.sfNote || ''), xpPop = `<span class="xp-pop">+${xp} XP</span>`;
   const mline = newly && wasDue ? `<div class="mline got">${ico('check')}<span>Still got it after a week: <b>${T.label}</b> stays mastered.</span></div>` : newly ? `<div class="mline got">${ico('check')}<span>Topic mastered: <b>${T.label}</b>. That is ${MASTER_N} in a row with no hint.</span></div>` : solo && now < 3 ? `<div class="mline">${T.label}: ${runOf(q.topic)} of ${MASTER_N} in a row on your own.</div>` : '';
   let msg;
   if (solo) msg = `<b>${pick(['Stuck the landing!', 'Nailed it!', 'That one stuck!', 'Strong attraction!'])}</b> ${xpPop} ${q.review ? 'You missed one like this earlier, and now you have it. ' : ''}${many ? 'Every step was right. ' : ''}${why}${mline}`;
@@ -2688,7 +2721,7 @@ function showStep() {
   state.revealed = true; state.helped = true; if (P.streak) { P.streak = 0; save(); renderStats(); }
   state.stepRes[state.pi] = { shown: true };
   if (state.ch && !state.missed.includes(state.pi + 1)) state.missed.push(state.pi + 1);
-  setFeedback('info', `<b>Answer:</b> ${p.answer}. ${p.solution || ''}`);
+  setFeedback('info', `<b>Answer:</b> ${mT(p.answer)}. ${mD(p.solution) || ''}`);
   advancePart(true);
 }
 /* hints come in steps: first the idea, then (where there is one) a nudge that does part of the work. The student still makes the last move. */
@@ -2716,7 +2749,7 @@ function showHint() {
   const p = state.q && state.q.parts[state.pi]; if (!p || state.done) return; state.helped = true; setMood('thinking');
   const steps = hintSteps(p), n = Math.min((state.hintN || 0) + 1, steps.length); state.hintN = n;
   let txt = steps[n - 1]; if (txt === null) txt = state.hintOut || (state.hintOut = ruleOut(p));
-  const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint${steps.length > 1 ? ` ${n} of ${steps.length}` : ''}:</b> ${txt}`; hintLabel();
+  const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint${steps.length > 1 ? ` ${n} of ${steps.length}` : ''}:</b> ${mT(txt)}`; hintLabel();
 }
 function next() {
   if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); toQuestion(); return; } }
@@ -2741,7 +2774,7 @@ function showLearn() {
 function renderLearn(TS, tile, topics) {
   const L = state.learn, q = L.q, n = q.parts.length, keep = state.stepRes; state.stepRes = [];
   let steps = '';
-  for (let i = 0; i < Math.min(L.shown, n); i++) steps += doneHTML(q.parts[i], i, n);
+  for (let i = 0; i < Math.min(L.shown, n); i++) steps += doneHTML(q.parts[i], i, n, q.topic);
   state.stepRes = keep;
   const box = $('learnBox'); box.hidden = false;
   box.innerHTML = `${TS.length > 1 ? `<div class="ex-tabs">${TS.map(t => `<button type="button" data-learntile="${t.id}" class="${t.id === tile.id ? 'on' : ''}">${t.title}</button>`).join('')}</div>` : ''}
@@ -2749,10 +2782,10 @@ function renderLearn(TS, tile, topics) {
    <div class="idea">${ico('bulb')}<div><b>Professor Tip</b><ul>${tile.ideas.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
    <div class="ex-tabs">${topics.map(t => `<button type="button" data-learntopic="${t}" class="${t === L.topic ? 'on' : ''}">${TOPICS[t].label}</button>`).join('')}</div>
    <span class="ex-label">Worked example</span>
-   ${q.stem ? `<div class="stem">${q.stem}</div>` : ''}
-   ${q.tip ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${q.tip}</span></div>` : ''}
+   ${q.stem ? `<div class="stem">${mT(q.stem, q.topic)}</div>` : ''}
+   ${q.tip ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${mD(q.tip, q.topic)}</span></div>` : ''}
    ${steps}
-   ${L.shown < n ? `<div class="part current">${stepHead(L.shown, n)}<div class="ask">${q.parts[L.shown].ask}</div></div>` : ''}
+   ${L.shown < n ? `<div class="part current">${stepHead(L.shown, n)}<div class="ask">${mT(q.parts[L.shown].ask, q.topic)}</div></div>` : ''}
    <div class="ex-actions">${L.shown < n ? `<button type="button" class="btn primary" data-learnnext>${n === 1 ? 'Show the answer' : `Show step ${L.shown + 1}`} ${ico('arrow')}</button>` : ''}<button type="button" class="btn" data-learnnew>Another example</button><button type="button" class="btn${L.shown >= n ? ' primary' : ''}" data-learntry>Try one yourself ${ico('pencil')}</button></div>`;
   paintIcons(box);
 }
@@ -2813,8 +2846,8 @@ function renderSheet() {
   if (c === '3B') h += `<h3>Organic families</h3>${tbl(['Family', 'Strongest force between its molecules'], [['Alkane, alkene', 'Dispersion'], ['Ether, aldehyde, ketone', 'Dipole–dipole (can accept H-bonds from water)'], ['3° amine', 'Dipole–dipole (no N–H)'], ['Alcohol, 1° or 2° amine', 'Hydrogen bonding'], ['Carboxylic acid, amide', 'Hydrogen bonding (strong: two sites)']])}<h3>Fatty acids</h3>${tbl(['Fatty acid', 'Carbons : C=C', 'Melting point'], FA.map(a => [cap(a.name), `${a.c}:${a.db}`, degC(a.mp)]))}<p class="note-small">Longer chain → higher melting point. Each cis double bond adds a kink → lower melting point.</p>`;
   if (c !== '3B') h += `<h3>Phase changes</h3>${tbl(['Change', 'From → to', 'Heat'], PHASE.map(p => [phFull(p), p.from + ' → ' + p.to, p.endo ? 'in (endothermic)' : 'out (exothermic)']))}<h3>Water</h3>${tbl(['Quantity', 'Value'], [['ΔH<sub>fus</sub>', '6.02 kJ mol⁻¹ (334.16 J g⁻¹)'], ['ΔH<sub>vap</sub> at 100 °C', '40.70 kJ mol⁻¹ (2259 J g⁻¹)'], ['Specific heat: ice, liquid, steam', '2.06, 4.184, 2.02 J g⁻¹ °C⁻¹']])}<h3>Phase diagram points</h3>${tbl(['Substance', 'Triple point', 'Critical point'], pdSubs().map(k => [cap(PD[k].name), fmtT(PD[k].tp[0]) + ', ' + fmtP(PD[k].tp[1]), fmtT(PD[k].cp[0]) + ', ' + fmtP(PD[k].cp[1])]))}<p class="note-small">Triple point: all three phases together. Critical point: liquid and gas become one phase. CO₂ sublimes at −78.5 °C at 1 atm.</p>`;
   if (c === '3B') h += `<h3>Side-chain interactions</h3>${tbl(['Side chains', 'Interaction', 'Type'], [['Nonpolar + nonpolar', 'Hydrophobic interaction', 'attraction (dispersion)'], ['O–H or N–H groups', 'Hydrogen bond', 'attraction'], ['Acidic (−) + basic (+)', 'Salt bridge', 'attraction (ionic)'], ['Cys + Cys', 'Disulfide bond, –S–S–', '<b>covalent bond</b>']])}<p class="note-small">Secondary structure: backbone C=O···H–N hydrogen bonds. Tertiary structure: side-chain interactions. DNA: A–T has 2 hydrogen bonds, G–C has 3.</p>`;
-  h += `<h3>Cells and osmosis</h3>${tbl(['Bath', 'Net water flow', 'Red blood cell', 'Plant cell'], [['Hypotonic (pure water)', 'into the cell', 'swells, bursts (hemolysis)', 'firm (turgid)'], ['Isotonic (0.9% NaCl, 5% glucose)', 'none', 'normal', 'normal'], ['Hypertonic (3% NaCl, seawater)', 'out of the cell', 'shrinks (crenation)', 'plasmolysis']])}${c === '1A' ? '<p class="note-small">Π = iMRT, with T in kelvin and R = 0.08206 L atm mol⁻¹ K⁻¹. Blood: about 7.7 atm.</p>' : ''}`;
-  if (c === '1A') h += `<h3>Colligative properties</h3>${tbl(['Property', 'Equation'], [['Freezing point depression', 'ΔT<sub>f</sub> = i K<sub>f</sub> m'], ['Boiling point elevation', 'ΔT<sub>b</sub> = i K<sub>b</sub> m'], ['Vapor pressure (Raoult’s law)', 'P = X<sub>solvent</sub> P°'], ['Osmotic pressure', 'Π = i M R T']])}${tbl(['Water', 'Value'], [['K<sub>f</sub>', '1.86 °C kg mol⁻¹'], ['K<sub>b</sub>', '0.512 °C kg mol⁻¹']])}${tbl(['Unit', 'Definition'], [['Molarity, M', 'mol solute ÷ L solution'], ['Molality, m', 'mol solute ÷ kg solvent'], ['Mole fraction, X', 'mol of one part ÷ total mol'], ['Mass percent', 'g solute ÷ g solution × 100']])}`;
+  h += `<h3>Cells and osmosis</h3>${tbl(['Bath', 'Net water flow', 'Red blood cell', 'Plant cell'], [['Hypotonic (pure water)', 'into the cell', 'swells, bursts (hemolysis)', 'firm (turgid)'], ['Isotonic (0.9% NaCl, 5% glucose)', 'none', 'normal', 'normal'], ['Hypertonic (3% NaCl, seawater)', 'out of the cell', 'shrinks (crenation)', 'plasmolysis']])}${c === '1A' ? mT('<p class="note-small">Π = iMRT, with T in kelvin and R = 0.08206 L atm mol⁻¹ K⁻¹. Blood: about 7.7 atm.</p>', 'osmoticp') : ''}`;
+  if (c === '1A') h += mT(`<h3>Colligative properties</h3>${tbl(['Property', 'Equation'], [['Freezing point depression', 'ΔT<sub>f</sub> = i K<sub>f</sub> m'], ['Boiling point elevation', 'ΔT<sub>b</sub> = i K<sub>b</sub> m'], ['Vapor pressure (Raoult’s law)', 'P = X<sub>solvent</sub> P°'], ['Osmotic pressure', 'Π = i M R T']])}${tbl(['Water', 'Value'], [['K<sub>f</sub>', '1.86 °C kg mol⁻¹'], ['K<sub>b</sub>', '0.512 °C kg mol⁻¹']])}${tbl(['Unit', 'Definition'], [['Molarity, M', 'mol solute ÷ L solution'], ['Molality, m', 'mol solute ÷ kg solvent'], ['Mole fraction, X', 'mol of one part ÷ total mol'], ['Mass percent', 'g solute ÷ g solution × 100']])}`, 'fpbp');
   h += `<p class="note-small">Values: OpenStax Chemistry 2e (Tables 10.1–10.3, Example 10.5) and Dr. Dan’s lecture tables.</p>`;
   $('sheetBody').innerHTML = h;
 }
@@ -3152,7 +3185,7 @@ function clReadout() {
   $('clOut').textContent = b.c.toFixed(1); $('clIn').textContent = c.burst ? '—' : cin.toFixed(1);
   $('clWin').textContent = c.burst ? '—' : Math.round(c.inRate); $('clWout').textContent = c.burst ? '—' : Math.round(c.outRate);
   $('clStatus').textContent = cellStatus(c);
-  $('clPi').hidden = state.course !== '1A'; if (state.course === '1A') $('clPi').innerHTML = b.osm === 0 ? '<b>Osmotic pressure of the bath:</b> 0 atm (no solute). Blood: about 7.7 atm.' : `<b>Osmotic pressure of the bath at 37 °C:</b> Π = iMRT = ${b.approx ? 'about ' : `(${b.i})(${b.M.toFixed(3)})(0.08206)(310.15) = `}${fmtSF(b.pi, b.approx ? 2 : 3)} atm. Blood: about 7.7 atm.`;
+  $('clPi').hidden = state.course !== '1A'; if (state.course === '1A') $('clPi').innerHTML = mT(b.osm === 0 ? '<b>Osmotic pressure of the bath:</b> 0 atm (no solute). Blood: about 7.7 atm.' : `<b>Osmotic pressure of the bath at 37 °C:</b> Π = iMRT = ${b.approx ? 'about ' : `(${b.i})(${b.M.toFixed(3)})(0.08206)(310.15) = `}${fmtSF(b.pi, b.approx ? 2 : 3)} atm. Blood: about 7.7 atm.`, 'osmoticp');
   const net = c.burst ? 0 : Math.round(c.inRate) - Math.round(c.outRate);
   const txt = c.burst ? `The red blood cell burst (hemolysis). Its contents have spilled out and tinted the ${b.name} red.`
     : `${cap(name)} in ${b.name} (${TON[b.cls].toLowerCase()}): ` + (net > 0 ? 'more water is moving in than out, so the cell is gaining water.' : net < 0 ? 'more water is moving out than in, so the cell is losing water.' : b.cls === 'iso' || Math.abs(c.V - 1) < 0.03 ? 'water crosses both ways at the same rate, so the cell is steady.' : c.V < 1 ? 'the cell has lost water until its inside is as concentrated as the bath. Now water crosses both ways at the same rate.' : 'the cell has gained water. Now water crosses both ways at the same rate.') + (c.type === 'plant' && c.V > 1.04 ? ' The cell wall pushes back, so it cannot burst.' : c.type === 'plant' && c.V < 0.92 ? ' The membrane has pulled away from the cell wall.' : '');
@@ -3244,7 +3277,7 @@ function cgPaint() {
     const p = PAIRS_V.find(x => x.k === cg.pair), X = cg.X, PA = X * p.pa, PB = (1 - X) * p.pb;
     $('cgFig').innerHTML = cgRaSvg(); $('cgX').textContent = X.toFixed(2);
     document.querySelectorAll('#cgPairs button').forEach(b => { b.classList.toggle('on', b.dataset.cgpair === cg.pair); b.setAttribute('aria-pressed', b.dataset.cgpair === cg.pair); });
-    $('cgCaption').innerHTML = `${cap(p.a)} and ${p.b} at ${p.T} °C. P<sub>${p.a}</sub> = ${X.toFixed(2)} × ${p.pa} = <b>${PA.toFixed(0)} torr</b>. P<sub>${p.b}</sub> = ${(1 - X).toFixed(2)} × ${p.pb} = <b>${PB.toFixed(0)} torr</b>. Total = <b>${(PA + PB).toFixed(0)} torr</b>.`;
+    $('cgCaption').innerHTML = mT(`${cap(p.a)} and ${p.b} at ${p.T} °C. P<sub>${p.a}</sub> = ${X.toFixed(2)} × ${p.pa} = <b>${PA.toFixed(0)} torr</b>. P<sub>${p.b}</sub> = ${(1 - X).toFixed(2)} × ${p.pb} = <b>${PB.toFixed(0)} torr</b>. Total = <b>${(PA + PB).toFixed(0)} torr</b>.`, 'raoult');
   }
 }
 function cgControls() { $('cgLock').hidden = !cg.locked; $('cgSide').querySelectorAll('button, input').forEach(el => { el.disabled = cg.locked; }); $('cgRM').value = Math.round(cg.m * 100); $('cgRT').value = Math.round(cg.T * 10); $('cgRX').value = Math.round(cg.X * 100); }
@@ -3255,7 +3288,7 @@ function openCG() {
   $('cgPairs').innerHTML = PAIRS_V.map(p => `<button type="button" data-cgpair="${p.k}">${cap(p.a)} + ${p.b}</button>`).join('');
   const only3A = state.course === '3A'; $('cgTabs').closest('fieldset').hidden = only3A;   /* CHEM 3A: freezing point only; Raoult's law is beyond the course */
   if (!cg.note) cg.note = $('cgNote').innerHTML;
-  $('cgNote').innerHTML = only3A ? 'Teaching model using the ideal equation ΔT<sub>f</sub> = i K<sub>f</sub> m with K<sub>f</sub> = 1.86 °C kg mol⁻¹ and ideal van’t Hoff factors (real solutions come in slightly lower because of ion pairing).' : cg.note;
+  $('cgNote').innerHTML = only3A ? mT('Teaching model using the ideal equation ΔT<sub>f</sub> = i K<sub>f</sub> m with K<sub>f</sub> = 1.86 °C kg mol⁻¹ and ideal van’t Hoff factors (real solutions come in slightly lower because of ion pairing).', 'fpbp') : mT(cg.note, 'fpbp');
   cgPrediction(); renderChooser(); paintIcons($('cgBox')); setVideoFor('collig');
 }
 function cgPrediction() {
@@ -3645,7 +3678,7 @@ function showSimInline(sim, locked) {
   SIM_FORCE = sim.id || '~none~'; try { L.open(); } finally { SIM_FORCE = null; }
   Object.assign(state, { ch: keep.ch, q: keep.q, learn: keep.learn }); P.modes = keep.modes; $('playTitle').textContent = keep.title; $('skipBtn').hidden = keep.skip; $('playArea').hidden = false;
   if (!locked) LAB_UNLOCK[sim.k](sim); else if (sim.k === 'mx') { mx.solvent = sim.solvent; mx.item = MIXLAB[sim.solvent].items.find(x => x.k === sim.item); mx.shown = false; mxPaint(); $('mxCaption').textContent = 'Answer the question above to drop it in.'; } inlineLab = sim.k;
-  const slot = $('simSlot'), box = $(sim.k + 'Box'); slot.innerHTML = simHead(L, sim, locked); box.classList.add('simq-inline'); box.classList.toggle('simq-locked', !!locked); box.inert = !!locked; slot.appendChild(box); slot.hidden = false;
+  const slot = $('simSlot'), box = $(sim.k + 'Box'); slot.innerHTML = simHead(L, sim, locked); box.classList.add('simq-inline'); box.classList.toggle('simq-locked', !!locked); box.classList.remove('simq-tried'); box.inert = !!locked; slot.appendChild(box); slot.hidden = false;
   renderChooser(); setVideoFor(TOPICS[state.q.topic].video);
 }
 

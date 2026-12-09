@@ -4,6 +4,7 @@
 <meta name="description" content="CHEM 3B stereochemistry practice: find chiral carbons, count stereoisomers, tell enantiomers from diastereomers on wedge-and-dash drawings, cis and trans alkenes and rings, D and L sugars and amino acids from Fischer projections, and chiral drugs.">
 <link rel="icon" type="image/webp" href="assets/mascot/mira-idle.webp">
 <style>
+html{touch-action:manipulation}
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
  --accent:#4b57d1;--accent-d:#3c47b8;--accent-soft:#eef0fe;--mint:#e8f6ef;--mint-ink:#23704f;--mint-line:#a9d9c2;
@@ -13,7 +14,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#eef0fb 0,var(--bg) 340px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 .ui{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -594,7 +595,7 @@ function genNstereo() {
     return mcq({ topic: 'nstereo', tag: 'meso', art: drawMol(m, { alt: 'Skeletal structure of ' + name }), prompt: `This is <b>${name}</b>. Its two halves match. How many <b>stereoisomers</b> does it have?`,
       right: '3', wrongs: [['4', '2<sup>2</sup> = 4 is the MAXIMUM. Because the two halves match, two of those four drawings are the same molecule (the meso form).', 'nstereo:missed-meso'], ['2', 'There is a pair of enantiomers, but there is also a third, achiral form: the meso compound.', 'nstereo:meso-two'], ['1', 'Two chiral carbons give more than one stereoisomer.', 'nstereo:formula']], keep: ['1', '2', '3', '4'],
       solution: `There are 2 chiral carbons (${m.chiral.map(i => cname(m, i)).join(' and ')}), so 2<sup>2</sup> = 4 is the most possible. But the two halves of the molecule match, so one arrangement is a <b>meso compound</b>: it has chiral carbons, yet it is its own mirror image (achiral). Total = <b>3</b>: one pair of enantiomers + the meso form.`,
-      hint: '2<sup>n</sup> is the maximum. When the two halves of a molecule are the same, one stereoisomer is meso (its own mirror image), so you get one fewer.' });
+      hint: '2<sup><i>n</i></sup> is the maximum. When the two halves of a molecule are the same, one stereoisomer is meso (its own mirror image), so you get one fewer.' });
   }
   const m = randomChain({ n: rint(5, 7), minChiral: 1, maxChiral: 3, noMeso: true });
   const n = m.chiral.length, right = String(2 ** n);
@@ -602,7 +603,7 @@ function genNstereo() {
   return mcq({ topic: 'nstereo', tag: `${n} chiral C`, art: drawMol(m, { alt: 'Skeletal structure' }), prompt: 'How many <b>stereoisomers</b> are possible for this molecule?',
     right, wrongs: wr.map(x => [x, x === String(n) ? 'That is the number of chiral carbons, not the number of stereoisomers.' : x === String(2 * n) ? 'Each chiral carbon doubles the count; it does not just add 2.' : 'Use 2 to the power of the number of chiral carbons.', x === String(n) ? 'nstereo:n-not-2n' : 'nstereo:formula']),
     solution: `This molecule has ${n} chiral carbon${n > 1 ? 's' : ''} (${m.chiral.map(i => cname(m, i)).join(', ')}), so the number of stereoisomers is 2^${n} = ${2 ** n}.${n > 1 ? ' Its two halves do not match, so there is no meso form to subtract.' : ''}`.replace(/\^(\d)/, '<sup>$1</sup>'),
-    hint: 'Count the chiral carbons (n). The number of stereoisomers is 2<sup>n</sup> (one fewer only if the molecule has two matching halves and a meso form).' });
+    hint: 'Count the chiral carbons (<i>n</i>). The number of stereoisomers is 2<sup><i>n</i></sup> (one fewer only if the molecule has two matching halves and a meso form).' });
 }
 
 /* ===================== 2. Isomer relationships ===================== */
@@ -1170,7 +1171,7 @@ function setVideoFor(key) {
 /* ---------- cheat sheet ---------- */
 function renderRules() {
   $('rulesBody').innerHTML = `<div class="rule-grid">
-   <div class="rule"><h3>Chiral carbon</h3><p>A carbon with <b>four different groups</b>. Skip CH<sub>2</sub>, CH<sub>3</sub> and C=O carbons. A molecule with <i>n</i> chiral carbons has up to <b>2<sup>n</sup></b> stereoisomers.</p></div>
+   <div class="rule"><h3>Chiral carbon</h3><p>A carbon with <b>four different groups</b>. Skip CH<sub>2</sub>, CH<sub>3</sub> and C=O carbons. A molecule with <i>n</i> chiral carbons has up to <b>2<sup><i>n</i></sup></b> stereoisomers.</p></div>
    <div class="rule"><h3>Wedges and dashes</h3><p><b>Wedge</b> = toward you. <b>Dash</b> = away from you. Swapping a wedge and a dash on one carbon reverses that chiral carbon.</p><p>Turning a drawing in the page changes nothing. Flipping it left to right reverses every chiral carbon.</p></div>
    <div class="rule wide"><h3>How are two structures related?</h3><table class="ref"><thead><tr><th>Check</th><th>Answer</th></tr></thead><tbody>
    <tr><td>Different formulas</td><td><b>Not isomers</b></td></tr>
@@ -1181,7 +1182,7 @@ function renderRules() {
    <div class="rule"><h3>Cis and trans</h3><p>Needs two <b>different</b> groups on <b>each</b> C=C carbon. Same side = <b>cis</b>; opposite sides = <b>trans</b>.</p><p>Rings: wedge + wedge or dash + dash = cis; wedge + dash = trans.</p></div>
    <div class="rule"><h3>Fischer projections</h3><p>Horizontal lines come toward you; vertical lines go away. Never turn a Fischer projection 90°. Turning it 180° in the page is fine (it is the same molecule).</p><p><b>Sugars:</b> the OH on the chiral carbon farthest from C=O: Right = <b>D</b>, Left = <b>L</b>. <b>Amino acids</b> (COOH up, R down): NH<sub>2</sub> on the Left = <b>L</b>.</p></div>
    <div class="rule"><h3>In the body</h3><p>Natural sugars are <b>D</b>; proteins use <b>L</b>-amino acids. Enzymes and receptors are chiral, so enantiomers of a drug can act very differently. Racemic = 50:50, no net rotation of polarized light.</p></div>
-   <div class="rule wide"><h3>Meso compound (not the same as racemic!)</h3><p>A <b>meso compound</b> has two or more chiral carbons but is still <b>achiral</b>: its two halves are mirror images of each other, so the whole molecule is its own mirror image. Example: 2,3-dibromobutane with one Br on a wedge and one on a dash.</p><p>Because of that, a molecule with two matching halves has <b>fewer</b> than 2<sup>n</sup> stereoisomers: 2,3-dibromobutane has 3 (a pair of enantiomers plus the meso form), not 4.</p><p><b>Racemic mixture</b> = a 50:50 MIXTURE of two different molecules (enantiomers). <b>Meso</b> = ONE molecule. Neither rotates plane-polarized light.</p></div></div>`;
+   <div class="rule wide"><h3>Meso compound (not the same as racemic!)</h3><p>A <b>meso compound</b> has two or more chiral carbons but is still <b>achiral</b>: its two halves are mirror images of each other, so the whole molecule is its own mirror image. Example: 2,3-dibromobutane with one Br on a wedge and one on a dash.</p><p>Because of that, a molecule with two matching halves has <b>fewer</b> than 2<sup><i>n</i></sup> stereoisomers: 2,3-dibromobutane has 3 (a pair of enantiomers plus the meso form), not 4.</p><p><b>Racemic mixture</b> = a 50:50 MIXTURE of two different molecules (enantiomers). <b>Meso</b> = ONE molecule. Neither rotates plane-polarized light.</p></div></div>`;
 }
 
 /* ---------- wiring ---------- */

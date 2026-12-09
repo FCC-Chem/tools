@@ -359,6 +359,7 @@ svg.studio .oatom.bad circle{stroke:#c4475d;stroke-width:3.5;fill:#fdedf0}
 </style>
 
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- OpenStax-style equations (ddMath): display only -->
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
@@ -2396,6 +2397,23 @@ if (typeof module !== 'undefined') module.exports = { boxBank, checkRoles, check
 /* ===================== Orbital Overlap: game UI ===================== */
 const $ = id => document.getElementById(id);
 const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
+/* v25 OpenStax-style equations (games/brand/mathfmt.v1.js): worked lines (ΔH = 2656 − 3338 = −682 kJ, ΣD(broken) = …,
+   BO = ½ (8 − 4) = 2, 4 ÷ 3 = 1⅓) sit on their own centered line; ÷ between numbers becomes a stacked fraction;
+   D (bond energy), n (principal quantum number) and the H of ΔH are italic. Display only: grading never reads this.
+   mfDisp also formats the inside of simple <div>s (the "sol" box), which ddMath.disp leaves alone.
+   ΣD(…) and BO lines start with a symbol ddMath does not treat as math, so they are centered here with ddMath.eq.
+   tools/check-mathfmt.js runs the same transforms on every topic in both courses. */
+const MF = window.ddMath ? window.ddMath.config({ vars: ['D', 'n'], delta: 'H', prose: ['bonding', 'antibonding', 'bonds', 'positions', 'less', 'more'] }) : null;
+/* "Shape → VSEPR" is not a reaction, and point D on the H₂ energy curve is a label, not the bond energy D: hide them from ddMath, then put them back */
+const mfHide = x => String(x).replace(/([A-Z][a-z]{2,}) → (?=[A-Z])/g, '$1 \uE001 ').replace(/(?<=\b(?:[Pp]oints? |At |and ))D\b|\bD(?= is very close)|^D(?= \(|$)/g, '\uE002');
+const mfShow = x => x.replace(/\uE001/g, '→').replace(/\uE002/g, 'D');
+const mfTs = h => (MF && h ? mfShow(MF.ts(mfHide(h))) : h);
+const MF_LINE = /(?<=^|[.:!] |> ?)((?:Σ<i class="dd-v">D<\/i>\((?:bonds )?(?:broken|formed)\)|BO) = (?:(?!<span class="dd-eq">|<div|\. )[^:;])*?)(?:\.(?= |$|<)|(?=$|<\/div>))/g;
+function mfDisp(h) {
+  if (!MF || !h) return h;
+  const one = x => mfShow(MF.disp(mfHide(x)).replace(MF_LINE, (m, body) => MF.eq(body)));
+  return one(String(h).replace(/(<div[^>]*>)((?:(?!<\/?div)[\s\S])*)(<\/div>)/g, (m, a, b, c) => a + one(b) + c));
+}
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;
 const STORE = 'ddOrbitalOverlap.v1';
 const COURSES = ['1A', '1B'];
@@ -2606,8 +2624,8 @@ function newQuestion(focus) {
   $('playArea').setAttribute('style', tileVars(tile.id)); $('tileTag').textContent = tile.title + ' · ' + tile.sec; $('topicTag').innerHTML = T.label + (q.tag && q.tag !== T.label ? ' · ' + q.tag : '');
   $('quizTag').hidden = !state.ch; $('quizBar').hidden = !state.ch;
   if (state.ch) { $('quizTag').textContent = `Question ${state.ch.i + 1} of ${state.ch.plan.length}`; $('quizBar').firstElementChild.style.width = (state.ch.i / state.ch.plan.length * 100) + '%'; }
-  $('stem').innerHTML = nfmt(q.stem || '');
-  $('tip').innerHTML = q.tip && !strict() ? nfmt(`<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${q.tip}</span></div>`) : '';
+  $('stem').innerHTML = nfmt(mfTs(q.stem || ''));
+  $('tip').innerHTML = q.tip && !strict() ? nfmt(`<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${mfDisp(q.tip)}</span></div>`) : '';
   $('hintBtn').hidden = strict(); $('solBtn').hidden = strict(); $('actions').style.gridTemplateColumns = strict() ? '1fr' : '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
   setFeedback('', '');
@@ -2629,12 +2647,12 @@ function doneHTML(p, i, n) {
   /* v17: a missed step (strict rounds) shows the student's answer struck through and the reason, in coral, not a green ✓; a revealed step shows as "Answer shown" */
   const sr = (state.stepRes || [])[i] || {}, cls = sr.miss ? ' missed' : sr.shown ? ' shown' : '';
   const head = sr.miss ? `${ico('x')} Step ${i + 1} of ${n}: missed` : sr.shown ? `${ico('eye')} Step ${i + 1} of ${n}: answer shown` : `${ico('check')} Step ${i + 1} of ${n}`;
-  const given = sr.miss ? `${sr.given ? `<div class="pgiven">Your answer: ${sr.given}</div>` : ''}${sr.why ? `<div class="pwhy">${sr.why}</div>` : ''}<div class="pnum" style="color:var(--mint-ink)">Correct answer</div>` : '';
-  return `<div class="part done${cls}"><div class="pnum">${head}</div><div class="ask">${p.ask}</div>${given}<div class="pans"${sr.miss ? ' style="color:var(--mint-ink)"' : ''}>${ans}</div>${p.solution && p.kind !== 'boxes' ? `<div class="psol">${p.solution}</div>` : p.kind === 'boxes' ? `<div class="psol">${p.solution}</div>` : ''}</div>`;
+  const given = sr.miss ? `${sr.given ? `<div class="pgiven">Your answer: ${sr.given}</div>` : ''}${sr.why ? `<div class="pwhy">${mfDisp(sr.why)}</div>` : ''}<div class="pnum" style="color:var(--mint-ink)">Correct answer</div>` : '';
+  return `<div class="part done${cls}"><div class="pnum">${head}</div><div class="ask">${mfTs(p.ask)}</div>${given}<div class="pans"${sr.miss ? ' style="color:var(--mint-ink)"' : ''}>${ans}</div>${p.solution && p.kind !== 'boxes' ? `<div class="psol">${mfDisp(p.solution)}</div>` : p.kind === 'boxes' ? `<div class="psol">${mfDisp(p.solution)}</div>` : ''}</div>`;
 }
 function partBody(p) {
   const w = state.work;
-  if (p.kind === 'choice') return (p.figure || '') + `<div class="choices">${p.choices.map((c, k) => `<button type="button" class="choice" data-choice="${k}">${c.html}</button>`).join('')}</div>`;
+  if (p.kind === 'choice') return (p.figure || '') + `<div class="choices">${p.choices.map((c, k) => `<button type="button" class="choice" data-choice="${k}">${mfTs(c.html)}</button>`).join('')}</div>`;
   if (p.kind === 'nums') return `<div class="fields">${p.fields.map(f => `<div class="field" id="field-${f.key}"><label for="in-${f.key}">${f.label}</label><input id="in-${f.key}" type="text" inputmode="${f.key === 'dh' || f.key === 'bo' ? 'text' : 'decimal'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`).join('')}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button></div>${p.fields.some(f => f.key === 'bo') ? '<p class="typing-note">Fractions are fine: 2.5, 5/2 or 2½.</p>' : ''}`;
   if (p.kind === 'boxes') return boxesHTML(p.box, w, false) + `<div class="counter">Electrons placed: ${w.hy.concat(w.p).reduce((a, b) => a + b, 0)}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button><button type="button" class="btn" data-clear>Clear</button></div>`;
   if (p.kind === 'ao') { const right = w.ao; return `<div class="mo-scroll">${moSvg(p.an, { edit: 'ao', ao: [w.ao, right.map(a => a.map(() => 0))] })}</div><div class="counter">Electrons placed on the left atom: ${w.ao.flat().reduce((a, b) => a + b, 0)}</div><div class="checkrow"><button type="button" class="btn primary" data-check>Check</button><button type="button" class="btn" data-clear>Clear</button></div>`; }
@@ -2702,13 +2720,13 @@ function partBody(p) {
 function renderParts() {
   const q = state.q, n = q.parts.length; let h = '';
   for (let i = 0; i < Math.min(state.pi, n); i++) h += doneHTML(q.parts[i], i, n);
-  if (state.pi < n) { const p = q.parts[state.pi]; h += `<div class="part current"><div class="pnum">Step ${state.pi + 1} of ${n}</div><div class="ask">${p.ask}</div>${partBody(p)}</div>`; }
+  if (state.pi < n) { const p = q.parts[state.pi]; h += `<div class="part current"><div class="pnum">Step ${state.pi + 1} of ${n}</div><div class="ask">${mfTs(p.ask)}</div>${partBody(p)}</div>`; }
   $('parts').innerHTML = nfmt(h); paintIcons($('parts'));
 }
 function rerenderCurrent(keepFocusSel) {
   const cur = document.querySelector('#parts .part.current'); if (!cur) return;
   const p = state.q.parts[state.pi];
-  cur.innerHTML = nfmt(`<div class="pnum">Step ${state.pi + 1} of ${state.q.parts.length}</div><div class="ask">${p.ask}</div>${partBody(p)}`);
+  cur.innerHTML = nfmt(`<div class="pnum">Step ${state.pi + 1} of ${state.q.parts.length}</div><div class="ask">${mfTs(p.ask)}</div>${partBody(p)}`);
   if (keepFocusSel) { const el = cur.querySelector(keepFocusSel); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
 }
 
@@ -2847,7 +2865,7 @@ function nfmt(html) {
   }
   return parts.join('');
 }
-function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback' + (kind ? ' ' + kind : ''); f.innerHTML = nfmt(html); }
+function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback' + (kind ? ' ' + kind : ''); f.innerHTML = nfmt(mfDisp(html)); }
 function showStep() {
   const p = state.q && state.q.parts[state.pi]; if (!p || state.done) return;
   if (!state.revealed && !state.wrong) { state.wrong = true; ddLog(false, 'gave-up'); }
@@ -2867,7 +2885,7 @@ function vseprChartHTML() {
   const cell = (g, lp) => { const c = VSEPR_CHART[g + '-' + lp]; return c ? `<td><svg ${c[0]}</svg><b>${c[1]}</b><small>${c[2]}</small></td>` : '<td class="vs-empty">—</td>'; };
   return `<div class="vs-wrap"><table class="vs-chart"><thead><tr><th scope="col">Electron<br>groups</th>${[0, 1, 2, 3, 4].map(lp => `<th scope="col">${lp === 0 ? 'Basic geometry<br>' : ''}${lp} lone pair${lp === 1 ? '' : 's'}</th>`).join('')}</tr></thead><tbody>${[2, 3, 4, 5, 6].map(g => `<tr class="vs-r${g}"><th scope="row">${g}</th>${[0, 1, 2, 3, 4].map(lp => cell(g, lp)).join('')}</tr>`).join('')}</tbody></table></div><p class="vs-note">Pick the row for the number of electron groups, then the lone-pair column. The 0-lone-pair column is the electron-group geometry; your column is the molecular shape. E = central atom, X = bonded atom.</p>`;
 }
-function showHint() { const p = state.q && state.q.parts[state.pi]; if (!p) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = nfmt(`<b>Hint:</b> ${p.hint || 'Go back to the Professor Tip above.'}`) + (VSEPR_HINT_TOPICS.has(state.q.topic) ? `<details class="vs-hint" open><summary>VSEPR chart</summary>${vseprChartHTML()}</details>` : '') + (['bondenergy', 'bequick'].includes(state.q.topic) ? `<details class="vs-hint"><summary>Full bond energy table (OpenStax Table 7.3)</summary>${beFullTable()}</details>` : ''); }
+function showHint() { const p = state.q && state.q.parts[state.pi]; if (!p) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = nfmt(mfDisp(`<b>Hint:</b> ${p.hint || 'Go back to the Professor Tip above.'}`)) + (VSEPR_HINT_TOPICS.has(state.q.topic) ? `<details class="vs-hint" open><summary>VSEPR chart</summary>${vseprChartHTML()}</details>` : '') + (['bondenergy', 'bequick'].includes(state.q.topic) ? `<details class="vs-hint"><summary>Full bond energy table (OpenStax Table 7.3)</summary>${beFullTable()}</details>` : ''); }
 function next() {
   if (state.ch) { state.ch.i++; if (state.ch.i >= state.ch.plan.length) { showReport(); toQuestion(); return; } }
   newQuestion(true); toQuestion();
@@ -2972,10 +2990,10 @@ function renderLearn(tiles, tile, topics) {
    <div class="idea">${ico('bulb')}<div><b>Professor Tip</b><ul>${tile.ideas.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
    <div class="ex-tabs">${topics.map(t => `<button type="button" data-learntopic="${t}" class="${t === L.topic ? 'on' : ''}">${TOPICS[t].label}</button>`).join('')}</div>
    <span class="ex-label">Worked example</span>
-   ${q.stem ? `<div class="stem">${q.stem}</div>` : ''}
-   ${q.tip ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${q.tip}</span></div>` : ''}
+   ${q.stem ? `<div class="stem">${mfTs(q.stem)}</div>` : ''}
+   ${q.tip ? `<div class="tipbox">${ico('bulb')}<span><b>Professor Tip:</b> ${mfDisp(q.tip)}</span></div>` : ''}
    ${steps}
-   ${L.shown < n ? `<div class="part current"><div class="pnum">Step ${L.shown + 1} of ${n}</div><div class="ask">${q.parts[L.shown].ask}</div></div>` : ''}
+   ${L.shown < n ? `<div class="part current"><div class="pnum">Step ${L.shown + 1} of ${n}</div><div class="ask">${mfTs(q.parts[L.shown].ask)}</div></div>` : ''}
    <div class="ex-actions">${L.shown < n ? `<button type="button" class="btn primary" data-learnnext>Show step ${L.shown + 1} ${ico('arrow')}</button>` : ''}<button type="button" class="btn" data-learnnew>Another example</button><button type="button" class="btn${L.shown >= n ? ' primary' : ''}" data-learntry>Try one yourself ${ico('pencil')}</button></div>`;
   box.innerHTML = nfmt(box.innerHTML);
   paintIcons(box);

@@ -4,8 +4,12 @@ Fun name **Sticky Molecules**. Repo and hub label: **Intermolecular Forces**. Re
 
 - **Courses:** CHEM 3A (default), CHEM 1A and CHEM 3B. Link with `?course=3A`, `?course=1A` or `?course=3B`. Topics and labs outside a course are hidden for that course. Progress is saved separately per course on the student's device.
 - **Spec:** `CONCEPT-MAP.md` in this repo. The game follows it; where it departs, the difference is listed under "Differences from the spec" below.
-- **Current file:** `index.html`, published from the working build `sticky-molecules-v26.html` (version in the file name only; working builds stay local).
+- **Current file:** `index.html`, published from the working build `sticky-molecules-v28.html` (version in the file name only; working builds stay local).
 - **Status:** live at https://itsdrdan.github.io/IMF/ since 2026-11-12. The values listed under "Values that still need Dr. Dan's review" had not been reviewed when it went live.
+
+## New in v28 (2026-12-08)
+
+- **OpenStax-style equations** in the colligative-property topics (Colligative Properties, Concentration, Freezing and Boiling Points, Osmotic Pressure, Raoult’s Law, van’t Hoff Factor, and the cell and solutions lab questions), using the shared `games/brand/mathfmt.v1.js`. Variables are italic (*Π*, *i*, *M*, *R*, *T*, *P*, *X*, *m*, *K*<sub>f</sub>, Δ*T*<sub>f</sub>); units, formulas and element symbols stay upright. Worked answers put each equation on its own centered line, and divisions are stacked fractions (grams over g mol⁻¹, Δ*T*<sub>f</sub> over *i K*<sub>f</sub>, the Raoult mole fraction). Display only: questions, answers and grading are unchanged. Other topics are not touched (there, T in an A–T base pair is not a variable). Also in the Sticky Sheet colligative table and the Solutions and Cell lab captions. `tools/check-mathfmt.js` checks it.
 
 ## New in v26 (2026-12-03)
 

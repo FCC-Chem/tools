@@ -4,6 +4,7 @@
 <meta name="description" content="CHEM 3B metabolism practice: the big picture, where pathways happen, reading pathway diagrams, ATP and coenzyme bookkeeping, naming reaction types, enzyme classes, vitamins, fuel use in fed and fasting states, nitrogen and the urea cycle, and final-exam questions.">
 <link rel="icon" type="image/webp" href="assets/mascot/mito-idle.webp">
 <style>
+html{touch-action:manipulation}
 :root{
  --bg:#f5f6fb;--surface:#fff;--ink:#1f2a44;--muted:#4f5a74;--faint:#646c82;--line:#e3e6f0;--line2:#d5d9e8;
  --accent:#4b57d1;--accent-d:#3c47b8;--accent-soft:#eef0fe;--mint:#e8f6ef;--mint-ink:#23704f;--mint-line:#a9d9c2;
@@ -14,7 +15,7 @@
 *{box-sizing:border-box}html{scroll-padding-top:calc(var(--topbar) + 12px)}
 body{margin:0;background:linear-gradient(180deg,#fdf1e8 0,#f6f1fb 260px,var(--bg) 520px);color:var(--ink);font:16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.tb-brand,.play-title,summary,.btn.primary{font-family:var(--font-display)}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}button:disabled{cursor:default;opacity:.55}
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 [hidden]{display:none!important}
 sub,sup{line-height:0}
@@ -168,7 +169,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 .close-btn{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:1.2rem}
 .modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px)}
 .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rule{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfbfe}.rule h3{margin:0 0 4px;font-size:1rem}.rule p,.rule li{margin:3px 0;font-size:.95rem}.rule ul{margin:4px 0;padding-left:18px}
-.rule.wide{grid-column:1/-1}.rule table{width:100%;border-collapse:collapse;font-size:.9rem}.rule th,.rule td{border:1px solid var(--line2);padding:5px 7px;text-align:left}.rule th{background:var(--lav)}
+.rule.wide{grid-column:1/-1}.rule-grid>.rule{min-width:0}.rule.wide{overflow-x:auto}.rule table{width:100%;border-collapse:collapse;font-size:.9rem}.rule th,.rule td{border:1px solid var(--line2);padding:5px 7px;text-align:left}.rule th{background:var(--lav)}
 
 /* toasts + confetti */
 .toasts{position:fixed;right:16px;bottom:16px;z-index:1100;display:grid;gap:9px;max-width:min(340px,calc(100vw - 32px))}
@@ -212,7 +213,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
  main.panel{padding:14px}.question{padding:12px}.prompt{font-size:1.08rem}.scenario{font-size:1.1rem;padding:12px 14px}
  .actions{grid-template-columns:1fr 1fr}.actions .btn{white-space:nowrap;font-size:.95rem;padding:10px 8px}
  .stat-row{grid-template-columns:1fr 1fr}.stat.rank{grid-column:1/-1}
- .lesson-layout,.rule-grid{grid-template-columns:1fr}.next-row .btn.primary,.check-row .btn.primary{width:100%}
+ .lesson-layout,.rule-grid{grid-template-columns:minmax(0,1fr)}.rule table{font-size:.72rem}.rule th,.rule td{padding:4px 2px}.rule.wide{padding:9px 5px}.next-row .btn.primary,.check-row .btn.primary{width:100%}
  .mito{width:64px;height:64px}
  html{scroll-padding-top:8px}
 }
@@ -228,6 +229,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations (ddMath): display only -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -294,6 +296,12 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <dialog id="refDialog" aria-labelledby="refTitle"><div class="modal-head"><strong id="refTitle">Metabolism Reference</strong><button type="button" class="close-btn" id="closeRef" aria-label="Close the reference">✕</button></div>
  <div class="modal-body" id="refBody"></div></dialog>
 <script>
+/* OpenStax-style equations (games/brand/mathfmt.v1.js, display only: answers and grading never read this).
+   MD = worked answers and reasons (ATP sums like 80 + 17.5 + 9 − 2 = 104.5 ATP become centered lines; a ÷ b becomes a stacked fraction),
+   MT = prompts, choices, hints (fractions only). No italic variables in this game; glossary lines (-lysis = …) stay left-aligned. */
+if (window.ddMath) ddMath.config({ vars: [], chem: true });
+/* if the centered layout would drop a character (for example the ";" in "16 C ÷ 2 = 8 acetyl CoA; 8 × 2 = 16 CO₂"), keep that text inline (fractions only) */
+const MD = h => { if (!window.ddMath || !h) return h; const o = ddMath.disp(h); return ddMath.verify(h, o).length ? ddMath.ts(h) : o; }, MT = h => window.ddMath ? ddMath.ts(h) : h;
 /* ===================== Metabolic Marathon: content ===================== */
 /* Conventions (CHEM 3B, Dr. Dan's slides Ch 22–24 and the Exam 4 key-skills sheet):
    2.5 ATP per NADH, 1.5 ATP per FADH2, 1 GTP = 1 ATP, 10 ATP per acetyl CoA, 32 ATP per glucose,
@@ -2202,8 +2210,8 @@ function renderQ(q) {
   }
   if (q.eq) h += q.eq;
   if (q.art) h += q.art.includes('art wide') ? `<div class="art-wrap">${q.art}</div><p class="swipe">↔ Swipe sideways to see the whole diagram</p>` : q.art;
-  h += `<p class="prompt">${q.prompt}</p>`;
-  if (q.kind === 'choice') h += `<div class="choices${q.one ? ' one' : ''}" role="group" aria-label="Answer choices">${q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('')}</div>`;
+  h += `<p class="prompt">${MT(q.prompt)}</p>`;
+  if (q.kind === 'choice') h += `<div class="choices${q.one ? ' one' : ''}" role="group" aria-label="Answer choices">${q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${MT(c.html)}</button>`).join('')}</div>`;
   if (q.kind === 'fields') h += `<div class="fields">${q.fields.map((fd, i) => `<label class="field"><span>${f(fd.label)}</span><input type="text" inputmode="decimal" autocomplete="off" id="fd${i}" data-fd="${i}"></label>`).join('')}</div><div class="check-row"><button type="button" class="btn primary" id="checkBtn">Check</button></div>`;
   if (q.kind === 'multi') { q.sel = q.rows.map(() => null); h += `<div class="mrows">${q.rows.map((r, i) => `<div class="mrow" data-row="${i}"><span class="mlabel">${r.label}</span><div class="mchoices">${r.choices.map((c, k) => `<button type="button" class="choice" data-mr="${i}" data-mk="${k}" aria-pressed="false">${c.html}</button>`).join('')}</div></div>`).join('')}</div><div class="check-row"><button type="button" class="btn primary" id="checkBtn">Check</button></div>`; }
   if (q.kind === 'order') { q.order = shuffle(q.seq); h += `<div class="seq" id="seq" aria-live="polite"><span class="ph">Your order shows up here…</span></div><div class="tiles" id="tiles">${q.order.map((s, i) => `<button type="button" class="tile" data-tile="${i}">${fe(s)}</button>`).join('')}</div><div class="order-tools"><button type="button" class="btn" id="undoBtn">Undo last</button><button type="button" class="btn" id="clearBtn">Start over</button><button type="button" class="btn primary" id="checkBtn" style="margin-left:auto">Check</button></div>`; }
@@ -2284,7 +2292,7 @@ function choose(i) {
   const q = state.q; if (state.done) return;
   const c = q.choices[i], btn = document.querySelector(`#qBox [data-choice="${i}"]`);
   if (c.ok) { btn.classList.add('right'); markRes(btn, true); grade(true, '', ''); }
-  else { btn.classList.add('wrong'); markRes(btn, false); btn.disabled = true; (state.wrongPicks = state.wrongPicks || []).push(i); grade(false, c.slip || 'choice', c.why || qbChoiceWhy(q, c)); }
+  else { btn.classList.add('wrong'); markRes(btn, false); btn.disabled = true; (state.wrongPicks = state.wrongPicks || []).push(i); grade(false, c.slip || 'choice', MD(c.why || qbChoiceWhy(q, c))); }
 }
 // question code for the class report: topic + start of the question + a fingerprint of its tag, case, prompt and equation
 // (bank questions get one code each; generated ones set q.icode to their template; never answers, random letters or student input)
@@ -2313,13 +2321,13 @@ function grade(ok, slip, note) {
     if (first) { xp = 15 + (state.helped ? 0 : 5); P.streak++; P.best = Math.max(P.best, P.streak); xp += 2 * Math.min(P.streak, 5); P.correct++; }
     P.xp += xp; if (!state.helped && first) P.noHelp++;
     setMood(first && (P.streak === 5 || P.streak === 10 || P.streak % 25 === 0) ? 'victory' : 'correct');
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Strong finish!', 'Right on pace!'])}</b> <span class="xp-pop">+${xp} XP</span><div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Strong finish!', 'Right on pace!'])}</b> <span class="xp-pop">+${xp} XP</span><div class="sol">${MD(q.solution)}</div>`);
     finishQuestion();
   } else {
     if (first) P.streak = 0;
     setMood('oops', 2200);
     let msg = `<b>Not quite.</b> ${note || 'Look at it again and try another answer.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${MT(q.answer)}</b>. ${MD(q.solution)}</div>`; state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += `<br>Stuck? Try ${q.steps ? '<b>Step by step</b> or ' : ''}<b>Show answer</b>.`; $('solBtn').classList.add('pulse'); }
     setFeedback('bad', msg);
   }
@@ -2343,7 +2351,7 @@ function whyAll(q) {
   if (!q || q.kind !== 'choice' || !q.choices) return '';
   const T = h => String(h || '').replace(/<[^>]+>/g, '').trim(), picked = state.wrongPicks || [];
   const rows = q.choices.map((c, i) => { if (c.ok) return ''; const w = c.why || qbChoiceWhy(q, c); if (T(w).length < 9) return '';
-    return `<li><span class="wa-x" aria-hidden="true">✗</span><span><b>${c.html}</b>${picked.includes(i) ? ' <small>(your pick)</small>' : ''}<br>${w}</span></li>`; }).filter(Boolean);
+    return `<li><span class="wa-x" aria-hidden="true">✗</span><span><b>${MT(c.html)}</b>${picked.includes(i) ? ' <small>(your pick)</small>' : ''}<br>${MD(w)}</span></li>`; }).filter(Boolean);
   return rows.length ? `<details class="whyall" open><summary>Why the other choices are wrong</summary><ul>${rows.join('')}</ul></details>` : '';
 }
 function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind;
@@ -2359,7 +2367,7 @@ function showSolution() {
   if (q.kind === 'fields') q.fields.forEach((fd, i) => { const el = $('fd' + i); el.value = fd.value; el.classList.remove('bad'); el.classList.add('ok'); fieldRes(el, true); });
   if (q.kind === 'order') { state.picked = q.seq.map(s => q.order.indexOf(s)); renderSeq(true); }
   save(); renderStats();
-  setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+  setFeedback('info', `<b>Answer: ${MT(q.answer)}</b><div class="sol">${MD(q.solution)}</div>`); finishQuestion();
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
@@ -2380,9 +2388,9 @@ function renderGuide() {
   $('guide').innerHTML = q.steps.map((s, i) => {
     const cls = i < q._g.at ? 'done' : i === q._g.at ? 'current' : 'later', right = s.choices ? s.choices.find(c => c.ok) : null;
     let body = '';
-    if (!s.final && i < q._g.at) body = `<div class="gwhy"><b>${right.html}</b>. ${s.why || ''}</div>`;
-    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${c.html}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${q._g.msg[i]}</div>` : ''}`;
-    return `<div class="gstep ${cls}"><div class="gnum">Step ${i + 1} of ${q.steps.length}</div><div class="gask">${s.ask}</div>${body}</div>`;
+    if (!s.final && i < q._g.at) body = `<div class="gwhy"><b>${MT(right.html)}</b>. ${MD(s.why || '')}</div>`;
+    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${MT(c.html)}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${MD(q._g.msg[i])}</div>` : ''}`;
+    return `<div class="gstep ${cls}"><div class="gnum">Step ${i + 1} of ${q.steps.length}</div><div class="gask">${MT(s.ask)}</div>${body}</div>`;
   }).join('');
 }
 function guideChoose(i, k) { const q = state.q, c = q.steps[i].choices[k]; state.helped = true; if (c.ok) { q._g.at = i + 1; delete q._g.msg[i]; } else q._g.msg[i] = 'Not that one. ' + (c.why || 'Try another.'); renderGuide(); }
@@ -2454,15 +2462,22 @@ function setVideoFor(key) {
 }
 
 /* ---------- reference sheet ---------- */
+/* the fatty-acid rule card: n (number of carbons) set as an italic variable, n ÷ 2 as a stacked fraction, each rule on its own centered line */
+function faRule() {
+  const plain = '<h3>Fatty acids (n carbons, saturated)</h3><p>Acetyl CoA = n ÷ 2</p><p>Turns of β-oxidation = n ÷ 2 − 1</p><p>Each turn: 1 NADH + 1 FADH₂ (4 ATP)</p><p>ATP = 10 × acetyl CoA + 4 × turns − 2 (activation)</p>';
+  const M = window.ddMath; if (!M) return plain;
+  const n = M.v('n'), half = M.fr(n, '2');
+  return `<h3>Fatty acids (${n} carbons, saturated)</h3>${M.eq('Acetyl CoA = ' + half)}${M.eq('Turns of β-oxidation = ' + half + ' − 1')}<p>Each turn: 1 NADH + 1 FADH₂ (4 ATP)</p>${M.eq('ATP = 10 × acetyl CoA + 4 × turns − 2 (activation)')}`;
+}
 function renderRef() {
   $('refBody').innerHTML = `<div class="rule-grid">
-   <div class="rule wide"><h3>ATP scorecard (per glucose unless noted)</h3><table><thead><tr><th>Stage</th><th>Where</th><th>NADH</th><th>FADH₂</th><th>ATP/GTP made directly</th><th>CO₂</th><th>Total ATP</th></tr></thead><tbody>
+   <div class="rule wide"><h3>ATP scorecard (per glucose unless noted)</h3><table><thead><tr><th>Stage</th><th>Where</th><th>NADH</th><th>FADH₂</th><th>ATP/<wbr>GTP made directly</th><th>CO₂</th><th>Total ATP</th></tr></thead><tbody>
     <tr><td>Glycolysis: glucose → 2 pyruvate</td><td>cytosol</td><td>2</td><td>0</td><td>2 (net)</td><td>0</td><td>7</td></tr>
     <tr><td>2 pyruvate → 2 acetyl CoA</td><td>matrix</td><td>2</td><td>0</td><td>0</td><td>2</td><td>5</td></tr>
     <tr><td>Citric acid cycle (2 turns)</td><td>matrix</td><td>6</td><td>2</td><td>2 GTP</td><td>4</td><td>20</td></tr>
     <tr><td><b>Total</b></td><td></td><td>10</td><td>2</td><td>4</td><td>6</td><td><b>32</b></td></tr></tbody></table>
     <p>NADH → 2.5 ATP · FADH₂ → 1.5 ATP · GTP = 1 ATP · one acetyl CoA through the cycle → 10 ATP. (Some books use 3 and 2, giving up to 38.)</p></div>
-   <div class="rule"><h3>Fatty acids (n carbons, saturated)</h3><p>Acetyl CoA = n ÷ 2</p><p>Turns of β-oxidation = n ÷ 2 − 1</p><p>Each turn: 1 NADH + 1 FADH₂ (4 ATP)</p><p>ATP = 10 × acetyl CoA + 4 × turns − 2 (activation)</p><p>Each C=C: one less FADH₂ (−1.5 ATP). Palmitic (16 C) = 106 ATP; stearic (18 C) = 120 ATP.</p></div>
+   <div class="rule">${faRule()}<p>Each C=C: one less FADH₂ (−1.5 ATP). Palmitic (16 C) = 106 ATP; stearic (18 C) = 120 ATP.</p></div>
    <div class="rule"><h3>Coenzymes</h3><ul><li><b>NAD⁺</b>: oxidizes C–O (2° alcohol → ketone) → NADH</li><li><b>FAD</b>: oxidizes C–C to C=C → FADH₂</li><li><b>NADPH</b>: reducing agent for building (lipogenesis)</li><li><b>CoA</b>: carries acetyl/acyl groups</li><li><b>ATP</b>: carries phosphate</li><li>Oxidizing agent is reduced; reducing agent is oxidized.</li></ul></div>
    <div class="rule"><h3>Spot the reaction type</h3><ul><li>Coenzyme reduced (NAD⁺ → NADH, FAD → FADH₂): <b>oxidation</b></li><li>Coenzyme oxidized (NADH → NAD⁺): <b>reduction</b></li><li>+ H₂O across C=C: <b>hydration</b>; − H₂O: <b>dehydration</b></li><li>H₂O splits a bond: <b>hydrolysis</b></li><li>− CO₂: <b>decarboxylation</b>; + CO₂: <b>carboxylation</b></li><li>ATP → ADP: <b>phosphorylation</b>; ADP → ATP: <b>phosphate transfer</b></li><li>Same formula: <b>isomerization</b></li></ul></div>
    <div class="rule"><h3>Enzyme name clues</h3><ul><li>dehydrogenase → oxidoreductase</li><li>kinase, transaminase → transferase</li><li>lipase, amylase, protease, -phosphatase → hydrolase</li><li>aldolase, hydratase, fumarase, -lyase → lyase</li><li>isomerase, mutase → isomerase</li><li>synthetase, carboxylase → ligase</li></ul></div>
@@ -2490,7 +2505,7 @@ function bind() {
   $('bossCard').onclick = () => { openBoss(); scrollToPlay(); };
   $('nextBtn').onclick = next;
   $('skipBtn').onclick = () => { if (state.quiz && !state.done) return showSolution(); if (state.quiz) return next(); newQuestion(true); scrollToQuestion(); };
-  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; $('hintBox').innerHTML = `${ico('bulb')} ${state.q.hint}`; $('hintBox').hidden = false; setMood('thinking'); };
+  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; $('hintBox').innerHTML = `${ico('bulb')} ${MT(state.q.hint)}`; $('hintBox').hidden = false; setMood('thinking'); };
   $('guideBtn').onclick = () => { state.guideOn = $('guideBtn').getAttribute('aria-pressed') !== 'true'; setGuide(state.guideOn); };
   $('solBtn').onclick = showSolution;
   $('videoBtn').onclick = () => { const d = $('videoSection'); d.open = true; const pl = $('player'); if (pl.src !== pl.dataset.src) pl.src = pl.dataset.src; d.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };

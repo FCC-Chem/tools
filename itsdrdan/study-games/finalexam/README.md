@@ -40,6 +40,7 @@ Start with your course link, then add any of these, each starting with `&`:
 |---|---|---|
 | `&mode=topic&topic=KEY` | Topic Training on one topic (keys below) | `?course=1A&mode=topic&topic=gases` |
 | `&topic=KEY1,KEY2` | Several topics mixed, for a chapter that spans two | `?course=3A&topic=measure,matter` |
+| `&topic=acs` | 🎯 ACS Traps: 45 questions aimed at the mistakes students made most on our ACS finals (CHEM 3A and 1A) | `?course=3A&mode=topic&topic=acs` |
 | `&topic=gen` | 🔢 New numbers every time: calculation questions whose numbers change each time (CHEM 1A only, for now) | `?course=1A&mode=topic&topic=gen` |
 | `&mode=boss` | Opens the Boss Battle (timed practice final) | `?course=1B&mode=boss` |
 | `&exam=mid` or `&exam=final` | CHEM 3B only: Organic Midterm or Biochem Final Boss Battle | `?course=3B&exam=final` |
@@ -109,22 +110,22 @@ Example: https://itsdrdan.github.io/finalexam/?course=3B&mode=topic&topic=struct
 
 </details>
 
-<details><summary><b>CHEM 1A (Gen chem I)</b>: 831 questions</summary>
+<details><summary><b>CHEM 1A (Gen chem I)</b>: 888 questions</summary>
 
 | Key | Topic | Questions |
 |---|---|---|
-| `measure` | Measurement | 37 |
-| `atoms` | Atoms, Ions & Naming | 67 |
-| `composition` | Moles & Composition | 69 |
-| `reactions` | Reactions & Stoichiometry | 117 |
-| `thermo` | Thermochemistry | 75 |
-| `quantum` | Light & Electrons | 88 |
-| `periodic` | Periodic Trends | 58 |
-| `bonding` | Bonding & Shapes | 90 |
+| `measure` | Measurement | 38 |
+| `atoms` | Atoms, Ions & Naming | 70 |
+| `composition` | Moles & Composition | 70 |
+| `reactions` | Reactions & Stoichiometry | 119 |
+| `thermo` | Thermochemistry | 80 |
+| `quantum` | Light & Electrons | 90 |
+| `periodic` | Periodic Trends | 75 |
+| `bonding` | Bonding & Shapes | 95 |
 | `advanced` | Hybrids & MO Theory | 67 |
-| `gases` | Gases | 59 |
-| `liquids` | Liquids, Solids & IMFs | 61 |
-| `solutions` | Solutions | 43 |
+| `gases` | Gases | 61 |
+| `liquids` | Liquids, Solids & IMFs | 79 |
+| `solutions` | Solutions | 44 |
 
 Example: https://itsdrdan.github.io/finalexam/?course=1A&mode=topic&topic=measure
 
@@ -325,7 +326,7 @@ On the setup screen, **How do students answer?** offers ✍️ Whiteboards (no p
 
 ## What's in it
 
-- 5,556 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
+- 5,635 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
 - Works on phones over slow connections: only the selected course downloads, and courses a student has opened work offline afterward.
 - Every question has a hint and a step-by-step explanation, and every wrong answer explains why it's wrong.
 - Modes: Boss Battle (timed practice final, Practice or Exam Day style), Topic Training, Weak Spots, Quick 10, Blitz, a Daily 5, and the Class Game (teams on whiteboards, run from the projector).
