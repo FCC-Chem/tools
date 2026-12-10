@@ -245,6 +245,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -437,8 +438,8 @@ const FAMILIES = {
   alkali: { name: 'Alkali metals', one: 'an alkali metal', groups: [1] },
   alkaline: { name: 'Alkaline earth metals', one: 'an alkaline earth metal', groups: [2] },
   transition: { name: 'Transition metals', one: 'a transition metal', groups: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
-  pnictogen: { name: 'Pnictogens', one: 'a pnictogen', groups: [15], only1A: true },
-  chalcogen: { name: 'Chalcogens', one: 'a chalcogen', groups: [16], only1A: true },
+  pnictogen: { name: 'Pnictogens', one: 'a pnictogen', groups: [15] },
+  chalcogen: { name: 'Chalcogens', one: 'a chalcogen', groups: [16] },
   halogen: { name: 'Halogens', one: 'a halogen', groups: [17] },
   noble: { name: 'Noble gases', one: 'a noble gas', groups: [18] }
 };
@@ -449,7 +450,10 @@ function familyOf(s) {
   return { 15: 'pnictogen', 16: 'chalcogen', 17: 'halogen', 18: 'noble' }[g] || null;
 }
 const groupsText = f => (f.groups.length > 1 ? `groups ${f.groups[0]}–${f.groups[f.groups.length - 1]}` : `group ${f.groups[0]}`);
-const aLabel = g => (g <= 2 ? g + 'A' : g >= 13 ? (g - 10) + 'A' : '');
+// Both numbering systems (class: Roman numerals, A = main groups, B = transition groups)
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const aLabel = g => (g <= 2 ? ROMAN[g] + 'A' : g >= 13 ? ROMAN[g - 10] + 'A' : g <= 7 ? ROMAN[g] + 'B' : g <= 10 ? 'VIIIB' : ROMAN[g - 10] + 'B');
+const gLab = g => `Group ${g} (${aLabel(g)})`;
 const groupName = g => `group ${g}${aLabel(g) ? ` (${aLabel(g)})` : ''}`;
 
 // Tricky symbols: not from the English name
@@ -705,24 +709,24 @@ function genFamily(o = {}) {
 }
 function genMtype(o = {}) {
   const want = pick(['metal', 'nonmetal', 'metalloid']), el = pickEl({ ...o, filter: e => !TYPE_UNCLEAR.has(e.symbol) && typeOf(e.symbol) === want }, 'mtype'), S = el.symbol, t = typeOf(S);
-  const where = S === 'H' ? 'Hydrogen is the exception: it sits on the left in group 1 but is a nonmetal.' : t === 'metalloid' ? `${el.name} touches the staircase line, so it is a metalloid. The metalloids are B, Si, Ge, As, Sb and Te.` : t === 'metal' ? `${el.name} is left of the staircase line, so it is a metal.` : `${el.name} is right of the staircase line, so it is a nonmetal.`;
+  const where = S === 'H' ? 'Hydrogen is the exception: it sits on the left in group 1 but is a nonmetal.' : t === 'metalloid' ? `${el.name} touches the zig-zag line, so it is a metalloid. The common metalloids are B, Si, Ge, As, Sb and Te.` : t === 'metal' ? `${el.name} is left of the zig-zag line, so it is a metal.` : `${el.name} is right of the zig-zag line, so it is a nonmetal.`;
   const lbl = { metal: 'Metal', nonmetal: 'Nonmetal', metalloid: 'Metalloid' };
-  const choices = ['metal', 'nonmetal', 'metalloid'].map(k => ({ html: lbl[k], ok: k === t, slip: 'metal-type', why: k === 'metalloid' ? 'Only B, Si, Ge, As, Sb and Te are metalloids (they touch the staircase line).' : k === 'metal' ? 'Metals are left of the staircase line (except hydrogen).' : 'Nonmetals are right of the staircase line, plus hydrogen.' }));
-  return { topic: 'mtype', kind: 'choice', el, eq: `${S}<span class="sub">${el.name}</span>`, prompt: `Is ${lname(el)} a metal, a nonmetal, or a metalloid?`, choices, answer: lbl[t], hint: 'Find the staircase line that runs from boron (B) down to tellurium (Te). Dashed boxes on the table are metalloids.', solution: where, artAfter: ptableHTML({ hl: [el.z], mark: { [el.z]: 'right' }, key: true }),
-    tip: 'Most elements are metals. Nonmetals sit at the upper right, plus hydrogen. The six metalloids (B, Si, Ge, As, Sb, Te) sit along the staircase line.',
-    steps: [{ ask: `Where is ${lname(el)} compared with the staircase line?`, choices: [{ html: 'Left of it', ok: t === 'metal' || S === 'H', why: 'Look again at the table.' }, { html: 'Touching it (B, Si, Ge, As, Sb, Te)', ok: t === 'metalloid', why: 'Only those six touch it.' }, { html: 'Right of it', ok: t === 'nonmetal' && S !== 'H', why: 'Look again at the table.' }], why: where }, { final: true, ask: 'Pick the matching answer above.' }] };
+  const choices = ['metal', 'nonmetal', 'metalloid'].map(k => ({ html: lbl[k], ok: k === t, slip: 'metal-type', why: k === 'metalloid' ? 'The common metalloids are B, Si, Ge, As, Sb and Te (they touch the zig-zag line that starts at B).' : k === 'metal' ? 'Metals are left of the zig-zag line (except hydrogen).' : 'Nonmetals are right of the zig-zag line, plus hydrogen.' }));
+  return { topic: 'mtype', kind: 'choice', el, eq: `${S}<span class="sub">${el.name}</span>`, prompt: `Is ${lname(el)} a metal, a nonmetal, or a metalloid?`, choices, answer: lbl[t], hint: 'Find the zig-zag line that runs from boron (B) down to tellurium (Te). Dashed boxes on the table are metalloids.', solution: where, artAfter: ptableHTML({ hl: [el.z], mark: { [el.z]: 'right' }, key: true }),
+    tip: 'Most elements are metals. Nonmetals sit at the upper right, plus hydrogen. The common metalloids (B, Si, Ge, As, Sb, Te) sit along the zig-zag line that starts at B.',
+    steps: [{ ask: `Where is ${lname(el)} compared with the zig-zag line?`, choices: [{ html: 'Left of it', ok: t === 'metal' || S === 'H', why: 'Look again at the table.' }, { html: 'Touching it (B, Si, Ge, As, Sb, Te)', ok: t === 'metalloid', why: 'Those are the common metalloids on the line.' }, { html: 'Right of it', ok: t === 'nonmetal' && S !== 'H', why: 'Look again at the table.' }], why: where }, { final: true, ask: 'Pick the matching answer above.' }] };
 }
 function genGP(o = {}) {
   const el = pickEl(o, 'gp'), S = el.symbol, e = info(S);
-  const lab = (g, p) => `Group ${g}, period ${p}`;
+  const lab = (g, p) => `${gLab(g)}, period ${p}`;
   const set = [[e.g, e.p, '']];
   if (e.g !== e.p) set.push([e.p, e.g, 'group-period-swap']);
   const cand = shuffle([[e.g, e.p === 1 ? 2 : e.p - 1], [e.g, e.p === 7 ? 6 : e.p + 1], [e.g === 1 ? 2 : e.g - 1, e.p], [e.g === 18 ? 17 : e.g + 1, e.p]]);
   for (const [g, p] of cand) { if (set.length >= 4) break; if (!set.some(x => x[0] === g && x[1] === p)) set.push([g, p, 'position']); }
   const choices = shuffle(set).map(([g, p, slip]) => ({ html: lab(g, p), ok: !slip, slip: slip || 'position', why: slip === 'group-period-swap' ? 'Swapped! Groups are the columns (up and down). Periods are the rows (across).' : 'Count again: periods are rows from the top, groups are columns from the left.' }));
-  return { topic: 'gp', kind: 'choice', el, eq: `${S}<span class="sub">${el.name} · atomic number ${el.z}</span>`, prompt: `Where is ${lname(el)} on the periodic table?`, choices, answer: lab(e.g, e.p), hint: 'Period = row (count down from the top). Group = column (count from the left, 1 to 18).', solution: `${el.name} is in ${groupName(e.g)}, period ${e.p}.`, art: ptableHTML({}), artAfter: ptableHTML({ hl: [el.z], mark: { [el.z]: 'right' } }),
-    tip: 'Rows are <b>periods</b> (like periods in a sentence, read across). Columns are <b>groups</b> (a group of people standing in a line). Main groups are also called 1A–8A.',
-    steps: [{ ask: `Which period (row) is ${lname(el)} in?`, choices: shuffle([...new Set([e.p, e.p === 1 ? 2 : e.p - 1, e.p === 7 ? 5 : e.p + 1, e.g <= 7 ? e.g : 4])]).map(p => ({ html: 'Period ' + p, ok: p === e.p, why: 'Count rows down from the top.' })), why: `Period ${e.p}.` }, { ask: 'Which group (column)?', choices: shuffle([...new Set([e.g, e.g === 1 ? 2 : e.g - 1, e.g === 18 ? 16 : e.g + 1, e.p])]).map(g => ({ html: 'Group ' + g, ok: g === e.g, why: 'Count columns from the left.' })), why: `${groupName(e.g)[0].toUpperCase() + groupName(e.g).slice(1)}.` }, { final: true, ask: 'Now pick the matching choice above.' }] };
+  return { topic: 'gp', kind: 'choice', el, eq: `${S}<span class="sub">${el.name} · atomic number ${el.z}</span>`, prompt: `Where is ${lname(el)} on the periodic table?`, choices, answer: lab(e.g, e.p), hint: 'Period = row (count down from the top). Group = column (count from the left, 1 to 18). Main groups also have Roman numerals with A (IA–VIIIA); transition groups are B groups.', solution: `${el.name} is in ${groupName(e.g)}, period ${e.p}.`, art: ptableHTML({}), artAfter: ptableHTML({ hl: [el.z], mark: { [el.z]: 'right' } }),
+    tip: 'Rows are <b>periods</b> (like periods in a sentence, read across). Columns are <b>groups</b> (a group of people standing in a line). Main groups are also labeled with A and Roman numerals I–VIII (IA–VIIIA, e.g. halogens = group 17 or VIIA). Transition groups are labeled B.',
+    steps: [{ ask: `Which period (row) is ${lname(el)} in?`, choices: shuffle([...new Set([e.p, e.p === 1 ? 2 : e.p - 1, e.p === 7 ? 5 : e.p + 1, e.g <= 7 ? e.g : 4])]).map(p => ({ html: 'Period ' + p, ok: p === e.p, why: 'Count rows down from the top.' })), why: `Period ${e.p}.` }, { ask: 'Which group (column)?', choices: shuffle([...new Set([e.g, e.g === 1 ? 2 : e.g - 1, e.g === 18 ? 16 : e.g + 1, e.p])]).map(g => ({ html: gLab(g), ok: g === e.g, why: 'Count columns from the left.' })), why: `${groupName(e.g)[0].toUpperCase() + groupName(e.g).slice(1)}.` }, { final: true, ask: 'Now pick the matching choice above.' }] };
 }
 function genIons(o = {}) {
   const el = pickEl({ ...o, filter: e => ION_CHARGE[e.symbol] !== undefined }, 'ions'), S = el.symbol, c = ION_CHARGE[S], e = info(S);
@@ -733,7 +737,7 @@ function genIons(o = {}) {
   const why = e.g >= 3 && e.g <= 12 ? `${el.name} is a transition metal that forms only one common ion, ${ionHTML(S, c)}.` : metal ? `${el.name} is a metal in ${groupName(e.g)}, so it loses ${n} electron${n > 1 ? 's' : ''}: ${ionHTML(S, c)}.` : `${el.name} is a nonmetal in ${groupName(e.g)}, so it gains 8 − ${e.g - 10} = ${n} electron${n > 1 ? 's' : ''}: ${ionHTML(S, c)}.`;
   const choices = shuffle(opts).map(([x, slip]) => ({ html: ionHTML(S, x), ok: !slip, slip: slip || 'ion-charge', why: slip === 'ion-sign' ? (metal ? 'Right number, wrong sign. Metals lose electrons, so they become positive.' : 'Right number, wrong sign. Nonmetals gain electrons, so they become negative.') : metal ? (e.g >= 3 && e.g <= 12 ? 'Zinc and cadmium form only 2+ ions; silver forms only 1+.' : 'Group 1 metals lose 1 electron, group 2 metals lose 2, and aluminum (group 13) loses 3.') : 'Nonmetals gain enough electrons to reach 8: subtract the A-group number from 8.' }));
   const tip = ELECTROLYTES.has(S) ? 'Na⁺, K⁺, Ca²⁺, Mg²⁺ and Cl⁻ are electrolytes: your nerves, muscles and heart depend on them. You will see them on every blood panel.' : 'Metals lose electrons and become positive (cations). Nonmetals gain electrons and become negative (anions). Anion names end in -ide.';
-  const steps = e.g >= 3 && e.g <= 12 ? null : [{ ask: `Is ${lname(el)} a metal or a nonmetal?`, choices: [{ html: 'Metal: loses electrons (+)', ok: metal, why: 'Look at which side of the staircase line it is on.' }, { html: 'Nonmetal: gains electrons (−)', ok: !metal, why: 'Look at which side of the staircase line it is on.' }], why: metal ? 'A metal loses electrons, so the ion is positive.' : 'A nonmetal gains electrons, so the ion is negative.' }, { ask: `${el.name} is in ${groupName(e.g)}. How many electrons does it ${metal ? 'lose' : 'gain'}?`, choices: shuffle([1, 2, 3, 4].map(k => ({ html: String(k), ok: k === n, why: metal ? 'Groups 1, 2, 13 lose 1, 2, 3.' : 'Gain enough to reach 8 valence electrons.' }))), why: `${n}.` }, { final: true, ask: 'Pick the matching ion above.' }];
+  const steps = e.g >= 3 && e.g <= 12 ? null : [{ ask: `Is ${lname(el)} a metal or a nonmetal?`, choices: [{ html: 'Metal: loses electrons (+)', ok: metal, why: 'Look at which side of the zig-zag line it is on.' }, { html: 'Nonmetal: gains electrons (−)', ok: !metal, why: 'Look at which side of the zig-zag line it is on.' }], why: metal ? 'A metal loses electrons, so the ion is positive.' : 'A nonmetal gains electrons, so the ion is negative.' }, { ask: `${el.name} is in ${groupName(e.g)}. How many electrons does it ${metal ? 'lose' : 'gain'}?`, choices: shuffle([1, 2, 3, 4].map(k => ({ html: String(k), ok: k === n, why: metal ? 'Groups 1, 2, 13 lose 1, 2, 3.' : 'Gain enough to reach 8 valence electrons.' }))), why: `${n}.` }, { final: true, ask: 'Pick the matching ion above.' }];
   return { topic: 'ions', kind: 'choice', el, eq: `${S}<span class="sub">${el.name}</span>`, prompt: `What ion does ${lname(el)} usually form?`, choices, answer: ionHTML(S, c), answerText: S + chg(c).replace('−', '-'), hint: metal ? 'Metals lose electrons and become positive. The group number tells you how many (group 1 → 1+, group 2 → 2+, aluminum → 3+).' : 'Nonmetals gain electrons and become negative: 8 minus the A-group number.', solution: `${why} It is called the <b>${ionName}</b>.`, tip, steps };
 }
 /* ---------- Where is it? on the clickable table ---------- */
@@ -751,7 +755,7 @@ function ptableHTML(o = {}) {
     else h += `<span class="${cls}" style="${st}" title="${e.name}"><small>${e.z}</small>${e.symbol}</span>`;
   });
   h += '</div>' + (inter ? '</div>' : '');
-  if (o.key) h += '<div class="pt-key"><span><i style="background:#fff2cf;border:1.5px dashed #c79a2b"></i>Metalloids (staircase)</span><span>Left: metals</span><span>Right: nonmetals (+ H)</span></div>';
+  if (o.key) h += '<div class="pt-key"><span><i style="background:#fff2cf;border:1.5px dashed #c79a2b"></i>Metalloids (zig-zag)</span><span>Left: metals</span><span>Right: nonmetals (+ H)</span></div>';
   return h + '</div>';
 }
 function genLocate(o = {}) {
@@ -761,10 +765,10 @@ function genLocate(o = {}) {
   const tapped = z => BY_Z[z];
   if (v === 'metalloid') {
     target = [...METALLOIDS].map(s => info(s).z); el = null; tag = 'Metalloids';
-    eq = 'Any metalloid'; prompt = 'Tap <b>any metalloid</b>, then press Check.'; hint = 'Metalloids sit along the staircase line from boron (B) down to tellurium (Te).';
-    solution = 'The metalloids are B, Si, Ge, As, Sb and Te.';
+    eq = 'Any metalloid'; prompt = 'Tap <b>any metalloid</b>, then press Check.'; hint = 'Metalloids sit along the zig-zag line from boron (B) down to tellurium (Te).';
+    solution = 'The common metalloids are B, Si, Ge, As, Sb and Te, along the zig-zag line that starts at B.';
     judge = z => { const t = tapped(z); return { ok: target.includes(z), slip: 'metal-type', note: `${t.name} (${t.symbol}) is a ${typeOf(t.symbol)}.` }; };
-    steps = [{ ask: 'Where are the metalloids?', choices: [{ html: 'Along the staircase line', ok: true }, { html: 'In the middle block', ok: false, why: 'Those are the transition metals.' }, { html: 'Far right column', ok: false, why: 'Those are the noble gases.' }], why: 'They touch the staircase line between metals and nonmetals.' }, { final: true, ask: 'Tap one of them: B, Si, Ge, As, Sb or Te.' }];
+    steps = [{ ask: 'Where are the metalloids?', choices: [{ html: 'Along the zig-zag line', ok: true }, { html: 'In the middle block', ok: false, why: 'Those are the transition metals.' }, { html: 'Far right column', ok: false, why: 'Those are the noble gases.' }], why: 'They touch the zig-zag line between metals and nonmetals.' }, { final: true, ask: 'Tap one of them: B, Si, Ge, As, Sb or Te.' }];
   } else if (v === 'family') {
     const mg = scope.filter(e => { const k = familyOf(e.symbol); return k && k !== 'transition' && fams.includes(k); });
     el = o.el || pick(mg); const f = familyOf(el.symbol), F = FAMILIES[f], ps = info(el.symbol); target = [el.z]; tag = F.name;
@@ -786,8 +790,8 @@ function genLocate(o = {}) {
         return { ok: false, slip: 'position', note: `You tapped ${t.symbol} (${lname(t)}, atomic number ${t.z}). The table is in order of atomic number: find ${el.z}.` }; };
       steps = [{ ask: `What is the symbol for ${lname(el)}?`, choices: shuffle([el.symbol, ...shuffle(courseScope('1A').filter(x => x !== el && lookAlike(x.symbol, el.symbol))).slice(0, 3).map(x => x.symbol)]).map(s => ({ html: s, ok: s === el.symbol, why: `${s} is ${nameOf(s).toLowerCase()}.` })), why: `${el.name} is ${el.symbol}, atomic number ${el.z}.` }, { final: true, ask: `Find ${el.symbol} (number ${el.z}) and tap it.` }];
     } else {
-      eq = `Group ${ps.g} · Period ${ps.p}`; prompt = `Tap the element in <b>group ${ps.g}</b>, <b>period ${ps.p}</b>, then press Check.`; tag = 'Group + period';
-      hint = 'Groups are columns (numbered across the top). Periods are rows (numbered down the side).'; solution = `Group ${ps.g}, period ${ps.p} is <b>${el.name} (${el.symbol})</b>.`;
+      eq = `${gLab(ps.g)} · Period ${ps.p}`; prompt = `Tap the element in <b>group ${ps.g} (${aLabel(ps.g)})</b>, <b>period ${ps.p}</b>, then press Check.`; tag = 'Group + period';
+      hint = 'Groups are columns (numbered across the top). Periods are rows (numbered down the side).'; solution = `${gLab(ps.g)}, period ${ps.p} is <b>${el.name} (${el.symbol})</b>.`;
       judge = z => { const t = tapped(z); if (z === el.z) return { ok: true };
         if (t.g === ps.p && t.p === ps.g) return { ok: false, slip: 'group-period-swap', note: `You tapped group ${t.g}, period ${t.p}: that’s swapped. Groups are columns, periods are rows.` };
         return { ok: false, slip: 'position', note: `You tapped ${t.symbol}, which is in group ${t.g}, period ${t.p}.` }; };
@@ -1021,13 +1025,13 @@ function grade(ok, slip, note) {
     let xp = 10; if (first) xp += 5; if (!state.helped) xp += 5;
     if (first) { P.streak++; P.best = Math.max(P.best, P.streak); xp += 2 * Math.min(P.streak, 5); if ((q.topic === 'n2s' || q.topic === 'latin') && q.el.symbol.length === 2) P.caps = (P.caps || 0) + 1; }
     P.xp += xp; P.correct++;
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great job!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great job!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>${methodCard(q)}`);
     finishQuestion();
   } else {
     if (first) P.streak = 0;
     const tag = slip && SLIP_LABEL[slip] ? `<span class="slip">${SLIP_LABEL[slip]}</span>` : '';
     let msg = `${tag}<b>Not quite.</b> ${note || 'Check and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>${methodCard(q)}`; state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
     setFeedback('bad', msg);
   }
@@ -1055,9 +1059,14 @@ function showSolution() {
   if (!state.done) {
     if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); bumpMissed(q, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false, el: q.el ? q.el.symbol : '', slip: 'gave-up' }); }
     state.done = true; state.helped = true; save(); renderStats();
-    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}${q.el && ELEMENT_TOPICS.has(q.topic) ? ' This element was added to your review list.' : ''}</div>`); finishQuestion();
+    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}${q.el && ELEMENT_TOPICS.has(q.topic) ? ' This element was added to your review list.' : ''}</div>${methodCard(q)}`); finishQuestion();
   }
 }
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the question's topic. Shown only with the answer. */
+const METHOD_OF = { n2s: 'atom.symbols', s2n: 'atom.symbols', latin: 'atom.symbols', latinback: 'atom.symbols', latinorigin: 'atom.symbols', family: 'atom.families', mtype: 'atom.metalType', gp: 'atom.groupPeriod', ions: 'atom.ions' };
+const LOCATE_METHOD = { Metalloids: 'atom.metalType', 'Find by name': 'atom.symbols', 'Group + period': 'atom.groupPeriod' };
+function methodId(q) { if (!q) return ''; if (q.topic === 'locate') return LOCATE_METHOD[q.tag] || 'atom.families'; return METHOD_OF[q.topic] || ''; }
+function methodCard(q) { const id = methodId(q); return id && window.ddMethod ? ddMethod.html(id) : ''; }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
   const el = $('play');
@@ -1105,7 +1114,7 @@ const PLAN_ADVICE = {
   n2s: 'Name → Symbol: say the name, write the symbol, and check the capitals.', s2n: 'Symbol → Name: use the Study reference below with names hidden, then tap to check.',
   latin: 'Tricky Symbols: learn the 11 as a set (Na, K, Fe, Cu, Ag, Sn, Sb, Au, Hg, Pb, W).', latinback: 'Tricky Symbols: learn the 11 as a set.', latinorigin: 'Tricky Symbols: link each symbol to its Latin word (Au = aurum).',
   locate: 'Where is it?: periods are rows, groups are columns. Practice “Find it on the table.”', family: 'Family names: alkali (1), alkaline earth (2), transition (3–12), halogens (17), noble gases (18).',
-  mtype: 'Metals left of the staircase, nonmetals right (plus H), metalloids on the line.', gp: 'Group and period: count columns for group, rows for period.', ions: 'Common ions: metals lose electrons (+), nonmetals gain (−); use the group number.'
+  mtype: 'Metals left of the zig-zag line, nonmetals right (plus H), metalloids on the line.', gp: 'Group and period: count columns for group, rows for period.', ions: 'Common ions: metals lose electrons (+), nonmetals gain (−); use the group number.'
 };
 function showReport() {
   const z = state.quiz, score = z.results.filter(r => r.ok).length;
@@ -1167,8 +1176,8 @@ function renderRules() {
   $('rulesBody').innerHTML = `<div class="rule-grid">
    <div class="rule wide"><h3>Capital letters count</h3><p>The first letter of an element symbol is always capitalized. If there is a second letter, it is lowercase: <b>Fe</b>, <b>Ag</b>, <b>Na</b>. <b>Co</b> is cobalt, but <b>CO</b> is carbon monoxide (C + O), a compound.</p></div>
    <div class="rule wide"><h3>Tricky symbols</h3><table class="data"><tr><th>Symbol</th><th>Element</th><th>Comes from</th></tr>${TRICKY.map(s => `<tr><td><b>${s}</b></td><td>${nameOf(s)}</td><td><i>${LATIN[s].word}</i> (${LATIN[s].lang})</td></tr>`).join('')}</table></div>
-   <div class="rule"><h3>Periods and groups</h3><p><b>Periods</b> are rows (1–7, across). <b>Groups</b> are columns (1–18, up and down). Main groups are also called 1A–8A.</p></div>
-   <div class="rule"><h3>Metals, nonmetals, metalloids</h3><p>Metals are left of the staircase line. Nonmetals are right of it, plus hydrogen. Metalloids touch the line: B, Si, Ge, As, Sb, Te.</p></div>
+   <div class="rule"><h3>Periods and groups</h3><p><b>Periods</b> are rows (1–7, across). <b>Groups</b> are columns (1–18, up and down). Main groups are also labeled with A and Roman numerals I–VIII (IA–VIIIA, e.g. halogens = group 17 or VIIA). Transition groups are labeled B.</p></div>
+   <div class="rule"><h3>Metals, nonmetals, metalloids</h3><p>Metals are left of the zig-zag line. Nonmetals are right of it, plus hydrogen. Metalloids touch the line: B, Si, Ge, As, Sb, Te.</p></div>
    <div class="rule wide"><h3>Families</h3><table class="data"><tr><th>Family</th><th>Where</th><th>Examples</th></tr>${fams}</table><p>Hydrogen sits in group 1 but is a nonmetal, not an alkali metal.</p></div>
    <div class="rule wide"><h3>Common ions</h3><p>Metals lose electrons → positive ions: group 1 → 1+ (Na⁺), group 2 → 2+ (Ca²⁺), Al → Al³⁺. Nonmetals gain electrons → negative ions named “-ide”: N³⁻ nitride, O²⁻ oxide, S²⁻ sulfide, F⁻ fluoride, Cl⁻ chloride. Zn²⁺ and Ag⁺ have one common charge.</p></div>
    <div class="rule wide"><h3>Periodic table</h3>${ptableHTML({ key: true })}</div></div>`;
@@ -1227,7 +1236,7 @@ function init() {
     ['#cats', '<b>Practice</b>: tap one or more tiles. Mix them for mixed practice.'],
     ['#skillCard', '<b>Test yourself</b> when you are ready: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan.'],
     ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
-    ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide. After you check, <b>Next question →</b> shows up right under the explanation.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['#progressSec', 'Your XP and achievements. Missed elements go on a review list and come back more often. Saved on this device.']
   ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });

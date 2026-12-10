@@ -323,8 +323,11 @@ main.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (v41) -->
 <script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
 <style>/* v38 Lab Bench: the lab practical's Collect Hydrogen Gas station (Exp 8a), shown through games/brand/labbench.v1.js */
+#benchFold .fold-body{padding:0 16px 14px}#benchFold .bench-pick{margin:0}
+.dd-path>li{flex:1 1 0}
 .bench-pick{width:100%;max-width:none!important;flex:none!important;margin:12px 0 4px;text-align:left}.bench-pick .ico{font-size:1.5rem;display:grid;place-items:center}
 body.gbench-on #play{display:none!important}body.gbench-on #trail .pick.unit.active{outline:none;transform:none}
 #benchCard .bench-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#benchCard .bench-top h2{margin:0}
@@ -350,13 +353,13 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 </div></header>
 <div class="wrap">
  <section class="intro hero"><div class="intro-title"><img class="intro-mascot" src="assets/mascot/puff-idle.webp" alt="Puff, the Under Pressure mascot: a smiling gas flask with a pressure gauge" width="96" height="96"><div><p class="eyebrow">🎈 Gas Laws · ItsDrDan · CHEM 3A • 1A</p><h1><span class="t1">Under</span> <span class="t2">Pressure</span></h1><p class="lede">Pressure, volume, temperature and moles, one step at a time.</p></div></div></section>
- <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your class</span></li><li><i>2</i><span>Pick <b>Learn</b> or <b>Practice</b></span></li><li><i>3</i><span>Follow the <b>blue bar</b></span></li></ol>
+ <ol class="dd-steps dd-path" aria-label="Your path"><li><i>1</i><span><b>Learn Trail</b> first</span></li><li><i>2</i><span>Then <b>Practice</b></span></li><li><i>3</i><span><b>Lab Bench</b> before lab</span></li></ol>
  <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>The <b>blue bar</b> always says what to do next.</li><li><b>Learn Trail</b>: start at stop 1. Each stop is watch an example, try one with help, then one on your own.</li><li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer, but that problem earns less XP.</li><li><b>Skip ↻</b> gives you a different problem.</li><li>Type powers of ten as <b>4.10E2</b> or <b>4.10*10^2</b>. Use K = °C + 273.15.</li><li>🎈 <b>Piston Lab</b> (under the game) is free play: slide temperature, volume and moles.</li></ul></details></div>
  <div class="mode-switch" id="viewTabs" role="tablist" aria-label="Study mode">
-  <button type="button" role="tab" data-view="learn"><span class="ms-ico" aria-hidden="true">🥾</span><span><b>Learn Trail</b><small>New to this? Watch an example, then solve one step by step.</small></span></button>
-  <button type="button" role="tab" data-view="practice"><span class="ms-ico" aria-hidden="true">🎯</span><span><b>Practice Quests</b><small>Ready? Solve mixed problems on your own and earn XP.</small></span></button>
+  <button type="button" role="tab" data-view="learn"><span class="ms-ico" aria-hidden="true">🥾</span><span><b>Learn Trail<span class="dd-start" id="startHere">Start here</span></b><small>Learn one idea at a time: watch an example, then solve one step by step.</small></span></button>
+  <button type="button" role="tab" data-view="practice"><span class="ms-ico" aria-hidden="true">🎯</span><span><b>Practice Quests</b><small>After the trail: mixed problems on your own, for XP.</small></span></button>
  </div>
- <section id="learnView"><h2 class="pick-head">Pick a stop on the trail. New? Start at 1.</h2><div class="picker units" id="trail"></div><p class="swipe-hint">Swipe for more →</p><button type="button" class="pick unit bench-pick" id="benchPick" data-gbench style="--mb:#e9f3ff;--ma:#7a9fd6"><span class="ico" aria-hidden="true">🧪</span><span class="ptxt"><b>Lab Bench: Collect H₂ Gas</b><small>The same station as on the CHEM 3A lab practical (Exp 8a). Goes with stop 4, Gas Mixtures.</small></span></button></section>
+ <section id="learnView"><h2 class="pick-head">Pick a stop on the trail. New? Start at 1.</h2><div class="picker units" id="trail"></div><p class="swipe-hint">Swipe for more →</p></section>
  <section id="practiceView" hidden><div class="featured" id="featured"></div><div class="divider"><span>or practice one topic</span></div><nav class="picker units topics" id="modeGrid"></nav><p class="swipe-hint">Swipe for more →</p></section>
  <section class="panel section" id="benchCard" hidden aria-label="Lab Bench: Collect H₂ Gas"><div class="bench-top"><h2>🧪 Lab Bench: Collect H₂ Gas</h2><span class="bench-count" id="benchCount"></span></div><p class="note-small">This is the same hands-on station you will see on the CHEM 3A lab practical (Exp 8a): weigh the Mg ribbon, collect H₂ over water, read the gas tube, then use Dalton’s law and PV = nRT to find R.</p><div id="benchMount"></div><div class="bench-foot"><button type="button" class="dd-btn-quiet" id="benchLeave">← Back to Gas Mixtures</button></div></section>
  <main class="panel" id="play">
@@ -380,6 +383,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <p class="note-small">Scientific notation: type <b>4.10E2</b> or <b>4.10*10^2</b>. Use K = °C + 273.15 and R = 0.08206 L·atm/(mol·K).</p>
   </div>
  </main>
+ <details class="panel section" id="benchFold"><summary><span>🧪 Lab Bench (before lab day)<small>The real Collect H₂ Gas station from the CHEM 3A lab practical. Try it before lab.</small></span></summary><div class="fold-body"><button type="button" class="pick unit bench-pick" id="benchPick" data-gbench style="--mb:#e9f3ff;--ma:#7a9fd6"><span class="ico" aria-hidden="true">🧪</span><span class="ptxt"><b>Lab Bench: Collect H₂ Gas</b><small>Exp 8a. Goes with stop 4, Gas Mixtures.</small></span></button></div></details>
  <details class="panel section" id="labSection"><summary><span>🎈 Piston Lab (free play)<small>Slide temperature, volume and moles. Lock or free the piston. Watch the pressure.</small></span></summary>
   <div class="lab-body" id="labBody">
    <div class="lab-stage"><canvas id="labCanvas" width="640" height="300" role="img" aria-label="Animated gas particles in a cylinder with a piston on the right. The readouts beside it describe the same state in words."></canvas><p class="lab-model-note">Simplified model: about 30 dots stand for each mole. Speeds, hits and push are scaled from kinetic molecular theory, not measured.</p></div>
@@ -417,7 +421,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
     <div class="law"><b>Avogadro (V, n direct)</b><span><span class="fraction"><span class="num">V<sub>1</sub></span><span class="den">n<sub>1</sub></span></span> = <span class="fraction"><span class="num">V<sub>2</sub></span><span class="den">n<sub>2</sub></span></span></span></div>
     <div class="law"><b>Combined</b><span><span class="fraction"><span class="num">P<sub>1</sub>V<sub>1</sub></span><span class="den">T<sub>1</sub></span></span> = <span class="fraction"><span class="num">P<sub>2</sub>V<sub>2</sub></span><span class="den">T<sub>2</sub></span></span></span></div>
     <div class="law"><b>Ideal gas</b><span>PV = nRT</span></div>
-    <div class="law"><b>Molar volume (STP)</b><span>1 mol = 22.4 L at 273 K, 1.00 atm</span></div>
+    <div class="law"><b>Molar volume (STP)</b><span>1 mol = 22.4 L at 273.15 K, 1.00 atm</span></div>
     <div class="law"><b>Molar mass</b><span>M = <span class="fraction"><span class="num">m</span><span class="den">n</span></span></span></div><div class="law c1a"><b>Gas density (1A)</b><span>d = <span class="fraction"><span class="num">PM</span><span class="den">RT</span></span></span></div>
     <div class="law"><b>Dalton</b><span>P<sub>total</sub> = P<sub>A</sub> + P<sub>B</sub> + … &nbsp;·&nbsp; χ<sub>A</sub> = <span class="fraction"><span class="num">n<sub>A</sub></span><span class="den">n<sub>total</sub></span></span> &nbsp;·&nbsp; P<sub>A</sub> = χ<sub>A</sub>P<sub>total</sub></span></div>
     <div class="law"><b>Gas over water</b><span>P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub></span></div>
@@ -440,7 +444,7 @@ const byId=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const DEFAULT_COURSE='3A';
 const STORE='drdan.gaslaws.v25';
-const R=0.082058,RJ=8.3144,RS='0.08206',VM=22.4,KOFF=273.15;
+const R=0.08206,RJ=8.3144,RS='0.08206',VM=22.4,KOFF=273.15;
 
 /* ---------- 1. number + text helpers ---------- */
 const sup=s=>String(s).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||'⁻');
@@ -465,10 +469,18 @@ const frac=(t,b)=>'<span class="fraction"><span class="num">'+t+'</span><span cl
    each worked line centered on its own line. Display only: answers, grading and wording never change. mT = prompts, options, hints;
    mD = worked steps and explanations. A slash between two variable groups (P₁V₁/P₂, PV/RT) also becomes a stacked fraction. */
 if(window.ddMath)ddMath.config({vars:['P','V','n','T','R','M','m','d','u','χ'],coef:['R','n'],delta:''});
-const MV='(?:[PVnTRMmdu]|χ)(?:<sub>[^<]*</sub>|[₀-₉]+)?',SLASH=new RegExp('(?<![A-Za-z0-9₀-₉·])((?:'+MV+')+)/(\\((?:'+MV+')+\\)|(?:'+MV+')+)(?![A-Za-z0-9(₀-₉])','g');
+const MV='(?:[PVnTRMmdu]|χ)(?:<sub>[^<]*</sub>|[₀-₉]+)?',SLASH=new RegExp('((?:'+MV+')+)/(\\((?:'+MV+')+\\)|(?:'+MV+')+)(?![A-Za-z0-9(₀-₉])','y'),
+ SLASH_OK=(s,i)=>!(i>0&&/[A-Za-z0-9₀-₉·]/.test(s[i-1])); /* the slash group starts where the text before is not a letter, digit, subscript digit or · */
+/* No regex lookbehind anywhere (iOS Safari < 16.4 cannot parse one, and then the whole script fails).
+   lbReplace(s, alts) acts like s.replace(/alt1|alt2|…/g, …) where each alternative had a lookbehind: at each position the
+   alternatives are tried in order; ok(s,i) is the lookbehind test on the text before i, re is a sticky (y) regex holding the
+   rest (lookaheads are fine), rep(m) gives the replacement. A failed test consumes nothing, as with a lookbehind. */
+function lbReplace(s,alts){let out='',i=0;const n=s.length;
+ while(i<n){let m=null,a;for(a of alts){if(a.ok&&!a.ok(s,i))continue;a.re.lastIndex=i;m=a.re.exec(s);if(m)break}
+  if(m&&m[0]){out+=a.rep(m);i+=m[0].length}else{out+=s[i];i++}}return out}
 /* a variable with a written subscript (P<sub>1</sub>, V<sub>2</sub>, P<sub>total</sub>) is italic: set here, since mathfmt (6940e0b) leaves a letter before <sub> upright */
 const vSub=t=>t.replace(/(^|[^A-Za-z0-9])([PVnTRMmdu]|χ)(?=<sub>)/g,(m,a,x)=>a+ddMath.v(x));
-const mPre=h=>String(h).split(/(<(?!\/?sub\b)[^>]*>)/).map((p,i)=>i%2?p:vSub(p.replace(SLASH,(m,a,b)=>ddMath.fr(ddMath.ts(vSub(a)),ddMath.ts(vSub(b.replace(/^\((.*)\)$/,'$1'))))).replace(/½mu²/g,'½'+ddMath.v('m')+ddMath.v('u')+'²'))).join('');
+const mPre=h=>String(h).split(/(<(?!\/?sub\b)[^>]*>)/).map((p,i)=>i%2?p:vSub(lbReplace(p,[{re:SLASH,ok:SLASH_OK,rep:([m,a,b])=>ddMath.fr(ddMath.ts(vSub(a)),ddMath.ts(vSub(b.replace(/^\((.*)\)$/,'$1'))))}]).replace(/½mu²/g,'½'+ddMath.v('m')+ddMath.v('u')+'²'))).join('');
 const mT=h=>window.ddMath&&h?ddMath.ts(mPre(h)):h;
 /* mD: a step that continues the line above ("= 0.0160 kg/mol") is centered too; a sig-fig note after a worked line, "(3 sig figs, …)", sits under it */
 /* a long setup fraction in a centered line may wrap between its (…)(…) factors on a phone, never inside one (done before ddMath, so its own factor split never cuts into this fraction markup) */
@@ -634,22 +646,22 @@ function genCombined(){const c=C(),vu=pick(['L','mL']),stp=Math.random()<.2,pu=c
  const P1v=stp?(pu==='atm'?1.00:760):pu==='atm'?rnd(0.600,3.00):rnd(500,999),V1v=vu==='L'?rnd(1.00,25.0):rnd(150,900);
  let P2v=pu==='atm'?rnd(0.400,6.00):rnd(400,999,3);const mixed=c==='1A'&&!stp&&pu==='mmHg'&&Math.random()<.4;let pu2=pu;if(mixed){pu2='atm';P2v=rnd(0.500,2.50);}const P2same=P2v/PU[pu2]*PU[pu];
  const what=Math.random()<.7||c==='3A'?'V':'P';
- const pre=stp?`A ${meas(V1v,vu)} balloon at STP (${meas(1,'atm')} and 273 K)`:`A gas sample occupies ${meas(V1v,vu)} at ${meas(P1v,pu)} and ${tC(t1)}.`;
- const guide=[];const KT1=stp?273:Kof(t1);
+ const pre=stp?`A ${meas(V1v,vu)} balloon at STP (${meas(1,'atm')} and 273.15 K)`:`A gas sample occupies ${meas(V1v,vu)} at ${meas(P1v,pu)} and ${tC(t1)}.`;
+ const guide=[];const KT1=stp?273.15:Kof(t1);
  if(!stp)guide.push(kStep(T1,t1));guide.push(kStep(T2,t2));
  if(what==='V'){const ans=P1v*V1v*Kof(t2)/(KT1*P2same);if(mixed)guide.push({...pStep(P2v,pu2,P2,pu),ask:`Pressures must match. Convert ${P2} = ${fmt(P2v)} atm to mmHg.`});
-  guide.push(solveStep('Solve',`Solve for ${V2} = ${P1}${V1}${T2}/(${T1}${P2}).`,`${V2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273':Ks(t1)} K)(${fmt(P2same,4)} ${pu})`)}`,ans,vu));
+  guide.push(solveStep('Solve',`Solve for ${V2} = ${P1}${V1}${T2}/(${T1}${P2}).`,`${V2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273.15':Ks(t1)} K)(${fmt(P2same,4)} ${pu})`)}`,ans,vu));
   return {mode:'Combined gas law',equationHTML:`${frac(P1+V1,T1)} = ${frac(P2+V2,T2)}`,prompt:(stp?pre+' is taken to':pre+' The conditions change to')+` ${meas(P2v,pu2)} and ${tC(t2)}. What is the new volume?`,kind:'numeric',answer:ans,unit:vu,sf:3,
    hints:['P, V and T are all changing, so use the combined gas law.','Convert temperatures to K'+(mixed?' and make the pressure units match.':'.')],guide,traps:[celsiusTrap(t1&&t2?P1v*V1v*t2/(t1*P2same):NaN)],video:'combined'};}
  const V2v=vu==='L'?r3(V1v*rnd(0.4,1.8,2)):r3(V1v*rnd(0.4,1.8,2)),ans=P1v*V1v*Kof(t2)/(KT1*V2v);
- guide.push(solveStep('Solve',`Solve for ${P2} = ${P1}${V1}${T2}/(${T1}${V2}).`,`${P2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273':Ks(t1)} K)(${fmt(V2v)} ${vu})`)}`,ans,pu));
+ guide.push(solveStep('Solve',`Solve for ${P2} = ${P1}${V1}${T2}/(${T1}${V2}).`,`${P2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273.15':Ks(t1)} K)(${fmt(V2v)} ${vu})`)}`,ans,pu));
  return {mode:'Combined gas law',equationHTML:`${frac(P1+V1,T1)} = ${frac(P2+V2,T2)}`,prompt:(stp?pre+' is moved to':pre+' It is moved to')+` a ${meas(V2v,vu)} container at ${tC(t2)}. What is the new pressure in ${pu}?`,kind:'numeric',answer:ans,unit:pu,sf:3,
   hints:['Use the combined gas law and solve for P₂.','Temperatures must be in kelvins.'],guide,traps:[celsiusTrap(t1&&t2?P1v*V1v*t2/(t1*V2v):NaN)],video:'combined'};}
 
 /* Level 7: Ideal gas law */
 function genIdeal(){const c=C(),g=pick(['N2','O2','CO2','He','Ar','CH4','Cl2','NH3','H2','Ne']),M=molarMass(g);
- const unk=pick(c==='3A'?['P','V','n','m','m']:['P','V','n','m','T']);
- const pu=c==='3A'?pick(['atm','atm','mmHg']):pick(['atm','mmHg','kPa']),vu=c==='1A'&&Math.random()<.3?'mL':'L',useMass=unk!=='n'&&unk!=='m'&&Math.random()<.4;
+ const unk=pick(c==='3A'?['P','V','n','m','m','T']:['P','V','n','m','T']);/* v40: 3A solves for T too (Ch 8 key Q4) */
+ const pu=c==='3A'?(unk==='T'?'atm':pick(['atm','atm','mmHg'])):pick(['atm','mmHg','kPa']),vu=c==='1A'&&Math.random()<.3?'mL':'L',useMass=unk!=='n'&&unk!=='m'&&Math.random()<.4;
  let n=rnd(0.150,4.50),Vl=vu==='mL'?rnd(0.150,0.950):rnd(1.00,50.0),t=rint(-30,150);let Patm=n*R*Kof(t)/Vl;
  if(Patm>40||Patm<0.2){Vl=r3(n*R*Kof(t)/rnd(0.8,8,2));if(vu==='mL'){n=rnd(0.0100,0.0400);Vl=r3(n*R*Kof(t)/rnd(0.8,2.5,2));}Patm=n*R*Kof(t)/Vl;}
  const Pshow=Patm*PU[pu]>=1000?r3(Patm*PU[pu],4):r3(Patm*PU[pu]),Vshow=vu==='mL'?r3(Vl*1000):r3(Vl),nshow=r3(n),mshow=r3(n*M);
@@ -675,7 +687,7 @@ function genIdeal(){const c=C(),g=pick(['N2','O2','CO2','He','Ar','CH4','Cl2','N
 
 /* Level 8: STP molar volume */
 function genSTP(){const g=pick(['CH4','O2','N2','CO2','He','NH3','Ar','H2','C3H8','SO2']),M=molarMass(g),t=pick(['g2L','L2g','m2L','L2m','g2L']);
- const head=`At STP (273 K and 1.00 atm), 1 mol of any gas = 22.4 L.`;
+ const head=`At STP (273.15 K and 1.00 atm), 1 mol of any gas = 22.4 L.`;
  const mvStep=(n)=>solveStep('Liters',`Convert moles to liters using 22.4 L/mol.`,`${fmt(n,4)} mol × ${frac('22.4 L','1 mol')}`,n*VM,'L');
  if(t==='m2L'){const n=rnd(0.100,5.00);return {mode:'Molar volume (STP)',tpl:'stp.'+t,equationHTML:'1 mol gas = 22.4 L at STP',prompt:`What volume does ${meas(n,'mol')} of ${fhtml(g)} occupy at STP?`,kind:'numeric',answer:n*VM,unit:'L',sf:3,hints:[head,'Multiply moles by 22.4 L/mol.'],guide:[mvStep(n)],traps:[{v:n/VM,msg:'You divided. Moles → liters means <b>multiply</b> by 22.4 L/mol.'}],video:'stp'};}
  if(t==='L2m'){const L=rnd(1.00,60.0),n=L/VM;return {mode:'Molar volume (STP)',tpl:'stp.'+t,equationHTML:'1 mol gas = 22.4 L at STP',prompt:`How many moles of ${fhtml(g)} are in ${meas(L,'L')} at STP?`,kind:'numeric',answer:n,unit:'mol',sf:3,hints:[head,'Divide liters by 22.4 L/mol.'],guide:[solveStep('Moles','Convert liters to moles.',`${fmt(L)} L × ${frac('1 mol','22.4 L')}`,n,'mol')],traps:[{v:L*VM,msg:'Flip the factor: liters on the bottom so they cancel.'}],video:'stp'};}
@@ -691,8 +703,8 @@ function genMolar(force){const c=C();const t=force||pick(c==='3A'?['mm','mystery
  if(t==='mFromD'){const g=pick(GASES.filter(x=>x[2]!=='compound'))[0],M=molarMass(g),tt=rint(0,120),P=rnd(0.600,3.00),d=r3(P*M/(R*Kof(tt)),4),ans=d*R*Kof(tt)/P;
   return {mode:'Molar mass from density',equationHTML:'M = dRT/P',prompt:`An unknown gas has a density of ${meas(d,'g/L',4)} at ${tC(tt)} and ${meas(P,'atm')}. What is its molar mass?`,kind:'numeric',answer:ans,unit:'g/mol',sf:3,hints:['Rearrange d = PM/RT to M = dRT/P.','Use T in kelvins.'],guide:[kStep('T',tt),solveStep('Molar mass','Plug into M = dRT/P.',`M = ${frac(`(${fmt(d,4)} g/L)(${RS})(${Ks(tt)} K)`,`${fmt(P)} atm`)}`,ans,'g/mol')],traps:[celsiusTrap(d*R*tt/P)],video:'molar'};}
  const fam=pick(['noble','diatomic','hydrocarbon']),cands=GASES.filter(x=>x[2]===fam),gas=pick(cands)[0],M=molarMass(gas);
- const atSTP=c==='3A'||Math.random()<.3,pu=atSTP?'atm':pick(['mmHg','atm','kPa']),tt=atSTP?0:rint(10,120);
- const n=rnd(0.0300,0.250),Vl=atSTP?r3(n*VM):r3(rnd(0.200,3.00)),Pshow=atSTP?1:(()=>{const p=n*R*Kof(tt)/Vl*PU[pu];return p>=1000?r3(p,4):r3(p);})(),m=r3(n*M,4);
+ const atSTP=Math.random()<(c==='3A'?.5:.3),pu=atSTP?'atm':pick(c==='3A'?['mmHg','atm']:['mmHg','atm','kPa']),tt=atSTP?0:rint(10,120);/* v40: half of the 3A molar-mass problems are not at STP (Skill Check #10 Q3, Lecture 20 s10–12) */
+ const n=rnd(0.0300,0.250),P3=c==='3A'&&!atSTP?(pu==='atm'?rnd(0.800,3.00):rint(650,999)):0/* 3A: everyday pressures like the class examples (886 mmHg, 2.12 atm) */,Vl=atSTP?r3(n*VM):P3?r3(n*R*Kof(tt)/(P3/PU[pu])):r3(rnd(0.200,3.00)),Pshow=atSTP?1:P3||(()=>{const p=n*R*Kof(tt)/Vl*PU[pu];return p>=1000?r3(p,4):r3(p);})(),m=r3(n*M,4);
  const P=Pshow/PU[pu],nn=atSTP?Vl/VM:P*Vl/(R*Kof(tt)),Mans=m/nn;
  const guide=[];if(atSTP)guide.push(solveStep('Moles','At STP, find moles from the volume.',`${fmt(Vl)} L × ${frac('1 mol','22.4 L')}`,nn,'mol'));
  else{if(pu!=='atm')guide.push(pStep(Pshow,pu));guide.push(kStep('T',tt));guide.push(solveStep('Moles','Use n = PV/RT.',`n = ${frac(`(${fmt(P,4)} atm)(${fmt(Vl)} L)`,`(${RS})(${Ks(tt)} K)`)}`,nn,'mol'));}
@@ -708,7 +720,7 @@ const DOT=['#ef7f6f','#5b8def','#46b98c','#f2b541','#a77be0'];
 function particleBox(counts,labels){const W=300,H=180,r=9,pts=[];let svg='<svg class="pbox" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Particle diagram of a gas mixture">';
  counts.forEach((n,k)=>{for(let i=0;i<n;i++){let x,y,ok,tries=0;do{x=r+4+Math.random()*(W-2*r-8);y=r+4+Math.random()*(H-2*r-8);ok=pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>(2*r+5)**2);tries++}while(!ok&&tries<400);pts.push([x,y]);svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+DOT[k]+'" stroke="#2f385a" stroke-width="1.5"/>';}});
  return svg+'</svg><div class="legend">'+labels.map((l,k)=>'<span><i style="background:'+DOT[k]+'"></i>'+fsub(l)+'</span>').join('')+'</div>';}
-function genDalton(){const c=C(),t=pick(c==='3A'?['sum','frac','diagram','air']:['sum','frac','diagram','air','rigid','rigid','balloon']);
+function genDalton(){const c=C(),t=pick(c==='3A'?['sum','frac','diagram','air','rigid','balloon']:['sum','frac','diagram','air','rigid','rigid','balloon']);/* v40: both are 3A lecture examples (Lecture 20 s17–21) */
  if(t==='sum'){const gs=shuffle(['N2','O2','He','Ar','CO2']).slice(0,3),mixed=c==='1A'&&Math.random()<.5,u=mixed?'mmHg':pick(['atm','mmHg']);
   const ps=gs.map(()=>u==='atm'?rnd(0.100,1.50):rnd(50,600));let units=gs.map(()=>u),vals=[...ps];if(mixed){units[1]='atm';vals[1]=r3(ps[1]/760);}
   const tot=vals.reduce((s,v,k)=>s+v/PU[units[k]]*PU[u],0);const guide=[];if(mixed)guide.push({...pStep(vals[1],'atm','P('+gs[1]+')','mmHg')});
@@ -725,11 +737,11 @@ function genDalton(){const c=C(),t=pick(c==='3A'?['sum','frac','diagram','air']:
  if(t==='air'){const [g,pct]=pick([['N2',78.08],['O2',20.95],['Ar',0.934]]),[ctx,Pt,u]=pick([['at sea level',1.00,'atm'],['on top of a mountain where the air pressure is',0.680,'atm'],['in a scuba tank at a depth where the pressure is',3.50,'atm'],['in a hyperbaric chamber at',2.40,'atm'],['in Denver where the air pressure is',630,'mmHg']]),x=pct/100,ans=x*Pt;
   return {mode:'Air composition',equationHTML:'P<sub>A</sub> = χ<sub>A</sub> × P<sub>total</sub>',prompt:`Air is ${pct}% ${gasName(g)} by moles. What is the partial pressure of ${fhtml(g)} ${ctx} ${meas(Pt,u)}?`,kind:'numeric',answer:ans,unit:u,sf:3,hints:['The mole percent ÷ 100 is the mole fraction.','Multiply the mole fraction by the total pressure.'],guide:[{title:'Mole fraction',ask:`Convert ${pct}% to a mole fraction.`,explain:`χ = ${pct}/100 = <b>${x}</b>`,kind:'numeric',answer:x,unit:'(no unit)'},solveStep('Partial pressure','Multiply χ by the total pressure.',`${x} × ${fmt(Pt)} ${u}`,ans,u)],traps:[{v:pct*Pt,msg:'Change the percent to a decimal first (÷ 100).'}],video:'dalton'};}
  if(t==='balloon'){const a=rint(1,6),b=rint(2,9);const ans=b/(a+b);
-  return {mode:'Partial pressure (balloon)',equationHTML:'P<sub>A</sub> = χ<sub>A</sub> × P<sub>total</sub>',prompt:`A balloon at 1.00 atm contains ${a} mol of He. Then ${b} mol of H₂ is added and the balloon expands until its pressure again matches the outside air (1.00 atm). What is the partial pressure of H₂?`,kind:'numeric',answer:ans,unit:'atm',sf:3,hints:['A flexible balloon expands until P<sub>total</sub> matches the outside pressure.','P(H₂) = χ(H₂) × 1.00 atm'],guide:[{title:'Total pressure',ask:'What is the total pressure inside the balloon after it expands?',explain:'It matches the air outside: <b>1.00 atm</b>',kind:'numeric',answer:1,unit:'atm'},{title:'Mole fraction',ask:'What is χ(H₂)?',setup:frac(b,a+b),explain:`χ = ${b}/${a+b} = <b>${fmt(ans,4)}</b>`,kind:'numeric',answer:ans,unit:'(no unit)'},solveStep('Partial pressure','P(H₂) = χ × P<sub>total</sub>',`${fmt(ans,4)} × 1.00 atm`,ans,'atm')],video:'dalton'};}
+  return {mode:'Partial pressure (balloon)',equationHTML:'P<sub>A</sub> = χ<sub>A</sub> × P<sub>total</sub>',prompt:`A balloon at 1.00 atm contains ${a} mol of He. Then ${b} mol of H₂ is added and the balloon expands until its pressure again matches the outside air (1.00 atm). What is the partial pressure of H₂?`,kind:'numeric',answer:ans,unit:'atm',sf:3,hints:[c==='3A'?'Remember why balloons expand (Avogadro’s law): the gas inside is trying to match the outside pressure, so P<sub>total</sub> = 1.00 atm.':'A flexible balloon expands until P<sub>total</sub> matches the outside pressure.','P(H₂) = χ(H₂) × 1.00 atm'],guide:[{title:'Total pressure',ask:'What is the total pressure inside the balloon after it expands?',explain:'It matches the air outside: <b>1.00 atm</b>',kind:'numeric',answer:1,unit:'atm'},{title:'Mole fraction',ask:'What is χ(H₂)?',setup:frac(b,a+b),explain:`χ = ${b}/${a+b} = <b>${fmt(ans,4)}</b>`,kind:'numeric',answer:ans,unit:'(no unit)'},solveStep('Partial pressure','P(H₂) = χ × P<sub>total</sub>',`${fmt(ans,4)} × 1.00 atm`,ans,'atm')],video:'dalton'};}
  const g1=pick(['CH4','N2','O2']),M1=molarMass(g1),MAr=molarMass('Ar'),m1=rnd(4.0,32.0),p1=rnd(0.300,0.900),p2=r3(p1*rnd(1.4,3.2,2)),n1=m1/M1,nt=n1*p2/p1,nAr=nt-n1,ans=nAr*MAr;
  return {mode:'Adding gas to a rigid tank',equationHTML:'P ∝ n (fixed V, T) · P<sub>total</sub> depends only on total moles',prompt:`A rigid container holds ${meas(m1,'g')} of ${fhtml(g1)} at ${meas(p1,'atm')}. Argon gas is added until the pressure reaches ${meas(p2,'atm')} (same temperature). How many grams of Ar were added?`,kind:'numeric',answer:ans,unit:'g Ar',sf:3,
-  hints:['In a rigid container at constant T, pressure is proportional to total moles.','Find total moles at the end, subtract the starting moles, then convert to grams of Ar.'],
-  guide:[mmStep(g1),solveStep('Moles at start',`Moles of ${fhtml(g1)}`,`${fmt(m1)} g × ${frac('1 mol',M1+' g')}`,n1,'mol'),solveStep('Total moles',`n<sub>total</sub> = n<sub>1</sub> × P<sub>2</sub>/P<sub>1</sub>`,`${fmt(n1,4)} mol × ${frac(fmt(p2)+' atm',fmt(p1)+' atm')}`,nt,'mol'),solveStep('Moles of Ar','Subtract to find the moles of Ar added.',`${fmt(nt,4)} − ${fmt(n1,4)} mol`,nAr,'mol'),mmStep('Ar'),solveStep('Grams of Ar','Convert to grams.',`${fmt(nAr,4)} mol × ${frac(MAr+' g','1 mol')}`,ans,'g')],traps:[{v:nt*MAr,msg:'Subtract the moles of '+g1+' first. Only the extra moles are argon.'}],video:'dalton'};}
+  hints:[c==='3A'?'KMT tells us P<sub>total</sub> depends only on the total moles of gas (rigid container, same T): P<sub>1</sub>/n<sub>1</sub> = P<sub>2</sub>/n<sub>2</sub>.':'In a rigid container at constant T, pressure is proportional to total moles.','Find total moles at the end, subtract the starting moles, then convert to grams of Ar.'],
+  guide:[mmStep(g1),solveStep('Moles at start',`Moles of ${fhtml(g1)}`,`${fmt(m1)} g × ${frac('1 mol',M1+' g')}`,n1,'mol'),solveStep('Total moles',c==='3A'?`KMT: P depends only on the total moles. Use P<sub>1</sub>/n<sub>1</sub> = P<sub>2</sub>/n<sub>2</sub> and solve for n<sub>2</sub> = n<sub>1</sub> × P<sub>2</sub>/P<sub>1</sub>.`:`n<sub>total</sub> = n<sub>1</sub> × P<sub>2</sub>/P<sub>1</sub>`,`${fmt(n1,4)} mol × ${frac(fmt(p2)+' atm',fmt(p1)+' atm')}`,nt,'mol'),solveStep('Moles of Ar','Subtract to find the moles of Ar added.',`${fmt(nt,4)} − ${fmt(n1,4)} mol`,nAr,'mol'),mmStep('Ar'),solveStep('Grams of Ar','Convert to grams.',`${fmt(nAr,4)} mol × ${frac(MAr+' g','1 mol')}`,ans,'g')],traps:[{v:nt*MAr,msg:'Subtract the moles of '+g1+' first. Only the extra moles are argon.'}],video:'dalton'};}
 
 /* Level 11: gas collected over water */
 function genWet(){const c=C(),tt=+pick(Object.keys(VP)),pw=VP[tt],g=pick(['O2','H2','N2']),M=molarMass(g),Pt=rint(700,790),ml=rnd(100,500),Pd=Pt-pw;
@@ -815,11 +827,11 @@ const RXNS=[{eq:'2 NaN3(s) → 2 Na(s) + 3 N2(g)',a:'NaN3',ac:2,g:'N2',gc:3,ctx:
  {eq:'2 H2O2(aq) → 2 H2O(l) + O2(g)',a:'H2O2',ac:2,g:'O2',gc:1,ctx:'Hydrogen peroxide decomposes:'},
  {eq:'C3H8(g) + 5 O2(g) → 3 CO2(g) + 4 H2O(l)',a:'C3H8',ac:1,g:'CO2',gc:3,ctx:'Propane burns in excess oxygen:',gasA:true,b:'O2',bc:5}];
 const rxnHTML=eq=>'<span class="rxn">'+eq.replace(/([A-Z][A-Za-z0-9]*)(\([a-z]+\))/g,(m,f,s)=>fsub(f)+'<small>'+s+'</small>')+'</span>';
-function genStoich(){const c=C(),t=pick(c==='3A'?['stp','stp','g2V','V2g']:['g2V','V2g','g2V','stp','vv']);let r=pick(RXNS);if(t==='vv')r=pick(RXNS.filter(x=>x.gasA));
+function genStoich(){const c=C(),t=pick(c==='3A'?['stp','stp','g2V','V2g','vv']:['g2V','V2g','g2V','stp','vv']);let r=pick(RXNS);if(t==='vv')r=pick(RXNS.filter(x=>x.gasA));
  const Ma=molarMass(r.a),Mg=molarMass(r.g),ratio=frac(r.gc+' mol '+fsub(r.g),r.ac+' mol '+fsub(r.a));
  if(t==='vv'){const useB=!!r.b&&Math.random()<.5,L=rnd(1.00,25.0);const [x,xc,y,yc]=useB?[r.a,r.ac,r.b,r.bc]:[r.a,r.ac,r.g,r.gc];const ans=L*yc/xc;
-  return {mode:'Volume to volume',equationHTML:rxnHTML(r.eq),prompt:`${r.ctx} How many liters of ${fhtml(y)} ${useB?'are needed to react with':'form from'} ${meas(L,'L')} of ${fhtml(x)}? All gases are at the same temperature and pressure.`,kind:'numeric',answer:ans,unit:'L',sf:3,
-   hints:['At the same T and P, gas volumes are in the same ratio as moles (Avogadro).','Use the coefficients as a liter-to-liter ratio.'],guide:[solveStep('Volume ratio','Use the coefficients as a liter ratio.',`${fmt(L)} L ${fsub(x)} × ${frac(yc+' L '+fsub(y),xc+' L '+fsub(x))}`,ans,'L')],traps:[{v:L*xc/yc,msg:'Your ratio is upside down. Put the given substance on the bottom.'}],video:'stoich'};}
+  return {mode:'Volume to volume',equationHTML:rxnHTML(r.eq),prompt:`${r.ctx} How many liters of ${fhtml(y)} ${useB?'are needed to react with':'form from'} ${meas(L,'L')} of ${fhtml(x)}? ${c==='3A'?'All gases are at STP.':'All gases are at the same temperature and pressure.'}`,kind:'numeric',answer:ans,unit:'L',sf:3,
+   hints:[c==='3A'?'At STP the long way is L → mol (÷ 22.4) → mole ratio → L (× 22.4). The two 22.4 L/mol factors cancel, so the coefficients give a liter-to-liter ratio.':'At the same T and P, gas volumes are in the same ratio as moles (Avogadro).','Use the coefficients as a liter-to-liter ratio.'],guide:[solveStep('Volume ratio','Use the coefficients as a liter ratio.',`${fmt(L)} L ${fsub(x)} × ${frac(yc+' L '+fsub(y),xc+' L '+fsub(x))}`,ans,'L')],traps:[{v:L*xc/yc,msg:'Your ratio is upside down. Put the given substance on the bottom.'}],video:'stoich'};}
  if(t==='stp'){const m=rnd(2.00,60.0),na=m/Ma,ng=na*r.gc/r.ac,ans=ng*VM;
   return {mode:'Gas stoichiometry (STP)',equationHTML:rxnHTML(r.eq),prompt:`${r.ctx} How many liters of ${fhtml(r.g)} gas form at STP from ${meas(m,'g')} of ${fhtml(r.a)}?`,kind:'numeric',answer:ans,unit:'L',sf:3,
    hints:['grams A → moles A → moles gas → liters (× 22.4 L/mol at STP).','Use the coefficients for the mole ratio.'],guide:[mmStep(r.a),solveStep('Moles of '+r.a,'Convert grams to moles.',`${fmt(m)} g × ${frac('1 mol',Ma+' g')}`,na,'mol'),solveStep('Mole ratio',`Use the coefficients to find moles of ${fhtml(r.g)}.`,`${fmt(na,4)} mol × ${ratio}`,ng,'mol'),solveStep('Liters at STP','Multiply by 22.4 L/mol.',`${fmt(ng,4)} mol × ${frac('22.4 L','1 mol')}`,ans,'L')],traps:[{v:na*VM,msg:'Don’t forget the mole ratio from the balanced equation.'}],video:'stp'};}
@@ -868,7 +880,7 @@ const LEVELS=[
  {id:'avog',icon:'➕',title:'Avogadro’s Law',blurb:'More moles, more volume',idea:'Add gas, the balloon grows: <b>V₁/n₁ = V₂/n₂</b> (P and T constant).',gen:genAvog,video:'avog',courses:BOTH},
  {id:'combined',icon:'🧩',title:'Combined Gas Law',blurb:'P, V and T all change',idea:'When P, V and T all change: <b>P₁V₁/T₁ = P₂V₂/T₂</b>. Cancel anything that stays the same.',gen:genCombined,video:'combined',courses:BOTH},
  {id:'ideal',icon:'🧪',title:'Ideal Gas Law',blurb:'PV = nRT',idea:'One set of conditions? Use <b>PV = nRT</b> with R = 0.08206 L·atm/(mol·K): P in atm, V in L, T in K.',gen:genIdeal,video:'ideal',courses:BOTH},
- {id:'stp',icon:'📦',title:'Molar Volume (STP)',blurb:'1 mol = 22.4 L',idea:'At STP (273 K, 1.00 atm), <b>1 mol of any gas = 22.4 L</b>. Use it like molar mass.',gen:genSTP,video:'stp',courses:BOTH},
+ {id:'stp',icon:'📦',title:'Molar Volume (STP)',blurb:'1 mol = 22.4 L',idea:'At STP (273.15 K, 1.00 atm), <b>1 mol of any gas = 22.4 L</b>. Use it like molar mass.',gen:genSTP,video:'stp',courses:BOTH},
  {id:'molar',icon:'🔎',title:'Molar Mass & Mystery Gas',blurb:'M = grams ÷ moles',idea:'Molar mass is a gas’s ID number: <b>M = grams ÷ moles</b>, with moles from PV = nRT.',gen:()=>genMolar(),video:'mystery',courses:BOTH},
  {id:'dalton',icon:'🥤',title:'Partial Pressures',blurb:'Dalton’s law, mole fractions',idea:'Each gas in a mixture pushes in proportion to its moles: <b>P<sub>A</sub> = χ<sub>A</sub> P<sub>total</sub></b> and <b>P<sub>total</sub> = P₁ + P₂ + …</b>',gen:genDalton,video:'dalton',courses:BOTH},
  {id:'wet',icon:'💧',title:'Gas Over Water',blurb:'Subtract water vapor',idea:'Gas collected over water is “wet”: <b>P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub></b>.',gen:genWet,video:'wet',courses:BOTH},
@@ -1080,7 +1092,18 @@ function checkChoice(k){const q=S.q;if(q.done||q.scored)return;try{if(q.mc&&q.fi
  if(q.quiz){if(k!==q.answer){ddSlip(q,'choice');byId('choiceBox').querySelector('[data-choice="'+CSS.escape(q.answer)+'"]')?.classList.add('right');}return quizResult(q,k===q.answer);}
  if(k===q.answer){byId('choiceBox').querySelectorAll('button').forEach(b=>b.disabled=true);feedback('good',(q.finalExplain||'Correct!')+score(q));}else{btn&&(btn.disabled=true);ddSlip(q,'choice');wrong(q);feedback('bad','Not that one. '+(qbOpt(q,k)||(q.hints?.[0]?'Hint: '+q.hints[0]:'Try again.')));}}
 function hint(){const q=S.q;q.usedHelp=true;const i=Math.min(S.hint,q.hints.length-1);byId('hintBox').className='detail show';puffMood('thinking');byId('hintBox').innerHTML='<h3>💡 Hint '+(i+1)+' of '+q.hints.length+'</h3>'+mT(q.hints[i]);S.hint=Math.min(i+1,q.hints.length-1);}
-function solution(){const q=S.q;if(!q.tried&&!q.firstSlip)q.firstSlip='revealed';ddLog(q,false);q.usedHelp=q.solutionShown=true;byId('solution').className='detail show';if(q.eq&&!q.cardOK){q.cardOK=true;renderCards();renderGuide();}byId('solution').innerHTML='<h3>👀 Worked solution</h3>'+(q.eq?'<p class="stepnote"><b>Equation:</b> '+mT(cardWhy(q))+' ('+cardBy(q.eq).name+')</p>':'')+((q.solSteps||q.guide)?.length?'<ol class="sol-steps">'+(q.solSteps||q.guide).map(s=>'<li><b>'+esc(s.title)+':</b> '+mD(s.explain)+'</li>').join('')+'</ol>':'')+'<div class="stepnote final-line">'+(mD(q.finalExplain)||'Answer: <b>'+answerText(q)+'</b>')+'</div><div class="note-small">Viewing the solution earns 3 XP and does not count toward your streak.</div>';revealQ(byId('solution'));}
+/* v41 "How we solve it in class" card (shared games/brand/methods.v1.js), shown in the worked solution (after 👀 Show answer only), picked from
+   the question type. Gas stoichiometry reuses the stoich.* cards (Stoichiometry Quest). 1A-only types (density, speeds, effusion, van der Waals) get none. */
+const METHOD_OF={'°C → K':'gas.units','°F → K':'gas.units','mL → L':'gas.units','Pressure units':'gas.units','Lab practical · mmHg → atm':'gas.units',
+ 'Kinetic molecular theory':'gas.kmt','Predict the change':'gas.relationship','Gas laws in real life':'gas.relationship','Name the law':'gas.relationship',
+ 'Boyle’s law':'gas.relationship','Charles’s law':'gas.relationship','Gay-Lussac’s law':'gas.relationship','Avogadro’s law':'gas.relationship','Combined gas law':'gas.combined',
+ 'Ideal gas law':'gas.ideal','Lab practical · Experimental R':'gas.ideal','Molar volume (STP)':'gas.molarVolume','Gas density (STP)':'gas.molarVolume',
+ 'Molar mass of a gas':'gas.molarMass','Mystery gas':'gas.molarMass','Dalton’s law':'gas.dalton','Partial pressure (particles)':'gas.dalton','Mole fraction & partial pressure':'gas.dalton',
+ 'Air composition':'gas.dalton','Partial pressure (balloon)':'gas.dalton','Adding gas to a rigid tank':'gas.dalton','Gas over water':'gas.overWater','Lab practical · Pressure of H₂ (Dalton’s law)':'gas.overWater',
+ 'Gas stoichiometry (STP)':'stoich.gasSTP','Gas stoichiometry':'stoich.gasIdeal','Lab practical · Moles of H₂':'stoich.mass','Lab practical · Theoretical yield of H₂':'stoich.mass'};
+function methodId(q){if(!q)return '';const m=q.realMode||q.mode||'';if(m==='Volume to volume')return /STP/.test(q.prompt||'')?'stoich.gasSTP':'';if(q.lab)return q.lab.fam==='swap'?'gas.kmt':/^(boyle|charles|gay|avog|pn)/.test(q.lab.fam||'')?'gas.relationship':'';return METHOD_OF[m]||'';}
+function methodCard(q){const id=window.ddMethod?methodId(q):'';return id?ddMethod.html(id):'';}
+function solution(){const q=S.q;if(!q.tried&&!q.firstSlip)q.firstSlip='revealed';ddLog(q,false);q.usedHelp=q.solutionShown=true;byId('solution').className='detail show';if(q.eq&&!q.cardOK){q.cardOK=true;renderCards();renderGuide();}byId('solution').innerHTML='<h3>👀 Worked solution</h3>'+(q.eq?'<p class="stepnote"><b>Equation:</b> '+mT(cardWhy(q))+' ('+cardBy(q.eq).name+')</p>':'')+((q.solSteps||q.guide)?.length?'<ol class="sol-steps">'+(q.solSteps||q.guide).map(s=>'<li><b>'+esc(s.title)+':</b> '+mD(s.explain)+'</li>').join('')+'</ol>':'')+methodCard(q)+'<div class="stepnote final-line">'+(mD(q.finalExplain)||'Answer: <b>'+answerText(q)+'</b>')+'</div><div class="note-small">Viewing the solution earns 3 XP and does not count toward your streak.</div>';revealQ(byId('solution'));}
 /* readiness check */
 function startQuiz(){const core=S.course==='3A'?['units','kmt','boyle','temp','avog','combined','ideal','stp','molar','dalton','wet','stoich']:['kmt','boyle','temp','combined','ideal','stp','molar','dalton','wet','stoich','rms','graham','real'];
  const must=S.course==='3A'?['boyle','combined','ideal','stp','dalton']:['combined','ideal','molar','dalton','stoich'];const rest=shuffle(core.filter(x=>!must.includes(x))).slice(0,10-must.length);
@@ -1344,7 +1367,7 @@ const BENCH_MODE='Lab Bench: Collect H₂ Gas';
 let benchLoaded=false,benchRuns=0;try{benchRuns=+(localStorage.getItem('gaslaws.benchRuns')||0)}catch(e){}
 function benchCount(){byId('benchCount').textContent=benchRuns?benchRuns+' finished':'New';}
 function exitBench(){if(!document.body.classList.contains('gbench-on'))return;document.body.classList.remove('gbench-on');byId('benchCard').hidden=true;byId('benchPick').classList.remove('active');}
-function enterBench(){if(S.view!=='learn')setView('learn');document.body.classList.add('gbench-on');byId('benchCard').hidden=false;byId('benchPick').classList.add('active');benchCount();
+function enterBench(){if(S.view!=='learn')setView('learn');byId('benchFold').open=true;document.body.classList.add('gbench-on');byId('benchCard').hidden=false;byId('benchPick').classList.add('active');benchCount();
  if(!benchLoaded&&window.ddBench){benchLoaded=true;ddBench.mount(byId('benchMount'),'gas',{note:'',
   onStep:(ok,step)=>{try{window.ddTrack&&ddTrack({game:'gaslaws',course:S.course,mode:BENCH_MODE,topic:'Collect Hydrogen Gas · '+step,correct:!!ok,item:'bench.gas.'+String(step).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''),pick:ok?0:1,key:0,ver:'out1'})}catch(e){}},
   onDone:()=>{benchRuns++;try{localStorage.setItem('gaslaws.benchRuns',benchRuns)}catch(e){}benchCount();}});}
@@ -1363,17 +1386,21 @@ byId('trail').addEventListener('click',e=>{if(e.target.closest('[data-unit]'))ex
  else if(dopen==='bench'){/* v38: the Lab Bench; the shared bench script loads with defer, so open it once the page has loaded */if(document.readyState==='complete')enterBench();else addEventListener('load',enterBench,{once:true});}
  else if(dopen==='lab'){const d=byId('labSection'),go=()=>d.scrollIntoView({block:'start',behavior:'auto'});d.open=true;go();if(document.readyState!=='complete')addEventListener('load',go,{once:true});}
  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+ if(P.attempts||P.xp)byId('startHere').remove(); /* "Start here" only for a new student */
+ /* tour v2: explains each section in plain words, in the order a student should use them (Learn Trail → Practice Quests → extras) */
  if(window.ddTour)ddTour.init({id:'gaslaws',button:'#tourSlot',isNew:()=>!P.attempts&&!P.xp,auto:()=>!dq&&!dopen,steps:[
-  ['#course','Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which problems you get.'],
-  ['#viewTabs','<b>Learn Trail</b> teaches one idea at a time. <b>Practice Quests</b> are mixed problems on your own for XP. New? Start with Learn Trail.'],
-  ['#trail','The stops on the trail. Start at <b>1</b>. Each stop goes: watch an example, try one with help, then one on your own. Under the stops is the 🧪 <b>Lab Bench</b> from the lab practical.'],
-  ['#benchPick','🧪 <b>Lab Bench: Collect H₂ Gas</b> is a real station from the <b>CHEM 3A lab practical</b> (Exp 8a): weigh the Mg, collect H₂ over water, read the gas tube, then use Dalton’s law to find R. Practice it now so lab day feels familiar.'],
+  ['#course','First, pick your class: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which problems you get.'],
+  ['#viewTabs','There are two ways to study. <b>Learn Trail</b> (start here) teaches one idea at a time. <b>Practice Quests</b> come after: mixed problems on your own, for XP.'],
+  ['#trail','The <b>Learn Trail</b> is a row of stops, one idea each. Start at <b>stop 1</b> and go in order. Swipe to see the rest. A stop fills up as you master it.'],
+  ['#skillRow','Some stops have two parts. Tap a part to switch.'],
+  ['#trailSteps','Every stop has the same 3 steps. <b>1 Watch</b>: read a solved example, no typing. <b>2 Try with help</b>: solve one small step at a time. <b>3 On your own</b>: the whole problem, double points.'],
   ['#coach','The <b>blue bar</b> always says what to do next. Stuck? Read it first.'],
-  ['#helpActions','<b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer, but that problem earns less XP. After a right answer, <b>Next question →</b> shows up right under the explanation.'],
-  ['#next','Want a different problem? Tap <b>Skip ↻</b>.'],
-  ['.dd-tips','<b>More tips</b> has the rest of the how-to: typing powers of ten, XP, and the Piston Lab.'],
-  ['#labSection','🎈 <b>Piston Lab</b>: free play. Slide temperature, volume, and moles and watch the particles push on the piston.'],
-  ['#reference','📘 <b>Reference</b>: the gas law equations, R values, and unit conversions.']]});
+  ['#helpActions','Stuck on a problem? <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer (less XP). Under it, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. <b>🎬 Video</b> opens a lesson from Dr. Dan. After a right answer, <b>Next question →</b> shows up under the explanation.'],
+  ['#next','<b>Skip ↻</b> gives you a different problem.'],
+  ['#benchFold','Extras, for when you want them. 🧪 <b>Lab Bench</b> is the real Collect H₂ Gas station from the <b>CHEM 3A lab practical</b> (Exp 8a). Try it before lab day.'],
+  ['#labSection','🎈 <b>Piston Lab</b> is free play, no score: slide temperature, volume, and moles and watch the pressure.'],
+  ['#reference','📘 <b>Reference</b>: the gas law equations, R values, and unit conversions. Open it any time.'],
+  ['.dd-tips','<b>More tips</b> has the small how-to, like typing powers of ten.']]});
 })();
 
 </script>

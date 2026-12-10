@@ -167,6 +167,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -588,7 +589,7 @@ const REFERENCE=[
  ['Balancing rule','Top numbers (mass numbers, A) add up the same on both sides. Bottom numbers (atomic numbers, Z) add up the same. The bottom number tells you the element. A coefficient multiplies both numbers (3 neutrons = 3 on top).'],
  ['What each decay does','<table><tr><td>Alpha</td><td>A − 4, Z − 2</td></tr><tr><td>Beta</td><td>A same, Z + 1 (n → p)</td></tr><tr><td>Positron</td><td>A same, Z − 1 (p → n)</td></tr><tr><td>Electron capture</td><td>A same, Z − 1; e⁻ on the <b>left</b></td></tr><tr><td>Gamma</td><td>no change (Tc-99m → Tc-99)</td></tr></table>Too many neutrons → beta. Too few → positron or EC. Too big (Z &gt; 83) → alpha.'],
  ['Penetrating vs. ionizing','Penetrating: γ &gt; β &gt; α. Ionizing: α &gt; β &gt; γ.<br>Stop α with paper or skin; β with aluminum, a lab coat and gloves; γ with lead or thick concrete (reduced, not stopped); neutrons with water or concrete.<br>Protect yourself: <b>time, distance, shielding</b>. Twice as far → ¼ the dose.'],
- ['Half-life','n = time ÷ half-life. Amount left = start × (½)ⁿ.<br>100% → 50% → 25% → 12.5% → 6.25% → 3.125%. Count the arrows. Work backward by doubling.<br>Carbon-14: 5730 years.'],
+ ['Half-life','Number of half-lives = time ÷ half-life. Each arrow is one half-life: halve the amount once per arrow.<br>100% → 50% → 25% → 12.5% → 6.25% → 3.125%. Count the arrows. Work backward by doubling.<br>Carbon-14: 5730 years.'],
  ['Units','Activity: becquerel (1 Bq = 1 decay/s), curie (1 Ci = 3.7 × 10¹⁰ decays/s). Absorbed dose: gray (Gy), rad. Biological dose: sievert (Sv), rem; mSv in medicine.'],
  ['🏥 In the hospital','Tc-99m (6.0 h, γ): most scans · I-131 (β, γ): thyroid treatment · I-123: thyroid imaging · F-18 FDG (β⁺): PET · Ir-192: brachytherapy seeds · Co-60 (γ): therapy, sterilizing supplies · MRI uses magnets, not ionizing radiation'],
  ['Fission and fusion','<b>Fission</b>: a neutron splits a heavy nucleus (U-235) into two smaller ones + 2–3 neutrons → chain reaction. Control rods absorb neutrons. <b>Fusion</b>: light nuclei join (the Sun). Both turn a little mass into energy, E = mc².']];
@@ -748,22 +749,22 @@ function numQ(o){const q=Object.assign({type:'num',sf:3},o);q.slips=(q.slips||[]
 const HCALC=[
  ()=>{const [iso,t,u,use]=pick(HL_ISO),n=rnd(2,5),m0=pick(MASS),ans=m0/2**n;return numQ({map:{k:'left',a0:m0,n,t,u,unit:'mg'},prompt:`A ${nf(m0,3)}-mg sample of ${iso} ${use}. Its half-life is ${hlUnit(t,u)}. How many mg are left after ${hlUnit(n*t,u)}?`,unit:'mg',answer:ans,
   slips:[[m0/(2*n),`Halving ${n} times is not dividing by 2 × ${n}.`],[m0/2**(n-1),'Count the half-lives again: time ÷ half-life.'],[m0-ans,'That is the amount that decayed, not what is left.'],[n,'That is the number of half-lives. Now halve the mass that many times.']],
-  hint:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)}. Then amount left = ${nf(m0,3)} mg × (½)ⁿ.`,why:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)} = ${n} half-lives. ${nf(m0,3)} mg × (½)<sup>${n}</sup> = ${nf(ans,3)} mg.`,video:'halfLeft',topic:'halfcalc'})},
+  hint:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)}. Then draw one halving arrow per half-life, starting at ${nf(m0,3)} mg.`,why:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)} = ${n} half-lives. ${[...Array(n+1)].map((_,i)=>nf(m0/2**i,3)).join(' → ')} mg: ${n} arrows, so ${nf(ans,3)} mg is left.`,video:'halfLeft',topic:'halfcalc'})},
  ()=>{const [iso,t,u]=pick(HL_ISO),n=rnd(2,5),m0=pick(MASS),m=m0/2**n;return numQ({map:{k:'time',a0:m0,n,t,u,unit:'mg'},prompt:`The half-life of ${iso} is ${hlUnit(t,u)}. How long does it take a ${nf(m0,3)}-mg sample to decay to ${nf(m,3)} mg?`,unit:u,answer:n*t,
   slips:[[n,`${n} is the number of half-lives. Multiply by the half-life (${hlUnit(t,u)}).`],[(n-1)*t,'Count the halvings again, starting from the original mass.'],[(n+1)*t,'Count the halvings again.']],
   hint:`Halve ${nf(m0,3)} mg until you reach ${nf(m,3)} mg and count the steps. Then multiply by ${hlUnit(t,u)}.`,why:`${[...Array(n+1)].map((_,i)=>nf(m0/2**i,3)).join(' → ')} mg: ${n} half-lives. ${n} × ${hlUnit(t,u)} = ${hlUnit(n*t,u)}.`,video:'halfTime',topic:'halfcalc'})},
  ()=>{const [iso,t,u]=pick(HL_ISO),n=rnd(2,5),m=pick(MASS.filter(x=>x<=40)),m0=m*2**n;return numQ({map:{k:'init',a1:m,n,t,u,unit:'mg'},prompt:`After ${hlUnit(n*t,u)}, ${nf(m,3)} mg of ${iso} is left. Its half-life is ${hlUnit(t,u)}. How many mg were there at the start?`,unit:'mg',answer:m0,
   slips:[[m/2**n,'Work backward: the start was bigger, so double instead of halving.'],[m*2*n,`Doubling ${n} times is not multiplying by 2 × ${n}.`],[m*2**(n-1),'Count the half-lives again.']],
-  hint:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)}. Work backward: double the mass n times.`,why:`n = ${n}. ${nf(m,3)} mg × 2<sup>${n}</sup> = ${nf(m0,3)} mg. Check: halve ${nf(m0,3)} mg ${n} times and you get ${nf(m,3)} mg.`,video:'halfLeft',topic:'halfcalc'})},
+  hint:`n = ${hlUnit(n*t,u)} ÷ ${hlUnit(t,u)}. Work backward: double the mass n times.`,why:`n = ${n} half-lives. Work backward, doubling once per arrow: ${[...Array(n+1)].map((_,i)=>nf(m*2**i,3)).join(' → ')} mg. Check: halve ${nf(m0,3)} mg ${n} times and you get ${nf(m,3)} mg.`,video:'halfLeft',topic:'halfcalc'})},
  ()=>{const [iso,t,u]=pick(HL_ISO),n=rnd(2,4),m0=pick(MASS),m=m0/2**n;return numQ({map:{k:'half',a0:m0,n,t,u,unit:'mg'},prompt:`A ${nf(m0,3)}-mg sample of ${iso} decays to ${nf(m,3)} mg in ${hlUnit(n*t,u)}. What is its half-life?`,unit:u,answer:t,
   slips:[[n*t/(n+1),'Count the halvings again.'],[n*t/2,'Divide the time by the number of half-lives, not by 2.'],[n*t,'That is the total time. Divide it by the number of half-lives.']],
   hint:'Count how many times the mass halved (n). Half-life = time ÷ n.',why:`${[...Array(n+1)].map((_,i)=>nf(m0/2**i,3)).join(' → ')} mg is ${n} half-lives. ${hlUnit(n*t,u)} ÷ ${n} = ${hlUnit(t,u)}.`,video:'halfFind',topic:'halfcalc'})},
  ()=>{const n=rnd(1,4),f=2**n,obj=pick(['a wooden bowl','a piece of charcoal from an old campfire','a scrap of linen','a bone tool','a seed from an ancient storage jar']);return numQ({map:{k:'carbon',n,f},prompt:`${cap(obj)} has 1/${f} of the carbon-14 found in living things. The half-life of carbon-14 is 5730 years. How old is it?`,unit:'years',answer:n*5730,loose:true,
   slips:[[n,`${n} is the number of half-lives. Multiply by 5730 years.`],[5730/f,'Multiply the number of half-lives by 5730; do not divide.'],[(n-1)*5730,'Count again: 1/2 is one half-life, 1/4 is two.']],
-  hint:'1 → ½ → ¼ → ⅛ → 1/16. Count the arrows, then multiply by 5730 years.',why:`1/${f} = (½)<sup>${n}</sup>, so ${n} half-lives. ${n} × 5730 years = ${plain(n*5730)} years.`,video:'carbon',topic:'halfcalc'})},
+  hint:'1 → ½ → ¼ → ⅛ → 1/16. Count the arrows, then multiply by 5730 years.',why:`${['1','½','¼','⅛','1/16'].slice(0,n+1).join(' → ')}: ${n} arrow${n>1?'s':''}, so ${n} half-li${n>1?'ves':'fe'}. ${n} × 5730 years = ${plain(n*5730)} years.`,video:'carbon',topic:'halfcalc'})},
  ()=>{const n=rnd(2,4),A0=pick([20.0,16.0,24.0,32.0,40.0]),A=A0/2**n;return numQ({map:{k:'left',a0:A0,n,t:6,u:'hours',unit:'mCi'},prompt:`A patient receives ${nf(A0,3)} mCi of technetium-99m (half-life 6.00 hours). What is the activity after ${nf(6*n,3)} hours?`,unit:'mCi',answer:A,
   slips:[[A0/(2*n),`Halving ${n} times is not dividing by 2 × ${n}.`],[A0-A,'That is how much activity is gone.'],[A0/2**(n-1),'Count the half-lives again.']],
-  hint:'Curies (activity) halve each half-life, just like mass.',why:`${nf(6*n,3)} h ÷ 6.00 h = ${n} half-lives. ${nf(A0,3)} mCi × (½)<sup>${n}</sup> = ${nf(A,3)} mCi.`,video:'curies',topic:'halfcalc'})}].map(noDot);
+  hint:'Curies (activity) halve each half-life, just like mass.',why:`${nf(6*n,3)} h ÷ 6.00 h = ${n} half-lives. ${[...Array(n+1)].map((_,i)=>nf(A0/2**i,3)).join(' → ')} mCi: ${n} arrows, so ${nf(A,3)} mCi is left.`,video:'curies',topic:'halfcalc'})}].map(noDot);
 /* ============================== 📏 DOSE & UNITS (typed) ==============================
    Textbook 14.9 values: 1 Ci = 3.7 × 10¹⁰ Bq (exact), so 1 mCi = 37 MBq and 1 μCi = 3.7 × 10⁴ Bq; 1 pCi = 0.037 Bq; 1 Gy = 100 rad; 1 Sv = 100 rem; 1 kg = 2.2046 lb.
    Each problem carries a Step Map (map.k 'steps') whose last step is the graded answer. For learning chemistry only; not dosing advice. */
@@ -912,7 +913,7 @@ const IDEAS=[
  /* half-life ideas */
  {id:'halfidea.1',t:'halfidea',v:'half',p:'The half-life of a radioisotope is the time it takes for…',c:[['Half of the radioactive nuclei in a sample to decay',1,'After one half-life, 50% is left; after two, 25%; and so on.'],['The whole sample to decay',0,'A sample never quite reaches zero: it keeps halving.'],['The sample to lose half its temperature',0,'Half-life is about the number of radioactive nuclei.'],['Half of the sample to turn into helium',0,'Most decays do not make helium; the daughter can be any nucleus.']]},
  {id:'halfidea.2',t:'halfidea',v:'carbon',p:'Why can carbon-14 date a wooden bowl but not a stone tool?',c:[['Only once-living things took in carbon-14 while alive',1,'Living things keep a steady C-14 level by eating or breathing CO₂. After death, the C-14 decays with a half-life of 5730 years.'],['Stone is too hard for carbon-14 to decay',0,'Hardness does not change decay; stone never took in living carbon.'],['Wood is radioactive and stone is not',0,'Both contain tiny amounts of radioactive atoms; the method needs living carbon.'],['Stone tools are always younger',0,'Many stone tools are very old.']]},
- {id:'halfidea.3',t:'halfidea',v:'carbon',p:'Radiocarbon dating works only back to about 50,000 years. Why?',c:[['After about 9 half-lives too little carbon-14 is left to measure',1,'50,000 ÷ 5730 ≈ 9 half-lives: (½)⁹ ≈ 1/500 of the original C-14.'],['Carbon-14 did not exist before then',0,'C-14 has been made by cosmic rays for billions of years.'],['The half-life of carbon-14 changes over time',0,'Half-lives are constant.'],['Older things contain no carbon',0,'Old organic material still contains carbon; the C-14 is what runs out.']]}];
+ {id:'halfidea.3',t:'halfidea',v:'carbon',p:'Radiocarbon dating works only back to about 50,000 years. Why?',c:[['After about 9 half-lives too little carbon-14 is left to measure',1,'50,000 ÷ 5730 ≈ 9 half-lives: 9 halving arrows (1 → ½ → ¼ → … → 1/512) leave about 1/500 of the original C-14.'],['Carbon-14 did not exist before then',0,'C-14 has been made by cosmic rays for billions of years.'],['The half-life of carbon-14 changes over time',0,'Half-lives are constant.'],['Older things contain no carbon',0,'Old organic material still contains carbon; the C-14 is what runs out.']]}];
 /* generated: protons and neutrons, nuclide symbols, isotopes */
 function pnQ(){const all=Object.values(DECAYS).flat().concat([[12,6],[16,8],[56,26],[208,82],[35,17],[40,20]]);const [A,Z]=pick(all),x=N(A,Z),ask=pick(['n','p']);
  const ans=ask==='n'?A-Z:Z;const opts=[[String(ans),true,ask==='n'?`Neutrons = mass number − atomic number = ${A} − ${Z} = ${A-Z}.`:`The protons are the bottom number, the atomic number: ${Z}.`]];const seen=new Set([ans]);
@@ -945,7 +946,7 @@ if(window.ddMath)window.ddMath.config({vars:['n','Z'],coef:['n'],units:['days','
 const MF={
  V:x=>'<i class="dd-v">'+x+'</i>',
  FR:(a,b)=>'<span class="dd-fr"><span>'+a+'</span><span>'+b+'</span></span>',
- pre:s=>String(s).replace(/(\d[\d.,]*(?: [A-Za-z]+)?) ÷ (\d[\d.,]*(?: [A-Za-z]+\/[A-Za-z]+))/g,(m,a,b)=>MF.FR(a,b)).replace(/\bA(?= [−+] \d| stays| same)|(?<=numbers, )A(?=\))/g,()=>MF.V('A')).replace(/\bA − Z\b/g,()=>MF.V('A')+' − '+MF.V('Z')).replace(/\bE = mc²/g,()=>'<span style="white-space:nowrap">'+MF.V('E')+' = '+MF.V('m')+MF.V('c')+'²</span>'),
+ pre:s=>String(s).replace(/(\d[\d.,]*(?: [A-Za-z]+)?) ÷ (\d[\d.,]*(?: [A-Za-z]+\/[A-Za-z]+))/g,(m,a,b)=>MF.FR(a,b)).replace(/\bA(?= [−+] \d| stays| same)|(numbers, )A(?=\))/g,(m,p)=>(p||'')+MF.V('A')).replace(/\bA − Z\b/g,()=>MF.V('A')+' − '+MF.V('Z')).replace(/\bE = mc²/g,()=>'<span style="white-space:nowrap">'+MF.V('E')+' = '+MF.V('m')+MF.V('c')+'²</span>'),
  post:s=>s.replace(/([₀-₉]|<span class="sy"[^>]*>|<sub>0<\/sub><\/span><span class="sy"[^>]*>)<i class="dd-v">n<\/i>/g,'$1n').replace(/<i class="dd-v">n<\/i>(?= Neutron)/g,'n').replace(/(\d p, \d+ |p → )<i class="dd-v">n<\/i>/g,'$1n').replace(/<i class="dd-v">n<\/i>(?= → p)/g,'n'),
  ts:s=>window.ddMath&&s?MF.post(window.ddMath.ts(MF.pre(s))):s,
  NUC:/^(?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ])(?: \+ (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ]))* → (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ])(?: \+ (?:\d+ )?[¹²³⁴⁵⁶⁷⁸⁹⁰ᵐ]+[₀-₉₊₋]+(?:[A-Z][a-z]?|[enγ]))*$/,
@@ -954,11 +955,13 @@ const MF={
   const m=body.match(/^([\s\S]*?(?:\(for example |: |, so |For example ))([\s\S]*?)(\)?)$/);
   if(m&&MF.NUC.test(m[2].replace(/<[^>]*>/g,'')))return m[1].replace(/ $/,'')+window.ddMath.eq(m[2])+m[3];
   return p},
+ /* cut(s) = s.split at the spaces after "." or ";" (no regex lookbehind anywhere: iOS Safari < 16.4 cannot parse one, and then the whole script fails) */
+ cut(s){const out=[],re=/[.;]\s+(?=\S)/g;let last=0,m;while((m=re.exec(s))){out.push(s.slice(last,m.index+1));last=re.lastIndex}out.push(s.slice(last));return out},
  disp(s){if(!window.ddMath||!s)return s;
   const h=window.ddMath.ts(MF.pre(s)).replace(/(\d) × (?=10)/g,'$1 × ');
   return MF.post(h.split(/(<br\s*\/?>|<ul[\s\S]*?<\/ul>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>)/).map((seg,i)=>{if(i%2)return seg;const out=[];let run=[];
    const flush=()=>{if(run.length)out.push(window.ddMath.disp(run.join(' ')));run=[]};
-   for(const p of seg.split(/(?<=[.;])\s+(?=\S)/)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')}).join(''))}};
+   for(const p of MF.cut(seg)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')}).join(''))}};
 const GEN={
  decay(){const sys=state.labSys&&DL_SYS.some(d=>d[0]===state.labSys)?state.labSys:pick(DL_SYS)[0];return pickNew('dl'+sys,DLQ.filter(d=>d.for.includes(sys))).f(sys)},
  balance(){return pickNew('bal',[balProd,balProd,balPart,balWords,bombQ,bombQ,dtypeQ,multiQ,seriesQ])()},
@@ -993,7 +996,7 @@ const CASES=[
     ['A sheet of paper held between her and the syringe',false,'Paper stops alpha particles only. Technetium-99m gives off gamma rays.'],
     ['Nothing: one medical dose is too small to matter at all',false,'Each dose is small, but a technologist prepares many every day. The rule is to keep every dose as low as reasonably achievable.']],'Gamma rays need dense shielding. Add time and distance.','pen','pen'),
    caseMC('After the scan Mateo asks, “Am I radioactive now, and for how long?” Which answer is right?',[
-    ['A little: it halves every 6 hours, so after 2 days under 1% is left',true,'48 h ÷ 6.0 h = 8 half-lives, and (½)⁸ = 1/256, about 0.4%. Short half-lives are why technetium-99m is chosen for scans.'],
+    ['A little: it halves every 6 hours, so after 2 days under 1% is left',true,'48 h ÷ 6.0 h = 8 half-lives. Halving 8 times: 100% → 50% → 25% → 12.5% → 6.25% → 3.13% → 1.56% → 0.78% → 0.39%, about 0.4%. Short half-lives are why technetium-99m is chosen for scans.'],
     ['No: all of the gamma rays leave his body right away during the scan',false,'The tracer stays in his body and keeps decaying, half every 6 hours.'],
     ['Yes, for exactly 6 hours, and then all of it is gone',false,'A half-life is the time for half to decay, not all of it. After 6 hours half is still there.'],
     ['Yes, for many years, the same as uranium in rocks',false,'Technetium-99m’s half-life is only 6 hours, so it fades within a couple of days.']],'How many 6-hour half-lives fit in 2 days? Halve that many times.','half','halfidea')])},
@@ -1107,6 +1110,10 @@ function award(assisted){const before=Math.floor(J.xp/100);if(assisted)J.xp+=2;e
  earn();if(Math.floor(J.xp/100)>before)toast('Level up!');try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}renderJ()}
 function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
 function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the question's topic. Shown only with the answer
+   (right, shown, or a missed Skill Check practice question), never in the Exam rehearsal. Dose math, fission/fusion and health have no class method card. */
+const METHOD_OF={balance:'nuc.balance',bomb:'nuc.balance',dtype:'nuc.decayTypes',types:'nuc.decayTypes',series:'nuc.decayTypes',halfcalc:'nuc.halfLife',halfidea:'nuc.halfLife',pen:'nuc.shielding',iso:'atom.isotopes'};
+function methodCard(q){const id=q&&METHOD_OF[q.topic];return id&&window.ddMethod?ddMethod.html(id):''}
 /* anonymous stats (games/track.js): first-try right/wrong per topic, the first slip (prefixed nuc- so the class report can find it),
    and for Skill Check runs a random run code and seconds, so report.html can score each Exam rehearsal. No typed answers are sent. */
 /* question code + outcome: fixed multiple choice sends the first choice picked (pick), the right one (key) in stored order and a
@@ -1244,7 +1251,7 @@ function finish(revealed,quizWrong){const X=exam();state.done=true;['checkBtn','
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →';
   if(X){$('qArea').querySelectorAll('.opt').forEach(b=>b.disabled=true);log(!quizWrong&&!state.chainMiss);fb('saved',`📝 Answer saved. Tap <b>${last?'See my results →':'Next question →'}</b>`);setTimeout(()=>$('nextBottom').focus({preventScroll:true}),0);return}}
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
- const ansTxt=ansText(q),why=MF.disp(q.why),wl=q.type==='mc'?whyList(q):'';
+ const ansTxt=ansText(q),why=MF.disp(q.why),wl=(q.type==='mc'?whyList(q):'')+methodCard(q);
  if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${why}${wl}`);return}
  if(revealed){state.assist++;state.streak=0;log(false);fb('good',`👀 <b>${ansTxt}</b><br>${why}${wl}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
  else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+why+wl);award(false)}stats();
@@ -1326,7 +1333,7 @@ buildModes();renderJ();next();
 if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!J.correct&&!J.bestQuiz&&!Object.keys(J.slips||{}).length,auto:()=>{const P=new URLSearchParams(location.search);return !P.get('mode')&&!P.get('sys')},steps:()=>[
  ['#modes','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? Start with <b>Decay Lab</b>. Tap a mode to switch any time.'],
  ['#labHere .ctrls[aria-label="Decay buttons"]','The box above says <b>👉 what to do</b>. Tap <b>α Alpha</b> or <b>β⁻ Beta</b> and watch the nucleus and its equation change.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],

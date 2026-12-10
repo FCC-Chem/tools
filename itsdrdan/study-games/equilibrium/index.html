@@ -179,6 +179,7 @@ details.lkey ul{margin:0 12px 10px;padding-left:18px;font-size:14px;line-height:
 <script src="../finalexam/assets/present.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (Dr. Dan's class steps) -->
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -463,7 +464,8 @@ const REFERENCE_1B=[
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹';
-function sci(x,s=2){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<=4){return String(Number(x.toPrecision(s)))}const [m,p]=x.toExponential(s-1).split('e');return m+' × 10'+String(Number(p)).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c])}
+/* number display rule: regular numbers unless ≥ 10⁵ or < 10⁻³ (so K_a = 7.5 × 10⁻³ shows as 0.0075) */
+function sci(x,s=2){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-3&&e<=4){return String(Number(x.toPrecision(s)))}const [m,p]=x.toExponential(s-1).split('e');return m+' × 10'+String(Number(p)).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c])}
 /* make an MC question from [text, isRight, why] choices */
 function mc(o){const ch=o.choices;const q=Object.assign({type:'mc'},o);q.options=o.keepOrder?ch.map(c=>c[0]):shuf(ch.map(c=>c[0]));q.answer=ch.find(c=>c[1])[0];q.whys={};ch.forEach(c=>q.whys[c[0]]=c[2]);q.why=o.why||ch.find(c=>c[1])[2];
  if(o.bank){try{const cs=ch.map(c=>c[0]);q.mcA={item:(o.bank+'.'+ddSlug(o.slug||o.prompt)).slice(0,40),key:ch.findIndex(c=>c[1]),choices:cs,ver:ddQver(String(o.prompt)+(o.html||''),cs)}}catch(e){}}return q}
@@ -560,15 +562,33 @@ const TS_U='(?:\\([^()<>]*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.]*(?: × 10[⁰¹²³�
 const TS_OP=`(?:${TS_U})+(?: (?:g/L|g/mol|mol/L|M|atm))?`;
 const TS_FR=new RegExp(`(${TS_OP}) (/|÷) (${TS_OP})`,'g');
 const tsBare=a=>/^\([^()]*\)$/.test(a)?a.slice(1,-1):a;
-const TS_IT=/(Δ)(n)(?![A-Za-z])|(?<![A-Za-z’'#&;])(RT)(?![A-Za-z])|(?<![A-Za-z’'#&;])(?<!\d )(?<!\d)([KQ])(?![A-Za-z⁺⁻₀-₉’'])|(?<![A-Za-z’'#&;])(x)(?![A-Za-z])|(?<![A-Za-z’'#&;])(?<![A-Za-z0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]\()(?<!\d )(?<!solids \()(?<!out \()(s)(?![A-Za-z⁻⁺’'])(?!\) (?:and|or) \()|(?<![A-Za-z’'#&;])(P)(?=\()|(?<![A-Za-z’'#&;])([RT])(?= =| in )/g;
-const tsIt=s=>s.replace(TS_IT,(m,d,n)=>d?d+'<i>n</i>':m==='RT'?'<i>R</i><i>T</i>':`<i>${m}</i>`);
+/* No regex lookbehind anywhere (iOS Safari < 16.4 cannot parse a lookbehind, and then the whole script fails).
+   lbReplace(s, alts) acts like s.replace(/alt1|alt2|…/g, …) where each alternative had lookbehinds:
+   at each position the alternatives are tried in order; ok(s,i) is the lookbehind test on the text before i,
+   re is a sticky (y) regex holding the rest (lookaheads are fine). A failed test consumes nothing, as with a lookbehind. */
+function lbReplace(s,alts){let out='',i=0;const n=s.length;
+ while(i<n){let m=null,a;for(a of alts){if(a.ok&&!a.ok(s,i))continue;a.re.lastIndex=i;m=a.re.exec(s);if(m)break}
+  if(m&&m[0]){out+=a.rep(m);i+=m[0].length}else{out+=s[i];i++}}return out}
+const tsBefore=(s,i,k)=>s.slice(Math.max(0,i-k),i);
+const TS_NL=/[A-Za-z’'#&;]/,tsNL=(s,i)=>!(i>0&&TS_NL.test(s[i-1])),tsND=(s,i)=>!(i>0&&/\d/.test(s[i-1])),tsNDS=(s,i)=>!/\d $/.test(tsBefore(s,i,2));
+const tsI=m=>`<i>${m[0]}</i>`;
+const TS_IT=[
+ {re:/(Δ)(n)(?![A-Za-z])/y,rep:m=>m[1]+'<i>n</i>'},
+ {re:/RT(?![A-Za-z])/y,ok:tsNL,rep:()=>'<i>R</i><i>T</i>'},
+ {re:/[KQ](?![A-Za-z⁺⁻₀-₉’'])/y,ok:(s,i)=>tsNL(s,i)&&tsNDS(s,i)&&tsND(s,i),rep:tsI},
+ {re:/x(?![A-Za-z])/y,ok:tsNL,rep:tsI},
+ {re:/s(?![A-Za-z⁻⁺’'])(?!\) (?:and|or) \()/y,ok:(s,i)=>{const b=tsBefore(s,i,8);return tsNL(s,i)&&!/[A-Za-z0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]\($/.test(b)&&tsNDS(s,i)&&!/solids \($/.test(b)&&!/out \($/.test(b)},rep:tsI},
+ {re:/P(?=\()/y,ok:tsNL,rep:tsI},
+ {re:/[RT](?= =| in )/y,ok:tsNL,rep:tsI}];
+const tsIt=s=>lbReplace(s,TS_IT);
+const TS_INV=[{re:/1\/(K(?:<su[bp]>[^<]*<\/su[bp]>)*)/y,ok:(s,i)=>!(i>0&&/[\w.]/.test(s[i-1])),rep:m=>`<span class="frac"><span>1</span><span>${m[1]}</span></span>`}];
 function ts(html){if(html==null)return html;
  return String(html).replace(/<(?![a-zA-Z\/!])/g,'&lt;').split(/(<svg[\s\S]*?<\/svg>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>)/).map((chunk,i)=>{if(i%2)return chunk;
-  chunk=chunk.replace(/(?<![\w.])1\/(K(?:<su[bp]>[^<]*<\/su[bp]>)*)/g,'<span class="frac"><span>1</span><span>$1</span></span>').replace(TS_FR,(m,a,op,b)=>`<span class="frac"><span>${tsBare(a)}</span><span>${tsBare(b)}</span></span>`);
+  chunk=lbReplace(chunk,TS_INV).replace(TS_FR,(m,a,op,b)=>`<span class="frac"><span>${tsBare(a)}</span><span>${tsBare(b)}</span></span>`);
   return chunk.split(/(<[^>]*>)/).map(p=>p[0]==='<'||!p?p:tsIt(p)).join('')}).join('')}
 const TS_MATH=/^(K|Q|s|x|Δn|P\(|√|\[|\(|\d|−|[⁰¹²³⁴⁵⁶⁷⁸⁹])/,TS_PROSE=/\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|Drop|Add|Flip|check|times|less|pure|Rearranged|Both|Then|Products|Reversing|after|After|when|not)\b/;
 /* one centered line: pieces start at =, ≈, >, <, → and never break inside; ", so x = …" becomes a second centered line */
-const tsNw=c=>c.split(/ (?=(?:=|≈|&gt;|&lt;|→) )(?<!(?:&gt;|&lt;) [^ ]+)/).map(p=>`<span class="nw">${p}</span>`).join(' ');
+const tsNw=c=>c.split(/ (?=(?:=|≈|&gt;|&lt;|→) )/).map(p=>`<span class="nw">${p}</span>`).join(' ');
 const tsSo=c=>c.split(/, so (?=(?:<[^>]*>)*[KQxs[](?![a-z]))/).map(tsNw).join(',</span><span class="qso">so</span><span class="qeq">');
 function dispW(w){if(!w)return w;
  return String(w).split(/(<br>|<div class="icewrap">[\s\S]*?<\/table><\/div>)/).map(seg=>{if(!seg||seg==='<br>'||seg.startsWith('<div'))return seg;
@@ -1129,16 +1149,28 @@ function kOf(r,c){let num=1,den=1;r.R.filter(inK).forEach(e=>num*=c[e[1]]**e[0])
 function kVariant(r,c,how){let num=1,den=1;const t=(e)=>how==='noexp'?c[e[1]]:how==='mult'?c[e[1]]*e[0]:c[e[1]]**e[0];
  r.R.filter(inK).forEach(e=>num*=t(e));r.L.filter(inK).forEach(e=>den*=t(e));if(how==='sum'){num=0;den=0;r.R.filter(inK).forEach(e=>num+=c[e[1]]**e[0]);r.L.filter(inK).forEach(e=>den+=c[e[1]]**e[0])}return num/den}
 const brk=e=>`[${e[1]}]${e[0]>1?`<sup>${e[0]}</sup>`:''}`;
-const kForm=r=>`K<sub>c</sub> = ${frac(r.R.filter(inK).map(brk).join(''),r.L.filter(inK).map(brk).join(''))}`;
+/* K symbol: CHEM 3A writes K_eq (his homework keys); CHEM 1B keeps K_c / K_p (OpenStax). Ruling 13, 2026-12-09. */
+const KC=()=>COURSE==='1B'?'K<sub>c</sub>':'K<sub>eq</sub>';
+const kForm=r=>`${KC()} = ${frac(r.R.filter(inK).map(brk).join(''),r.L.filter(inK).map(brk).join(''))}`;
+/* Solve for one concentration the way the Ch 13 KEY does (Q7: "680. = [SO3]² / [0.300]²[0.150]; [SO3]² = 680. × [0.300]²[0.150] = 9.18;
+   [SO3] = √9.18 = 3.03 M"): write the expression, plug the numbers in, get the unknown by itself with the real numbers, then take the root.
+   Display only: the answer x is computed in calcQ, and tools/check.js recomputes it from the numbers this text shows. */
+function unkWhy(r,c,sfs,u,K,Ksf,un,x,sf,hetNote){const num=e=>`(${nf(c[e[1]],sfs[e[1]])})${e[0]>1?`<sup>${e[0]}</sup>`:''}`,uT=brk(u),Kt=nf(K,Ksf);
+ const P=r.R.filter(inK),R=r.L.filter(inK),onP=P.includes(u),side=(L,unk)=>L.map(e=>e===u?unk:num(e)).join('');
+ const oth=L=>L.filter(e=>e!==u).map(num).join('');
+ const iso=onP?frac(`${Kt}${R.length?' × '+side(R):''}`,oth(P)):frac(side(P)||'1',`${Kt}${oth(R)?' × '+oth(R):''}`);
+ return `${kForm(r)}${hetNote}<br>Plug in the numbers: ${Kt} = ${frac(side(P,uT)||'1',side(R,uT))}<br>`
+  +`Solve for ${uT}: ${uT} = ${iso} = ${u[0]>1?nf(un,sf+1):`<b>${nf(x,sf)} M</b>`}`
+  +(u[0]>1?`<br>Square root both sides: [${u[1]}] = √${nf(un,sf+1)} = <b>${nf(x,sf)} M</b>`:'')}
 function calcQ(kind,rf){const id=pick(CALC_IDS),r=rf||RX.find(x=>x.id===id);kind=kind||(Math.random()<0.5?'kc':Math.random()<0.8?'unknown':'rev');
  const all=[...r.L,...r.R].filter(inK),c={},sfs={};all.forEach(e=>{const g=rconc();c[e[1]]=g.v;sfs[e[1]]=g.sf});
  const het=[...r.L,...r.R].some(e=>!inK(e));const hetNote=het?' Pure solids and liquids are left out.':'';
  if(kind==='kc'){const K=kOf(r,c),sf=Math.min(...all.map(e=>sfs[e[1]]));if(!isFinite(K)||K===0)return calcQ('kc');
   const giv=all.map(e=>`<span>[${e[1]}] = ${nf(c[e[1]],sfs[e[1]])} M</span>`).join('');
-  return {type:'num',item:'calc.kc',topic:'calc',video:'kcalc',answer:K,sf,unit:'',prompt:`These are the <b>equilibrium</b> concentrations. Calculate K<sub>c</sub>.`,
+  return {type:'num',item:'calc.kc',topic:'calc',video:'kcalc',answer:K,sf,unit:'',prompt:`These are the <b>equilibrium</b> concentrations. Calculate ${KC()}.`,
    html:rxHTML(r,false,false)+`<div class="givens">${giv}</div>`,
    hint:`Write the expression first: ${kForm(r)}.${hetNote} Then plug in and raise each concentration to its coefficient. Round to ${sf} sig figs (the fewest in the data).`,
-   why:`${kForm(r)}${hetNote}<br>K<sub>c</sub> = ${frac(r.R.filter(inK).map(e=>`(${nf(c[e[1]],sfs[e[1]])})${e[0]>1?`<sup>${e[0]}</sup>`:''}`).join(''),r.L.filter(inK).map(e=>`(${nf(c[e[1]],sfs[e[1]])})${e[0]>1?`<sup>${e[0]}</sup>`:''}`).join(''))} = <b>${nf(K,sf)}</b>`,
+   why:`${kForm(r)}${hetNote}<br>${KC()} = ${frac(r.R.filter(inK).map(e=>`(${nf(c[e[1]],sfs[e[1]])})${e[0]>1?`<sup>${e[0]}</sup>`:''}`).join(''),r.L.filter(inK).map(e=>`(${nf(c[e[1]],sfs[e[1]])})${e[0]>1?`<sup>${e[0]}</sup>`:''}`).join(''))} = <b>${nf(K,sf)}</b>`,
    slips:[[1/K,'That is upside down: K is <b>products over reactants</b>.'],[kVariant(r,c,'noexp'),'Each concentration must be raised to its <b>coefficient</b> as an exponent.'],[kVariant(r,c,'mult'),'Coefficients become <b>exponents</b>, not numbers you multiply by.'],[kVariant(r,c,'sum'),'Multiply the concentrations together; don\'t add them.']]}}
  if(kind==='unknown'){const cand=all.filter(e=>e[0]<=2);if(!cand.length||all.length<2)return calcQ('kc');const u=pick(cand);
   const K0=kOf(r,c);if(!isFinite(K0)||K0===0)return calcQ('unknown');const Ksf=pick([2,3]),K=Number(K0.toPrecision(Ksf));
@@ -1146,13 +1178,13 @@ function calcQ(kind,rf){const id=pick(CALC_IDS),r=rf||RX.find(x=>x.id===id);kind
   /* K = rest × u^n (u on product side) or rest / u^n (reactant side) */
   const un=onP?K/rest:rest/K,x=un**(1/u[0]),sf=Math.min(Ksf,...all.filter(e=>e!==u).map(e=>sfs[e[1]]));
   const giv=all.filter(e=>e!==u).map(e=>`<span>[${e[1]}] = ${nf(c[e[1]],sfs[e[1]])} M</span>`).join('');
-  return {type:'num',item:'calc.unknown'+(u[0]>1?'Sq':''),topic:'calc',video:'calc',answer:x,sf,unit:'M',prompt:`K<sub>c</sub> = <b>${nf(K,Ksf)}</b>. Use the equilibrium concentrations to find <b>[${u[1]}]</b>.`,
+  return {type:'num',item:'calc.unknown'+(u[0]>1?'Sq':''),topic:'calc',video:'calc',answer:x,sf,unit:'M',prompt:`${KC()} = <b>${nf(K,Ksf)}</b>. Use the equilibrium concentrations to find <b>[${u[1]}]</b>.`,
    html:rxHTML(r,false,false)+`<div class="givens">${giv}</div>`,
    hint:`Write ${kForm(r)}, plug in what you know, and solve for [${u[1]}].${u[0]>1?' Its exponent is 2, so take the <b>square root</b> at the end.':''}${hetNote} Round to ${sf} sig figs.`,
-   why:`${kForm(r)}${hetNote}<br>Rearranged: [${u[1]}]${u[0]>1?'<sup>2</sup>':''} = ${onP?'K × (reactant terms) ÷ (other product terms)':'(product terms) ÷ (K × other reactant terms)'} ${u[0]>1?`= ${nf(un,sf)} → [${u[1]}] = √${nf(un,sf)} = <b>${nf(x,sf)} M</b>`:`= <b>${nf(x,sf)} M</b>`}`,
+   why:unkWhy(r,c,sfs,u,K,Ksf,un,x,sf,hetNote),
    slips:[[un,u[0]>1?'Almost: that is [X]². Take the <b>square root</b>.':''],[onP?rest/K:K/rest,'Check the rearranging: you divided where you should multiply (or the reverse).'],[(onP?rest/K:K/rest)**(1/u[0]),'Check the rearranging: is your unknown on top (product) or bottom (reactant)?']].filter(z=>z[1])}}
  const K=Number((rnd(11,95)/10*10**pick([-4,-3,-2,-1,1,2,3])).toPrecision(2));
- return {type:'num',item:'calc.rev',topic:'kexpr',video:'krules',answer:1/K,sf:2,unit:'',prompt:`K<sub>c</sub> = <b>${nf(K,2)}</b> for the reaction below. What is K<sub>c</sub> for the <b>reverse</b> reaction?`,html:rxHTML(r,false),
+ return {type:'num',item:'calc.rev',topic:'kexpr',video:'krules',answer:1/K,sf:2,unit:'',prompt:`${KC()} = <b>${nf(K,2)}</b> for the reaction below. What is ${KC()} for the <b>reverse</b> reaction?`,html:rxHTML(r,false),
   hint:'Reversing the reaction flips the expression upside down, so K<sub>reverse</sub> = 1 / K.',why:`K<sub>reverse</sub> = 1 / K = 1 / (${nf(K,2)}) = <b>${nf(1/K,2)}</b>`,
   slips:[[K,'Reversing the reaction flips the fraction, so the value changes to 1/K.'],[-K,'K is never negative. Use 1/K.']]}}
 /* ============================== BUILD THE K EXPRESSION ============================== */
@@ -1847,7 +1879,7 @@ const GEN={
   if(roll<0.84)return shiftDir(r,pick(ss));   /* K-value questions live in Big Ideas & K; Shift It! asks which way it shifts */
   return shiftWhich(r,ss)},
  calc(){if(Math.random()<0.35){const id=pick(CALC_IDS),r=RX.find(x=>x.id===id),c=calcQ('kc',r);
-   const b=buildQ(r,{topic:'calc',prompt:'<b>Step 1 of 2:</b> build the K<sub>c</sub> expression. Then you\'ll plug in the numbers.',html:c.html});b.then=c;return b}
+   const b=buildQ(r,{topic:'calc',prompt:`<b>Step 1 of 2:</b> build the ${KC()} expression. Then you'll plug in the numbers.`,html:c.html});b.then=c;return b}
   return calcQ()},
  quiz(){const Q=state.quiz;return topicQ(Q&&!Q.over?Q.plan[Q.i]:pick(COURSE==='1B'?QUIZ_PLAN_1B:QUIZ_PLAN))},
  /* CHEM 1B Ch 13: Q vs K, Kp, combining K, ICE tables (two-step: set up, then solve) */
@@ -2092,6 +2124,23 @@ function numHTML(q){return `<div class="numrow"><label for="numIn" class="sr-onl
 function wireIns(){$('qArea').querySelectorAll('[data-ins]').forEach(b=>{if(b.dataset.w)return;b.dataset.w=1;const keep=e=>e.preventDefault();b.addEventListener('pointerdown',keep);b.addEventListener('mousedown',keep);
   b.onclick=()=>{const n=$('numIn');if(!n||n.readOnly)return;n.value+=b.dataset.ins;n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(e){}}})}
 function whyList(q){const others=q.options.filter(o=>o!==q.answer&&q.whys[o]);return others.length?`<ul class="why">${others.map(o=>`<li>❌ <b>${o}</b>: ${q.whys[o]}</li>`).join('')}</ul>`:''}
+/* "📋 How we solve it in class" card (shared games/brand/methods.v1.js), picked from the question code (q.item, or the bank of a fixed multiple choice), else its video topic.
+   Cards are his CHEM 3A class method, shown in both courses where the method applies; CHEM 1B-only types (Q vs K, Kp, ICE, Ksp math, Kf) get none.
+   Shown only in the final answer box (after Check, a Skill Check miss, or Show answer), never before, and never on step 1 of a two-step item. */
+const METHOD_STRESS={add:'eq.shiftConc',rem:'eq.shiftConc',heat:'eq.shiftTemp',cool:'eq.shiftTemp',comp:'eq.shiftVolume',exp:'eq.shiftVolume',cat:'eq.leChat',addS:'eq.leChat'};
+const METHOD_VIDEO={basics:'eq.dynamic',rates:'eq.dynamic',collide:'rate.collide',kexpr:'eq.expr',hetero:'eq.expr',acidPrac:'eq.expr',krules:'eq.sizeK',kcalc:'eq.calcK',calc:'eq.solveConc',
+ lecAdd:'eq.shiftConc',lecRem:'eq.shiftConc',lecT:'eq.shiftTemp',lecP:'eq.shiftVolume',lecV:'eq.shiftVolume',lecCat:'eq.leChat',lec:'eq.leChat',lecReal:'eq.leChat',practice:'eq.leChat',acid:'eq.acidDir'};
+function methodId(q){if(!q)return '';const it=String(q.item||(q.mcA&&q.mcA.item)||''),m=it.match(/^(shift\.dir|shift\.amt)\.([a-zA-Z]+?)(L|R)?$/);
+ if(/^(qk|kp|kman|ice|tbl|ksp|kf|idea13|idea15)\./.test(it))return '';
+ if(/^build\./.test(it)||/^kexpr\.pick/.test(it))return 'eq.expr';
+ if(it==='calc.kc')return 'eq.calcK';if(/^calc\.unknown/.test(it))return 'eq.solveConc';if(it==='calc.rev'||/^(kmag|krev)\./.test(it))return 'eq.sizeK';
+ if(m)return METHOD_STRESS[m[2]]||'eq.leChat';if(/^(k\.change|shift\.which)/.test(it))return 'eq.leChat';
+ if(it==='acid.pickStrong')return 'acid.strong';if(/^(acid\.compare|acidside|acidtype)/.test(it))return 'eq.acidDir';
+ if(/^acididea\./.test(it))return /left out/.test(q.prompt)?'eq.expr':/shift/.test(q.prompt)?'eq.shiftConc':'eq.acidDir';
+ if(/^graph\./.test(it))return 'eq.dynamic';
+ if(/^(qk|kp|ice|smallx|ksp|common|ppt|complex)$/.test(q.topic||''))return '';
+ return METHOD_VIDEO[q.video]||''}
+function methodCard(q){const id=methodId(q);return id&&window.ddMethod?ddMethod.html(id):''}
 function finish(revealed,quizWrong){state.done=true;J.tried=J.tried||{};if(!J.tried[state.mode]){J.tried[state.mode]=1;try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}renderStart()}['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;if($('numIn'))$('numIn').readOnly=true;
  if(state.mode==='quiz'&&state.quiz&&state.q.qi===state.quiz.i&&state.quiz.res.length===state.quiz.i)state.quiz.res.push({topic:q.topic,ok:!revealed&&!quizWrong});
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →'}
@@ -2114,12 +2163,12 @@ function finish(revealed,quizWrong){state.done=true;J.tried=J.tried||{};if(!J.tr
   fb('good',(revealed?`👀 <b>Here is this step</b>${q.type==='icefill'?' (filled in above)':q.type==='mc'?' (the right choice is marked)':''}: `:(q.thenMsg||'✅ Expression right! '))+dispW(q.thenWhy!=null?q.thenWhy:q.why)+'<br>'+(q.thenNext||'Now plug in the concentrations ↓'));$('hintBox').className='hintbox';if(n.type!=='mc')$('numIn').focus({preventScroll:true});video();return}
  const ansTxt=q.type==='num'?`${nf(q.answer,q.sf)}${q.unit?' '+q.unit:''}`:q.type==='build'?kExpr(q.r):q.type==='icefill'?'The filled-in table:':q.answer;
  if(quizWrong){optsBox().querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});state.streak=0;log(false);stats();
-  showNext(true);fb('bad',q.type==='build'?`❌ Not this time.${buildWhy}<b>The right expression:</b> ${dispW(q.why)}`:q.type==='icefill'?`❌ Not this time.${buildWhy}${dispW(q.why)}`:`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${dispW(q.why)}${q.type==='mc'?whyList(q):''}`);return}
+  showNext(true);fb('bad',(q.type==='build'?`❌ Not this time.${buildWhy}<b>The right expression:</b> ${dispW(q.why)}`:q.type==='icefill'?`❌ Not this time.${buildWhy}${dispW(q.why)}`:`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${dispW(q.why)}${q.type==='mc'?whyList(q):''}`)+methodCard(q));return}
  optsBox().querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options&&q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
  let demo='';if(q.lab&&q.lab.demo){Lab.apply(q.lab.demo);demo=`<br>🔬 <b>Watch the lab above:</b> we just made that change. See the balance beam tip, then level off.`}
- if(!revealed&&q.assisted){state.assist++;state.streak=0;log(false,1);fb('good','✅ Correct! '+dispW(q.why)+demo+(q.type==='mc'?whyList(q):'')+'<br><small>An earlier step was shown, so no point this time.</small>');award(true)}
- else if(revealed){state.assist++;state.streak=0;log(false,1);fb('good',`👀 <b>${ansTxt}</b><br>${dispW(q.why)}${demo}${q.type==='mc'?whyList(q):''}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
- else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+dispW(q.why)+demo+(q.type==='mc'?whyList(q):''));award(false)}stats();
+ if(!revealed&&q.assisted){state.assist++;state.streak=0;log(false,1);fb('good','✅ Correct! '+dispW(q.why)+demo+(q.type==='mc'?whyList(q):'')+methodCard(q)+'<br><small>An earlier step was shown, so no point this time.</small>');award(true)}
+ else if(revealed){state.assist++;state.streak=0;log(false,1);fb('good',`👀 <b>${ansTxt}</b><br>${dispW(q.why)}${demo}${q.type==='mc'?whyList(q):''}${methodCard(q)}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
+ else{state.correct++;state.streak++;log(true);confetti();fb('good','✅ Correct! '+dispW(q.why)+demo+(q.type==='mc'?whyList(q):'')+methodCard(q));award(false)}stats();
  showNext(true);const a=document.activeElement;if(!a||a===document.body||a.disabled)$('nextBottom').focus({preventScroll:true})}
 function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','Type your answer first.');
  if(NUM.decimalComma(raw))return fb('bad','Use a period for decimals (type 1.5, not 1,5). Commas only for thousands, like 1,200.');
@@ -2151,7 +2200,7 @@ function video(){const v=VIDEO_FOR[state.q?.video];const src=v?`https://www.yout
  $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
 function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;$('videoPanel').scrollIntoView({behavior:'smooth',block:'center'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
-function renderRef(){$('refBody').innerHTML=(COURSE==='1B'?REFERENCE.slice(0,4).concat(REFERENCE_1B,REFERENCE.slice(4,6)):REFERENCE).map(([t,d])=>`<div class="refcard"><b>${ts(t)}</b><div>${ts(d)}</div></div>`).join('')}
+function renderRef(){$('refBody').innerHTML=(COURSE==='1B'?REFERENCE.slice(0,4).concat(REFERENCE_1B,REFERENCE.slice(4,6)):REFERENCE.map(([t,d])=>t==='Equilibrium constant'?['Equilibrium constant, K<sub>eq</sub>',d+' In CHEM 3A we write it K<sub>eq</sub> (the lecture slides also call it K<sub>c</sub>).']:[t,d])).map(([t,d])=>`<div class="refcard"><b>${ts(t)}</b><div>${ts(d)}</div></div>`).join('')}
 /* course switch (CHEM 3A / CHEM 1B): changes the mode cards, start path, reference cards, badges and Skill Check */
 function renderCourse(){const name=COURSES[COURSE];$('courseBadge').textContent='⚖️ Equilibrium • ItsDrDan • '+name;document.title='Equilibrium Park! • ItsDrDan • '+name;
  $('courseSw').querySelectorAll('[data-course]').forEach(b=>{const on=b.dataset.course===COURSE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});renderRef()}
@@ -2207,7 +2256,7 @@ if(window.ddTour)ddTour.init({id:'equilibrium',button:'#tourSlot',isNew:()=>!J.x
  ['.icet','An <b>ICE table</b>: <b>I</b>nitial, <b>C</b>hange, <b>E</b>quilibrium. Many ICE questions have 2 steps: set it up first, then do the math.'],
  ['#taskBox','This box says <b>👉 what to do in the lab</b>. It turns green ✅ once you have done it. Then answer below.'],
  ['#labBox .spdgrp','The live lab starts here. Use <b>Speed</b> to slow it down (🐢 ¼×) or pause it (⏸) and watch closely.'],
- ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['.dd-tips','<b>More tips</b>: lab steps, the CHEM 1B modes, and typing numbers like 6.02E23.'],
  ['#videoPanel','🎥 Short videos from Dr. Dan, matched to the question you are on.']]});
 /* 📺 Present to class (hidden teacher switch): add ?present to the link or press Shift+P. Sends Skill Check questions to the

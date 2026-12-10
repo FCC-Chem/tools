@@ -59,25 +59,25 @@ They only choose the starting buttons; students can still change them. A student
 
 Use these with `&mode=topic&topic=`. Click a course to open its list.
 
-<details><summary><b>CHEM 3A (Intro chem)</b>: 839 questions</summary>
+<details><summary><b>CHEM 3A (Intro chem)</b>: 930 questions</summary>
 
 | Key | Topic | Questions |
 |---|---|---|
-| `measure` | Measurement & Math | 71 |
+| `measure` | Measurement & Math | 73 |
 | `atoms` | Atoms & Isotopes | 54 |
 | `electrons` | Electrons & Periodic Table | 59 |
-| `matter` | Matter & Changes | 41 |
-| `naming` | Naming & Formulas | 65 |
-| `moles` | Moles & Formulas | 52 |
-| `bonding` | Bonding, Shapes & IMFs | 55 |
-| `energy` | Heat & States | 60 |
-| `gases` | Gases | 53 |
-| `solutions` | Solutions | 60 |
-| `reactions` | Reactions & Redox | 59 |
-| `stoich` | Stoichiometry | 46 |
-| `acids` | Acids & Bases | 57 |
-| `equilibrium` | Rates & Equilibrium | 45 |
-| `nuclear` | Nuclear Chemistry | 62 |
+| `matter` | Matter & Changes | 42 |
+| `naming` | Naming & Formulas | 68 |
+| `moles` | Moles & Formulas | 65 |
+| `bonding` | Bonding, Shapes & IMFs | 58 |
+| `energy` | Heat & States | 68 |
+| `gases` | Gases | 61 |
+| `solutions` | Solutions | 61 |
+| `reactions` | Reactions & Redox | 60 |
+| `stoich` | Stoichiometry | 66 |
+| `acids` | Acids & Bases | 70 |
+| `equilibrium` | Rates & Equilibrium | 62 |
+| `nuclear` | Nuclear Chemistry | 63 |
 
 Example: https://itsdrdan.github.io/finalexam/?course=3A&mode=topic&topic=measure
 
@@ -110,20 +110,20 @@ Example: https://itsdrdan.github.io/finalexam/?course=3B&mode=topic&topic=struct
 
 </details>
 
-<details><summary><b>CHEM 1A (Gen chem I)</b>: 888 questions</summary>
+<details><summary><b>CHEM 1A (Gen chem I)</b>: 958 questions</summary>
 
 | Key | Topic | Questions |
 |---|---|---|
-| `measure` | Measurement | 38 |
-| `atoms` | Atoms, Ions & Naming | 70 |
-| `composition` | Moles & Composition | 70 |
-| `reactions` | Reactions & Stoichiometry | 119 |
-| `thermo` | Thermochemistry | 80 |
+| `measure` | Measurement | 44 |
+| `atoms` | Atoms, Ions & Naming | 80 |
+| `composition` | Moles & Composition | 86 |
+| `reactions` | Reactions & Stoichiometry | 133 |
+| `thermo` | Thermochemistry | 96 |
 | `quantum` | Light & Electrons | 90 |
 | `periodic` | Periodic Trends | 75 |
 | `bonding` | Bonding & Shapes | 95 |
 | `advanced` | Hybrids & MO Theory | 67 |
-| `gases` | Gases | 61 |
+| `gases` | Gases | 69 |
 | `liquids` | Liquids, Solids & IMFs | 79 |
 | `solutions` | Solutions | 44 |
 
@@ -326,7 +326,7 @@ On the setup screen, **How do students answer?** offers ✍️ Whiteboards (no p
 
 ## What's in it
 
-- 5,635 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
+- 5,775 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
 - Works on phones over slow connections: only the selected course downloads, and courses a student has opened work offline afterward.
 - Every question has a hint and a step-by-step explanation, and every wrong answer explains why it's wrong.
 - Modes: Boss Battle (timed practice final, Practice or Exam Day style), Topic Training, Weak Spots, Quick 10, Blitz, a Daily 5, and the Class Game (teams on whiteboards, run from the projector).

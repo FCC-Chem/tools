@@ -4,8 +4,23 @@ Fun name **Sticky Molecules**. Repo and hub label: **Intermolecular Forces**. Re
 
 - **Courses:** CHEM 3A (default), CHEM 1A and CHEM 3B. Link with `?course=3A`, `?course=1A` or `?course=3B`. Topics and labs outside a course are hidden for that course. Progress is saved separately per course on the student's device.
 - **Spec:** `CONCEPT-MAP.md` in this repo. The game follows it; where it departs, the difference is listed under "Differences from the spec" below.
-- **Current file:** `index.html`, published from the working build `sticky-molecules-v28.html` (version in the file name only; working builds stay local).
+- **Current file:** `index.html`, published from the working build `sticky-molecules-v31.html` (version in the file name only; working builds stay local).
 - **Status:** live at https://itsdrdan.github.io/IMF/ since 2026-11-12. The values listed under "Values that still need Dr. Dan's review" had not been reviewed when it went live.
+
+## New in v31 (2026-12-09)
+
+- **📋 How we solve it in class** (class-method alignment, step 4): every finished CHEM 3A and 1A question ends with a closed card from the shared `games/brand/methods.v1.js` with Dr. Dan's class steps for that topic (forces vs bonds, which forces, hydrogen bonding, boiling points, dispersion and polarizability, like dissolves like, surface tension and viscosity, vapor pressure, phase changes, heating curves, osmosis; polar molecules use the Lewis Studio card). It appears with the explanation after a right answer, a shown answer or a finished miss, never before. The 1A-only colligative topics and the 3B topics have no card. The tour's answer step mentions it.
+
+## New in v30 (2026-12-09)
+
+- **CHEM 3A now gets the IMF topics taught in its lectures** (class-method alignment, batch 3; Lecture 15 slides 16 and 21–31, Lecture 16 slides 2–3, 9–11 and 19–23 and its skill list). CHEM 1A and 3B questions are unchanged.
+  - **Ion–dipole** topic, the ion–dipole well in the Energy Well and its "deepest well" prediction are now in 3A. The Sticky Sheet's force list and ladder end with ion–dipole in 3A, and Like dissolves like names ion–dipole for salt in water. New 3A question: LiNO₃ with water (Lecture 16 slide 11).
+  - **Polarizability and the Electron Coin-Flip:** the coin-flip lab and its lab topic, and the two "polarizable" dispersion questions, are now in 3A. Three new 3A questions in the lecture's words: H₂ vs O₂ (slides 27–28), why more electrons means more polarizable (the coin-flip table, slides 22–25), and what polarizability depends on, in order of importance (slide 31). The dispersion tip now says "more electrons → more polarizable". The polarizability answer now uses the lecture definition, "the tendency to form an instantaneous dipole" (all courses).
+  - **Vapor pressure** topic is now in 3A. Three new 3A questions: perfume across the room (the skill list), boiling vs evaporation (slide 23) and what speeds up evaporation (slide 22). In 3A the kPa alcohol question and the "much heavier molecule wins" vapor pairs stay out (1A only).
+
+## New in v29 (2026-12-09)
+
+- **Class values (Dr. Dan's 2026-12-09 rulings).** Water specific heats are ice 2.09, liquid 4.184, steam 2.01 J/(g·°C), and ΔH<sub>vap</sub> is 40.7 kJ/mol, in the Heating Curve Lab note, its five step heats and the Sticky Sheet. The per-gram values (334.16 and 2259 J/g) are gone from the Sticky Sheet, and the lab now finds each plateau heat as q = nΔH (15.0 g ÷ 18.02 g/mol × kJ/mol), the class method.
 
 ## New in v28 (2026-12-08)
 
@@ -168,7 +183,7 @@ Four changes Dr. Dan asked for after v8 went live.
 | | Who can hydrogen bond? | ✓ | ✓ | ✓ |
 | | Strongest force | ✓ | ✓ | |
 | | Lewis structure → all the forces (3 steps) | ✓ | ✓ | |
-| | Ion–dipole | | ✓ | |
+| | Ion–dipole | ✓ | ✓ | |
 | | Forces in organic families | | | ✓ |
 | Boiling Point Battles | Which boils higher? (pick, then say why) | ✓ | ✓ | |
 | | Rank three | ✓ | ✓ | |
@@ -177,7 +192,7 @@ Four changes Dr. Dan asked for after v8 went live.
 | | Fatty acids: melting points | | | ✓ |
 | Liquids & Mixing | Like dissolves like | ✓ | ✓ | ✓ |
 | | Surface tension & viscosity | ✓ (recognize) | ✓ (with data) | |
-| | Vapor pressure | | ✓ | |
+| | Vapor pressure | ✓ | ✓ | |
 | Phase Changes | Name the phase change | ✓ | ✓ | |
 | | Heat in or heat out? | ✓ | ✓ | |
 | | Read a heating curve | ✓ | ✓ | |
@@ -198,7 +213,7 @@ Four changes Dr. Dan asked for after v8 went live.
 
 Each tile also has lab topics (v9): hydrogen bonds and the energy well in Spot the Forces, the electron coin-flip in Boiling Point Battles, the mixing beaker in Liquids & Mixing, the heating curve and phase diagram in Phase Changes, cells in a bath in Cells & Osmosis, solutions in Colligative Properties, and protein folding in Biomolecules. They follow each lab's courses.
 
-41 topics in all, 9 of them lab topics: 21 in 3A, 32 in 1A, 18 in 3B.
+41 topics in all, 9 of them lab topics: 24 in 3A, 32 in 1A, 18 in 3B.
 
 ## Labs
 
@@ -207,8 +222,8 @@ Each is labeled on screen as a teaching model, with its simplifications stated. 
 | Lab | Courses | Spec | What it shows | Link |
 | --- | --- | --- | --- | --- |
 | H-Bond Lab | all | §6.1 | 4 to 26 molecules (the student chooses; 12 to start) of H₂O, NH₃, HF, CH₃OH or CH₄ with a temperature slider. Shows a crystal layer below the melting point, a level pool of liquid, and a gas above the boiling point. Dashed hydrogen bonds form H → lone pair, flicker and break. Counter of hydrogen bonds per molecule. | `?mode=lab` |
-| Energy Well | 3A, 1A | §6.3 | Potential energy curve for a pair. Raise the kinetic energy above the top of the well and the pair separates. Ion–dipole well in 1A only. Relative depths, no numbers. | `?mode=well` |
-| Electron Coin-Flip | 1A | §6.5 | Two atoms of He, Ne, Ar, Kr or Xe. Flip the electrons of atom 1 left or right; atom 2's cloud is pushed the same way and the two attract. Even-split chance beside each boiling point. | `?mode=coin` |
+| Energy Well | 3A, 1A | §6.3 | Potential energy curve for a pair. Raise the kinetic energy above the top of the well and the pair separates. Ion–dipole well in 3A and 1A (3A since v30). Relative depths, no numbers. | `?mode=well` |
+| Electron Coin-Flip | 3A, 1A | §6.5 | Two atoms of He, Ne, Ar, Kr or Xe. Flip the electrons of atom 1 left or right; atom 2's cloud is pushed the same way and the two attract. Even-split chance beside each boiling point. | `?mode=coin` |
 | Mixing Beaker | 3A, 1A, 3B | §6.6 (3A textbook §11.1) | Drop a substance into water or hexane. A prediction is required before every drop. | `?mode=mix` |
 | Heating Curve Lab | 3A, 1A | §6.2 | Curve beside a box of 18 water molecules. Add or remove heat; the thermometer holds on each plateau while attractions break or form. | `?mode=curve` |
 | Phase Diagram Explorer | 3A, 1A | §6.4 | Drag a state point on water or CO₂ (hydrazine added in 1A). Reports each change and where it happened. Sealed-tube picture in 1A. | `?mode=diagram` |
@@ -236,7 +251,7 @@ Each is labeled on screen as a teaching model, with its simplifications stated. 
   - §10.1: halogen boiling points (Table 10.1), pentane isomers 36, 27 and 9.5 °C, HCl 188 K vs F₂ 85 K, Example 10.3 (propane −42.1, dimethyl ether −24.8, ethanol 78.5 °C), ethane −89 °C and methylamine −6 °C.
   - §10.2: viscosities and surface tensions at 25 °C (Tables 10.2 and 10.3).
   - §10.4: water triple point 0.01 °C and 0.6 kPa, critical point 374 °C and 218 atm. OpenStax prints CO₂'s critical point as 31.1 °C and 7400 kPa; the game uses the handbook 31.0 °C and 72.9 atm. The phase-diagram model gives the stated phase for all 13 state points in the text and Examples 10.11 and 10.12.
-- **From the spec's tables (Lecture 28, Worksheet 12, MyOpenMath):** noble gas and hydrocarbon boiling points, water ΔH<sub>fus</sub> 6.02 and ΔH<sub>vap</sub> 40.70 kJ/mol, specific heats 2.06, 4.184 and 2.02 J/(g·°C), K<sub>f</sub> 1.86 and K<sub>b</sub> 0.512, hydrazine phase points, alcohol vapor pressures, water vapor pressure table, and the corrected 13.2% even-split value for 36 electrons.
+- **From the spec's tables (Lecture 28, Worksheet 12, MyOpenMath):** noble gas and hydrocarbon boiling points, water ΔH<sub>fus</sub> 6.02 and ΔH<sub>vap</sub> 40.7 kJ/mol, specific heats 2.09, 4.184 and 2.01 J/(g·°C) (class values set 2026-12-09; the spec had 40.70, 2.06 and 2.02), K<sub>f</sub> 1.86 and K<sub>b</sub> 0.512, hydrazine phase points, alcohol vapor pressures, water vapor pressure table, and the corrected 13.2% even-split value for 36 electrons.
 - **Heating curve:** the Lecture 28 example, 15.0 g of ice at −20.0 °C to steam at 145.0 °C. The five steps come to 0.62, 5.01, 6.28, 33.9 and 1.36 kJ, total 47.2 kJ.
 - **Handbook values (v17):** pentane 512 torr at 25 °C, chlorine −34 °C (OpenStax Table 10.1 prints 238 K; the game shows 239 K), CO₂ critical point 31.0 °C and 72.9 atm.
 - **Amino acid classes:** copied from Peptide Party (`ItsDrDan/aminoacids`). Cysteine is polar neutral.
@@ -267,7 +282,7 @@ These are standard values recalled from memory, not copied from a course source.
 
 ## Differences from the spec
 
-- **Heating curve is drawn not to scale**, and says so. True to scale, warming the ice is about 1% of the width. A "Where the 47.2 kJ goes" table carries the real proportions.
+- **Heating curve is drawn not to scale**, and says so. True to scale, warming the ice is about 1% of the width. A "Where the 47.1 kJ goes" table carries the real proportions.
 - **Ice is one flat slice of the lattice.** Each molecule shows 3 hydrogen bonds; the fourth is drawn as an H pointing toward the viewer, with a note.
 - **Phase diagrams use a log pressure axis** so the triple and critical points fit on one diagram. Water's leftward lean is real-scale and too slight to see; the "squeeze ice at −3 °C" prediction demonstrates it (it melts at about 401 atm).
 - **Mixing Beaker, hexane column:** pentane and water replace CH₃F and hexane, because fluoromethane's solubility in hexane could not be verified. The water column has the spec's five.

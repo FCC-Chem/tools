@@ -76,6 +76,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:12px 14px}
 .fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:12px 14px}
 .fb ul.why{margin:8px 0 0;padding-left:20px;font-size:15px}.fb ul.why li{margin:3px 0}
+.dachain{margin:8px 0;text-align:center;max-width:100%;overflow-wrap:anywhere}.dachain .dd-eq{margin:0}/* the class's one dimensional-analysis chain (DA in 1-data.js) */
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
 /* labs */
 .lab{border:2px solid #d6e4ef;border-radius:18px;background:#fbfdff;padding:10px;margin:8px 0}
@@ -147,6 +148,7 @@ select.chip{padding-right:8px;max-width:100%}
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (Dr. Dan's class steps) -->
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -228,7 +230,7 @@ const sub=n=>n>1?String(n).replace(/\d/g,d=>SUBS[d]):'';
 const supN=n=>String(n).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c]);
 const chg=c=>c===0?'':(Math.abs(c)>1?supN(Math.abs(c)):'')+(c>0?'⁺':'⁻');
 const gcd=(a,b)=>b?gcd(b,a%b):a;
-/* a × 10ⁿ shown with s sig figs (always scientific; used for given concentrations) */
+/* a × 10ⁿ shown with s sig figs (always scientific). Given concentrations use nf() instead (number display rule: regular numbers unless ≥ 10⁵ or < 10⁻³, e.g. 0.025 M). */
 function sci(x,s=2){if(x===0)return '0';const [m,p]=x.toExponential(s-1).split('e');return m+' × 10'+supN(Number(p))}
 /* multiple choice: choices = [[text, isRight, why]] */
 function mc(o){const ch=o.choices;const q=Object.assign({type:'mc'},o);q.options=o.keepOrder?ch.map(c=>c[0]):shuf(ch.map(c=>c[0]));q.answer=ch.find(c=>c[1])[0];q.whys={};ch.forEach(c=>q.whys[c[0]]=c[2]);q.why=o.why||ch.find(c=>c[1])[2];return q}
@@ -377,11 +379,25 @@ const MF={
   const m=body.match(/^([\s\S]*?, so )((?:pH|pOH|mol|M)\b[\s\S]*)$/);
   if(m){const u=m[2].replace(/<[^>]*>/g,'');if(MF.lead.test(u)&&!MF.prose.test(u)&&!/[,;]/.test(u))return m[1].replace(/ $/,'')+window.ddMath.eq(m[2])}
   return p},
+ /* split after each . or ; at the spaces that follow (the old split used a regex lookbehind, which iOS Safari < 16.4 cannot parse) */
+ cut(s){const out=[],re=/[.;]\s+(?=\S)/g;let last=0,m;while((m=re.exec(s))){out.push(s.slice(last,m.index+1));last=re.lastIndex}out.push(s.slice(last));return out},
  disp(s){if(!window.ddMath||!s)return s;
   const h=window.ddMath.ts(MF.pre(s)).replace(/(\d) × (?=10)/g,'$1 × ');
   return h.split(/(<br\s*\/?>|<ul[\s\S]*?<\/ul>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>)/).map((seg,i)=>{if(i%2)return seg;const out=[];let run=[];
    const flush=()=>{if(run.length)out.push(window.ddMath.disp(run.join(' ')));run=[]};
-   for(const p of seg.split(/(?<=[.;])\s+(?=\S)/)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')}).join('')}};
+   for(const p of MF.cut(seg)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')}).join('')}};
+/* Dr. Dan's ONE dimensional-analysis chain (Lecture 27 slides 17–19, YT Acid_Base_Titration_Stoichiometry, Ch 12 KEY Q13):
+   start with the given that has no denominator (mL from the buret, or grams), × conversion factors written as stacked fractions
+   so the units cancel, with the mole ratio as a labeled fraction ("You need to write that step down because your units need to cancel"),
+   = mol of the other chemical; then M = mol ÷ L. Display only: answers are computed separately and tools/check.js multiplies the chain back.
+   DA.fr: the shared stacked-fraction markup (same as ddMath.fr, so it also works before mathfmt loads).
+   DA.line(start,[[top,bottom],…],end): one centered chain line (wraps only before × and = on a phone). DA.eq(...parts): any other centered line.
+   DA.inline(start,[[top,bottom],…],end): the same chain inside a sentence (hints, reference card). */
+const DA={
+ fr:(a,b)=>`<span class="dd-fr"><span>${a}</span><span>${b}</span></span>`,
+ eq:(...p)=>`<div class="dachain"><span class="dd-eq">${p.map(x=>`<span class="dd-nw">${x}</span>`).join(' ')}</span></div>`,
+ line:(start,facs,end)=>DA.eq(start,...facs.map(f=>'× '+DA.fr(f[0],f[1])),'= '+end),
+ inline:(start,facs,end)=>start+facs.map(f=>' × '+DA.fr(f[0],f[1])).join('')+(end?' = '+end:'')};
 
 </script>
 <script>
@@ -445,7 +461,7 @@ const PHLab={el:null,onEvent:null,pH:7,ind:'uni',picked:null,seen:new Set(),
   host.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{this.ind=b.dataset.ind;host.querySelectorAll('[data-ind]').forEach(x=>x.setAttribute('aria-pressed',x===b));this.show();labFire(this,'ind')});
   this.show()},
  show(){const el=this.el,p=this.pH,h=10**-p,oh=KW/h;const set=(id,t)=>{const e=el.querySelector('#'+id);if(e.textContent!==t)e.textContent=t};
-  set('phO',p.toFixed(2));set('cpH',p.toFixed(2));set('cpOH',(14-p).toFixed(2));set('cH',sci(h,2)+' M');set('cOH',sci(oh,2)+' M');
+  set('phO',p.toFixed(2));set('cpH',p.toFixed(2));set('cpOH',(14-p).toFixed(2));set('cH',nf(h,2)+' M');set('cOH',nf(oh,2)+' M');
   const a=acidity(p);const st=el.querySelector('#phStat');st.className='status '+(a==='acidic'?'l':a==='basic'?'r':'eq');set('phStat',(a==='acidic'?'🍋 Acidic: [H⁺] > [OH⁻]':a==='basic'?'🧼 Basic: [OH⁻] > [H⁺]':'⚖️ Neutral: [H⁺] = [OH⁻]')+(this.picked?' · '+this.picked:''));
   const liq=el.querySelector('#phLiq'),strip=el.querySelector('#phStrip');
   if(this.ind==='uni'){liq.setAttribute('fill',universal(p));liq.setAttribute('opacity','.8');strip.style.display='none';set('phInd','Universal indicator: color changes all along the scale')}
@@ -652,10 +668,10 @@ function waterLabQ(){return mc({topic:'phc',video:'kw',lab:{kind:'ph',cfg:{pH0:4
  choices:[['1.0 × 10⁻⁷ M',true,'Water autoionizes a tiny bit. [H⁺] = [OH⁻] = x and x² = 1.0 × 10⁻¹⁴, so x = 1.0 × 10⁻⁷ M.'],['1.0 × 10⁻¹⁴ M',false,'1.0 × 10⁻¹⁴ is K<sub>w</sub>, the product [H⁺][OH⁻], not [H⁺] itself.'],['7.0 M',false,'7 is the pH, not the concentration. [H⁺] = 10⁻⁷ M.'],['0 M (no ions)',false,'Water autoionizes: a few molecules act as acids and a few as bases.']]})}
 function concClassQ(){const useH=Math.random()<0.5,n=pick([2,3,4,5,6,8,9,10,11,12]),m=rnd(11,99)/10,v=m*10**-n,ans=useH?(v>1e-7?'acidic':'basic'):(v>1e-7?'basic':'acidic');
  const oh=KW/v,ion=useH?'[H⁺]':'[OH⁻]',other=useH?'[OH⁻]':'[H⁺]';
- return mc({topic:'ind',video:'strength',prompt:`A solution has ${ion} = ${sci(v,2)} M. Is it acidic, basic, or neutral?`,hint:'Compare to neutral water, 1.0 × 10⁻⁷ M. More H⁺ than that = acidic; more OH⁻ = basic.',keepOrder:true,
-  choices:[['Acidic',ans==='acidic',ans==='acidic'?`${ion} ${useH?'> 10⁻⁷ M, so H⁺ is above neutral':'< 10⁻⁷ M, so OH⁻ is below neutral and H⁺ is above'}: acidic. (${other} = ${sci(oh,2)} M.)`:`Acidic needs [H⁺] above 10⁻⁷ M. Here ${other} = ${sci(oh,2)} M.`],
-   ['Basic',ans==='basic',ans==='basic'?`${ion} ${useH?'< 10⁻⁷ M, so H⁺ is below neutral and OH⁻ is above':'> 10⁻⁷ M, so OH⁻ is above neutral'}: basic. (${other} = ${sci(oh,2)} M.)`:`Basic needs [OH⁻] above 10⁻⁷ M. Here ${useH?'[OH⁻]':'[OH⁻]'} = ${sci(useH?oh:v,2)} M.`],
-   ['Neutral',false,`Neutral means [H⁺] = [OH⁻] = 1.0 × 10⁻⁷ M. ${ion} is ${sci(v,2)} M.`]]})}
+ return mc({topic:'ind',video:'strength',prompt:`A solution has ${ion} = ${nf(v,2)} M. Is it acidic, basic, or neutral?`,hint:'Compare to neutral water, 1.0 × 10⁻⁷ M. More H⁺ than that = acidic; more OH⁻ = basic.',keepOrder:true,
+  choices:[['Acidic',ans==='acidic',ans==='acidic'?`${ion} ${useH?'> 10⁻⁷ M, so H⁺ is above neutral':'< 10⁻⁷ M, so OH⁻ is below neutral and H⁺ is above'}: acidic. (${other} = ${nf(oh,2)} M.)`:`Acidic needs [H⁺] above 10⁻⁷ M. Here ${other} = ${nf(oh,2)} M.`],
+   ['Basic',ans==='basic',ans==='basic'?`${ion} ${useH?'< 10⁻⁷ M, so H⁺ is below neutral and OH⁻ is above':'> 10⁻⁷ M, so OH⁻ is above neutral'}: basic. (${other} = ${nf(oh,2)} M.)`:`Basic needs [OH⁻] above 10⁻⁷ M. Here ${useH?'[OH⁻]':'[OH⁻]'} = ${nf(useH?oh:v,2)} M.`],
+   ['Neutral',false,`Neutral means [H⁺] = [OH⁻] = 1.0 × 10⁻⁷ M. ${ion} is ${nf(v,2)} M.`]]})}
 const PH_IDEAS=[
  {p:'As you add acid to water, [H⁺] goes up. What happens to [OH⁻]?',h:'[H⁺][OH⁻] = 1.0 × 10⁻¹⁴ always.',v:'strength',t:'phc',c:[['It goes down',true,'[H⁺] × [OH⁻] stays 1.0 × 10⁻¹⁴, so when one goes up the other must go down (inverse relationship).'],['It goes up too',false,'If both went up, their product would grow past 1.0 × 10⁻¹⁴. They move in opposite directions.'],['It stays the same',false,'The product must stay 1.0 × 10⁻¹⁴, so [OH⁻] must change.'],['It becomes zero',false,'[OH⁻] gets very small but never zero.']]},
  {p:'pH 2 vs. pH 3: which is more acidic, and by how much?',h:'Lower pH = more acidic. Each pH unit = 10×.',v:'ph',t:'ind',c:[['pH 2, 10× more acidic',true,'Lower pH is more acidic, and one pH unit is a factor of 10 in [H⁺].'],['pH 3, 10× more acidic',false,'Higher pH means less H⁺. pH 2 is more acidic.'],['pH 2, 2× more acidic',false,'pH is a log scale: 1 unit is 10×, not 2×.'],['They are the same',false,'Different pH values have different [H⁺].']]},
@@ -672,25 +688,25 @@ const f2=x=>x.toFixed(2);
 const CORNERS='<div class="mini4"><span>pH</span><span>⇄ 14.00 − ⇄</span><span>pOH</span><span>↕ −log / 10⁻ˣ</span><span></span><span>↕ −log / 10⁻ˣ</span><span>[H⁺]</span><span>⇄ K<sub>w</sub> ÷ ⇄</span><span>[OH⁻]</span></div>';
 function calcQ(kind){kind=kind||pick(['pHH','pHH','pOHOH','Hfrom','HfrompOH','OHfromH','pOHfrompH','pHfromOH','sa','sb','sb']);const s=pick([2,2,3]);let q;
  const logQ=(o)=>Object.assign({type:'num',kind:'log',topic:'phc',video:'ph',html:CORNERS},o),concQ=(o)=>Object.assign({type:'num',kind:'conc',topic:'conc',video:'log',unit:'M',html:CORNERS},o);
- if(kind==='pHH'){const h=mant(s)*10**-rnd(2,12),a=pHof(h);q=logQ({prompt:`[H⁺] = ${sci(h,s)} M. What is the pH?`,answer:a,dp:s,hint:'pH = −log[H⁺]. Then round: decimal places in pH = sig figs in [H⁺].',
-  why:`pH = −log(${sci(h,s)}) = <b>${a.toFixed(s)}</b>. ${s} sig figs in [H⁺] → ${s} decimal places in pH. ${a<7?'Acidic':'Basic'}.`,slips:[[-a,'You dropped the minus sign: pH = <b>−</b>log[H⁺].'],[14-a,'That is the pOH. pH = −log[H⁺] directly.'],[-Math.log(h),'Use log (base 10), not ln.']]})}
- else if(kind==='pOHOH'){const o=mant(s)*10**-rnd(2,12),a=pHof(o);q=logQ({prompt:`[OH⁻] = ${sci(o,s)} M. What is the pOH?`,answer:a,dp:s,hint:'pOH = −log[OH⁻]. Decimal places = sig figs in [OH⁻].',
-  why:`pOH = −log(${sci(o,s)}) = <b>${a.toFixed(s)}</b>.`,slips:[[-a,'You dropped the minus sign: pOH = <b>−</b>log[OH⁻].'],[14-a,'That is the pH. The question asks for pOH = −log[OH⁻].'],[-Math.log(o),'Use log (base 10), not ln.']]})}
+ if(kind==='pHH'){const h=mant(s)*10**-rnd(2,12),a=pHof(h);q=logQ({prompt:`[H⁺] = ${nf(h,s)} M. What is the pH?`,answer:a,dp:s,hint:'pH = −log[H⁺]. Then round: decimal places in pH = sig figs in [H⁺].',
+  why:`pH = −log(${nf(h,s)}) = <b>${a.toFixed(s)}</b>. ${s} sig figs in [H⁺] → ${s} decimal places in pH. ${a<7?'Acidic':'Basic'}.`,slips:[[-a,'You dropped the minus sign: pH = <b>−</b>log[H⁺].'],[14-a,'That is the pOH. pH = −log[H⁺] directly.'],[-Math.log(h),'Use log (base 10), not ln.']]})}
+ else if(kind==='pOHOH'){const o=mant(s)*10**-rnd(2,12),a=pHof(o);q=logQ({prompt:`[OH⁻] = ${nf(o,s)} M. What is the pOH?`,answer:a,dp:s,hint:'pOH = −log[OH⁻]. Decimal places = sig figs in [OH⁻].',
+  why:`pOH = −log(${nf(o,s)}) = <b>${a.toFixed(s)}</b>.`,slips:[[-a,'You dropped the minus sign: pOH = <b>−</b>log[OH⁻].'],[14-a,'That is the pH. The question asks for pOH = −log[OH⁻].'],[-Math.log(o),'Use log (base 10), not ln.']]})}
  else if(kind==='Hfrom'){const p=rnd(100,1300)/100,a=10**-p;q=concQ({prompt:`A solution has pH = ${f2(p)}. What is [H⁺]?`,answer:a,sf:2,video:'inv',hint:'[H⁺] = 10<sup>−pH</sup>. Two decimal places in the pH → 2 sig figs in [H⁺].',
   why:`[H⁺] = 10<sup>−${f2(p)}</sup> = <b>${nf(a,2)} M</b>. 2 decimal places in pH → 2 sig figs.`,slips:[[10**p,'Use a <b>negative</b> exponent: [H⁺] = 10<sup>−pH</sup>.'],[10**-(14-p),'That is [OH⁻]. [H⁺] = 10<sup>−pH</sup>.'],[-Math.log10(p),'Use the inverse log (10ˣ), not log.']]})}
  else if(kind==='HfrompOH'){const po=rnd(100,1300)/100,a=10**-(14-po);q=concQ({prompt:`A solution has pOH = ${f2(po)}. What is [H₃O⁺]?`,answer:a,sf:2,video:'inv',hint:'Two steps: pH = 14.00 − pOH, then [H₃O⁺] = 10<sup>−pH</sup>.',
   why:`pH = 14.00 − ${f2(po)} = ${f2(14-po)}; [H₃O⁺] = 10<sup>−${f2(14-po)}</sup> = <b>${nf(a,2)} M</b>. ${14-po<7?'Acidic':'Basic'}.`,slips:[[10**-po,'That is [OH⁻] (10<sup>−pOH</sup>). Find the pH first: pH = 14.00 − pOH.'],[10**(14-po),'Use a negative exponent: [H₃O⁺] = 10<sup>−pH</sup>.']]})}
- else if(kind==='OHfromH'){const h=mant(s)*10**-rnd(2,12),a=KW/h;q=concQ({prompt:`[H⁺] = ${sci(h,s)} M. What is [OH⁻]?`,answer:a,sf:s,hint:'[H⁺][OH⁻] = 1.0 × 10⁻¹⁴, so [OH⁻] = 1.0 × 10⁻¹⁴ ÷ [H⁺].',
-  why:`[OH⁻] = 1.0 × 10⁻¹⁴ ÷ ${sci(h,s)} = <b>${nf(a,s)} M</b>.`,slips:[[KW*h,'Divide by [H⁺]; don\'t multiply.'],[h/KW,'Flip it: [OH⁻] = 1.0 × 10⁻¹⁴ ÷ [H⁺].'],[h,'That is [H⁺] again. Use K<sub>w</sub> to find [OH⁻].']]})}
+ else if(kind==='OHfromH'){const h=mant(s)*10**-rnd(2,12),a=KW/h;q=concQ({prompt:`[H⁺] = ${nf(h,s)} M. What is [OH⁻]?`,answer:a,sf:s,hint:'[H⁺][OH⁻] = 1.0 × 10⁻¹⁴, so [OH⁻] = 1.0 × 10⁻¹⁴ ÷ [H⁺].',
+  why:`[OH⁻] = 1.0 × 10⁻¹⁴ ÷ ${nf(h,s)} = <b>${nf(a,s)} M</b>.`,slips:[[KW*h,'Divide by [H⁺]; don\'t multiply.'],[h/KW,'Flip it: [OH⁻] = 1.0 × 10⁻¹⁴ ÷ [H⁺].'],[h,'That is [H⁺] again. Use K<sub>w</sub> to find [OH⁻].']]})}
  else if(kind==='pOHfrompH'){const p=rnd(100,1300)/100;q=logQ({prompt:`A solution has pH = ${f2(p)}. What is the pOH?`,answer:14-p,dp:2,hint:'pH + pOH = 14.00.',why:`pOH = 14.00 − ${f2(p)} = <b>${f2(14-p)}</b>.`,slips:[[p,'That is the pH. Subtract it from 14.00.'],[14+p,'Subtract, don\'t add: pOH = 14.00 − pH.']]})}
- else if(kind==='pHfromOH'){const o=mant(s)*10**-rnd(2,12),poh=pHof(o),a=14-poh;q=logQ({prompt:`[OH⁻] = ${sci(o,s)} M. What is the <b>pH</b>?`,answer:a,dp:s,hint:'Two steps: pOH = −log[OH⁻], then pH = 14.00 − pOH.',
-  why:`pOH = −log(${sci(o,s)}) = ${poh.toFixed(s)}; pH = 14.00 − ${poh.toFixed(s)} = <b>${a.toFixed(s)}</b>.`,slips:[[poh,'That is the pOH. One more step: pH = 14.00 − pOH.'],[-poh,'Keep the minus sign in −log, then subtract from 14.00.']]})}
- else if(kind==='sa'){const ac=pick(['HCl','HBr','HI','HNO₃','HClO₄']),c=mant(s)*10**-rnd(1,4),a=pHof(c);q=logQ({topic:'phc',prompt:`What is the pH of ${sci(c,s)} M ${ac}(aq)?`,answer:a,dp:s,video:'strength',hint:`${ac} is a strong acid: it ionizes 100%, so [H⁺] = [${ac}].`,
-  why:`${ac} is strong, so [H⁺] = ${sci(c,s)} M. pH = −log(${sci(c,s)}) = <b>${a.toFixed(s)}</b>.`,slips:[[14-a,'That is the pOH. For an acid, pH = −log[H⁺].'],[-a,'You dropped the minus sign.'],[14+Math.log10(c),'An acid gives H⁺, not OH⁻: pH = −log[H⁺].']]})}
+ else if(kind==='pHfromOH'){const o=mant(s)*10**-rnd(2,12),poh=pHof(o),a=14-poh;q=logQ({prompt:`[OH⁻] = ${nf(o,s)} M. What is the <b>pH</b>?`,answer:a,dp:s,hint:'Two steps: pOH = −log[OH⁻], then pH = 14.00 − pOH.',
+  why:`pOH = −log(${nf(o,s)}) = ${poh.toFixed(s)}; pH = 14.00 − ${poh.toFixed(s)} = <b>${a.toFixed(s)}</b>.`,slips:[[poh,'That is the pOH. One more step: pH = 14.00 − pOH.'],[-poh,'Keep the minus sign in −log, then subtract from 14.00.']]})}
+ else if(kind==='sa'){const ac=pick(['HCl','HBr','HI','HNO₃','HClO₄']),c=mant(s)*10**-rnd(1,4),a=pHof(c);q=logQ({topic:'phc',prompt:`What is the pH of ${nf(c,s)} M ${ac}(aq)?`,answer:a,dp:s,video:'strength',hint:`${ac} is a strong acid: it ionizes 100%, so [H⁺] = [${ac}].`,
+  why:`${ac} is strong, so [H⁺] = ${nf(c,s)} M. pH = −log(${nf(c,s)}) = <b>${a.toFixed(s)}</b>.`,slips:[[14-a,'That is the pOH. For an acid, pH = −log[H⁺].'],[-a,'You dropped the minus sign.'],[14+Math.log10(c),'An acid gives H⁺, not OH⁻: pH = −log[H⁺].']]})}
  else{const b=pick(SUBST.filter(x=>x[1]==='SB')),n=/\(OH\)₂/.test(b[0])?2:1,c=mant(s)*10**-rnd(2,4),poh=pHof(n*c),a=14-poh;
-  q=logQ({topic:'phc',prompt:`What is the pH of ${sci(c,s)} M ${b[0]}(aq)?`,answer:a,dp:s,video:'stoich',hint:`${b[0]} is a strong base${n===2?' and each unit releases <b>2</b> OH⁻':''}. Find [OH⁻], then pOH, then pH = 14.00 − pOH.`,
-   why:`[OH⁻] = ${n===2?'2 × ':''}${sci(c,s)} = ${sci(n*c,s)} M; pOH = ${poh.toFixed(s)}; pH = 14.00 − ${poh.toFixed(s)} = <b>${a.toFixed(s)}</b>.`,
-   slips:[[poh,'That is the pOH. Finish with pH = 14.00 − pOH.'],...(n===2?[[14+Math.log10(c),`Each ${b[0]} releases 2 OH⁻, so [OH⁻] = 2 × ${sci(c,s)} M.`]]:[]),[-Math.log10(c),'A base gives OH⁻, not H⁺: start with pOH = −log[OH⁻].']]})}
+  q=logQ({topic:'phc',prompt:`What is the pH of ${nf(c,s)} M ${b[0]}(aq)?`,answer:a,dp:s,video:'stoich',hint:`${b[0]} is a strong base${n===2?' and each unit releases <b>2</b> OH⁻':''}. Find [OH⁻], then pOH, then pH = 14.00 − pOH.`,
+   why:`[OH⁻] = ${n===2?'2 × ':''}${nf(c,s)} = ${nf(n*c,s)} M; pOH = ${poh.toFixed(s)}; pH = 14.00 − ${poh.toFixed(s)} = <b>${a.toFixed(s)}</b>.`,
+   slips:[[poh,'That is the pOH. Finish with pH = 14.00 − pOH.'],...(n===2?[[14+Math.log10(c),`Each ${b[0]} releases 2 OH⁻, so [OH⁻] = 2 × ${nf(c,s)} M.`]]:[]),[-Math.log10(c),'A base gives OH⁻, not H⁺: start with pOH = −log[OH⁻].']]})}
  q.item='calc.'+kind;return q}
 function bloodCalcQ(){const p=pick([7.20,7.25,7.30,7.32,7.48,7.50,7.55,7.60,7.38,7.42]),h=Number((10**-p).toPrecision(3)),pp=pHof(h),d=pp<7.35?'acidosis':pp>7.45?'alkalosis':'normal';
  const pr=pp.toFixed(3),mir=(14-pp).toFixed(3),D={acidosis:'acidosis (too acidic)',alkalosis:'alkalosis (too basic)',normal:'normal'};const other=d==='normal'?'acidosis':'normal',other2=d==='alkalosis'?'acidosis':'alkalosis';
@@ -763,24 +779,36 @@ const TIT_ACIDS=[['HCl',1,null],['HNO₃',1,null],['H₂SO₄',2,null],['CH₃CO
 const TIT_EQ={'HCl':'HCl + NaOH → NaCl + H₂O','HNO₃':'HNO₃ + NaOH → NaNO₃ + H₂O','H₂SO₄':'H₂SO₄ + 2 NaOH → Na₂SO₄ + 2 H₂O','CH₃COOH':'CH₃COOH + NaOH → NaCH₃COO + H₂O'};
 function titNums(r){for(let k=0;k<50;k++){const Cb=pick([0.100,0.150,0.200]),Va=pick([20.0,25.0]),want=rnd(14,38),Ca=Number((want*Cb/(r*Va)).toPrecision(3)),Veq=r*Ca*Va/Cb;if(Ca>=0.03&&Ca<=0.5&&Veq>10&&Veq<44)return {Cb,Va,Ca,Veq}}return {Cb:0.100,Va:20.0,Ca:0.150,Veq:30*(3-r)/2}}
 function titAns(q,V){const c=q.cfg;return c.Cb*V/1000/c.r/(c.Va/1000)}
+/* Worked answer for "find the molarity of the flask chemical" the class way (Lecture 27 slides 17–19):
+   one chain from the buret mL to mol of the unknown, the mole ratio as a labeled fraction, then [unknown] = mol ÷ L.
+   o = {vb:'23.45' (mL of titrant), cb:'0.100', bf:'NaOH', af:'H₂SO₄', ra, rb (mole ratio ra mol af : rb mol bf), mol, va:'0.0200' (L of unknown), ans, sf, msf, pre} */
+function titChainWhy(o){const ms=nf(o.mol,o.msf||4)/* one extra digit in the middle, rounded only at the end */;
+ return `${o.pre||''}Mole map: start with the given that has no denominator, the ${o.vb} mL of ${o.bf}. Go to liters, use the molarity, then use the mole ratio from the balanced equation, so the units cancel:`
+  +DA.line(`${o.vb} mL ${o.bf}`,[['1 L','1000 mL'],[`${o.cb} mol ${o.bf}`,`1 L ${o.bf}`],[`${o.ra} mol ${o.af}`,`${o.rb} mol ${o.bf}`]],`${ms} mol ${o.af}`)
+  +`Then divide the moles by the liters of ${o.af}:`+DA.eq(`[${o.af}] =`,DA.fr(`${ms} mol ${o.af}`,`${o.va} L`),`= <b>${nf(o.ans,o.sf||3)} M</b>`)}
+/* the same chain as a hint, with the student's own numbers but no answer */
+const titChainHint=(vb,cb,bf,af,ra,rb,va)=>`Mole map: ${DA.inline(vb?`${vb} mL ${bf}`:`mL ${bf} used`,[['1 L','1000 mL'],[`${cb} mol ${bf}`,`1 L ${bf}`],[`${ra} mol ${af}`,`${rb} mol ${bf}`]],`mol ${af}`)}. Write the mole ratio as a fraction so mol ${bf} cancels. Then divide by the liters of ${af} (${va} L).`;
 function titLabQ(){const [af,r,Ka]=pick(TIT_ACIDS),n=titNums(r),cfg={acidF:af,baseF:'NaOH',r,m:1,Ka,Ca:n.Ca,Va:n.Va,Cb:n.Cb};const Vdef=Math.round(n.Veq*100)/100;
  const q={type:'num',kind:'conc',sf:3,unit:'M',topic:'tit',video:'titr',cfg,lab:{kind:'tit',cfg},task:{need:'endpoint',say:'Titrate: add NaOH until the flask turns <b>faint pink</b> and stays pink. Big steps first, then drops near the end.'},
   prompt:`What is the molarity of the ${af}? Titrate first, then use your buret reading.`,
   html:`<div class="rxn">${TIT_EQ[af]}</div><div class="givens"><span>${n.Va.toFixed(1)} mL ${af}</span><span>${n.Cb.toFixed(3)} M NaOH</span><span>NaOH used: <b class="titV">— titrate first</b></span></div>`,
-  hint:`mol NaOH = M × L. Use the mole ratio (${r===2?'1 H₂SO₄ : 2 NaOH':'1 : 1'}), then divide by the acid volume in liters (${(n.Va/1000).toFixed(4)} L).`,V:Vdef};
- q.answer=titAns(q,Vdef);q.mkWhy=()=>{const V=q.V,mb=n.Cb*V/1000,ma=mb/r;q.why=`mol NaOH = ${n.Cb.toFixed(3)} M × ${(V/1000).toFixed(5)} L = ${nf(mb,3)} mol. ${r===2?`mol H₂SO₄ = ${nf(mb,3)} ÷ 2 = ${nf(ma,3)} mol.`:`1 : 1, so mol ${af} = ${nf(ma,3)} mol.`} M = ${nf(ma,3)} mol ÷ ${(n.Va/1000).toFixed(4)} L = <b>${nf(ma/(n.Va/1000),3)} M</b>.`;
-  q.slips=[[q.answer*r,r===2?'Use the mole ratio: 2 NaOH react with each H₂SO₄, so divide the moles of NaOH by 2.':''],[n.Cb*n.Va/V,'The volumes are switched: mol NaOH = M<sub>NaOH</sub> × V<sub>NaOH</sub>.'],[q.answer*1000,'Convert mL to L (÷ 1000) before finding moles.'],[q.answer/1000,'Use the same volume units: divide moles by the acid volume in liters.']]};
+  hint:titChainHint('',n.Cb.toFixed(3),'NaOH',af,1,r,(n.Va/1000).toFixed(4)),V:Vdef};
+ q.answer=titAns(q,Vdef);q.mkWhy=()=>{const V=q.V,mb=n.Cb*V/1000,ma=mb/r;q.why=titChainWhy({vb:V.toFixed(2),cb:n.Cb.toFixed(3),bf:'NaOH',af,ra:1,rb:r,mol:ma,va:(n.Va/1000).toFixed(4),ans:ma/(n.Va/1000)});
+  q.slips=[[q.answer*r,r===2?'Use the mole ratio: 2 NaOH react with each H₂SO₄. Write it as a fraction, 1 mol H₂SO₄ over 2 mol NaOH, so mol NaOH cancels.':''],[n.Cb*n.Va/V,'The volumes are switched: start the chain with the mL of NaOH from the buret, and divide by the liters of acid at the end.'],[q.answer*1000,'Convert mL to L (÷ 1000) before finding moles, or write the molarity as mol per 1000 mL.'],[q.answer/1000,'Use the same volume units: divide moles by the acid volume in liters.']]};
  q.mkWhy();q.onTask=L=>{q.V=L.endV;q.answer=titAns(q,L.endV);q.mkWhy();document.querySelectorAll('.titV').forEach(e=>e.textContent=L.endV.toFixed(2)+' mL')};return q}
 const BIGB=[['NaOH',1],['KOH',1],['Ba(OH)₂',2],['Ca(OH)₂',2]];
 function titCalcQ(){const [af,r]=pick([['HCl',1],['HNO₃',1],['H₂SO₄',2],['HBr',1]]),[bf,m]=pick(BIGB.filter(b=>!(af==='H₂SO₄'&&b[1]===2))),Va=pick([10.0,20.0,25.0,50.0]),Cb=pick([0.100,0.150,0.200,0.250]),Vb=rnd(1200,4500)/100,Ca=Cb*Vb*m/(r*Va);
- const ratio=r===m?'1 : 1':r===2?`1 ${af} : 2 ${bf}`:`2 ${af} : 1 ${bf}`,eq=r===m?`${af} + ${bf} → salt + ${cf(r)}H₂O`:r===2?`${af} + 2 ${bf} → salt + 2 H₂O`:`2 ${af} + ${bf} → salt + 2 H₂O`;
+ const ratio=r===m?'1 : 1':r===2?`1 ${af} : 2 ${bf}`:`2 ${af} : 1 ${bf}`,ca=r===m?1:m,cb=r===m?1:r/* balanced coefficients: ca acid : cb base */,eq=r===m?`${af} + ${bf} → salt + ${cf(r)}H₂O`:r===2?`${af} + 2 ${bf} → salt + 2 H₂O`:`2 ${af} + ${bf} → salt + 2 H₂O`;
  if(Math.random()<0.2)return massTitQ();if(Math.random()<0.65)return {type:'num',kind:'conc',sf:3,unit:'M',topic:'tit',video:'titrRatio',html:`<div class="rxn">${eq}</div>`,prompt:`In a titration, ${Vb.toFixed(2)} mL of ${Cb.toFixed(3)} M ${bf} completely neutralizes ${Va.toFixed(1)} mL of ${af}. What is the molarity of the ${af}?`,answer:Ca,
-  hint:`mol ${bf} = M × L, then use the mole ratio ${ratio}, then divide by the acid volume in liters.`,why:`mol ${bf} = ${Cb.toFixed(3)} × ${(Vb/1000).toFixed(5)} L = ${nf(Cb*Vb/1000,3)} mol → mol ${af} = ${nf(Cb*Vb/1000*m/r,3)} mol (${ratio}) → M = ÷ ${(Va/1000).toFixed(4)} L = <b>${nf(Ca,3)} M</b>.`,
-  slips:[[Cb*Vb/Va,r!==m?`Use the mole ratio ${ratio}; M₁V₁ = M₂V₂ only works for 1 : 1.`:''],[Cb*Va/Vb,'The volumes are switched.'],[Ca*1000,'Convert mL to L before finding moles.']].filter(s=>s[1])};
+  hint:titChainHint(Vb.toFixed(2),Cb.toFixed(3),bf,af,ca,cb,(Va/1000).toFixed(4)),why:titChainWhy({vb:Vb.toFixed(2),cb:Cb.toFixed(3),bf,af,ra:ca,rb:cb,mol:Cb*Vb/1000*m/r,va:(Va/1000).toFixed(4),ans:Ca}),
+  slips:[[Cb*Vb/Va,r!==m?`Use the mole ratio ${ratio}. M₁V₁ = M₂V₂ is for dilutions. For a titration, go through moles and use the mole ratio.`:''],[Cb*Va/Vb,'The volumes are switched.'],[Ca*1000,'Convert mL to L before finding moles, or write the molarity as mol per 1000 mL.']].filter(s=>s[1])};
  const Ca2=Number((Ca).toPrecision(3)),V=r*Ca2*Va/(m*Cb);
  return {type:'num',kind:'conc',sf:3,unit:'mL',topic:'tit',video:'titr',html:`<div class="rxn">${eq}</div>`,prompt:`What volume of ${Cb.toFixed(3)} M ${bf} is needed to neutralize ${Va.toFixed(1)} mL of ${nf(Ca2,3)} M ${af}?`,answer:V,
-  hint:`mol ${af} = M × L, use the ratio ${ratio}, then L of base = mol ÷ M. Answer in mL.`,why:`mol ${af} = ${nf(Ca2,3)} × ${(Va/1000).toFixed(4)} L = ${nf(Ca2*Va/1000,3)} mol → mol ${bf} = ${nf(Ca2*Va/1000*r/m,3)} mol → V = ÷ ${Cb.toFixed(3)} M = ${nf(V/1000,3)} L = <b>${nf(V,3)} mL</b>.`,
-  slips:[[V/1000,'The answer is in mL: multiply liters by 1000.'],[Ca2*Va/Cb,r!==m?`Use the mole ratio ${ratio}.`:''],[Cb*Va/Ca2,'Flip it: V<sub>base</sub> = mol ÷ M<sub>base</sub>.']].filter(s=>s[1])}}
+  hint:`Mole map: ${DA.inline(`${Va.toFixed(1)} mL ${af}`,[[`${nf(Ca2,3)} mol ${af}`,`1000 mL ${af}`],[`${cb} mol ${bf}`,`${ca} mol ${af}`],[`1000 mL ${bf}`,`${Cb.toFixed(3)} mol ${bf}`]],`mL ${bf}`)}. Each molarity is written as mol per 1000 mL, so mL in and mL out: no trip through liters.`,
+  why:`Mole map: start with the given that has no denominator, the ${Va.toFixed(1)} mL of ${af}. Write each molarity as mol per 1000 mL (mL in, mL out, so there is no need to go to liters and back), and use the mole ratio from the balanced equation, so the units cancel:`
+   +DA.line(`${Va.toFixed(1)} mL ${af}`,[[`${nf(Ca2,3)} mol ${af}`,`1000 mL ${af}`],[`${cb} mol ${bf}`,`${ca} mol ${af}`],[`1000 mL ${bf}`,`${Cb.toFixed(3)} mol ${bf}`]],`<b>${nf(V,3)} mL ${bf}</b>`)
+   +`(Going through liters gives the same answer: ${nf(Ca2*Va/1000*r/m,3)} mol ${bf} needs ${nf(V/1000,3)} L = ${nf(V,3)} mL.)`,
+  slips:[[V/1000,'The answer is in mL. Write the molarity as mol per 1000 mL so the answer comes out in mL.'],[Ca2*Va/Cb,r!==m?`Use the mole ratio ${ratio}. Write it as a fraction from the balanced equation so mol ${af} cancels.`:''],[Cb*Va/Ca2,`Flip the molarity of ${bf} so mol cancels: × 1000 mL ${bf} over ${Cb.toFixed(3)} mol ${bf}.`]].filter(s=>s[1])}}
 function neutQ(){for(;;){const a=pick(['Cl','Br','NO3','ClO4','SO4']),c=pick(['Na','K','Li','Ca','Ba','Sr']),A=ANIONS[a],C=CATIONS[c],n=A[1],m=C[1],L=n*m/gcd(n,m),ca=L/n,cb=L/m,AF=acidF(A),BF=baseF(C),S=saltF(C,A);
  const lhs=`${cf(ca)}${AF} + ${cf(cb)}${BF}`,right=`${lhs} → ${S} + ${cf(L)}H₂O`,W=[];
  if(n!==m)W.push([`${lhs} → ${C[0]}${A[0]} + ${cf(L)}H₂O`,`Crisscross the charges: ${C[0]}${chg(m)} and ${A[0]}${chg(-n)} make ${S}, not ${C[0]}${A[0]}.`]);
@@ -795,7 +823,7 @@ function metalQ(){const [M]=pick([['Mg',2],['Zn',2],['Fe',2],['Ca',2]]),a=pick([
   choices:[[`${M} + ${cf(k)}${AF} → ${S} + H₂`,true,`The metal replaces the H: ${M} + ${cf(k)}${AF} → ${S} + H₂(g). The bubbles are hydrogen gas.`],[`${M} + ${cf(k)}${AF} → ${S} + H₂O`,false,'Water forms when an acid meets a base (OH⁻). A metal + acid gives H₂ gas.'],[`${M} + ${AF} → ${M}${A[0]} + H`,false,n===1?`Crisscross the charges (${M}²⁺, ${A[0]}⁻) to get ${S}, and hydrogen leaves as H₂ gas.`:'Hydrogen leaves as H₂ gas (a diatomic molecule), not as single H atoms.'],[`${M} + ${cf(k)}${AF} → no reaction`,false,'Acids corrode (dissolve) metals like Mg, Zn and Fe.']]})}
 const TIT_IDEAS=[
  {p:'Nitric acid neutralizes sodium carbonate: 2 HNO₃ + Na₂CO₃ → ? What are the products?',h:'Acid + carbonate → salt + water + carbon dioxide gas.',c:[['2 NaNO₃ + H₂O + CO₂',true,'H⁺ turns CO₃²⁻ into H₂CO₃, which breaks into H₂O and CO₂ gas (the fizz). Na⁺ and NO₃⁻ make the salt NaNO₃.'],['Na₂NO₃ + H₂CO₃ only',false,'Na⁺ and NO₃⁻ make NaNO₃ (one each), and H₂CO₃ falls apart into H₂O + CO₂.'],['2 NaNO₃ + H₂ + CO₃',false,'H₂ gas comes from acid + metal. Carbonate gives H₂O and CO₂.'],['2 NaOH + N₂O₅ + CO₂',false,'Neutralization makes a salt; it does not make NaOH or nitrogen oxides.']]},
- {p:'In a titration, what is the <b>titrant</b>?',h:'Which solution goes in the buret?',c:[['The known solution in the buret',true,'The titrant (like 0.100 M NaOH) is in the buret; its concentration is known.'],['The unknown acid sitting in the flask',false,'The unknown is the analyte in the flask.'],['The indicator',false,'The indicator only shows the endpoint by changing color.'],['The water used to rinse',false,'Rinse water is not part of the measurement.']]},
+ {p:'In a titration, what is the <b>titrant</b>?',h:'Which solution goes in the buret?',c:[['The known solution in the buret',true,'The titrant (like 0.100 M NaOH) is in the buret; its concentration is known.'],['The unknown acid sitting in the flask',false,'The unknown acid is in the flask; the titrant is the known solution in the buret.'],['The indicator',false,'The indicator only shows the endpoint by changing color.'],['The water used to rinse',false,'Rinse water is not part of the measurement.']]},
  {p:'What has happened at the <b>endpoint</b> of an acid–base titration?',h:'Lecture 27 slide 14.',c:[['Moles of OH⁻ added = moles of H⁺',true,'At the endpoint the base has used up all the acid: mol OH⁻ = mol H⁺, and the indicator changes color.'],['The buret is completely empty',false,'You usually stop long before the buret is empty.'],['The volumes of acid and base are equal',false,'Moles must match, not volumes. Different molarities need different volumes.'],['The solution boils',false,'Neutralization gives off a little heat, but nothing boils.']]},
  {p:'Why add the base <b>drop by drop</b> near the end of a titration?',h:'What happens one drop past the endpoint?',c:[['One extra drop can overshoot the color change',true,'Near the endpoint, one drop changes the pH by several units. Going slowly lets you stop at faint pink.'],['Single drops react faster than a stream',false,'Each drop reacts just as fast; going slowly is about not overshooting.'],['To keep the flask from getting too hot to hold',false,'The heat is tiny. Precision is the reason.'],['Because the indicator runs out',false,'The indicator does not get used up.']]},
  {p:'Which net ionic equation describes every strong acid + strong base neutralization?',h:'Which ions actually change?',c:[['H⁺ + OH⁻ → H₂O',true,'The metal ion and the anion are spectators; H⁺ and OH⁻ combine to make water.'],['Na⁺ + Cl⁻ → NaCl',false,'Na⁺ and Cl⁻ stay dissolved as spectator ions.'],['H⁺ + H⁺ → H₂',false,'H₂ gas comes from an acid + metal, not acid + base.'],['OH⁻ + OH⁻ → H₂O₂',false,'Hydroxide ions do not combine to make peroxide.']]},
@@ -851,9 +879,10 @@ function defsQ(){const [f,k]=pick(DEFS);
  return mc({topic:'arr',video:'arr',prompt:`Which acid–base definitions does <b>${f}</b> meet?`,hint:'Arrhenius: makes H⁺ or OH⁻ in water. Brønsted–Lowry: donates or accepts H⁺. Ionic with no H⁺/OH⁻ = salt; covalent with neither = molecular.',choices:[[DEF_TXT[k],true,W[k]],...others.map(o=>[DEF_TXT[o],false,wrongWhy[o]])]})}
 function massTitQ(){const [bf,MM]=pick([['Mg(OH)₂',58.33],['Ca(OH)₂',74.10]]),g=rnd(100,400)/100,M=pick([0.100,0.125,0.150,0.200,0.250]),mol=g/MM,V=mol*2/M*1000;
  return {type:'num',kind:'conc',sf:3,unit:'mL',topic:'tit',video:'titrRatio',html:`<div class="rxn">2 HCl + ${bf} → ${bf==='Mg(OH)₂'?'MgCl₂':'CaCl₂'} + 2 H₂O</div><div class="givens"><span>Molar mass ${bf} = ${MM.toFixed(2)} g/mol</span></div>`,
-  prompt:`What volume of ${M.toFixed(3)} M HCl neutralizes ${g.toFixed(2)} g of ${bf} (an antacid)?`,answer:V,hint:`grams → moles (÷ ${MM.toFixed(2)} g/mol) → mol HCl (× 2) → liters (÷ ${M.toFixed(3)} M) → mL.`,
-  why:`${g.toFixed(2)} g ÷ ${MM.toFixed(2)} g/mol = ${nf(mol,3)} mol ${bf} → × 2 = ${nf(2*mol,3)} mol HCl → ÷ ${M.toFixed(3)} M = ${nf(V/1000,3)} L = <b>${nf(V,3)} mL</b>.`,
-  slips:[[V/2,'Use the mole ratio: each '+bf+' needs 2 HCl.'],[V/1000,'Convert liters to mL (× 1000).'],[g/M*1000,'Change grams to moles first, using the molar mass.']]}}
+  prompt:`What volume of ${M.toFixed(3)} M HCl neutralizes ${g.toFixed(2)} g of ${bf} (an antacid)?`,answer:V,hint:`Mole map: ${DA.inline(`${g.toFixed(2)} g ${bf}`,[[`1 mol ${bf}`,`${MM.toFixed(2)} g ${bf}`],['2 mol HCl',`1 mol ${bf}`],['1000 mL HCl',`${M.toFixed(3)} mol HCl`]],'mL HCl')}. Writing ${M.toFixed(3)} M as ${M.toFixed(3)} mol per 1000 mL gives mL directly.`,
+  why:`Mole map: start with the grams (the given with no denominator), go to moles with the molar mass, use the mole ratio from the balanced equation, then the molarity written as mol per 1000 mL, so the units cancel:`
+   +DA.line(`${g.toFixed(2)} g ${bf}`,[[`1 mol ${bf}`,`${MM.toFixed(2)} g ${bf}`],['2 mol HCl',`1 mol ${bf}`],['1000 mL HCl',`${M.toFixed(3)} mol HCl`]],`<b>${nf(V,3)} mL HCl</b>`),
+  slips:[[V/2,'Use the mole ratio: each '+bf+' needs 2 HCl. Write it as 2 mol HCl over 1 mol '+bf+'.'],[V/1000,'The answer is in mL. Write the molarity as mol per 1000 mL so the answer comes out in mL.'],[g/M*1000,'Change grams to moles first, using the molar mass.']]}}
 /* ---------- 🎯 Skill Check ---------- */
 const TOPICS={id:['Identifying acids and bases','id','props'],strong:['Strong vs. weak acids and bases','id','strength'],arr:['Arrhenius definitions','pairs','props'],conj:['Conjugate acid–base pairs','pairs','conj'],
  ind:['Indicators and the pH scale','ph','ph'],phc:['pH and pOH calculations','calc','ph'],conc:['[H⁺] and [OH⁻] calculations','calc','log'],neut:['Neutralization reactions','titrate','stoich'],tit:['Titration calculations','titrate','titr'],buf:['Buffers','buffer','buffer']};
@@ -959,9 +988,9 @@ function excessPHQ(){const [bf,MMb]=pick([['Sr(OH)₂',121.64],['Ba(OH)₂',171.
 /* EXP 12b: citric acid (triprotic) in soda by titration with NaOH */
 function citricQ(){const Vs=pick([10.0,20.0,25.0]),Cb=pick([0.0500,0.100]),Vb=rnd(400,2200)/100,mol=Cb*Vb/1000/3,M=mol/(Vs/1000);
  return {type:'num',kind:'conc',sf:3,unit:'M',topic:'tit',video:'titrRatio',prompt:`<span class="tagchip">🧪 EXP 12b</span> Citric acid in soda: ${Vs.toFixed(1)} mL of soda needs ${Vb.toFixed(2)} mL of ${Cb.toFixed(4)} M NaOH to reach the endpoint. What is the molarity of citric acid?`,
-  html:'<div class="rxn">H₃C₆H₅O₇ + 3 NaOH → Na₃C₆H₅O₇ + 3 H₂O</div>',answer:M,hint:'Citric acid gives 3 H⁺ each, so mol citric acid = mol NaOH ÷ 3. Then divide by the soda volume in liters.',
-  why:`mol NaOH = ${Cb.toFixed(4)} × ${(Vb/1000).toFixed(5)} L = ${nf(Cb*Vb/1000,3)} mol → ÷ 3 = ${nf(mol,3)} mol citric acid → ÷ ${(Vs/1000).toFixed(4)} L = <b>${nf(M,3)} M</b>.`,
-  slips:[[M*3,'Citric acid is triprotic: divide the moles of NaOH by 3.'],[M*1000,'Convert mL to L before dividing.'],[M*9,'Divide by 3 once (1 citric acid : 3 NaOH).']]}}
+  html:'<div class="rxn">H₃C₆H₅O₇ + 3 NaOH → Na₃C₆H₅O₇ + 3 H₂O</div>',answer:M,hint:titChainHint(Vb.toFixed(2),Cb.toFixed(4),'NaOH','citric acid',1,3,(Vs/1000).toFixed(4)).replace('Write the mole ratio','Citric acid gives 3 H⁺ each. Write the mole ratio'),
+  why:titChainWhy({vb:Vb.toFixed(2),cb:Cb.toFixed(4),bf:'NaOH',af:'citric acid',ra:1,rb:3,mol,va:(Vs/1000).toFixed(4),ans:M}),
+  slips:[[M*3,'Citric acid is triprotic: divide the moles of NaOH by 3.'],[M*1000,'Convert mL to L before dividing, or write the molarity as mol per 1000 mL.'],[M*9,'Divide by 3 once (1 citric acid : 3 NaOH).']]}}
 function prelabQ(){return pick([cabbageColorQ,cabbageColorQ,cabbageMatchQ,cabbageMatchQ,massPHQ,excessPHQ])()}
 
 /* ---------- ➰ pictures added after existing question types ---------- */
@@ -1031,15 +1060,17 @@ function prac12aMassQ(){if(Math.random()<0.5){const g=prnd(0.8,3.5,2),V=pick([0.
 function prac12bStandardizeQ(){const Vs=prnd(18,42,2),M=prnd(0.09,0.12,4),m=Number((M*Vs/1000/2*126.06).toFixed(4)),mol=m/126.06,Mx=mol*2/(Vs/1000);
  return {type:'num',kind:'conc',sf:4,unit:'M',topic:'tit',video:'titrRatio',prompt:`${PRAC('12b')}<b>${m.toFixed(4)} g</b> of oxalic acid dihydrate needed <b>${Vs.toFixed(2)} mL</b> of NaOH to reach the endpoint. What is the molarity of the NaOH?`,
   html:'<div class="rxn">H₂C₂O₄·2H₂O(aq) + 2 NaOH(aq) → Na₂C₂O₄(aq) + 4 H₂O(l)</div><div class="givens"><span>H₂C₂O₄·2H₂O = 126.06 g/mol</span></div>',answer:Mx,
-  hint:'g acid → mol acid → mol NaOH (× 2) → ÷ L NaOH.',
-  why:`${m.toFixed(4)} ÷ 126.06 = ${nf(mol,5)} mol × 2 = ${nf(mol*2,5)} mol NaOH ÷ ${(Vs/1000).toFixed(5)} L = <b>${nf(Mx,4)} M</b>.`,
-  slips:[[Mx/2,'Use the 1 : 2 ratio: each oxalic acid reacts with 2 NaOH.'],[Mx/1000,'Convert mL to L before dividing.']]}}
+  hint:`Mole map: ${DA.inline(`${m.toFixed(4)} g H₂C₂O₄·2H₂O`,[['1 mol H₂C₂O₄·2H₂O','126.06 g H₂C₂O₄·2H₂O'],['2 mol NaOH','1 mol H₂C₂O₄·2H₂O']],'mol NaOH')}. Then divide by the liters of NaOH (${(Vs/1000).toFixed(5)} L).`,
+  why:`Mole map: start with the grams of oxalic acid (the given with no denominator), go to moles with the molar mass, then use the mole ratio from the balanced equation, so the units cancel:`
+   +DA.line(`${m.toFixed(4)} g H₂C₂O₄·2H₂O`,[['1 mol H₂C₂O₄·2H₂O','126.06 g H₂C₂O₄·2H₂O'],['2 mol NaOH','1 mol H₂C₂O₄·2H₂O']],`${nf(mol*2,5)} mol NaOH`)
+   +`Then divide the moles by the liters of NaOH from the buret:`+DA.eq('[NaOH] =',DA.fr(`${nf(mol*2,5)} mol NaOH`,`${(Vs/1000).toFixed(5)} L`),`= <b>${nf(Mx,4)} M</b>`),
+  slips:[[Mx/2,'Use the 1 : 2 ratio: each oxalic acid reacts with 2 NaOH.'],[Mx/1000,'Convert mL to L before dividing, or write the molarity as mol per 1000 mL.']]}}
 /* Exp 12b: citric acid in a 10.00 mL soda sample, from the buret readings */
 function prac12bCitricQ(){const Mb=prnd(0.09001,0.11499,5),Vi=prnd(0.5,4,2),Vf=Number((Vi+prnd(5,13,2)).toFixed(2)),Vb=Vf-Vi,sf=Math.min(4,NUM.sfCount(Vb.toFixed(2))),C=Mb*Vb/1000/3/0.01000;
  return {type:'num',kind:'conc',sf,unit:'M',topic:'tit',video:'titrRatio',prompt:`${PRAC('12b')}A 10.00 mL soda sample was titrated with <b>${Mb.toFixed(5)} M NaOH</b>. The buret went from <b>${Vi.toFixed(2)} mL</b> to <b>${Vf.toFixed(2)} mL</b>. What is the molarity of citric acid in the soda?`,
   html:'<div class="rxn">H₃C₆H₅O₇(aq) + 3 NaOH(aq) → Na₃C₆H₅O₇(aq) + 3 H₂O(l)</div>',answer:C,
-  hint:'mol NaOH = M × L used (final − initial). mol citric acid = mol NaOH ÷ 3. Then ÷ 0.01000 L of soda.',
-  why:`NaOH used = ${Vf.toFixed(2)} − ${Vi.toFixed(2)} = ${Vb.toFixed(2)} mL. ${Mb.toFixed(5)} × ${(Vb/1000).toFixed(5)} L = ${nf(Mb*Vb/1000,5)} mol NaOH ÷ 3 = ${nf(Mb*Vb/3000,5)} mol citric acid ÷ 0.01000 L = <b>${nf(C,sf)} M</b>.`,
+  hint:'Volume dispensed = final − initial. '+titChainHint('',Mb.toFixed(5),'NaOH','citric acid',1,3,'0.01000').replace('Write the mole ratio','Citric acid gives 3 H⁺ each. Write the mole ratio'),
+  why:titChainWhy({pre:`NaOH used = final − initial = ${Vf.toFixed(2)} − ${Vi.toFixed(2)} = ${Vb.toFixed(2)} mL. `,vb:Vb.toFixed(2),cb:Mb.toFixed(5),bf:'NaOH',af:'citric acid',ra:1,rb:3,mol:Mb*Vb/3000,msf:5,va:'0.01000',ans:C,sf}),
   slips:[[C*3,'Each citric acid reacts with <b>3</b> NaOH, so divide mol NaOH by 3.'],[Mb*Vf/1000/3/0.01,'Use the volume used (final − initial), not the final reading.']]}}
 /* Exp 12b: titration technique and words (the practical's own choices and wrong-answer notes) */
 const P12B_TECH=[
@@ -1101,7 +1132,7 @@ const REFERENCE=[
  ['Definitions','<table><tr><td></td><td><b>Acid</b></td><td><b>Base</b></td></tr><tr><td>Arrhenius</td><td>makes H⁺ in water</td><td>makes OH⁻ in water</td></tr><tr><td>Brønsted–Lowry</td><td>H⁺ donor</td><td>H⁺ acceptor</td></tr><tr><td>Taste, litmus</td><td>sour, red</td><td>bitter, blue</td></tr><tr><td>Phenolphthalein</td><td>colorless</td><td>pink</td></tr></table>'],
  ['Conjugate pairs','HA + B ⇌ A⁻ + BH⁺<br>Acid → conjugate base (one H⁺ less). Base → conjugate acid (one H⁺ more). A pair differs by exactly one H⁺.'],
  ['The pH four corners','pH = −log[H⁺] &nbsp;·&nbsp; [H⁺] = 10<sup>−pH</sup><br>pOH = −log[OH⁻] &nbsp;·&nbsp; [OH⁻] = 10<sup>−pOH</sup><br>pH + pOH = 14.00 &nbsp;·&nbsp; [H⁺][OH⁻] = 1.0 × 10⁻¹⁴<br>pH &lt; 7 acidic, 7 neutral, &gt; 7 basic. Decimal places in pH = sig figs in [H⁺].'],
- ['Neutralization and titration','Acid + base → salt + water (H⁺ + OH⁻ → H₂O). Metal + acid → salt + H₂(g).<br>Titration: mol base = M × L → mole ratio → mol acid → M = mol ÷ L. Endpoint = faint pink that stays.'],
+ ['Neutralization and titration','Acid + base → salt + water (H⁺ + OH⁻ → H₂O). Metal + acid → salt + H₂(g).<br>Titration is one mole-map chain: '+DA.inline('mL base',[['1 L','1000 mL'],['mol base','1 L base'],['mol acid','mol base']],'mol acid')+', with the mole ratio from the balanced equation written as a fraction. Then [acid] = mol acid ÷ L acid. Or write the molarity as mol per 1000 mL. M₁V₁ = M₂V₂ is for dilutions only, never titrations. Endpoint = faint pink that stays.'],
  ['Buffers','Weak acid + its conjugate base (or weak base + conjugate acid). The base part grabs added H⁺; the acid part neutralizes added OH⁻. Blood: H₂CO₃ / HCO₃⁻, pH 7.35–7.45.']];
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
@@ -1210,11 +1241,27 @@ function wireIns(){$('qArea').querySelectorAll('[data-ins]').forEach(b=>{if(b.da
   b.onclick=()=>{const n=$('numIn');if(!n||n.readOnly||n.disabled)return;n.value+=b.dataset.ins;n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(e){}}})}
 const ansText=q=>q.type==='num'?(q.kind==='log'?q.answer.toFixed(q.dp):nf(q.answer,q.sf)+(q.unit?' '+q.unit:'')):q.type==='label'?q.rows.map(x=>`${x.f} = ${ROLE_LONG[x.want]}`).join(', '):q.answer;
 function whyList(q){const others=q.options.filter(o=>o!==q.answer&&q.whys[o]);return others.length?`<ul class="why">${others.map(o=>`<li>❌ <b>${MF.ts(o)}</b>: ${MF.ts(q.whys[o])}</li>`).join('')}</ul>`:''}
+/* "📋 How we solve it in class" card (shared games/brand/methods.v1.js), picked from the question code (q.item), else its topic.
+   Shown only in the answer box (after Check, a Skill Check miss, or Show answer), never before. No card where his class teaches no method (red cabbage colors, lab technique, ABG). */
+const METHOD_BY_ITEM=[[/^id\.(classify|family)/,'acid.spot'],[/^id\./,'acid.strong'],[/^ph\.(cabbage|excessPH)/,''],[/^ph\.massPH/,'acid.massPH'],[/^ph\.(waterLab|concClass)/,'acid.kw'],[/^ph\.pOHLab/,'acid.pH'],[/^ph\./,'acid.indicators'],
+ [/^calc\.(Hfrom|HfrompOH)$/,'acid.invLog'],[/^calc\.OHfromH$/,'acid.kw'],[/^calc\.stomachBlood/,'acid.indicators'],[/^calc\./,'acid.pH'],
+ [/^pairs\.(arrEq|defs)/,'acid.defs'],[/^pairs\./,'acid.conj'],[/^tit\.massTit/,'acid.titrVolume'],[/^tit\.(neut|metal)/,'acid.reactions'],[/^tit\./,'acid.titration'],
+ [/^prac\.12a\.fromPH/,q=>q.kind==='log'?'acid.pH':'acid.invLog'],[/^prac\.12a\.toPH/,'acid.pH'],[/^prac\.12a\.(acid|base)Mass/,'acid.massPH'],[/^prac\.12a\./,''],
+ [/^prac\.12b\.technique/,''],[/^prac\.12b\./,'acid.titration'],[/^buf\.abg/,''],[/^buf\./,'acid.buffer']];
+const METHOD_BY_TOPIC={strong:'acid.strong',arr:'acid.defs',conj:'acid.conj',ind:'acid.indicators',phc:'acid.pH',conc:'acid.invLog',neut:'acid.reactions',tit:'acid.titration',buf:'acid.buffer'};
+function methodId(q){if(!q)return '';const it=String(q.item||'');
+ if(q.topic==='tit'&&q.unit==='mL')return 'acid.titrVolume';/* volume wanted: mL in, mL out */
+ if(it){for(const [re,id] of METHOD_BY_ITEM)if(re.test(it))return typeof id==='function'?id(q):id}
+ const t=q.topic||'id';/* the Acid or Base? properties bank has no topic of its own */
+ if(t==='id')return /COOH|amine|–NH|ester/.test(q.prompt)?'acid.spot':q.video==='strength'?'acid.strong':'acid.indicators';
+ if(t==='phc'&&q.video==='strength')return 'acid.kw';/* [H⁺] up → [OH⁻] down */
+ return METHOD_BY_TOPIC[t]||''}
+function methodCard(q){const id=methodId(q);return id&&window.ddMethod?ddMethod.html(id):''}
 function finish(revealed,quizWrong){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);/* one filled button at a time (button standard, 2026-12-08): the answer row hides and Next question → shows under the explanation */$('btnRow').classList.add('hidden');const q=state.q;if($('numIn'))$('numIn').readOnly=true;
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i&&state.quiz.res.length===state.quiz.i)state.quiz.res.push({topic:q.topic,ok:!revealed&&!quizWrong});
  if(state.mode==='quiz'){const last=state.quiz.i+1>=state.quiz.plan.length;$('newBtn').textContent=last?'See my results →':'Next question →'}
  if(q.type==='label'){blShow();$('lb').classList.add('locked');if(revealed||quizWrong){q.rows.forEach((x,i)=>q.st[i]=x.want);lbSync(q)}$('lb').querySelectorAll('.lbrow').forEach(r=>{r.classList.remove('bad');r.classList.add('ok')})}
- const ansTxt=MF.ts(ansText(q)),why=MF.disp(q.why),more=q.type==='mc'?whyList(q):'';
+ const ansTxt=MF.ts(ansText(q)),why=MF.disp(q.why),more=(q.type==='mc'?whyList(q):'')+methodCard(q);
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(q.options[+b.dataset.i]===q.answer)b.classList.add('right')});
  if(quizWrong){state.streak=0;log(false);stats();fb('bad',`❌ Not this time. The answer is <b>${ansTxt}</b>.<br>${why}${more}`);showAfter(q);return}
  if(revealed){state.assist++;state.streak=0;log(false,'shown');fb('good',`👀 <b>${ansTxt}</b><br>${why}${more}<br><small>Assisted: no point this time. <button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></small>`);award(true)}
@@ -1287,7 +1334,7 @@ if(window.ddTour)ddTour.init({id:'acidbase',button:'#tourSlot',isNew:()=>!J.xp&&
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. (Not in a Skill Check: answer each one.)'],
  ['#qArea','Your question is here. Read it, then pick or type your answer.'],
  ['#taskBox','In a lab, this box says <b>👉 what to do in the lab</b>. Do it first, then answer.'],
- ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['.dd-tips','<b>More tips</b>: lab steps, decimal places for pH, and typing 2.4E-5.'],
  ['#refPanel','<b>🧠 Reference</b>: strong acids and bases, the pH four corners, and buffers. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});

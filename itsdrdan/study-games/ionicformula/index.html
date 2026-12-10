@@ -208,6 +208,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 .modal-head{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head strong{font-family:var(--font-display);font-weight:600;font-size:1.15rem}
 .close-btn{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:1.2rem}
 .modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px)}
+.old-table{width:100%;border-collapse:collapse;font-size:.92rem;margin:6px 0}.old-table th,.old-table td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}.old-table thead th{background:#f1f2fb;font-size:.85rem}.old-scroll{max-width:100%;overflow-x:auto}
 .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rule{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfbfe}.rule h3{margin:0 0 4px;font-size:1rem}.rule p{margin:3px 0;font-size:.95rem}
 .rule.wide{grid-column:1/-1}.ion-list{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.92rem}.ion-list span{white-space:nowrap}
 
@@ -240,6 +241,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- OpenStax-style equations (ddMath): display only -->
 </head>
@@ -653,11 +655,26 @@ function multipleOf(a, b){ // a = k × b ? returns k (or 0)
   const k = a[ka[0]] / b[ka[0]]; return Number.isInteger(k) && ka.every(e => a[e] === k * b[e]) ? k : 0;
 }
 function badSymbol(u){ const syms = String(u).match(/[A-Z][a-z]?/g) || []; return syms.find(s => !ELEMENT_SYMBOLS.has(s)) || null; }
+// Dr. Dan's class rule for which metals skip the Roman numeral (Week 4 slide 13; "the steps" from the Swap-Drop video)
+const STEPS_RULE = 'Group IA metals are 1+ and group IIA are 2+. Al, Zn and Ag are “the steps”: Al 3+, Zn 2+, Ag 1+. These have a predictable charge, so they never get a Roman numeral.';
+// older bi- names for one-H ions: accepted as right; the game shows the hydrogen name and mentions these (Dr. Dan ruling 2026-12-09)
+const BI_NAME = { 'hydrogen carbonate': 'bicarbonate', 'hydrogen sulfate': 'bisulfate', 'hydrogen sulfite': 'bisulfite', 'hydrogen phosphate': 'biphosphate' };
+const biNote = (an, raw) => BI_NAME[an] ? (/\bbi(carbonate|sulfate|sulfite|phosphate)\b/i.test(raw || '') ? `“${BI_NAME[an]}” is the older bi- name, so it counts. The Green Sheet writes <b>${an}</b>.` : `The older name for ${an} is <b>${BI_NAME[an]}</b> (bi- = one H); it counts too.`) : '';
+// Older -ous/-ic names for the class's variable-charge metals (Week 4 lab lecture slide 9: "Roman Numeral / Older Name").
+// -ous = the lower charge, -ic = the higher charge. Mercurous is Hg₂²⁺ (two Hg⁺). Accepted in every course; CHEM 3A also
+// sees them in solutions, the rules sheet and some Name → Formula prompts (Dr. Dan ruling 2026-12-09).
+const OLD_TABLE = [['Cu','copper',1,'cuprous',2,'cupric'],['Hg','mercury',1,'mercurous',2,'mercuric'],['Cr','chromium',2,'chromous',3,'chromic'],['Fe','iron',2,'ferrous',3,'ferric'],['Co','cobalt',2,'cobaltous',3,'cobaltic'],['Sn','tin',2,'stannous',4,'stannic'],['Pb','lead',2,'plumbous',4,'plumbic']];
+const OLD_WORD = {};
+OLD_TABLE.forEach(([el, name, lo, low, hi, high]) => { OLD_WORD[low] = { el, name, charge: lo, roman: ROMAN[lo], low: true }; OLD_WORD[high] = { el, name, charge: hi, roman: ROMAN[hi], low: false }; });
+const metalEl = c => c.sym.replace(/\d+$/, '');
+// the older name of a cation, or '' (per-atom charge: Hg₂²⁺ is mercury(I))
+function oldNameOf(c){ if(!c || c.type !== 2) return ''; const per = c.id === 'Hg2_1' ? 1 : c.charge; const w = Object.keys(OLD_WORD).find(k => OLD_WORD[k].el === metalEl(c) && OLD_WORD[k].charge === per); return w || ''; }
+const OLD_RULE = 'Older names: <b>-ous</b> = the lower charge, <b>-ic</b> = the higher charge (ferrous Fe²⁺, ferric Fe³⁺).';
 function normName(s){
   return String(s).toLowerCase().replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim()
     .replace(/\s*\(\s*/g, '(').replace(/\s*\)\s*/g, ') ').trim()
     .replace(/\bmonohydrogen/g, 'hydrogen').replace(/\b((?:di)?hydrogen)(?=[a-z])/g, '$1 ')
-    .replace(/\bbicarbonate\b/g, 'hydrogen carbonate').replace(/\bbisulfate\b/g, 'hydrogen sulfate').replace(/\bbisulfite\b/g, 'hydrogen sulfite')
+    .replace(/\bbi(carbonate|sulfate|sulfite|phosphate)\b/g, 'hydrogen $1')
     .replace(/\bdek/g, 'dec').replace(/\b(mon|tetr|pent|hex|hept|oct|non|dec)[ao]oxide\b/g, '$1oxide')
     .replace(/\bhydriodic\b/g, 'hydroiodic').replace(/\bselenious\b/g, 'selenous').replace(/\barsenious\b/g, 'arsenous')
     .replace(/(\w)-(\w)/g, '$1$2').replace(/\s+/g, ' ');
@@ -677,22 +694,31 @@ function backCalc(c, a, n){
 function sumLine(c, a, n){ return `${n.cCount}(${signed(c.charge, true)}) + ${n.aCount}(${signed(a.charge, false)}) = 0`; }
 function ionicSolution(q){
   const { c, a, counts: n } = q, g = gcd(c.charge, a.charge), lines = [];
-  lines.push(`Ions: ${cationName(c)} = ${ionHTML(c, true)}, ${a.name} = ${ionHTML(a, false)}.`);
+  const old = q.course === '3A' ? oldNameOf(c) : '';
+  lines.push(`Ions: ${q.oldName ? q.oldName + ' = ' : ''}${cationName(c)} = ${ionHTML(c, true)}, ${a.name} = ${ionHTML(a, false)}.`);
+  if(old) lines.push(`Older name: ${cationName(c)} = <b>${old}</b> (-ous = the lower charge, -ic = the higher charge).`);
   if(c.type === 1) lines.push(`${cap(c.name)} only ever forms ${ionHTML(c, true)}, so no Roman numeral.`);
   else if(q.kind === 'name') lines.push(`Find the metal’s charge from the anion: ${backCalc(c, a, n).text}`);
   else lines.push(`The Roman numeral (${c.roman}) is the charge: ${ionHTML(c, true)}.`);
-  lines.push(`Criss-cross the charges: ${a.charge} : ${c.charge}${g > 1 ? `, then reduce (÷${g}) to ${n.cCount} : ${n.aCount}` : ''}.`);
+  lines.push(`Swap-drop (criss-cross) the charges: ${a.charge} : ${c.charge}${g > 1 ? `, then reduce (÷${g}) to ${n.cCount} : ${n.aCount}` : ''}.`);
   lines.push(`Check: ${sumLine(c, a, n)} ✓`);
   if((c.poly && n.cCount > 1) || (a.poly && n.aCount > 1)) lines.push('More than one polyatomic ion, so it goes in parentheses.');
-  return `<ol>${lines.map(l => `<li>${l}</li>`).join('')}</ol><b>${fHTML(q.formula)}</b> = <b>${q.name}</b>`;
+  if(BI_NAME[a.name]) lines.push(biNote(a.name));
+  return `<ol>${lines.map(l => `<li>${l}</li>`).join('')}</ol><b>${fHTML(q.formula)}</b> = <b>${q.name}</b>${old ? ` (older name: ${old} ${a.name})` : ''}`;
 }
 
 /* ===================== mistake catchers ===================== */
 function ionicNameCheck(raw, q){
-  const U = normName(raw), W = normName(q.name);
+  let U = normName(raw); const W = normName(q.name);
   if(!U) return { ok: false, slip: 'format', note: 'Type a name first.' };
-  if(U === W) return { ok: true };
-  const { c, a, counts: n } = q, cn = c.name.toLowerCase(), an = normName(a.name), words = U.split(' ');
+  const { c, a, counts: n } = q, cn = c.name.toLowerCase(), an = normName(a.name), mine = oldNameOf(c);
+  // an older -ous/-ic name: the right one counts; the other one of the pair means the wrong charge
+  const ow = Object.keys(OLD_WORD).find(w => new RegExp('\\b' + w + '\\b').test(U));
+  if(ow){ const o = OLD_WORD[ow];
+    if(c.type === 2 && o.el === metalEl(c) && ow !== mine) return { ok: false, slip: 'wrong-roman-numeral', note: `“${ow}” is the older name for ${o.name}(${o.roman}), ${o.el === 'Hg' && o.charge === 1 ? fHTML('Hg2') + chargeSup(2, true) : fHTML(o.el) + chargeSup(o.charge, true)}. -ous is the lower charge and -ic is the higher. ${backCalc(c, a, n).text} Its older name is <b>${mine}</b>.` };
+    U = U.replace(new RegExp('\\b' + ow + '\\b'), `${o.name}(${o.roman.toLowerCase()})`); }
+  if(U === W) return { ok: true, note: ow ? `“${ow}” is the older name for ${cationName(c)} (${ionHTML(c, true)}), so it counts. -ous = lower charge, -ic = higher.` : /\bbi(carbonate|sulfate|sulfite|phosphate)\b/i.test(raw) ? biNote(q.a.name, raw) : q.course === '3A' && mine ? `Older name: <b>${mine} ${a.name}</b> (-ous = lower charge, -ic = higher). Both names count.` : '' };
+  const words = U.split(' ');
   if(words.some(w => PREFIX_START.test(w) && !LEGIT_WORDS.has(w.replace(/\(.*$/, ''))))
     return { ok: false, slip: 'prefix-on-ionic', note: `${fHTML(q.formula)} is ionic (${c.poly ? 'a polyatomic cation' : 'a metal'} + an anion), so it never gets prefixes like di- or tri-. The charges already fix how many of each ion.` };
   if(U.startsWith(an + ' ') || U === an) return { ok: false, slip: 'order', note: 'Name the cation (metal) first, then the anion.' };
@@ -700,7 +726,7 @@ function ionicNameCheck(raw, q){
   if(U.endsWith(' ' + an)){ cp = U.slice(0, -an.length - 1); ap = an; } else { cp = words[0]; ap = words.slice(1).join(' '); }
   const rm = cp.match(/\(([^)]*)\)\s*$/), base = cp.replace(/\(.*$/, '').trim();
   if(base !== cn) return { ok: false, slip: 'other', note: `${fHTML(c.sym)} is <b>${cn}</b>.${c.id === 'NH4' ? ' NH₄⁺ is the ammonium ion.' : ''}` };
-  if(c.type === 1 && rm) return { ok: false, slip: 'roman-numeral-on-fixed-charge', note: `${cap(cn)} only ever forms ${ionHTML(c, true)}, so it never gets a Roman numeral. Just write “${cn}”.` };
+  if(c.type === 1 && rm) return { ok: false, slip: 'roman-numeral-on-fixed-charge', note: `${cap(cn)} only ever forms ${ionHTML(c, true)}, so it never gets a Roman numeral. Just write “${cn}”.${c.poly ? '' : ' ' + STEPS_RULE}` };
   if(c.type === 2){
     const bc = backCalc(c, a, n);
     if(!rm) return { ok: false, slip: 'missing-roman-numeral', note: `${cap(cn)} can have more than one charge, so the name needs a Roman numeral. ${bc.text}` };
@@ -749,8 +775,8 @@ function ionicFormulaCheck(u, q){
     if(sameAtoms(A, E)) return { ok: false, slip: 'parentheses-missing', note: 'Right atoms, but write each ion as a unit, with parentheses around a polyatomic ion when you need more than one.' };
     if(a.poly && !c.poly && !u.includes('(') && u.startsWith(c.sym) && n.aCount > 1) return { ok: false, slip: 'parentheses-missing', note: `${cap(a.name)} is ${ionHTML(a, false)}. You need ${n.aCount} of them, so write (${fHTML(a.sym)})<sub>${n.aCount}</sub>.` };
   }
-  if(c.type === 2 && new RegExp('^' + c.sym + c.charge + '[A-Z(]').test(u)) return { ok: false, slip: 'charge-not-balanced', note: 'The Roman numeral is the metal’s charge, not its subscript. Criss-cross the charges, then reduce.' };
-  return { ok: false, slip: 'other', note: `Find each ion: ${ionHTML(c, true)} and ${ionHTML(a, false)}. Then criss-cross the charges and reduce.` };
+  if(c.type === 2 && new RegExp('^' + c.sym + c.charge + '[A-Z(]').test(u)) return { ok: false, slip: 'charge-not-balanced', note: 'The Roman numeral is the metal’s charge, not its subscript. Swap-drop (criss-cross) the charges, then reduce.' };
+  return { ok: false, slip: 'other', note: `Find each ion: ${ionHTML(c, true)} and ${ionHTML(a, false)}. Then swap-drop (criss-cross) the charges and reduce.` };
 }
 function covNameCheck(raw, q){
   const U = normName(raw), W = normName(q.name);
@@ -803,6 +829,7 @@ function acidNameCheck(raw, q){
   return { ok: false, slip: 'other', note: `Find the anion first: ${x.anion}. Then change its ending.` };
 }
 function acidFormulaCheck(u, q){
+  u = String(u || '').replace(/\(aq\)$/i, ''); // "HCl(aq)" counts (binary acids are written with (aq) in class)
   const x = q.acid, okList = [x.formula, ...(x.alt || [])];
   if(!u) return { ok: false, slip: 'format', note: 'Type a formula first.' };
   if(okList.includes(u)) return { ok: true };
@@ -820,13 +847,13 @@ function acidFormulaCheck(u, q){
 
 /* ===================== QUESTION GENERATORS ===================== */
 const TOPICS = {
-  'f2n-t1':   { label: 'Type I ionic', video: 'naming' },
-  'f2n-t2':   { label: 'Type II (Roman numerals)', video: 'naming' },
+  'f2n-t1':   { label: 'Type I ionic (predictable charge)', video: 'naming' },
+  'f2n-t2':   { label: 'Type II (variable charge: Roman numerals)', video: 'naming' },
   'f2n-poly': { label: 'Polyatomic ions', video: 'greensheet' },
   'f2n-cov':  { label: 'Covalent molecules', video: 'covalent' },
   'f2n-hyd':  { label: 'Hydrates', video: 'naming', only: '1A' },
-  'n2f-t1':   { label: 'Type I ionic', video: 'naming' },
-  'n2f-t2':   { label: 'Type II (Roman numerals)', video: 'naming' },
+  'n2f-t1':   { label: 'Type I ionic (predictable charge)', video: 'naming' },
+  'n2f-t2':   { label: 'Type II (variable charge: Roman numerals)', video: 'naming' },
   'n2f-poly': { label: 'Polyatomic ions', video: 'greensheet' },
   'n2f-cov':  { label: 'Covalent molecules', video: 'covalent' },
   'n2f-build':{ label: 'Build it with ion pieces', video: 'naming' },
@@ -839,7 +866,7 @@ const TOPICS = {
 };
 const CATEGORIES = [
   { id: 'f2n', title: 'Formula → Name', blurb: 'See a formula, type its name', badge: 'lattice', topics: ['f2n-t1', 'f2n-t2', 'f2n-poly', 'f2n-cov', 'f2n-hyd'] },
-  { id: 'n2f', title: 'Name → Formula', blurb: 'Criss-cross, reduce, write it', badge: 'balance', topics: ['n2f-t1', 'n2f-t2', 'n2f-poly', 'n2f-cov', 'n2f-build', 'n2f-hyd'] },
+  { id: 'n2f', title: 'Name → Formula', blurb: 'Swap-drop, reduce, write it', badge: 'balance', topics: ['n2f-t1', 'n2f-t2', 'n2f-poly', 'n2f-cov', 'n2f-build', 'n2f-hyd'] },
   { id: 'sort', title: 'Ionic or Covalent?', blurb: 'Sort it before you name it', badge: 'molecule', topics: ['sort-ic', 'sort-type'] },
   { id: 'acids', title: 'Acids', blurb: 'hydro-…-ic, -ic and -ous', badge: 'acidbase', topics: ['acid-bin', 'acid-oxy', 'acid-pair'] },
 ];
@@ -848,8 +875,9 @@ const tagOf = set => ({ t1: 'Type I', t2: 'Type II', poly: 'Polyatomic' }[set]);
 function n2fSteps(q){
   const { c, a, counts: n } = q, g = gcd(c.charge, a.charge), steps = [];
   const cIon = ionHTML(c, true), aIon = ionHTML(a, false);
-  const cWhy = c.id === 'Hg2_1' ? 'Mercury(I) is the Hg₂²⁺ ion: two Hg⁺ bonded together.' : c.type === 2 ? `The Roman numeral is the charge: (${c.roman}) = +${c.charge}.` : c.poly ? `${cap(c.name)} is ${cIon} (Green Sheet).` : `${cap(c.name)} always forms ${cIon}.`;
-  steps.push({ ask: `What ion is <b>${cationName(c)}</b>?`, choices: shuffle([1, 2, 3, 4].map(k => ({ html: fHTML(c.sym) + chargeSup(k, true), ok: k === c.charge, why: c.type === 2 ? 'The Roman numeral tells you the charge.' : 'Use the periodic table group or the Green Sheet.' }))), why: cWhy });
+  const oWhy = q.oldName ? `“${q.oldName}” is the older name for ${cationName(c)}: -ous is the lower charge, -ic is the higher. ` : '';
+  const cWhy = oWhy + (c.id === 'Hg2_1' ? 'Mercury(I) is the Hg₂²⁺ ion: two Hg⁺ bonded together.' : c.type === 2 ? `The Roman numeral is the charge: (${c.roman}) = +${c.charge}.` : c.poly ? `${cap(c.name)} is ${cIon} (Green Sheet).` : `${cap(c.name)} always forms ${cIon}.`);
+  steps.push({ ask: `What ion is <b>${q.oldName || cationName(c)}</b>?`, choices: shuffle([1, 2, 3, 4].map(k => ({ html: fHTML(c.sym) + chargeSup(k, true), ok: k === c.charge, why: q.oldName ? `${cap(q.oldName)} = ${cationName(c)}. -ous is the lower charge, -ic is the higher${c.id === 'Hg2_1' ? '; mercurous is Hg₂²⁺ (two Hg⁺ together)' : ''}.` : c.type === 2 ? 'The Roman numeral tells you the charge.' : c.poly ? 'Use the Green Sheet.' : STEPS_RULE }))), why: cWhy });
   const aChoices = [{ html: aIon, ok: true }];
   partners(a).slice(0, 2).forEach(p => aChoices.push({ html: ionHTML(p, false), why: `That is ${p.name}.` }));
   [1, 2, 3].filter(k => k !== a.charge).slice(0, 3 - aChoices.length + 1).forEach(k => aChoices.push({ html: fHTML(a.sym) + chargeSup(k, false), why: `${cap(a.name)} has a ${a.charge}− charge.` }));
@@ -857,10 +885,10 @@ function n2fSteps(q){
   const ratio = (x, y) => `${x} ${cIon} : ${y} ${aIon}`;
   const rc = [{ html: ratio(n.cCount, n.aCount), ok: true }];
   if(g > 1) rc.push({ html: ratio(a.charge, c.charge), why: `That balances, but reduce it: divide both by ${g}.` });
-  if(n.cCount !== n.aCount) rc.push({ html: ratio(n.aCount, n.cCount), why: 'Criss-cross: the anion’s charge becomes the cation’s count.' });
+  if(n.cCount !== n.aCount) rc.push({ html: ratio(n.aCount, n.cCount), why: 'Swap-drop (criss-cross): the anion’s charge number drops down as the cation’s subscript, with no sign.' });
   if(!(n.cCount === 1 && n.aCount === 1)) rc.push({ html: ratio(1, 1), why: `+${c.charge} and −${a.charge} don’t cancel 1 : 1.` });
   else rc.push({ html: ratio(2, 2), why: 'That balances, but it isn’t the lowest ratio.' });
-  steps.push({ ask: 'Criss-cross the charges and reduce. How many of each ion?', choices: shuffle(rc.filter((x, i) => rc.findIndex(y => y.html === x.html) === i)), why: `Criss-cross gives ${a.charge} : ${c.charge}${g > 1 ? `, then divide by ${g}` : ''}: ${n.cCount} : ${n.aCount}.` });
+  steps.push({ ask: 'Swap-drop (criss-cross) the charges and reduce. How many of each ion?', choices: shuffle(rc.filter((x, i) => rc.findIndex(y => y.html === x.html) === i)), why: `Swap-drop (criss-cross) gives ${a.charge} : ${c.charge}${g > 1 ? `, then divide by ${g}` : ''}: ${n.cCount} : ${n.aCount}.` });
   steps.push({ ask: 'Check: do the charges add to zero?', choices: shuffle([{ html: `${sumLine(c, a, n)} ✓`, ok: true }, { html: `${n.cCount}(${signed(c.charge, true)}) + ${n.aCount}(${signed(a.charge, false)}) = ${n.cCount * c.charge > n.aCount * a.charge ? '+1' : '−1'}`, why: 'Do the math again: it comes out to zero.' }]), why: 'A neutral compound has total charge 0.' });
   const poly = (a.poly && n.aCount > 1) ? a : (c.poly && n.cCount > 1) ? c : null;
   if(poly){
@@ -879,10 +907,10 @@ function f2nSteps(q){
     steps.push({ ask: 'Which part is a polyatomic ion?', choices: c.poly && a.poly ? shuffle([{ html: 'Both of them', ok: true }, { html: `Only ${fHTML(a.sym)}`, why: `${fHTML(c.sym)} is also polyatomic.` }]) : shuffle(ch), why: 'Polyatomic ions stay together. Find them on the Green Sheet.' });
   }
   if(c.type === 1){
-    steps.push({ ask: `Does ${fHTML(c.sym)} have only one possible charge?`, choices: shuffle([{ html: 'Yes: no Roman numeral', ok: true }, { html: 'No: it needs a Roman numeral', why: `${cap(c.name)} only forms ${ionHTML(c, true)}.` }]), why: `${cap(c.name)} only forms ${ionHTML(c, true)}, so no Roman numeral.` });
+    steps.push({ ask: `Does ${fHTML(c.sym)} have only one possible charge?`, choices: shuffle([{ html: 'Yes: no Roman numeral', ok: true }, { html: 'No: it needs a Roman numeral', why: `${cap(c.name)} only forms ${ionHTML(c, true)}.` }]), why: `${cap(c.name)} only forms ${ionHTML(c, true)}, so no Roman numeral.${c.poly ? '' : ' ' + STEPS_RULE}` });
   } else {
     const bc = backCalc(c, a, n);
-    steps.push({ ask: `Does ${fHTML(c.sym)} have only one possible charge?`, choices: shuffle([{ html: 'Yes: no Roman numeral', why: `${cap(c.name)} can have more than one charge.` }, { html: 'No: it needs a Roman numeral', ok: true }]), why: `${cap(c.name)} is a Type II metal, so find its charge.` });
+    steps.push({ ask: `Does ${fHTML(c.sym)} have only one possible charge?`, choices: shuffle([{ html: 'Yes: no Roman numeral', why: `${cap(c.name)} can have more than one charge.` }, { html: 'No: it needs a Roman numeral', ok: true }]), why: `${cap(c.name)} is not in group IA or IIA and is not Al, Zn or Ag (“the steps”), so it is a Type II (variable charge) metal: find its charge.` });
     steps.push({ ask: `What is the charge on one ${a.name} ion?`, choices: [1, 2, 3].map(k => ({ html: '−' + k, ok: k === a.charge, why: `${cap(a.name)} is ${aIon}.` })), why: `${cap(a.name)} is ${aIon}.` });
     steps.push({ ask: `There ${n.aCount === 1 ? 'is' : 'are'} ${plural(n.aCount, a.name + ' ion')}. What is the total negative charge?`, choices: shuffle([...new Set([bc.total, a.charge, bc.total + 1, bc.total * 2])].slice(0, 4).map(k => ({ html: '−' + k, ok: k === bc.total, why: `${n.aCount} × (−${a.charge}) = −${bc.total}.` }))), why: `${n.aCount} × (−${a.charge}) = −${bc.total}.` });
     steps.push({ ask: bc.atoms === 1 ? `So what is the charge on the ${c.sym}?` : `${bc.atoms} ${c.sym.replace(/\d+$/, '')} atoms share +${bc.total}. What is the charge on each?`, choices: [1, 2, 3, 4].map(k => ({ html: `+${k} → ${c.name.toLowerCase()}(${ROMAN[k]})`, ok: k === bc.per, why: 'The positive total must cancel the negative total.' })), why: bc.text });
@@ -898,22 +926,24 @@ function f2nSteps(q){
     if(ch.length < 2) shuffle(POLY_COMMON.filter(x => x !== a && x.charge === a.charge)).slice(0, 2).forEach(x => ch.push({ html: x.name, why: `${cap(x.name)} is ${ionHTML(x, false)}.` }));
     steps.push({ ask: `What is the name of ${aIon}?`, choices: shuffle(ch), why: `${aIon} is ${a.name} (Green Sheet).` });
   }
-  steps.push({ ask: `Now type the name: ${c.type === 2 ? 'metal, Roman numeral, then anion' : 'cation, then anion'}.`, final: true });
+  steps.push({ ask: `Now type the name: ${c.type === 2 ? (q.course === '3A' && oldNameOf(c) ? 'metal and Roman numeral (or the older name), then anion' : 'metal, Roman numeral, then anion') : 'cation, then anion'}.`, final: true });
   return steps;
 }
-function genIonic(dir, set){
+function genIonic(dir, set, o){
   let c, a, t = 0;
   do { [c, a] = pickPair(set); } while(!fresh(dir + c.id + a.id) && ++t < 20);
-  const counts = correctCounts(c, a), formula = correctFormulaPlain(c, a, counts), name = correctName(c, a);
-  const q = { topic: (dir === 'name' ? 'f2n-' : 'n2f-') + set, tag: tagOf(set), c, a, counts, formula, name, variants: correctFormulaVariantsPlain(c, a, counts), flags: { set } };
+  const counts = correctCounts(c, a), formula = correctFormulaPlain(c, a, counts), name = correctName(c, a), course = (o && o.course) || '';
+  const q = { topic: (dir === 'name' ? 'f2n-' : 'n2f-') + set, tag: tagOf(set), c, a, counts, formula, name, course, variants: correctFormulaVariantsPlain(c, a, counts), flags: { set } };
+  // CHEM 3A Name → Formula: some prompts use the older -ous/-ic name, as his study checks do ("Plumbous ions and chloride")
+  if(dir === 'formula' && course === '3A' && oldNameOf(c) && chance(set === 't2' ? .4 : .25)){ q.oldName = oldNameOf(c); q.flags.old = 1; }
   if(dir === 'name'){
     Object.assign(q, { kind: 'name', eq: fHTML(formula), prompt: 'Name this ionic compound.', placeholder: c.type === 2 ? 'e.g. iron(III) chloride' : 'Type the name',
       answer: name, plain: name, accept: [], check: raw => ionicNameCheck(raw, q), steps: f2nSteps(q),
-      hint: c.type === 2 ? `<span class="tip">Professor Tip:</span> ${c.sym} can have more than one charge. Find the anion’s total charge first, then work backward to the metal’s charge for the Roman numeral.` : c.poly || a.poly ? '<span class="tip">Professor Tip:</span> Keep polyatomic ions together and name them from the Green Sheet. No prefixes in ionic names.' : '<span class="tip">Professor Tip:</span> Fixed-charge metal: name the metal, then the anion with -ide. No Roman numeral, no prefixes.' });
+      hint: c.type === 2 ? `<span class="tip">Professor Tip:</span> ${c.sym} can have more than one charge. Find the anion’s total charge first, then work backward to the metal’s charge for the Roman numeral.${course === '3A' && oldNameOf(c) ? ' ' + OLD_RULE + ' The older name counts too.' : ''}` : c.poly || a.poly ? '<span class="tip">Professor Tip:</span> Keep polyatomic ions together and name them from the Green Sheet. No prefixes in ionic names.' : '<span class="tip">Professor Tip:</span> Predictable-charge metal (group IA, IIA, or Al, Zn, Ag: “the steps”): name the metal, then the anion with -ide. No Roman numeral, no prefixes.' });
   } else {
-    Object.assign(q, { kind: 'formula', eq: name, eqText: true, prompt: 'Write the formula for this ionic compound.', placeholder: 'e.g. Ca3(PO4)2',
+    Object.assign(q, { kind: 'formula', eq: q.oldName ? `${q.oldName} ${a.name}` : name, eqText: true, prompt: 'Write the formula for this ionic compound.', placeholder: 'e.g. Ca3(PO4)2',
       answer: fHTML(formula), plain: formula, accept: q.variants.filter(v => v !== formula), check: raw => ionicFormulaCheck(toPlain(raw), q), steps: n2fSteps(q),
-      hint: `<span class="tip">Professor Tip:</span> Write each ion with its charge, criss-cross, reduce, then check that the charges add to zero.${a.poly ? ' Use parentheses if you need more than one polyatomic ion.' : ''}` });
+      hint: `<span class="tip">Professor Tip:</span> ${q.oldName ? OLD_RULE + ' ' : ''}Write each ion with its charge, metal first, swap-drop (criss-cross) the charge numbers as subscripts, reduce, then check that the charges add to zero.${a.poly ? ' Use parentheses if you need more than one polyatomic ion.' : ''}` });
   }
   q.solution = ionicSolution(q);
   q.video = set === 'poly' ? 'greensheet' : 'naming';
@@ -1024,15 +1054,15 @@ function genSort(mode){
     { html: '<b>Ionic</b><small>metal (or NH₄⁺) + anion</small>', ok: it.k !== 'cov', slip: 'missing-prefix-covalent', why: ionicWhy },
     { html: '<b>Covalent</b><small>only nonmetals: a molecule</small>', ok: it.k === 'cov', slip: 'prefix-on-ionic', why: metalWhy }];
   else choices = [
-    { html: '<b>Type I ionic</b><small>fixed-charge metal, no Roman numeral</small>', ok: it.k === 't1', slip: it.k === 't2' ? 'missing-roman-numeral' : 'missing-prefix-covalent', why: it.k === 't2' ? `${cap(it.c.name)} can have more than one charge, so it needs a Roman numeral.` : ionicWhy },
-    { html: '<b>Type II ionic</b><small>metal with more than one charge: Roman numeral</small>', ok: it.k === 't2', slip: it.k === 't1' ? 'roman-numeral-on-fixed-charge' : 'missing-prefix-covalent', why: it.k === 't1' ? (it.c.id === 'NH4' ? 'Ammonium is always +1: no Roman numeral.' : `${cap(it.c.name)} only forms one charge, so no Roman numeral.`) : ionicWhy },
+    { html: '<b>Type I ionic</b><small>predictable charge (IA, IIA, Al, Zn, Ag): no Roman numeral</small>', ok: it.k === 't1', slip: it.k === 't2' ? 'missing-roman-numeral' : 'missing-prefix-covalent', why: it.k === 't2' ? `${cap(it.c.name)} can have more than one charge, so it needs a Roman numeral.` : ionicWhy },
+    { html: '<b>Type II ionic</b><small>variable charge: Roman numeral</small>', ok: it.k === 't2', slip: it.k === 't1' ? 'roman-numeral-on-fixed-charge' : 'missing-prefix-covalent', why: it.k === 't1' ? (it.c.id === 'NH4' ? 'Ammonium is always +1: no Roman numeral.' : `${cap(it.c.name)} only forms one charge, so no Roman numeral.`) : ionicWhy },
     { html: '<b>Covalent</b><small>two nonmetals: prefixes</small>', ok: it.k === 'cov', slip: 'prefix-on-ionic', why: metalWhy }];
   const right = choices.find(x => x.ok);
   const sol = it.k === 'cov' ? `${fHTML(it.formula)} (${it.name}) has only nonmetals: a <b>covalent molecule</b>, named with prefixes.` :
     it.k === 't2' ? `${fHTML(it.formula)} (${it.name}): ${it.c.name.toLowerCase()} can have more than one charge, so it is <b>Type II ionic</b> and gets a Roman numeral.` :
     `${fHTML(it.formula)} (${it.name}): ${it.c.id === 'NH4' ? 'ammonium (NH₄⁺) is a polyatomic cation with one charge' : it.c.name.toLowerCase() + ' has only one charge'}, so it is <b>${mode === 'ic' ? 'ionic' : 'Type I ionic'}</b>.`;
   const steps = [{ ask: 'Is there a metal (or NH₄⁺) in it?', choices: shuffle([{ html: 'Yes', ok: it.k !== 'cov', why: ionicWhy }, { html: 'No, only nonmetals', ok: it.k === 'cov', why: metalWhy }]), why: it.k === 'cov' ? 'Only nonmetals → covalent.' : 'A metal or ammonium cation → ionic.' }];
-  if(mode === 'type' && it.k !== 'cov') steps.push({ ask: `Can ${it.c.name.toLowerCase()} have more than one charge?`, choices: shuffle([{ html: 'Yes', ok: it.k === 't2', why: `${cap(it.c.name)} only forms one charge.` }, { html: 'No', ok: it.k === 't1', why: `${cap(it.c.name)} can have more than one charge.` }]), why: it.k === 't2' ? 'More than one charge → Type II.' : 'One charge → Type I.' });
+  if(mode === 'type' && it.k !== 'cov') steps.push({ ask: `Can ${it.c.name.toLowerCase()} have more than one charge?`, choices: shuffle([{ html: 'Yes', ok: it.k === 't2', why: `${cap(it.c.name)} only forms one charge.` }, { html: 'No', ok: it.k === 't1', why: `${cap(it.c.name)} can have more than one charge.` }]), why: it.k === 't2' ? 'More than one charge → Type II (variable charge).' : 'One charge → Type I (predictable charge). ' + STEPS_RULE });
   return { topic: 'sort-' + mode, tag: it.k === 'cov' ? 'Covalent' : it.k === 't2' ? 'Type II' : 'Type I', kind: 'choice', grid: true, eq: shown, eqText: showName, video: it.k === 'cov' ? 'covalent' : 'naming',
     prompt: mode === 'ic' ? 'Is this compound ionic or covalent?' : 'What kind of compound is this?', choices: shuffle(choices), answer: right.html.replace(/<small>.*<\/small>/, '').replace(/<\/?b>/g, ''), plain: '',
     hint: '<span class="tip">Professor Tip:</span> Metal (or NH₄⁺) + anion = ionic. Only nonmetals = covalent. Then ask: can that metal have more than one charge?', solution: sol, steps, flags: { sort: 1 } };
@@ -1052,23 +1082,23 @@ function acidAnionChoices(x){
   return shuffle(out.slice(0, 4));
 }
 function genAcid(fam){
-  const pool = ACIDS.filter(x => (fam === 'bin') === (x.family === 'binary'));
+  const pool = ACIDS.filter(x => (fam === 'bin') === (x.family === 'binary') && !(state.course === '3A' && x.formula === 'HCN')); // class: binary acids are a halide or sulfide
   let x, t = 0; do { x = pick(pool); } while(!fresh('acid' + x.formula) && ++t < 20);
-  const dir = chance(.5) ? 'name' : 'formula', oxy = x.family === 'oxyacid';
+  const dir = chance(.5) ? 'name' : 'formula', oxy = x.family === 'oxyacid', aq = oxy ? '' : '(aq)'; // binary acids are written with (aq) in class
   const ending = x.form === 'ide' ? 'hydro-…-ic acid' : /^(ite|hypo)$/.test(x.form) ? '-ous acid' : '-ic acid';
   const q = { topic: 'acid-' + fam, tag: oxy ? 'Oxyacid' : 'hydro- acid', acid: x, formula: x.formula, name: x.name, video: 'acids', partnerFormula: acidPartnerFormula(x), flags: { acid: 1 },
-    solution: `<ol><li>${oxy ? 'It has oxygen, so it comes from a polyatomic ion' : 'No oxygen, so it is a hydro-…-ic acid'}: <b>${x.anion}</b> (${acidAnionIon(x)}).</li><li>${x.form === 'ide' ? '-ide → hydro-…-ic acid' : /^(ite|hypo)$/.test(x.form) ? '-ite → -ous acid' : '-ate → -ic acid'}${/^(per|hypo)$/.test(x.form) ? ` (keep the ${x.form}- prefix)` : ''}.</li><li>${x.charge + ' H⁺'} cancel${x.charge === 1 ? 's' : ''} the ${x.charge}− charge.</li></ol><b>${fHTML(x.formula)}</b> = <b>${x.name}</b>` };
+    solution: `<ol><li>${oxy ? 'It has oxygen, so it comes from a polyatomic ion' : 'No oxygen, so it is a hydro-…-ic acid'}: <b>${x.anion}</b> (${acidAnionIon(x)}).</li><li>${x.form === 'ide' ? '-ide → hydro-…-ic acid' : /^(ite|hypo)$/.test(x.form) ? '-ite → -ous acid' : '-ate → -ic acid'}${/^(per|hypo)$/.test(x.form) ? ` (keep the ${x.form}- prefix)` : ''}.</li><li>${x.charge + ' H⁺'} cancel${x.charge === 1 ? 's' : ''} the ${x.charge}− charge.</li>${oxy ? '' : '<li>Binary acids need the (aq): they are only acidic when dissolved in water.</li>'}</ol><b>${fHTML(x.formula)}${aq}</b> = <b>${x.name}</b>` };
   const endingStep = { ask: 'Which ending rule?', choices: [{ html: '-ide → hydro-…-ic acid', ok: x.form === 'ide' }, { html: '-ate → -ic acid', ok: ending === '-ic acid' }, { html: '-ite → -ous acid', ok: ending === '-ous acid' }].map(c => ({ ...c, why: c.ok ? '' : `${cap(x.anion)} ends in -${x.anion.slice(-3)}.` })), why: `${cap(x.anion)} → ${x.name}.` };
   if(dir === 'name'){
-    Object.assign(q, { kind: 'name', eq: fHTML(x.formula), prompt: 'Name this acid.', placeholder: 'e.g. sulfurous acid', answer: x.name, plain: x.name, accept: [], check: raw => acidNameCheck(raw, q),
-      hint: oxy ? '<span class="tip">Professor Tip:</span> Take off the H’s to find the polyatomic ion. -ate → -ic acid, -ite → -ous acid. (“I ate something icky.”)' : '<span class="tip">Professor Tip:</span> No oxygen: hydro- + root + -ic acid.',
+    Object.assign(q, { kind: 'name', eq: fHTML(x.formula) + aq, prompt: 'Name this acid.', placeholder: 'e.g. sulfurous acid', answer: x.name, plain: x.name, accept: [], check: raw => acidNameCheck(raw, q),
+      hint: oxy ? '<span class="tip">Professor Tip:</span> Take off the H’s to find the polyatomic ion. -ate → -ic acid (“I hate this mnemonic”), -ite → -ous acid (“Sprite is delicious”).' : '<span class="tip">Professor Tip:</span> No oxygen: hydro- + root + -ic acid (“My ride has hydrolics”: -ide → hydro-…-ic).',
       steps: [
         { ask: `Does ${fHTML(x.formula)} contain oxygen?`, choices: [{ html: 'No: hydro-…-ic acid', ok: !oxy, why: 'Look again: there is O in the formula.' }, { html: 'Yes: name it from its polyatomic ion', ok: oxy, why: 'There is no O in the formula.' }], why: oxy ? 'It has O: an oxyacid.' : 'No O: a hydro- acid.' },
         { ask: `Take off the H${x.charge > 1 ? '’s' : ''}. Which anion is left?`, choices: acidAnionChoices(x), why: `${acidAnionIon(x)} is ${x.anion}.` },
         endingStep, { ask: 'Now type the acid name.', final: true }] });
   } else {
-    Object.assign(q, { kind: 'formula', eq: x.name, eqText: true, prompt: 'Write the formula for this acid.', placeholder: 'e.g. H2SO3', answer: fHTML(x.formula), plain: x.formula, accept: x.alt || [], check: raw => acidFormulaCheck(toPlain(raw), q),
-      hint: oxy ? '<span class="tip">Professor Tip:</span> -ic acid comes from the -ate ion, -ous acid from the -ite ion. Add one H⁺ for each negative charge.' : '<span class="tip">Professor Tip:</span> hydro-…-ic acid means no oxygen. Add one H⁺ for each negative charge on the anion.',
+    Object.assign(q, { kind: 'formula', eq: x.name, eqText: true, prompt: 'Write the formula for this acid.', placeholder: 'e.g. H2SO3', answer: fHTML(x.formula) + aq, plain: x.formula, accept: x.alt || [], check: raw => acidFormulaCheck(toPlain(raw), q),
+      hint: oxy ? '<span class="tip">Professor Tip:</span> -ic acid comes from the -ate ion, -ous acid from the -ite ion. Add one H⁺ for each negative charge.' : '<span class="tip">Professor Tip:</span> hydro-…-ic acid means no oxygen (“My ride has hydrolics”). Add one H⁺ for each negative charge on the anion, and write (aq) after it.',
       steps: [
         { ask: 'Which anion does the name come from?', choices: acidAnionChoices(x), why: `${cap(x.name)} comes from ${x.anion}.` },
         { ask: `${cap(x.anion)} is ${acidAnionIon(x)}. How many H⁺ make it neutral?`, choices: [1, 2, 3].map(k => ({ html: String(k), ok: k === x.charge, why: `The charge is ${x.charge}−.` })), why: `${x.charge}− needs ${x.charge + ' H⁺'}.` },
@@ -1097,8 +1127,8 @@ function genAcidPair(){
 }
 
 const GENERATORS = {
-  'f2n-t1': () => genIonic('name', 't1'), 'f2n-t2': () => genIonic('name', 't2'), 'f2n-poly': () => genIonic('name', 'poly'), 'f2n-cov': () => genCov('name'), 'f2n-hyd': () => genHyd('name'),
-  'n2f-t1': () => genIonic('formula', 't1'), 'n2f-t2': () => genIonic('formula', 't2'), 'n2f-poly': () => genIonic('formula', 'poly'), 'n2f-cov': () => genCov('formula'), 'n2f-build': genBuild, 'n2f-hyd': () => genHyd('formula'),
+  'f2n-t1': o => genIonic('name', 't1', o), 'f2n-t2': o => genIonic('name', 't2', o), 'f2n-poly': o => genIonic('name', 'poly', o), 'f2n-cov': () => genCov('name'), 'f2n-hyd': () => genHyd('name'),
+  'n2f-t1': o => genIonic('formula', 't1', o), 'n2f-t2': o => genIonic('formula', 't2', o), 'n2f-poly': o => genIonic('formula', 'poly', o), 'n2f-cov': () => genCov('formula'), 'n2f-build': genBuild, 'n2f-hyd': () => genHyd('formula'),
   'sort-ic': () => genSort('ic'), 'sort-type': () => genSort('type'),
   'acid-bin': () => genAcid('bin'), 'acid-oxy': () => genAcid('oxy'), 'acid-pair': genAcidPair,
 };
@@ -1140,7 +1170,7 @@ function skillPlan(course){
     : ['f2n-t2', 'f2n-poly', 'f2n-cov', 'n2f-t2', 'n2f-poly', 'n2f-cov', 'acid-bin', 'acid-oxy', pick(['f2n-hyd', 'n2f-hyd']), pick(['f2n-t1', 'sort-type'])];
 }
 
-const RANKS = [[0, 'Ion Rookie'], [60, 'Charge Checker'], [150, 'Criss-Cross Cadet'], [300, 'Prefix Pro'], [500, 'Roman Numeral Ranger'], [800, 'Nomenclature Ninja'], [1200, 'Master Namer']];
+const RANKS = [[0, 'Ion Rookie'], [60, 'Charge Checker'], [150, 'Swap-Drop Cadet'], [300, 'Prefix Pro'], [500, 'Roman Numeral Ranger'], [800, 'Nomenclature Ninja'], [1200, 'Master Namer']];
 const tc = (P, ts) => [].concat(ts).reduce((n, t) => n + (P.topic[t] ? P.topic[t].c : 0), 0);
 const ACH = [
   ['first', 'First Name', 'Get your first answer right', 'stars', P => P.correct >= 1],
@@ -1331,15 +1361,15 @@ function grade(ok, slip, note) {
     let xp = 10; if (first) xp += 5; if (!state.helped) xp += 5;
     if (first) { P.streak++; P.best = Math.max(P.best, P.streak); xp += 2 * Math.min(P.streak, 5); }
     P.xp += xp; P.correct++; if (!state.helped && first) P.noHelp++;
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Nailed it!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Nailed it!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${q.solution}</div>`, methodCard(q));
     finishQuestion();
   } else {
     if (first) P.streak = 0;
-    let msg = `<b>Not quite.</b> ${note || 'Check the rule and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>${q.solution}</div>`; state.done = true; finishQuestion(); }
+    let msg = `<b>Not quite.</b> ${note || 'Check the rule and try again.'}`, tail = '';
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>${q.solution}</div>`; tail = methodCard(q); state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
     else if (!state.guideOn && q.steps && q.steps.length) msg += '<br>Want help? Tap <b>Step by step</b>.';
-    setFeedback('bad', msg);
+    setFeedback('bad', msg, tail);
   }
   save(); renderStats(); checkAch();
 }
@@ -1352,13 +1382,25 @@ function finishQuestion() {
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 }
-function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html); salMood(SAL_MOOD[kind] || 'idle'); }
+function setFeedback(kind, html, tail) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html) + (tail || ''); salMood(SAL_MOOD[kind] || 'idle'); }
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the topic (and the metal for a Type II name).
+   Shown only with the answer, outside mfDisp. Hydrates are CHEM 1A only and have no class card. */
+const METHOD_OF = { 'f2n-t1': 'name.ionicName', 'f2n-t2': 'name.romanNumeral', 'n2f-t1': 'name.swapDrop', 'n2f-t2': 'name.swapDrop', 'n2f-poly': 'name.swapDropPoly',
+  'f2n-cov': 'name.covalent', 'n2f-cov': 'name.covalent', 'sort-ic': 'name.ionicOrCovalent', 'sort-type': 'name.ionicOrCovalent', 'acid-bin': 'name.binaryAcid', 'acid-oxy': 'name.oxyacid', 'acid-pair': 'name.oxyacid' };
+function methodId(q) {
+  if (!q) return '';
+  if (q.topic === 'f2n-poly') return q.c && q.c.type === 2 ? 'name.romanNumeral' : 'name.ionicName';
+  if (q.topic === 'n2f-build') return q.flags && q.flags.set === 'poly' ? 'name.swapDropPoly' : 'name.swapDrop';
+  if (/^acid-/.test(q.topic) && q.acid) return q.acid.family === 'binary' ? 'name.binaryAcid' : 'name.oxyacid';
+  return METHOD_OF[q.topic] || '';
+}
+function methodCard(q) { const id = methodId(q); return id && window.ddMethod ? ddMethod.html(id) : ''; }
 function showSolution() {
   const q = state.q; if (!q) return;
   if (!state.done) {
     if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false }); }
     state.done = true; state.helped = true; save(); renderStats();
-    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`, methodCard(q)); finishQuestion();
   }
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
@@ -1474,21 +1516,28 @@ function smartType(inp, on) {
 }
 
 /* ---------- rules sheet ---------- */
+// CHEM 3A: the class table of Roman numerals and older names (Week 4 lab lecture slide 9)
+function oldNamesTable() {
+  const cell = (el, name, k, w) => `<td>${el === 'Hg' && k === 1 ? fHTML('Hg2') + chargeSup(2, true) : fHTML(el) + chargeSup(k, true)}<br>${name}(${ROMAN[k]})<br><b>${w}</b></td>`;
+  return `<div class="rule wide old-names"><h3>Older names (-ous / -ic)</h3><p>A variable-charge metal can be named with a Roman numeral <b>or</b> its older name. <b>-ous</b> = the lower charge, <b>-ic</b> = the higher charge. Both count in this game: iron(III) chloride = <b>ferric</b> chloride.</p>
+   <div class="old-scroll"><table class="old-table"><thead><tr><th scope="col">Metal</th><th scope="col">Lower charge (-ous)</th><th scope="col">Higher charge (-ic)</th></tr></thead><tbody>${OLD_TABLE.map(([el, name, lo, low, hi, high]) => `<tr><th scope="row">${cap(name)}</th>${cell(el, name, lo, low)}${cell(el, name, hi, high)}</tr>`).join('')}</tbody></table></div><p>Mercurous is Hg₂²⁺: two Hg⁺ bonded together, so mercurous chloride is Hg₂Cl₂.</p></div>`;
+}
 function renderRules() {
   const fixed = CATIONS.filter(c => c.type === 1 && !c.poly).map(c => `${cationName(c)} ${ionHTML(c, true)}`).join(', ');
   const t2 = CATIONS.filter(c => c.type === 2).map(c => `${cationName(c)} ${ionHTML(c, true)}`).join(', ');
   const poly = [...CATIONS.filter(c => c.poly && c.id !== 'Hg2_1'), ...POLY_COMMON].map(x => `<span>${x.name.toLowerCase()} ${ionHTML(x, CATIONS.includes(x))}</span>`).join('');
   $('rulesBody').innerHTML = `<div class="rule-grid">
    <div class="rule"><h3>1. Ionic or covalent?</h3><p>Metal (or NH₄⁺) + anion = <b>ionic</b>: use charges, never prefixes.</p><p>Only nonmetals = <b>covalent</b> (molecular): use prefixes.</p></div>
-   <div class="rule"><h3>2. Type I ionic</h3><p>Metal with one charge: metal name + anion name. NaCl = sodium chloride, CaBr₂ = calcium bromide. No Roman numeral.</p></div>
-   <div class="rule"><h3>3. Type II ionic</h3><p>Metal with more than one charge: add its charge as a Roman numeral. FeCl₃ = iron(III) chloride.</p><p>Find it backward: 3 Cl⁻ = −3, so Fe is +3.</p></div>
-   <div class="rule"><h3>4. Name → formula</h3><p>Write both ions, <b>criss-cross</b> the charges, <b>reduce</b>, then check the charges add to zero.</p><p>Al³⁺ + O²⁻ → Al₂O₃: 2(+3) + 3(−2) = 0 ✓</p></div>
+   <div class="rule"><h3>2. Type I ionic (predictable charge)</h3><p>Group IA (1+), group IIA (2+), or Al, Zn, Ag (“the steps”: Al 3+, Zn 2+, Ag 1+): metal name + anion name. NaCl = sodium chloride, CaBr₂ = calcium bromide. No Roman numeral.</p></div>
+   <div class="rule"><h3>3. Type II ionic (variable charge)</h3><p>Any other metal can have more than one charge: add its charge as a Roman numeral${state.course === '3A' ? ' or use its older name' : ''}. FeCl₃ = iron(III) chloride${state.course === '3A' ? ' = ferric chloride' : ''}.</p><p>Find it backward: 3 Cl⁻ = −3, so Fe is +3.</p></div>
+   <div class="rule"><h3>4. Name → formula</h3><p>Write both ions (metal first), <b>swap-drop (criss-cross)</b> the charges: each charge number drops down as the other ion’s subscript, no sign. <b>Reduce</b>, then check the charges add to zero. We don’t write subscripts of 1.</p><p>Al³⁺ + O²⁻ → Al₂O₃: 2(+3) + 3(−2) = 0 ✓</p></div>
    <div class="rule"><h3>5. Polyatomic ions</h3><p>Keep them together. Need more than one? Use parentheses: Ca(NO₃)₂, (NH₄)₃PO₄.</p><p>-ate has one more O than -ite: sulfate SO₄²⁻, sulfite SO₃²⁻.</p></div>
    <div class="rule"><h3>6. Covalent prefixes</h3><p>mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6, hepta 7, octa 8, nona 9, deca 10.</p><p>No mono- on the first element. Second element: prefix + -ide. Drop the a/o before “oxide”: CO = carbon <b>monoxide</b>, N₂O₄ = dinitrogen <b>tetroxide</b>. Never reduce a molecule.</p></div>
-   <div class="rule"><h3>7. Acids without oxygen</h3><p>-ide → <b>hydro-</b>…<b>-ic acid</b>. HCl = hydrochloric acid, H₂S = hydrosulfuric acid, HCN = hydrocyanic acid.</p></div>
-   <div class="rule"><h3>8. Oxyacids</h3><p><b>-ate → -ic acid</b>, <b>-ite → -ous acid</b> (“I ate something icky”). H₂SO₄ sulfuric, H₂SO₃ sulfurous, HClO₄ perchloric, HClO hypochlorous. One H⁺ per negative charge.</p></div>
+   <div class="rule"><h3>7. Binary acids (no oxygen)</h3><p>-ide → <b>hydro-</b>…<b>-ic acid</b> (“My ride has hydrolics”). The anion is a halide or sulfide: HCl(aq) = hydrochloric acid, H₂S(aq) = hydrosulfuric acid.</p><p>Binary acids need the <b>(aq)</b>: they are only acids when dissolved in water. Extra: HCN(aq) = hydrocyanic acid follows the same rule, even though cyanide is a polyatomic ion.</p></div>
+   <div class="rule"><h3>8. Oxyacids</h3><p><b>-ate → -ic acid</b> (“I hate this mnemonic”), <b>-ite → -ous acid</b> (“Sprite is delicious”). H₂SO₄ sulfuric, H₂SO₃ sulfurous, HClO₄ perchloric, HClO hypochlorous. One H⁺ per negative charge.</p></div>
    <div class="rule wide"><h3>9. Hydrates (CHEM 1A)</h3><p>Ionic compound + water: CuSO₄·5H₂O = copper(II) sulfate <b>pentahydrate</b>. Type * or a period for the dot.</p></div>
-   <div class="rule wide"><h3>Fixed-charge cations (Type I: no Roman numeral)</h3><p class="ion-list">${fixed}</p></div>
+   <div class="rule wide"><h3>Predictable-charge cations (Type I: no Roman numeral)</h3><p class="ion-list">${fixed}</p></div>
+   ${state.course === '3A' ? oldNamesTable() : ''}
    <div class="rule wide"><h3>Type II cations in this game</h3><p class="ion-list">${t2}. Mercury(I) is Hg₂²⁺ (two Hg⁺ together): Hg₂Cl₂.</p></div>
    <div class="rule wide"><h3>Common polyatomic ions (Green Sheet)</h3><p class="ion-list">${poly}</p></div></div>`;
 }
@@ -1579,7 +1628,7 @@ function init() {
     ['#cats', '<b>Practice</b>: tap one or more cards. Each card has topics you can turn on or off.'],
     ['#skillCard', '<b>Test yourself</b> when you are ready: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan.'],
     ['#emptyBox', 'Your question shows up here once you pick a card above.'],
-    ['#play .actions', 'Type the name or formula, then tap <b>Check</b>. Ca3(PO4)2 turns into Ca₃(PO₄)₂. Stuck? <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. After you check, <b>Next question →</b> shows up right under the explanation.'],
+    ['#play .actions', 'Type the name or formula, then tap <b>Check</b>. Ca3(PO4)2 turns into Ca₃(PO₄)₂. Stuck? <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['#progressSec', '<b>Progress &amp; achievements</b>: your XP and streak. Saved on this device.']
   ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });

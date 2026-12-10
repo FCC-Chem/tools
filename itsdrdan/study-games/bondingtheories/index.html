@@ -2418,13 +2418,15 @@ const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
    tools/check-mathfmt.js runs the same transforms on every topic in both courses. */
 const MF = window.ddMath ? window.ddMath.config({ vars: ['D', 'n'], delta: 'H', prose: ['bonding', 'antibonding', 'bonds', 'positions', 'less', 'more'] }) : null;
 /* "Shape → VSEPR" is not a reaction, and point D on the H₂ energy curve is a label, not the bond energy D: hide them from ddMath, then put them back */
-const mfHide = x => String(x).replace(/([A-Z][a-z]{2,}) → (?=[A-Z])/g, '$1 \uE001 ').replace(/(?<=\b(?:[Pp]oints? |At |and ))D\b|\bD(?= is very close)|^D(?= \(|$)/g, '\uE002');
+const mfHide = x => String(x).replace(/([A-Z][a-z]{2,}) → (?=[A-Z])/g, '$1 \uE001 ').replace(/D/g, (d, i, s) => (/\b(?:[Pp]oints? |At |and )$/.test(s.slice(0, i)) && !/\w/.test(s[i + 1] || '')) || (!/\w/.test(s[i - 1] || '') && s.startsWith(' is very close', i + 1)) || (i === 0 && (s.length === 1 || s.startsWith(' (', 1))) ? '\uE002' : d);
 const mfShow = x => x.replace(/\uE001/g, '→').replace(/\uE002/g, 'D');
 const mfTs = h => (MF && h ? mfShow(MF.ts(mfHide(h))) : h);
-const MF_LINE = /(?<=^|[.:!] |> ?)((?:Σ<i class="dd-v">D<\/i>\((?:bonds )?(?:broken|formed)\)|BO) = (?:(?!<span class="dd-eq">|<div|\. )[^:;])*?)(?:\.(?= |$|<)|(?=$|<\/div>))/g;
+/* MF_LINE: a ΣD(…) or BO line right after the start, ". ", ": ", "! " or ">"; mfLines replaces each one (the text before it is tested in code: no regex lookbehind, which iOS Safari < 16.4 cannot parse) */
+const MF_LINE = /((?:Σ<i class="dd-v">D<\/i>\((?:bonds )?(?:broken|formed)\)|BO) = (?:(?!<span class="dd-eq">|<div|\. )[^:;])*?)(?:\.(?= |$|<)|(?=$|<\/div>))/y;
+const mfLines = (s, f) => { let out = '', i = 0; while (i < s.length) { let m = null; if (i === 0 || s[i - 1] === '>' || s[i - 1] === ' ' && (s[i - 2] === '>' || '.:!'.includes(s[i - 2] || 'x'))) { MF_LINE.lastIndex = i; m = MF_LINE.exec(s); } if (m) { out += f(m[0], m[1]); i += m[0].length; } else out += s[i++]; } return out; };
 function mfDisp(h) {
   if (!MF || !h) return h;
-  const one = x => mfShow(MF.disp(mfHide(x)).replace(MF_LINE, (m, body) => MF.eq(body)));
+  const one = x => mfShow(mfLines(MF.disp(mfHide(x)), (m, body) => MF.eq(body)));
   return one(String(h).replace(/(<div[^>]*>)((?:(?!<\/?div)[\s\S])*)(<\/div>)/g, (m, a, b, c) => a + one(b) + c));
 }
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;

@@ -318,6 +318,7 @@ input.ce-src{display:none!important}
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <style>
 /* ===== Polyatomic Posse theme: warm "sunset ranch" pastels (loads after the shared brand sheet) ===== */
 :root{--accent:#6a4fd8;--accent-d:#553cc0;--accent-soft:#f1edff;
@@ -684,7 +685,7 @@ const ions = [
         name: "hydrogenphosphate",
         html: "HPO<sub>4</sub><sup>2−</sup>",
         formulas: ["HPO4^2-"],
-        names: ["hydrogenphosphate", "hydrogen phosphate", "monohydrogen phosphate", "monohydrogenphosphate"],
+        names: ["hydrogenphosphate", "hydrogen phosphate", "monohydrogen phosphate", "monohydrogenphosphate", "biphosphate"],
         group: "rules"
       },
       {
@@ -864,7 +865,7 @@ const COMMON_TIP = {
   thiosulfate: '“Thio” swaps one O of sulfate for S: SO₄²⁻ → S₂O₃²⁻. Same charge.'
 };
 const PROF_RULES = 'Professor Tip: learn the -ate ion and build the rest. per-…-ate = one more O. -ite = one less O. hypo-…-ite = two less O. The charge stays the same.';
-const PROF_H = 'Professor Tip: each H⁺ you add makes the ion one less negative. PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻.';
+const PROF_H = 'Professor Tip: each H⁺ you add makes the ion one less negative. PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻. One H also has an older bi- name: hydrogen carbonate = bicarbonate, hydrogen phosphate = biphosphate.';
 const tip = t => `<span class="tip"><b>${t.startsWith('Professor Tip') ? 'Professor Tip:' : ''}</b>${t.replace(/^Professor Tip:/, '')}</span>`;
 function centralOf(ion) { const m = baseOf(ion).match(/^H?\d*([A-Z][a-z]?)/); return m ? m[1] : ''; }
 function ionTip(ion) {
@@ -900,7 +901,7 @@ function familyPairs(F) {
 const SLIP_MSG = {
   'ite-ate-swap': '-ate has one MORE oxygen than -ite (sulfate SO₄²⁻, sulfite SO₃²⁻).',
   'per-hypo-mixup': 'per-…-ate has the MOST oxygens (one more than -ate). hypo-…-ite has the FEWEST (one less than -ite).',
-  'hydrogen-prefix': '“Hydrogen” puts one H in front, and the charge becomes one less negative: CO₃²⁻ → HCO₃⁻. “Dihydrogen” = 2 H.',
+  'hydrogen-prefix': '“Hydrogen” puts one H in front, and the charge becomes one less negative: CO₃²⁻ → HCO₃⁻. “Dihydrogen” = 2 H. (The older name uses bi- for one H: hydrogen carbonate = bicarbonate.)',
   'ammonium-charge': 'Ammonium is positive: NH₄⁺. It and hydronium H₃O⁺ (and mercury(I) Hg₂²⁺) are the positive ions on the Green Sheet.',
   'charge-sign': 'Right size, wrong sign.',
   'charge-magnitude': 'The size of the charge is off.',
@@ -958,7 +959,7 @@ function gradeFormula(raw, ion) {
 }
 function gradeName(raw, ion) {
   const k = nameKey(raw);
-  if (isNameCorrect(raw, ion)) return { ok: true, note: /sulph/i.test(raw) ? 'We spell it “sulf-” in this class, but “sulph-” is the British spelling, so it counts.' : /mercurous/i.test(raw) ? '“Mercurous” is the older name, so it counts. In this class we write <b>mercury(I)</b>.' : /monohydrogen/i.test(raw) ? '“Monohydrogen phosphate” is another name for it, so it counts. In this class we write <b>hydrogen phosphate</b>.' : '' }; /* older or alternate names accepted with a note (Dr. Dan, 2026-11-14) */
+  if (isNameCorrect(raw, ion)) return { ok: true, note: /sulph/i.test(raw) ? 'We spell it “sulf-” in this class, but “sulph-” is the British spelling, so it counts.' : /mercurous/i.test(raw) ? '“Mercurous” is the older name, so it counts. In this class we write <b>mercury(I)</b>.' : /monohydrogen/i.test(raw) ? '“Monohydrogen phosphate” is another name for it, so it counts. In this class we write <b>hydrogen phosphate</b>.' : /^\s*bi/i.test(raw) ? `“${biName(ion) || 'bi-'}” is the older bi- name (bi- = one H), so it counts. The Green Sheet writes <b>${ion.name}</b>.` : '' }; /* older or alternate names accepted with a note (Dr. Dan, 2026-11-14) */
   const other = NAME_IDX[k];
   if (other && other !== ion) {
     const fs = famSlip(ion, other);
@@ -991,7 +992,8 @@ function nameChoices(ion, n = 3) {
   while (pool.length < n - 1) { const x = pick(ions); if (x !== ion && !pool.includes(x)) pool.push(x); }
   return shuffle([ion, ...pool]).map(x => ({ html: x.name, ok: x === ion, why: x === ion ? '' : `${x.name} is ${chemHTML(x)}.` }));
 }
-const noteFor = ion => (ion.displayNoteHtml ? ' ' + ion.displayNoteHtml + '.' : '');
+const biName = ion => ion.names.find(n => /^bi/.test(n)); /* older bi- name for a one-H ion (accepted; Dr. Dan ruling 2026-12-09) */
+const noteFor = ion => (ion.displayNoteHtml ? ' ' + ion.displayNoteHtml + '.' : '') + (biName(ion) ? ` The older name is <b>${biName(ion)}</b> (bi- = one H), and it counts too.` : '');
 function qName2Formula(ion) {
   return {
     mode: 'n2f', kind: 'formula', ion, eq: ion.name, eqName: true,
@@ -1279,7 +1281,7 @@ function newQuestion(focus) {
   inp.placeholder = q.kind === 'formula' ? 'like SO4^2-' : 'type the name';
   inp.setAttribute('aria-label', q.kind === 'formula' ? 'Formula with charge' : 'Ion name');
   if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('');
-  $('typingNote').innerHTML = q.kind === 'formula' ? 'Smart typing: <code>SO4^2-</code>, <code>SO42-</code> or <code>SO4-2</code> → SO₄²⁻. Symbols are case-sensitive (Cl, not CL).' : q.kind === 'name' ? 'Capitals don’t matter. “hydrogen phosphate” or “hydrogenphosphate” both work.' : '';
+  $('typingNote').innerHTML = q.kind === 'formula' ? 'Smart typing: <code>SO4^2-</code>, <code>SO42-</code> or <code>SO4-2</code> → SO₄²⁻. Symbols are case-sensitive (Cl, not CL).' : q.kind === 'name' ? 'Capitals don’t matter. “hydrogen phosphate”, “hydrogenphosphate” or the older “biphosphate” all work.' : '';
   updateReadback();
   $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; sullyMood('idle');
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
@@ -1352,14 +1354,14 @@ function grade(res) {
     P.xp += xp; P.correct++;
     if (onSheet(q.ion) && first && !state.helped && (q.mode === 'n2f' || q.mode === 'f2n' || q.mode === 'charge')) P.right[q.ion.name] = 1;
     const m = MEMBER.get(q.ion); if (m && m.h) P.hRight = (P.hRight || 0) + 1;
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Ion-credible!'])}</b> <span class="xp-pop">+${xp} XP</span>${res.note ? ' ' + res.note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Ion-credible!'])}</b> <span class="xp-pop">+${xp} XP</span>${res.note ? ' ' + res.note : ''}<div class="sol">${q.solution}</div>`, methodCard(q));
     finishQuestion();
   } else {
     if (first) P.streak = 0;
-    let msg = `<b>Not quite.</b>${partsHTML(res)} ${res.note || 'Check it and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    let msg = `<b>Not quite.</b>${partsHTML(res)} ${res.note || 'Check it and try again.'}`, tail = '';
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; tail = methodCard(q); state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
-    setFeedback('bad', msg);
+    setFeedback('bad', msg, tail);
   }
   save(); renderStats(); checkAch();
 }
@@ -1371,12 +1373,25 @@ function finishQuestion() {
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 }
-function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html); sullyMood(SULLY_MOOD[kind] || 'idle'); }
+function setFeedback(kind, html, tail) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html) + (tail || ''); sullyMood(SULLY_MOOD[kind] || 'idle'); }
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the ion: T43 for the -ate ions, the family rules for
+   per-/-ite/hypo-/hydrogen ions and Ion Families, the memorize list for the miscellaneous ions. Shown only with the answer, outside mfDisp. */
+const MISC_IONS = new Set(['acetate', 'hydroxide', 'peroxide', 'cyanide', 'oxalate', 'ammonium', 'chromate', 'dichromate', 'permanganate']);
+function methodId(q) {
+  if (!q) return ''; if (q.mode === 'family') return 'name.oxyFamily';
+  const i = q.ion; if (!i) return ''; const n = String(i.name || '');
+  if (i.group === 'oxyanions') return 'name.t43';
+  if (MISC_IONS.has(n)) return 'name.miscIons';
+  if (/^thio/.test(n)) return '';
+  if (i.group === 'rules' || i.group === 'solubility' || MEMBER.get(i)) return 'name.oxyFamily';
+  return '';
+}
+function methodCard(q) { const id = methodId(q); return id && window.ddMethod ? ddMethod.html(id) : ''; }
 function showSolution() {
   const q = state.q; if (!q || state.done) return;
   if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bump(q.mode, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ mode: q.mode, ion: q.ion, ok: false, slip: 'gave-up' }); }
   state.done = true; state.helped = true; save(); renderStats();
-  setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+  setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`, methodCard(q)); finishQuestion();
 }
 function scrollToQuestion() {
   const el = $('play');
@@ -1470,7 +1485,7 @@ function renderSheet() {
    <div class="sheet wide"><h3>Oxyanions</h3>${otKeyHTML()}<div class="ox-table">${OT_COLS.map(g => `<div class="grp">${g}</div>`).join('')}${ox.map((n, i) => (n ? `<div class="t43-${T43[otPat(byName(n)).el]}">${n}<b>${chemHTML(byName(n))}</b></div>` : `<div class="blank">${OT_GHOST[i]}</div>`)).join('')}</div></div>
    <div class="sheet"><h3>Other common polyatomic ions</h3><table>${ions.filter(i => i.group === 'common').map(row).join('')}</table></div>
    <div class="sheet"><h3>Naming-rule examples</h3><table>${ions.filter(i => i.group === 'rules').map(row).join('')}</table>
-    <p style="font-size:.92rem;margin:8px 0 0">per-…-ate: one more O · -ite: one less O · hypo-…-ite: two less O · thio-: swap an O for S · hydrogen-: add H⁺ (one less negative)</p></div>
+    <p style="font-size:.92rem;margin:8px 0 0">per-…-ate: one more O · -ite: one less O · hypo-…-ite: two less O · thio-: swap an O for S · hydrogen-: add H⁺ (one less negative; the older name uses bi-, e.g., bicarbonate)</p></div>
    <div class="sheet wide"><h3>Also on the solubility table</h3><table>${ions.filter(i => i.group === 'solubility').map(row).join('')}</table></div></div>`;
 }
 
@@ -1533,7 +1548,7 @@ function init() {
       ['#modes', '<b>Practice</b>: pick a game here. <b>Write the Formula</b> and <b>Name the Ion</b> are a good start.'],
       ['#skillCard', '<b>Test yourself</b>: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan. Try it when you feel ready.'],
       ['#emptyBox', 'Your question shows up here once you pick a game above.'],
-      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>. After you check, <b>Next question →</b> shows up right under the explanation.'],
+      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
       ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
       ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos picked for the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   // icons.js loads with defer; paint again once it is ready
