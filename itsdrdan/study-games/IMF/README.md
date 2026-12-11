@@ -4,8 +4,12 @@ Fun name **Sticky Molecules**. Repo and hub label: **Intermolecular Forces**. Re
 
 - **Courses:** CHEM 3A (default), CHEM 1A and CHEM 3B. Link with `?course=3A`, `?course=1A` or `?course=3B`. Topics and labs outside a course are hidden for that course. Progress is saved separately per course on the student's device.
 - **Spec:** `CONCEPT-MAP.md` in this repo. The game follows it; where it departs, the difference is listed under "Differences from the spec" below.
-- **Current file:** `index.html`, published from the working build `sticky-molecules-v31.html` (version in the file name only; working builds stay local).
+- **Current file:** `index.html`, published from the working build `sticky-molecules-v32.html` (version in the file name only; working builds stay local).
 - **Status:** live at https://itsdrdan.github.io/IMF/ since 2026-11-12. The values listed under "Values that still need Dr. Dan's review" had not been reviewed when it went live.
+
+## New in v32 (2026-12-09)
+
+- **Dispersion explained the way Dr. Dan does on YouTube** (Properties of IMF Part 2; Intermolecular Forces): the bigger the molecule (higher molar mass), the more electrons → more polarizable (the coin flip: more electrons are less likely to split evenly) → stronger dispersion; molecular shape comes last (Lecture 15 slide 31: electrons, valence-shell size, then shape). The 3A and 1A dispersion tip, the dispersion hint, the Boiling Point Battles ideas, the alkane chain-length feedback and choice, and the "order of importance" feedback no longer say dispersion grows with "how much surface the molecules can touch". The CHEM 3B tip is unchanged. The pentane/neopentane and hexane/2,2-dimethylbutane shape questions keep their answers.
 
 ## New in v31 (2026-12-09)
 
