@@ -36,7 +36,7 @@
   ],
   "logo": "logo.png",
   "status": "working",
-  "version": "v106",
+  "version": "v108",
   "provides": [
     {
       "what": "Class Game phone link over Firebase",
