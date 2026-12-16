@@ -1,7 +1,7 @@
 {
   "title": "Dr. Dan's Chemistry Study Games",
   "author": "Dr. Dan (ItsDrDan)",
-  "summary": "Sig figs · Metric prefixes · Algebra · Element symbols · Periodic Table Chase · Polyatomic ions · Naming · Quantum · Lewis structures · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Nuclear Glow Up! · Dose Right! · Intermolecular Forces · 1B readiness · Bonding Theories · Functional groups · Organic families · Stereochemistry · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · Space Review · Space Review · Trail Review · Station Rotation",
+  "summary": "Sig figs · Metric prefixes · Algebra · Element symbols · Periodic Table Chase · Polyatomic ions · Naming · Quantum · Lewis structures · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Nuclear Glow Up! · Dose Right! · Intermolecular Forces · 1B readiness · Bonding Theories · Functional groups · Organic families · Stereochemistry · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · CHEM Blast-Off: Mole-ky Way! · CHEM Blast-Off: Carbon Cosmos! · Trail Review · Station Rotation",
   "course": "CHEM 3A, CHEM 1A, CHEM 3B, CHEM 1B",
   "description": "41 practice games in one place, sorted by course: significant figures and the mole through stoichiometry, gas laws, thermochemistry, redox, quantum, Lewis structures, organic reactions, carbohydrates and final exam review. Open it to pick a course and copy a game link for Canvas.",
   "tags": [
@@ -49,8 +49,8 @@
     "Helix Hustle (Nucleic Acids & Protein Synthesis)",
     "Metabolic Marathon (Metabolism)",
     "Final Exam Review",
-    "Mole-ky Way! (Space Review)",
-    "Carbon Cosmos! (Space Review)",
+    "CHEM Blast-Off: Mole-ky Way!",
+    "CHEM Blast-Off: Carbon Cosmos!",
     "Trail Mixture! (Trail Review)",
     "Lab Practical (Station Rotation)"
   ],

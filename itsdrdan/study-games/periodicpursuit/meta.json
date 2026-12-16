@@ -38,7 +38,7 @@
     "proteins",
     "nucleic acids"
   ],
-  "version": "1.16",
+  "version": "1.16.2",
   "status": "working",
   "provides": [
     {

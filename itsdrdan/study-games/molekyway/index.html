@@ -12,7 +12,7 @@
  SHARED PIECES (same lines as game-template.html): chemparse.v2, tour.v2, track.js, present.js, icons, embed.js, party.v1.
  Deep links: ?planet=6 (start that chapter's mission), ?boss=1, ?school=1.
 ============================================================================ -->
-<title>Mole-ky Way! • ItsDrDan • CHEM 3A</title>
+<title>CHEM Blast-Off: Mole-ky Way! • ItsDrDan • CHEM 3A</title>
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/qb.js"></script><!-- shared question bank loader -->
@@ -237,7 +237,7 @@ body.big .prompt{font-size:23px;line-height:1.45}body.big .opt{font-size:20px;mi
 .tally{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 /* bank item markup (the classes the shared bank's questions carry from their home games) */
 .bank .fraction,.bank .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.25}
-.bank .fraction>.num,.bank .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em .1em}.bank .frac .fs{display:none}
+.bank .fraction>.num,.bank .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em .1em}.bank .frac .fs{display:none}.bank .glue{display:inline-block;white-space:nowrap}.bank .paren{font-size:1.5em;font-weight:400;line-height:1;vertical-align:middle}.bank .chain .x{margin:0 .3em}
 .bank .ss{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:.4em;line-height:1;font-size:.68em;margin:0 .04em}.bank .ss.pre{align-items:flex-end}
 .bank .ss sup,.bank .ss sub{font-size:1em;line-height:1.02;vertical-align:baseline;position:static}
 .bank .nw{white-space:nowrap}.bank .measure{font-weight:800}.bank .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -276,7 +276,7 @@ body.big .prompt{font-size:23px;line-height:1.45}body.big .opt{font-size:20px;mi
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <link rel="stylesheet" href="fbx.css">
 <script src="fbx.js"></script><!-- Final Boss figure drawing (window.FBX.figBlock / structBlock): a copy of CHEM3Atextbook/js/fbx.js, listed in catalog/shared-files.json -->
-<meta property="og:title" content="Mole-ky Way! CHEM 3A space review game">
+<meta property="og:title" content="CHEM Blast-Off: Mole-ky Way! CHEM 3A space review game">
 <meta property="og:description" content="Fly planet to planet, blast the alien carrying the right answer, and beat Lord Entropy. Free study game for CHEM 3A.">
 <meta property="og:image" content="https://itsdrdan.github.io/molekyway/assets/share.jpg">
 <meta property="og:type" content="website">
@@ -285,7 +285,7 @@ body.big .prompt{font-size:23px;line-height:1.45}body.big .opt{font-size:20px;mi
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
 <section class="hero"><div>
- <span class="badge">🚀 Space Review • ItsDrDan • CHEM 3A</span>
+ <span class="badge">🚀 CHEM Blast-Off • ItsDrDan • CHEM 3A</span>
  <h1><span class="a">Mole-ky</span> <span class="b">Way!</span></h1>
  <p class="subtitle">Fly from planet to planet, blast the Scrambler with the right answer, and beat Lord Entropy.</p>
 </div>
@@ -1345,7 +1345,9 @@ CHDRAW.seq=(c,done)=>{const N=c.steps.length,n=done?N:c.i;return c.box(n)+'<span
 function similar(q){if(!q)return null;if(q.gen)return genQ(q.ch,q.gen);const used={};M.qs.forEach(x=>used[x.id]=1);
  const c=(M.pool||[]).filter(x=>x.skill===q.skill&&!used[x.id]&&x.id!==q.id);if(!c.length)return null;
  const same=c.filter(x=>x.type===q.type),l=shuf(same.length?same:c),fresh=l.filter(x=>!S.miss[x.id]);return prep((fresh.length?fresh:l)[0])}
-function prep(q){const H=q.html||{},o={id:q.id,type:q.type==='finalboss-mc'?'mc':q.type,fig:q.type==='finalboss-mc'?figHTML(q):'',skill:q.skill,raw:q,prompt:H.prompt||q.prompt,hint:H.hint||q.hint||'',explain:H.explain||q.explain||'',unit:q.unit||'',calc:q.calc,
+/* keep a bracketed factor and its power on one line: bank unit chains write ( fraction )² as separate pieces, and a phone could break the line before )² */
+const glue=s=>String(s||'').replace(/<span class="paren">\(<\/span>((?:(?!<span class="paren">)[\s\S])*?)<span class="paren">\)<\/span>(<sup>[^<]*<\/sup>)?/g,(m,a,p)=>'<span class="glue"><span class="paren">(</span>'+a+'<span class="paren">)</span>'+(p||'')+'</span>');
+function prep(q){const H=q.html||{},o={id:q.id,type:q.type==='finalboss-mc'?'mc':q.type,fig:q.type==='finalboss-mc'?figHTML(q):'',skill:q.skill,raw:q,prompt:glue(H.prompt||q.prompt),hint:glue(H.hint||q.hint||''),explain:glue(H.explain||q.explain||''),unit:q.unit||'',calc:q.calc,
   ch:+(((q.chapters||[]).find(c=>/^3A-\d+$/.test(c))||'').split('-')[1]||0)};
  if(o.type==='mc'){o.key=q.choices.indexOf(q.answer);o.opts=shuf(q.choices.map((c,i)=>({stored:i,html:fracs((H.choices&&H.choices[i])||c),why:fracs((H.why&&H.why[i])||(q.why&&q.why[i])||''),slip:q.slips?q.slips[i]||'none':''})))}
  o.prompt=fracs(o.prompt);o.hint=fracs(o.hint);o.explain=fracs(o.explain);
@@ -1912,7 +1914,7 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
  function titleScreen(){clear();setBg('galaxy');warp=0;const n=freed(),nx=PLANETS.find(p=>!S.stars[p.ch])||PLANETS[0];hz={c1:nx.c1,c2:nx.c2};
   [[3,.13,.22,.085],[9,.87,.3,.07],[12,.76,.6,.045]].forEach(([ch,x,y,s],i)=>act({k:'planet',ch,x,y,s,sc:0,t:-.2-i*.2}));
   act({k:'ship',x:.5,y:1.3,s:.085,sp:2.2,hover:{x:.5,y:.46,dx:.07,dy:.025,r:0,dr:.14}});swarm(3,true).forEach(a=>{a.fly.v*=.45;a.fly.y=.36+a.i*.08;a.t=-2-a.i*1.5});
-  put('cmid cpix',`top:8%;font-size:calc(var(--u)*8.2);color:#ffe36b;animation:cpop .6s .3s both`,'Mole-ky Way!');
+  /* the series name (CHEM Blast-Off: Mole-ky Way! for CHEM 3A, Carbon Cosmos! for CHEM 3B) sits above the game's own name */put('cmid cmono',`top:3%;font-size:max(11px,calc(var(--u)*3));letter-spacing:.22em;color:#8ff5e2;text-shadow:0 1px 3px #000;animation:cfade .6s .1s both`,'CHEM Blast-Off');put('cmid cpix',`top:9.5%;font-size:calc(var(--u)*8.2);color:#ffe36b;animation:cpop .6s .3s both`,'Mole-ky Way!');
   put('cmid cmono',`top:24%;font-size:max(10px,calc(var(--u)*2.3));color:#9fd4ff;animation:cfade .6s .9s both`,'A CHEM 3A space adventure');
   put('cmid',`top:72%;animation:cfade .4s 1.4s both`,`<button type="button" class="cstart" id="cStart">▶ ${J.xp||n?'Continue':'Press Start'}</button>`);
   put('cmid cmono',`bottom:3%;font-size:max(10px,calc(var(--u)*1.9));letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #000`,`${esc(rankOf())} · ${n} of 14 planets free · ${J.xp} XP<br>ItsDrDan · CHEM 3A`);
@@ -1943,7 +1945,7 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
  async function credits(){clear();setBg('galaxy');warp=.06;tune('title');
   act({k:'ship',x:-.2,y:.89,s:.05,rot:Math.PI/2,sp:1.2,hover:{x:.5,y:.89,dx:.1,dy:.012,r:Math.PI/2,dr:.04}});
   const stars=PLANETS.reduce((n,p)=>n+(S.stars[p.ch]||0),0),h=t=>`<p class="cmono" style="margin:1.5em 0 .35em;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">${t}</p>`,b=t=>`<p style="margin:.15em 0;font-weight:800;font-size:max(13px,calc(var(--u)*3))">${t}</p>`;
-  const el=put('croll','',`<p class="cpix" style="margin:0;color:#ffe36b;font-size:calc(var(--u)*7.4)">Mole-ky Way!</p><p class="cmono" style="margin:.4em 0 0;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">A CHEM 3A space adventure</p>
+  const el=put('croll','',`<p class="cmono" style="margin:0 0 .5em;color:#8ff5e2;letter-spacing:.22em;font-size:max(11px,calc(var(--u)*2.8))">CHEM Blast-Off</p><p class="cpix" style="margin:0;color:#ffe36b;font-size:calc(var(--u)*7.4)">Mole-ky Way!</p><p class="cmono" style="margin:.4em 0 0;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">A CHEM 3A space adventure</p>
    ${h('Chemistry, questions and game design')}${b('Dr. Dan · ItsDrDan')}${h('Code, story and music')}${b('Built with Claude')}${h('Painted art')}${b('Made with ChatGPT')}
    ${h('Starring')}${b('You, as the Pilot')}${b('Lord Entropy')}${b('General Disorder')}${b('The Scramblers')}${b('Mission Control')}
    ${h('The fourteen planets')}${PLANETS.map(p=>b(esc(p.name)+' <span style="color:#ffe36b">'+'★'.repeat(S.stars[p.ch]||0)+'</span>')).join('')}
@@ -1956,11 +1958,11 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
   put('cmid cmono',`bottom:4%;font-size:max(11px,calc(var(--u)*2.3));animation:cblink 1.1s steps(2) infinite`,'▼ Tap to continue');await wait(500);await wait(120000)}
  api.ending=()=>run('story',true,true,async()=>{await ending();await credits()});
  api.picture=k=>run('story',true,true,async()=>{warp=0;const p=planet(+k);put('',`left:0;top:0;width:100%;height:100%;overflow:hidden;animation:cfade .6s both`,`<img src="assets/story-${k}.webp" alt="" style="width:100%;height:100%;object-fit:cover;animation:cken 16s ease-out both" onerror="this.remove()">`);await say(p?'Chapter '+p.ch+' · '+p.name:'The ending','',STORY[k]);await wait(150)});
- $('gallery').addEventListener('click',e=>{const t=e.target.closest('[data-trk]');if(t){if(!(S.sound&&S.music))return toast('Turn the sound and the music on first.');MUSIC.ok=true;MUSIC.test=MUSIC.test===t.dataset.trk?'':t.dataset.trk;MUSIC.sync();return renderGallery()}
-  const b=e.target.closest('[data-cine],[data-pic]');if(!b)return;if(RM||S.easy)return toast(S.easy?'Scenes are off in Support mode.':'Scenes are off because your device asks for less motion.');MUSIC.test='';b.dataset.pic?api.picture(b.dataset.pic):b.dataset.cine==='end'?api.ending():api.replay()});
+ let pend=null;$('gallery').addEventListener('click',e=>{const t=e.target.closest('[data-trk]');if(t){if(!(S.sound&&S.music))return toast('Turn the sound and the music on first.');MUSIC.ok=true;MUSIC.test=MUSIC.test===t.dataset.trk?'':t.dataset.trk;MUSIC.sync();return renderGallery()}
+  const b=e.target.closest('[data-cine],[data-pic]');if(!b)return;if(RM||S.easy)return toast(S.easy?'Scenes are off in Support mode.':'Scenes are off because your device asks for less motion.');MUSIC.test='';const go=()=>b.dataset.pic?api.picture(b.dataset.pic):b.dataset.cine==='end'?api.ending():api.replay();/* picked while the title screen (or its idle demo) is still up: start the game, then play the scene */if(on&&auto){pend=go;skip()}else if(on&&$('cStart')&&res){pend=go;res()}else go()});
  /* page load: title screen, then the opening story the first time. The header and buttons wait until the map shows. */
- api.boot=async()=>{if(!can())return;const app=document.querySelector('.app');app.classList.add('boot');await run('title',false,false,async()=>{for(;;){const r=await titleScreen();if(r==='start')break;auto=true;skipped=false;try{await intro()}catch(e){if(e!==SKIP)throw e}auto=false;skipped=false}
-   if(!(S.cut||{}).intro){skipB.classList.remove('hidden');await intro()}});S.cut=S.cut||{};if(!S.cut.intro){S.cut.intro=1;save()}app.classList.remove('boot');goTop();const m=$('mapCard');m.classList.remove('cin');void m.offsetWidth;m.classList.add('cin')};
+ api.boot=async()=>{if(!can())return;const app=document.querySelector('.app');app.classList.add('boot');await run('title',false,false,async()=>{for(;;){const r=await titleScreen();if(r==='start')break;auto=true;skipped=false;try{await intro()}catch(e){if(e!==SKIP)throw e}auto=false;skipped=false;if(pend)break}
+   if(!(S.cut||{}).intro){skipB.classList.remove('hidden');await intro()}});S.cut=S.cut||{};const first=!S.cut.intro;if(first){S.cut.intro=1;save()}app.classList.remove('boot');goTop();const m=$('mapCard');m.classList.remove('cin');void m.offsetWidth;m.classList.add('cin');if(pend){const p=pend;pend=null;if(!first)setTimeout(p,60)}};
  api.replay=()=>run('story',true,true,intro);
  /* planet travel: the ship warps in, the planet (or the boss) grows as you close in, and a title card names the chapter. Covers the question download. */
  api.travel=(kind,ch)=>{const p=planet(ch),quick=()=>new Promise(r=>setTimeout(r,RM?0:1200));if(!can()||on)return quick();

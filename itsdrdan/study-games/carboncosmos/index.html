@@ -12,7 +12,7 @@
    The boss and Flight School use the Final Boss 3B items in that bank (bank 'final-exam-3b').
  Deep links: ?planet=6 (start that unit's mission), ?boss=1, ?school=1, ?exam=1-8.
 ============================================================================ -->
-<title>Carbon Cosmos! • ItsDrDan • CHEM 3B</title>
+<title>CHEM Blast-Off: Carbon Cosmos! • ItsDrDan • CHEM 3B</title>
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/qb.js"></script><!-- shared question bank loader -->
@@ -276,7 +276,7 @@ body.big .prompt{font-size:23px;line-height:1.45}body.big .opt{font-size:20px;mi
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <link rel="stylesheet" href="fbx.css">
 <script src="fbx.js"></script><!-- Final Boss figure drawing (window.FBX.figBlock / structBlock): a copy of CHEM3Atextbook/js/fbx.js, listed in catalog/shared-files.json -->
-<meta property="og:title" content="Carbon Cosmos! CHEM 3B space review game">
+<meta property="og:title" content="CHEM Blast-Off: Carbon Cosmos! CHEM 3B space review game">
 <meta property="og:description" content="Fly planet to planet, blast the alien carrying the right answer, and beat Madame Isomer. Free study game for CHEM 3B.">
 <meta property="og:image" content="https://itsdrdan.github.io/carboncosmos/assets/share.jpg">
 <meta property="og:type" content="website">
@@ -286,7 +286,7 @@ body.big .prompt{font-size:23px;line-height:1.45}body.big .opt{font-size:20px;mi
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
 <section class="hero"><div>
- <span class="badge">🧬 Space Review • ItsDrDan • CHEM 3B</span>
+ <span class="badge">🧬 CHEM Blast-Off • ItsDrDan • CHEM 3B</span>
  <h1><span class="a">Carbon</span> <span class="b">Cosmos!</span></h1>
  <p class="subtitle">Fly from planet to planet, blast the Isomite with the right answer, and beat Madame Isomer.</p>
 </div>
@@ -614,9 +614,10 @@ const SFX={laser(){tone(900,220,.16,'sawtooth',.045)},boom(){tone(220,40,.32,'sq
 const CAPS={1:['Mislabel','An –OH on a carbon? I call that an ether.','Fine. R–OH is an alcohol. R–O–R is an ether.'],2:['Overbond','Five bonds on one carbon. Why stop at four?','Four bonds on every carbon. Always four.'],3:['Flatline','Benzene is just three plain double bonds.','Six electrons shared around the ring. That is why it is so stable.'],4:['Dryspell','Alcohols cannot hydrogen bond.','The O–H group hydrogen bonds. That is why alcohols boil so high.'],5:['Swapper','A C=O at the end of the chain is a ketone.','End of the chain: aldehyde. Middle of the chain: ketone.'],6:['Mirror','A mirror image is always the same molecule.','A carbon with four different groups has a different mirror image.'],7:['Sourpuss','An acid plus an alcohol makes an ether.','An acid plus an alcohol makes an ester and water.'],8:['Neutral','Amines are acids. They give away H⁺.','Amines are bases. The nitrogen takes an H⁺.'],9:['Sugarcoat','Starch and cellulose are the same thing.','Starch has α links. Cellulose has β links.'],10:['Greaser','Saturated fats are full of C=C double bonds.','Saturated means no C=C. Unsaturated fats have them.'],11:['Unfold','Primary structure is the folded shape.','Primary structure is the order of the amino acids.'],12:['Jam','An enzyme is used up by its reaction.','An enzyme comes out unchanged and works again.'],13:['Typo','In DNA, A pairs with G.','A pairs with T. G pairs with C.'],14:['Detour','Glycolysis cannot run without oxygen.','Glycolysis needs no oxygen: glucose to 2 pyruvate, 2 ATP net.'],15:['Blackout','Most ATP is made in glycolysis.','Most ATP comes from the electron transport chain.'],16:['Slick','Beta oxidation builds fatty acids.','Beta oxidation breaks fatty acids into acetyl-CoA.'],17:['Hoarder','The body stores its extra nitrogen as ammonia.','The liver turns ammonia into urea.']};
 const capOf=()=>(M&&M.kind==='planet'&&CAPS[M.ch])||null,capName=()=>{const c=capOf();return 'Captain '+(c?c[0]:'Isomite')};
 /* 🏆 High scores: a top five for each planet, the Daily Mission and the two big battles. Kept on this device only. The starting names are the villains. */
-const HS_SEED=[['ENT',1500],['DIS',1100],['SCR',800],['MOL',500],['AVO',250]],HS_MUL={daily:.6,boss:2.4,exam:2};
+const HS_SEED=[['ISO',1500],['MIS',1100],['MIT',800],['MOL',500],['AVO',250]],HS_MUL={daily:.6,boss:2.4,exam:2};
 const hsKey=()=>!M?'':M.kind==='planet'?'p'+M.ch:(M.kind==='daily'||M.kind==='boss'||M.kind==='exam')?M.kind:'';
-const hsList=k=>((S.hs||{})[k]||HS_SEED.map(e=>[e[0],Math.round(e[1]*(HS_MUL[k]||1)/10)*10])).slice().sort((a,b)=>b[1]-a[1]).slice(0,5);
+const HS_OLD={ENT:['ISO',1500],DIS:['MIS',1100],SCR:['MIT',800]},hsSeedPts=(pts,k)=>Math.round(pts*(HS_MUL[k]||1)/10)*10;
+const hsList=k=>((S.hs||{})[k]||HS_SEED.map(e=>[e[0],hsSeedPts(e[1],k)])).map(e=>{const o=HS_OLD[e[0]];return o&&!e[2]&&e[1]===hsSeedPts(o[1],k)?[o[0],e[1]]:e}).sort((a,b)=>b[1]-a[1]).slice(0,5);
 const hsTitle=k=>k==='daily'?'Daily Mission':k==='boss'?'Madame Isomer':k==='exam'?'Exam battle':(planet(+k.slice(1))||{}).name||k;
 const hsIni=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
 function hsAdd(k,score){if(!k||!(score>0))return -1;const l=hsList(k);if(l.length>=5&&score<=l[4][1])return -1;l.forEach(e=>e.length=2);l.push([S.ini||'YOU',score,1]);l.sort((a,b)=>b[1]-a[1]);l.length=Math.min(5,l.length);S.hs=S.hs||{};S.hs[k]=l;return l.findIndex(e=>e[2])}
@@ -1927,7 +1928,7 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
  function titleScreen(){clear();setBg('galaxy');warp=0;const n=freed(),nx=PLANETS.find(p=>!S.stars[p.ch])||PLANETS[0];hz={c1:nx.c1,c2:nx.c2};
   [[3,.13,.22,.085],[9,.87,.3,.07],[12,.76,.6,.045]].forEach(([ch,x,y,s],i)=>act({k:'planet',ch,x,y,s,sc:0,t:-.2-i*.2}));
   act({k:'ship',x:.5,y:1.3,s:.085,sp:2.2,hover:{x:.5,y:.46,dx:.07,dy:.025,r:0,dr:.14}});swarm(3,true).forEach(a=>{a.fly.v*=.45;a.fly.y=.36+a.i*.08;a.t=-2-a.i*1.5});
-  put('cmid cpix',`top:8%;font-size:calc(var(--u)*8.2);color:#ffe36b;animation:cpop .6s .3s both`,'Carbon Cosmos!');
+  /* the series name (CHEM Blast-Off: Carbon Cosmos! for CHEM 3B, Carbon Cosmos! for CHEM 3B) sits above the game's own name */put('cmid cmono',`top:3%;font-size:max(11px,calc(var(--u)*3));letter-spacing:.22em;color:#8ff5e2;text-shadow:0 1px 3px #000;animation:cfade .6s .1s both`,'CHEM Blast-Off');put('cmid cpix',`top:9.5%;font-size:calc(var(--u)*8.2);color:#ffe36b;animation:cpop .6s .3s both`,'Carbon Cosmos!');
   put('cmid cmono',`top:24%;font-size:max(10px,calc(var(--u)*2.3));color:#9fd4ff;animation:cfade .6s .9s both`,'A CHEM 3B space adventure');
   put('cmid',`top:72%;animation:cfade .4s 1.4s both`,`<button type="button" class="cstart" id="cStart">▶ ${J.xp||n?'Continue':'Press Start'}</button>`);
   put('cmid cmono',`bottom:3%;font-size:max(10px,calc(var(--u)*1.9));letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #000`,`${esc(rankOf())} · ${n} of 17 planets free · ${J.xp} XP<br>ItsDrDan · CHEM 3B`);
@@ -1950,7 +1951,7 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
   const boss=act({k:'boss',x:.5,y:-.4,ty:.26,s:.1,sp:3,hp:.2,pose:3}),ship=act({k:'ship',x:.5,y:1.3,s:.06,sp:2.2,hover:{x:.5,y:.5,dx:.05,dy:.012,r:0,dr:.08}});
   if(pa('entropy-mad')){await say('Madame Isomer',pa('entropy-mad'),'No! You can tell them apart?');await say('Madame Isomer',porBoss('entropy-lost'),'My beautiful look-alikes!')}else await say('Madame Isomer',porBoss('entropy-lost'),'No! You can tell them apart? My beautiful look-alikes!');
   setBg('galaxy');boss.tsc=.3;boss.slow=1.1;boss.tx=.94;boss.ty=.52;boss.sp=.8;shake();SFX.boom();tune('story');
-  PLANETS.forEach((p,i)=>{const j=i%7;act({k:'planet',ch:p.ch,x:.1+j*.133,y:(i<7?.2:.36)-Math.sin(j/6*Math.PI)*.05,s:.05,sc:0,g:1,tg:1,t:-.3-i*.09})});
+  PLANETS.forEach((p,i)=>{const j=i%9;act({k:'planet',ch:p.ch,x:(i<9?.08:.132)+j*.105,y:(i<9?.2:.36)-Math.sin(j/(i<9?8:7)*Math.PI)*.05,s:.044,sc:0,g:1,tg:1,t:-.3-i*.09})});
   await wait(1900);shock={x:.5,y:.5,r:.03,to:0,c:'143,245,226'};SFX.start();
   await say('The Carbon Cosmos','',STORY.end);
   await say('Mission Control',porShip(),'Outstanding flying, Guardian. Seventeen worlds, one galaxy, and every molecule back where it belongs.');
@@ -1958,7 +1959,7 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
  async function credits(){clear();setBg('galaxy');warp=.06;tune('title');
   act({k:'ship',x:-.2,y:.89,s:.05,rot:Math.PI/2,sp:1.2,hover:{x:.5,y:.89,dx:.1,dy:.012,r:Math.PI/2,dr:.04}});
   const stars=PLANETS.reduce((n,p)=>n+(S.stars[p.ch]||0),0),h=t=>`<p class="cmono" style="margin:1.5em 0 .35em;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">${t}</p>`,b=t=>`<p style="margin:.15em 0;font-weight:800;font-size:max(13px,calc(var(--u)*3))">${t}</p>`;
-  const el=put('croll','',`<p class="cpix" style="margin:0;color:#ffe36b;font-size:calc(var(--u)*7.4)">Carbon Cosmos!</p><p class="cmono" style="margin:.4em 0 0;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">A CHEM 3B space adventure</p>
+  const el=put('croll','',`<p class="cmono" style="margin:0 0 .5em;color:#8ff5e2;letter-spacing:.22em;font-size:max(11px,calc(var(--u)*2.8))">CHEM Blast-Off</p><p class="cpix" style="margin:0;color:#ffe36b;font-size:calc(var(--u)*7.4)">Carbon Cosmos!</p><p class="cmono" style="margin:.4em 0 0;color:#9fd4ff;font-size:max(10px,calc(var(--u)*2.2))">A CHEM 3B space adventure</p>
    ${h('Chemistry, questions and game design')}${b('Dr. Dan · ItsDrDan')}${h('Code, story and music')}${b('Built with Claude')}${h('Painted art')}${b('Made with ChatGPT')}
    ${h('Starring')}${b('You, as the Pilot')}${b('Madame Isomer')}${b('Major Misfold')}${b('The Isomites')}${b('Mission Control')}
    ${h('The seventeen planets')}${PLANETS.map(p=>b(esc(p.name)+' <span style="color:#ffe36b">'+'★'.repeat(S.stars[p.ch]||0)+'</span>')).join('')}
@@ -1971,11 +1972,11 @@ CINE=(()=>{const sec=$('cine'),scr=$('cScreen'),lay=$('cLayer'),box=$('cBox'),sk
   put('cmid cmono',`bottom:4%;font-size:max(11px,calc(var(--u)*2.3));animation:cblink 1.1s steps(2) infinite`,'▼ Tap to continue');await wait(500);await wait(120000)}
  api.ending=()=>run('story',true,true,async()=>{await ending();await credits()});
  api.picture=k=>run('story',true,true,async()=>{warp=0;const p=planet(+k);put('',`left:0;top:0;width:100%;height:100%;overflow:hidden;animation:cfade .6s both`,`<img src="assets/story-${k}.webp" alt="" style="width:100%;height:100%;object-fit:cover;animation:cken 16s ease-out both" onerror="this.remove()">`);await say(p?'Unit '+p.ch+' · '+p.name:'The ending','',STORY[k]);await wait(150)});
- $('gallery').addEventListener('click',e=>{const t=e.target.closest('[data-trk]');if(t){if(!(S.sound&&S.music))return toast('Turn the sound and the music on first.');MUSIC.ok=true;MUSIC.test=MUSIC.test===t.dataset.trk?'':t.dataset.trk;MUSIC.sync();return renderGallery()}
-  const b=e.target.closest('[data-cine],[data-pic]');if(!b)return;if(RM||S.easy)return toast(S.easy?'Scenes are off in Support mode.':'Scenes are off because your device asks for less motion.');MUSIC.test='';b.dataset.pic?api.picture(b.dataset.pic):b.dataset.cine==='end'?api.ending():api.replay()});
+ let pend=null;$('gallery').addEventListener('click',e=>{const t=e.target.closest('[data-trk]');if(t){if(!(S.sound&&S.music))return toast('Turn the sound and the music on first.');MUSIC.ok=true;MUSIC.test=MUSIC.test===t.dataset.trk?'':t.dataset.trk;MUSIC.sync();return renderGallery()}
+  const b=e.target.closest('[data-cine],[data-pic]');if(!b)return;if(RM||S.easy)return toast(S.easy?'Scenes are off in Support mode.':'Scenes are off because your device asks for less motion.');MUSIC.test='';const go=()=>b.dataset.pic?api.picture(b.dataset.pic):b.dataset.cine==='end'?api.ending():api.replay();/* picked while the title screen (or its idle demo) is still up: start the game, then play the scene */if(on&&auto){pend=go;skip()}else if(on&&$('cStart')&&res){pend=go;res()}else go()});
  /* page load: title screen, then the opening story the first time. The header and buttons wait until the map shows. */
- api.boot=async()=>{if(!can())return;const app=document.querySelector('.app');app.classList.add('boot');await run('title',false,false,async()=>{for(;;){const r=await titleScreen();if(r==='start')break;auto=true;skipped=false;try{await intro()}catch(e){if(e!==SKIP)throw e}auto=false;skipped=false}
-   if(!(S.cut||{}).intro){skipB.classList.remove('hidden');await intro()}});S.cut=S.cut||{};if(!S.cut.intro){S.cut.intro=1;save()}app.classList.remove('boot');goTop();const m=$('mapCard');m.classList.remove('cin');void m.offsetWidth;m.classList.add('cin')};
+ api.boot=async()=>{if(!can())return;const app=document.querySelector('.app');app.classList.add('boot');await run('title',false,false,async()=>{for(;;){const r=await titleScreen();if(r==='start')break;auto=true;skipped=false;try{await intro()}catch(e){if(e!==SKIP)throw e}auto=false;skipped=false;if(pend)break}
+   if(!(S.cut||{}).intro){skipB.classList.remove('hidden');await intro()}});S.cut=S.cut||{};const first=!S.cut.intro;if(first){S.cut.intro=1;save()}app.classList.remove('boot');goTop();const m=$('mapCard');m.classList.remove('cin');void m.offsetWidth;m.classList.add('cin');if(pend){const p=pend;pend=null;if(!first)setTimeout(p,60)}};
  api.replay=()=>run('story',true,true,intro);
  /* planet travel: the ship warps in, the planet (or the boss) grows as you close in, and a title card names the chapter. Covers the question download. */
  api.travel=(kind,ch)=>{const p=planet(ch),quick=()=>new Promise(r=>setTimeout(r,RM?0:1200));if(!can()||on)return quick();

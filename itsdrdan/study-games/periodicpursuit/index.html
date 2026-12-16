@@ -376,7 +376,7 @@ const COST={ask:1,trip:3,wrong:4,warrant:3,test:2};
 /* Painted art (see ART-BRIEF.md): add a suspect id here once assets/sus-<id>.webp is in the repo; until then a raccoon emoji shows */
 const ART=['nacl','kcl','cacl2','sugar','caco3','na2co3','hcl','acetic','naoh','nh3','boss','glucose','fructose','starch','glycogen','oleic','stearin','albumin','glycine'];
 /* painted pictures for the mode cards, the travel button and two badges (assets/<name>.webp) */
-const MODE_ART={train:'mode-train',case:'mode-case',chief:'mode-chief',boss:'sus-boss',decay:'mode-decay',ion:'mode-ion',mol:'mode-mol',rxn:'mode-rxn',quantum:'mode-quantum',fg:'mode-fg',mac:'mode-mac'};
+const MODE_ART={train:'mode-train',case:'mode-case',daily:'mode-daily',cold:'mode-cold',drill:'mode-drill',chief:'mode-chief',boss:'sus-boss',decay:'mode-decay',ion:'mode-ion',mol:'mode-mol',rxn:'mode-rxn',quantum:'mode-quantum',fg:'mode-fg',mac:'mode-mac'};
 const pic=(name,cls)=>`<img class="${cls||'pic'}" src="assets/${name}.webp" alt="">`;
 const VIDEO_FOR={dalpha:['WDBiyaeivFY',553,'Alpha decay of americium-241'],dbeta:['WDBiyaeivFY',655,'Beta decay of potassium-42'],dec:['WDBiyaeivFY',742,'Electron capture'],dpos:['WDBiyaeivFY',855,'Positron emission example'],ions:['jNh0S62GrHg',0,'Cations and anions: finding the charges'],trends:['T6j9Gw1EyPU',0,'Periodic table trends'],
  electrolytes:['dtdiKtrVQ5Y',0,'Strong, weak and non electrolytes'],acidbase:['_3MEHX5yvzQ',0,'Properties of acids and bases']};
@@ -1121,7 +1121,8 @@ function playScene(kind,html,ms,done){endScene();const s=$('scene');if(!s){if(do
    The backgrounds are 16:10 pictures drawn 1.7 times larger (544 x 340) so a door and the tunnel mouth are as tall as the thief and the train; their track sits at y = 120 to 131. */
 const K='stroke="#10163a" stroke-width="1.6" stroke-linejoin="round"';
 const IM=(n,x,y,w,h,c)=>`<image${c?` class="${c}"`:''} href="assets/${n}.webp" xlink:href="assets/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
-const BG=(n,ox)=>IM(n,ox,-86.5,544,340),TY=127;
+const BG=(n,ox)=>IM(bgFor(n),ox,-86.5,544,340),TY=127;
+const bgFor=n=>C&&C.mode==='quantum'?n.replace('bg-','bg-q-'):n;   /* Quantum Address plays at the Orbital Hotel (ART-BRIEF Set 5): same layout, its own backgrounds */
 const WHL=(x,y,r)=>`<g transform="translate(${x},${y})">${IM('sc-wheel',-r,-r,2*r,2*r,'whl')}</g>`;   /* a spinning wheel over each painted wheel */
 const PUFFS=[0,1,2].map(i=>`<circle class="puff" cx="${64-i}" cy="-43" r="${3.6+i*1.2}" fill="#e8ecf6" style="animation-delay:${(i*.33).toFixed(2)}s"/>`).join('');
 const ENG=`<g class="eng">${PUFFS}${IM('sc-engine',20,-45.7,64,45.7)}${WHL(32.8,-7.5,6.9)}${WHL(47.5,-7.5,6.9)}${WHL(62.2,-7.5,6.9)}</g>`;
@@ -1131,12 +1132,12 @@ const BEAM='<defs><linearGradient id="ppBeam"><stop offset="0" stop-color="#fff6
 const thiefArt=boss=>boss?IM('sc-boss-run',0,-32,49,32):IM('sc-thief-sneak',0,-31.9,44,31.9,'tf-s')+IM('sc-thief-1',0,-30,44,30,'tf-a')+IM('sc-thief-2',0,-30,44,30,'tf-b');
 const TINT=boss=>boss?'<rect width="320" height="200" fill="#5a2c8f" opacity=".3"/>':'';
 /* shot: 'full' = the station at night (thief leaves the building, runs to the train, the train pulls out); 'chase' = the train at full speed */
-function sceneArt(shot,boss){const chase=shot==='chase';
+function sceneArt(shot,boss){const chase=shot==='chase',hotel=bgFor('bg-station')!=='bg-station',dx=hotel?64:0;   /* the Orbital Hotel's door is 64 to the right of the stockroom door, so the thief and the train start 64 further right there */
  return `<svg class="sc-svg ${chase?'chase':'full'}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 ${chase?`<g class="sc-bgs">${BG('bg-chase',0)}${BG('bg-chase',543.5)}</g>`:BG('bg-station',0)}${TINT(boss)}
-${chase?'<g class="sc-lines"><rect x="20" y="70" width="46" height="2" fill="#fff"/><rect x="190" y="58" width="60" height="2" fill="#fff"/><rect x="120" y="98" width="38" height="2" fill="#fff"/><rect x="330" y="82" width="52" height="2" fill="#fff"/><rect x="420" y="64" width="40" height="2" fill="#fff"/></g>':`<path class="sc-doorlit" d="M37 109V86.5a12.25 12.25 0 0 1 24.5 0V109Z" fill="#ffe9a8"/><circle class="sc-lampglow" cx="48.8" cy="64" r="13" fill="#ff5a4a"/><circle class="sc-lamp" cx="48.8" cy="64" r="2.6" fill="#b0343a"/>
-<g transform="translate(21,116)"><g class="sc-run"><g class="sc-hop">${thiefArt(boss)}</g></g></g>`}
-<g transform="translate(${chase?128:142},${TY})"><g class="sc-trn">${BEAM}${CAR}${ENG}</g></g></svg>`}
+${chase?'<g class="sc-lines"><rect x="20" y="70" width="46" height="2" fill="#fff"/><rect x="190" y="58" width="60" height="2" fill="#fff"/><rect x="120" y="98" width="38" height="2" fill="#fff"/><rect x="330" y="82" width="52" height="2" fill="#fff"/><rect x="420" y="64" width="40" height="2" fill="#fff"/></g>':`${hotel?'<rect class="sc-doorlit" x="100.8" y="83.8" width="20" height="24.2" rx="3" fill="#ffe9a8"/>':'<path class="sc-doorlit" d="M37 109V86.5a12.25 12.25 0 0 1 24.5 0V109Z" fill="#ffe9a8"/>'}<circle class="sc-lampglow" cx="${hotel?110.8:48.8}" cy="${hotel?74.1:64}" r="13" fill="#ff5a4a"/><circle class="sc-lamp" cx="${hotel?110.8:48.8}" cy="${hotel?74.1:64}" r="2.6" fill="#b0343a"/>
+<g transform="translate(${21+dx},116)"><g class="sc-run"><g class="sc-hop">${thiefArt(boss)}</g></g></g>`}
+<g transform="translate(${chase?128:142+dx},${TY})"><g class="sc-trn">${BEAM}${CAR}${ENG}</g></g></svg>`}
 const PAW=(x,y,d)=>`<g class="sc-paw" style="animation-delay:${d}s" fill="#2a2d45"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="2.1"/><circle cx="${x-2.6}" cy="${y-3}" r="1.05"/><circle cx="${x}" cy="${y-3.9}" r="1.05"/><circle cx="${x+2.6}" cy="${y-3}" r="1.05"/></g>`;
 /* a stop on the trail: the train pulls in under a station sign with the element on it, and the thief's paw prints lead off the platform */
 const SGN=e=>e.bd?(e.sgn||e.sym||e.name):e.name;   /* station sign: a board stop shows its formula (or the reaction type) */
@@ -1161,7 +1162,7 @@ function cutOpen(){if(!fxOn()||!FX.ready||!C||C.leg!==0||C.phase!=='leg'||C.mode
  if(seen[C.mode]){playScene(boss?'boss':'',head+sceneArt('chase',boss)+title,2000);fxType(`${place}. The chase is on!`,false);SND.p('go');return}
  seen[C.mode]=1;saveUI();
  playScene(boss?'boss':'',head+sceneArt('full',boss)+title+'<div class="sc-bang" aria-hidden="true">!</div>',7700);
- fxType(`${place}. Late at night...`);SND.p('sneak');
+ fxType(`${place}${C.mode==='quantum'?', by the Orbital Hotel':''}. Late at night...`);SND.p('sneak');
  fxAt(2500,()=>{fxType(boss?`The Catalyst took ${C.item}!`:`A masked raccoon took ${C.item}!`);SND.p('alarm')});
  fxAt(4800,()=>{fxType('The thief jumped on the Electron Express. After them, detective!');SND.p('go')})}
 /* the arrest: spotlight, mugshot, stamp (and the evidence jar for The Catalyst) */
@@ -1623,7 +1624,7 @@ function drawLineup(){const l=$('lineup');l.innerHTML=kit().SUS.map(s=>{const no
  l.querySelectorAll('.sus').forEach(b=>b.onclick=()=>{if(state.done)return;C.sel=kit().SUS.find(s=>s.id===b.dataset.s);SND.p('pick');drawLineup()})}
 function resetRow(){$('hintBox').className='hintbox';$('hintBox').innerHTML='';fb('','');$('nextBottom').classList.add('hidden');$('btnRow').classList.remove('hidden');$('newBtn').hidden=false;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);
  $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title}
-function newCase(){endScene();drillUI();C=makeCase(state.mode,state.course);FX.h=C.hours0==null?null:C.hours;renderLeg();cutOpen()}
+function newCase(){endScene();drillUI();C=makeCase(state.mode,state.course);if(C.mode==='quantum')['bg-q-station','bg-q-chase','bg-q-tunnel'].forEach(n=>{new Image().src='assets/'+n+'.webp'});FX.h=C.hours0==null?null:C.hours;renderLeg();cutOpen()}
 
 /* ---------- playing ---------- */
 function spend(h){if(C.hours0==null)return false;C.hours-=h;drawBar();return C.hours<=0}

@@ -162,19 +162,12 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 /* Desktop layout (1100 px and wider). Phones and tablets are unchanged: .mgroup is display:contents there. */
 .mgroup{display:contents}
 @media(min-width:1100px){
-.modes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:stretch}
-.modes>.mgroup{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px 10px;flex:var(--n) 1 calc(var(--n)*150px);align-content:start;min-width:0}
-.modes .mgroup>.dd-group{margin:0}
+/* desktop: the play card uses the shared .dd-split rules and the mode picker .dd-modes-wide (itsdrdan.css). Only page-level bits stay here. */
 .modes .mode{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;row-gap:4px;padding:10px 8px}.modes .mode .ic{grid-row:auto}.modes .mode.solo{grid-column:auto}
 .main:has(#practice #labHere:not(:empty)){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"card card card" "ref jour vid"}
-#practice:has(#labHere:not(:empty)){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px;align-items:start}
-#practice:has(#labHere:not(:empty))>*{grid-column:2;min-width:0}
-#practice:has(#labHere:not(:empty))>.toprow{grid-column:1/-1;grid-row:1}
-#practice:has(#labHere:not(:empty))>#qArea{display:contents}
-#practice:has(#labHere:not(:empty))>#qArea>*{grid-column:2;min-width:0}
-#practice:has(#labHere:not(:empty))>#qArea>#labHere{grid-column:1;grid-row:2/16;margin-top:0}
 #practice:has(#labHere:not(:empty)) .options{grid-template-columns:1fr}
 }
+
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
@@ -204,12 +197,12 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
  <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
  <li><b>Skip ↻</b> gives you a different question (not in the Skill Check).</li>
  <li><b>🎯 Skill Check</b> gives you a study plan.</li></ul></details></div>
-<nav class="modes" id="modes" aria-label="Choose a mode"></nav>
+<nav class="modes dd-modes-wide" style="--dd-tile:110px" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
-<section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle" tabindex="-1">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
+<section class="card dd-split" id="practice" style="--dd-cols:minmax(0,1.4fr) minmax(360px,1fr)">
+ <div class="toprow dd-split-full"><h2 id="modeTitle" tabindex="-1">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
   <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span></div></div>
- <div id="qArea"></div>
+ <div id="qArea" class="dd-split-pass"></div>
  <div class="btnrow dd-answer"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
  <button type="button" class="btn dd-btn dd-wide hidden" id="nextBottom" style="margin-top:12px">Next question →</button>
@@ -1148,7 +1141,7 @@ function log(ok){if(state.logged)return;state.logged=true;const q=state.q||{},Q=
  try{window.ddTrack&&ddTrack({game:'nuclear',course:'3A',mode:Q?(Q.kind==='exam'?'Exam rehearsal':'Practice run'):state.fix?'Fix my mistakes':MODES.find(m=>m.id===state.mode).title,topic:q.topic||q.video||'',correct:!!ok,
   slip:q.firstSlip?'nuc-'+q.firstSlip:'',item:it.item,pick:it.pick,key:it.key,ver:it.ver,ex:Q?Q.ex:'',sec:q.t0?(Date.now()-q.t0)/1000:''})}catch(e){}}
 const MODE_GROUPS=[['Learn',['decay']],['Practice',['balance','shield','half','power','ideas','case']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
-function mgroup(h){return '<div class="mgroup" style="--n:'+(h.split('<button').length-1)+'">'+h+'</div>'}
+function mgroup(h){return '<div class="mgroup dd-mgroup" style="--n:'+(h.split('<button').length-1)+'">'+h+'</div>'}
 function buildModes(){const fresh=!J.xp&&!J.correct&&!J.bestQuiz;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>mgroup(`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode${ids.length===1?' solo':''} ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m.id==='decay'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join(''))).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.fix=null;state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();next()})}
 /* labs */
@@ -1203,7 +1196,7 @@ function next(){clearTimeout(taskPoll.t);
  if(q.story)h+=`<div class="story">${q.story}</div>`;
  h+=`<p class="prompt">${MF.ts(q.prompt)}</p>`;
  if(q.task)h+=`<div class="task" id="taskBox" role="status" aria-live="polite"><span aria-hidden="true">👉</span><span>${q.task.say}</span></div>`;
- if(q.lab)h+=`<div id="labHere"></div>`;
+ if(q.lab)h+=`<div id="labHere" class="dd-split-left"></div>`;
  if(q.html)h+=`<div class="qbox"><span class="eq">${q.html}</span></div>`;
  h+=bodyHTML(q);
  $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});$('newBtn').hidden=state.mode==='quiz';/* Skip: not in the Skill Check */
