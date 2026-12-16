@@ -1,9 +1,9 @@
 {
   "title": "Dr. Dan's Chemistry Study Games",
   "author": "Dr. Dan (ItsDrDan)",
-  "summary": "Sig figs · Metric prefixes · Algebra · Element symbols · Periodic Table Chase · Polyatomic ions · Naming · Quantum · Lewis structures · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Nuclear Glow Up! · Dose Right! · Intermolecular Forces · 1B readiness · Bonding Theories · Functional groups · Organic families · Stereochemistry · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · CHEM Blast-Off: Mole-ky Way! · CHEM Blast-Off: Carbon Cosmos! · Trail Review · Station Rotation",
+  "summary": "Sig figs · Metric prefixes · Algebra · Element symbols · Periodic Table Chase · Polyatomic ions · Naming · Formulas & Naming · Quantum · Lewis structures · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Nuclear Glow Up! · Unit Conversions + Dosage · Intermolecular Forces · 1B readiness · Bonding Theories · Functional groups · Organic families · Stereochemistry · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · CHEM Blast-Off: Mole-ky Way! · CHEM Blast-Off: Carbon Cosmos! · Trail Review · Station Rotation",
   "course": "CHEM 3A, CHEM 1A, CHEM 3B, CHEM 1B",
-  "description": "41 practice games in one place, sorted by course: significant figures and the mole through stoichiometry, gas laws, thermochemistry, redox, quantum, Lewis structures, organic reactions, carbohydrates and final exam review. Open it to pick a course and copy a game link for Canvas.",
+  "description": "42 practice games in one place, sorted by course: significant figures and the mole through stoichiometry, gas laws, thermochemistry, redox, quantum, Lewis structures, organic reactions, carbohydrates and final exam review. Open it to pick a course and copy a game link for Canvas.",
   "tags": [
     "study games",
     "practice",
@@ -19,6 +19,7 @@
     "Periodic Pursuit! (Periodic Table Chase)",
     "Polyatomic Posse (Polyatomic Ions)",
     "Name That Compound! (Naming & Formulas)",
+    "Salt Mine! (Formulas & Naming)",
     "Quantum Quest",
     "Lewis Structure Studio",
     "Reaction Rumble (Chemical Reactions)",
@@ -33,7 +34,7 @@
     "Crystal Field Day! (Transition Metals)",
     "Proton Swap!",
     "Nuclear Glow Up!",
-    "Dose Right!",
+    "Convert It! (Unit Conversions + Dosage)",
     "Sticky Molecules (Intermolecular Forces)",
     "Bridge to 1B (CHEM 1B Readiness)",
     "Orbital Overlap (Bonding Theories)",

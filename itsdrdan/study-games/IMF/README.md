@@ -4,8 +4,14 @@ Fun name **Sticky Molecules**. Repo and hub label: **Intermolecular Forces**. Re
 
 - **Courses:** CHEM 3A (default), CHEM 1A and CHEM 3B. Link with `?course=3A`, `?course=1A` or `?course=3B`. Topics and labs outside a course are hidden for that course. Progress is saved separately per course on the student's device.
 - **Spec:** `CONCEPT-MAP.md` in this repo. The game follows it; where it departs, the difference is listed under "Differences from the spec" below.
-- **Current file:** `index.html`, published from the working build `sticky-molecules-v32.html` (version in the file name only; working builds stay local).
+- **Current file:** `index.html`, published from the working build `sticky-molecules-v33.html` (version in the file name only; working builds stay local).
 - **Status:** live at https://itsdrdan.github.io/IMF/ since 2026-11-12. The values listed under "Values that still need Dr. Dan's review" had not been reviewed when it went live.
+
+## New in v33 (2026-12-16)
+
+- **Shape decides it (harder)**, a new Spot the Forces topic for CHEM 3A and 1A, added because the FA26 surveys named Polarity/IMF the second-hardest topic. Two steps: (1) the real 3D shape from the flat drawing, with wrong answers that catch picking the electron geometry or miscounting lone pairs; (2) polar or not, picked together with the reason (dipoles cancel / lone pairs make it lopsided / different atoms pull unequally / bonds not polar). Trap molecules: XeF₂ and XeF₄ have lone pairs but are nonpolar; SO₃ vs SO₂; BF₃ vs NF₃; CCl₄ vs CH₂Cl₂.
+- CHEM 1A also gets the expanded octets: PCl₅, SF₄, ClF₃, XeF₂, SF₆, BrF₅, XeF₄. New molecules: SO₂, SO₃, PCl₃, OF₂, SiCl₄, BCl₃ and the seven above.
+- The XeF₄ drawing now shows its two lone pairs opposite each other.
 
 ## New in v32 (2026-12-09)
 

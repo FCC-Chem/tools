@@ -285,7 +285,8 @@ table.data{border-collapse:collapse;font-size:.95rem;background:#fff;width:100%}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v1.js"></script><!-- shared number reading (never edited; a change is a new version) -->
-<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations: italic variables, stacked fractions, centered equation lines (display only) -->
 <style id="theme">
 /* v5 theme: matches the Study Hub / MCAT hub (soft pastel gradients, rainbow title, chunky cards with a solid bottom edge) */
@@ -902,7 +903,21 @@ const M = {
   C4H10O: { name: 'diethyl ether', bp: 35, polar: true, cf: 'CH3CH2OCH2CH3', fam: 'ether', pw: 'It is bent at O, so the C–O dipoles do not cancel.' },
   C3H9N: { name: 'trimethylamine', bp: 3, polar: true, cf: '(CH3)3N', fam: 'amine (3°)', pw: 'N has a lone pair and three C–N bonds in a pyramid.' },
   C2H5NO: { name: 'acetamide', bp: 221, polar: true, donor: true, cf: 'CH3CONH2', fam: 'amide', pw: 'The C=O and N–H bonds are strongly polar.' },
-  C3H6O2: { name: 'propanoic acid', bp: 141, polar: true, donor: true, cf: 'CH3CH2COOH', fam: 'carboxylic acid', pw: 'The C=O and O–H bonds are strongly polar.' }
+  C3H6O2: { name: 'propanoic acid', bp: 141, polar: true, donor: true, cf: 'CH3CH2COOH', fam: 'carboxylic acid', pw: 'The C=O and O–H bonds are strongly polar.' },
+  /* "Shape decides it" (harder polarity): the flat drawing hides the 3D shape */
+  SO2: { name: 'sulfur dioxide', bp: -10, polar: true, d: { atoms: [['S', 0, 0, 1], ['O', -0.8, 0.6, 2], ['O', 0.8, 0.6, 3]], bonds: [[0, 1, 2], [0, 2, 1]] }, shape: 'bent', pw: 'S has a lone pair, so the molecule is bent and the two S–O bond dipoles add up instead of cancelling. Compare CO₂, which is linear.' },
+  SO3: { name: 'sulfur trioxide', bp: 45, d: { atoms: [['S', 0, 0, 0], ['O', 0, -1, 2], ['O', -R3, 0.5, 3], ['O', R3, 0.5, 3]], bonds: [[0, 1, 2], [0, 2, 1], [0, 3, 1]] }, shape: 'trigonal planar', trap: true, pw: 'S has no lone pair, so the three O atoms sit 120° apart in a flat triangle (resonance makes the three S–O bonds the same), and the bond dipoles cancel.' },
+  PCl3: { name: 'phosphorus trichloride', bp: 76, polar: true, d: pyr('P', 'Cl'), shape: 'trigonal pyramidal', pw: 'The lone pair on P makes a trigonal pyramid, so the three P–Cl bond dipoles do not cancel.' },
+  OF2: { name: 'oxygen difluoride', bp: -145, polar: true, d: bent('O', 'F'), shape: 'bent', pw: 'O has two lone pairs, so the molecule is bent and the two O–F bond dipoles add up.' },
+  SiCl4: { name: 'silicon tetrachloride', bp: 58, d: cross('Si', 'Cl', 'Cl', 'Cl', 'Cl'), shape: 'tetrahedral', trap: true, pw: 'Each Si–Cl bond is polar, but four identical bonds in a tetrahedral shape cancel.' },
+  BCl3: { name: 'boron trichloride', bp: 13, d: star('B', [['Cl', 0, -1], ['Cl', -R3, 0.5], ['Cl', R3, 0.5]]), shape: 'trigonal planar', trap: true, pw: 'Each B–Cl bond is polar, but three identical bonds 120° apart in a flat triangle cancel.' },
+  PCl5: { name: 'phosphorus pentachloride', d: star('P', [['Cl', 0, -1], ['Cl', 0, 1], ['Cl', -1, 0], ['Cl', R3, -0.5], ['Cl', R3, 0.5]]), shape: 'trigonal bipyramidal', trap: true, pw: 'P has no lone pair. Three Cl atoms sit 120° apart around the middle and two point straight up and down, so all five P–Cl dipoles cancel.' },
+  SF4: { name: 'sulfur tetrafluoride', bp: -38, polar: true, d: cross('S', 'F', 'F', 'F', 'F'), shape: 'seesaw', pw: 'S has one lone pair (5 electron groups), which bends the four S–F bonds into a seesaw, so the dipoles do not cancel.' },
+  ClF3: { name: 'chlorine trifluoride', bp: 12, polar: true, d: pyr('Cl', 'F'), shape: 'T-shaped', pw: 'Cl has two lone pairs (5 electron groups), so the three F atoms make a T shape and the dipoles do not cancel.' },
+  XeF2: { name: 'xenon difluoride', d: star('Xe', [['F', -1, 0], ['F', 1, 0]]), shape: 'linear', trap: true, pw: 'Xe has three lone pairs, but they spread around the middle, leaving the two F atoms straight across from each other. The two Xe–F dipoles cancel.' },
+  SF6: { name: 'sulfur hexafluoride', bp: -64, d: star('S', [['F', 0, -1], ['F', 0, 1], ['F', -R3, -0.5], ['F', -R3, 0.5], ['F', R3, -0.5], ['F', R3, 0.5]]), shape: 'octahedral', trap: true, pw: 'Six identical S–F bonds point to the corners of an octahedron, so the dipoles cancel.' },
+  BrF5: { name: 'bromine pentafluoride', bp: 41, polar: true, d: star('Br', [['F', 0, -1], ['F', -1, 0], ['F', 1, 0], ['F', -0.7, 0.7], ['F', 0.7, 0.7]]), shape: 'square pyramidal', pw: 'Br has one lone pair (6 electron groups), so the five F atoms make a square pyramid and the dipoles do not cancel.' },
+  XeF4: { name: 'xenon tetrafluoride', d: cross('Xe', 'F', 'F', 'F', 'F'), shape: 'square planar', trap: true, pw: 'Xe has two lone pairs, but they sit opposite each other, above and below a flat square of F atoms, so the four Xe–F dipoles cancel.' }
 };
 Object.keys(M).forEach(k => { const m = M[k]; m.k = k; m.f = m.f || k; m.e = electrons(m.f); m.polar = !!m.polar; m.donor = !!m.donor; });
 const FAM = { C4H10: 'alkane', C3H8: 'alkane', C5H12: 'alkane', C3H7OH: 'alcohol', C2H5OH: 'alcohol', CH3OH: 'alcohol', CH3OCH3: 'ether', C3H6O: 'ketone', C2H4O2: 'carboxylic acid', C3H7NH2: 'amine (1°)', CH3NH2: 'amine (1°)' };
@@ -924,9 +939,9 @@ function donorAtom(m) { return /N/.test(m.f) && !/O/.test(m.f) ? 'N' : /F/.test(
 
 /* ---------- Lewis drawing (lone pairs worked out from valence electrons) ---------- */
 function spec(m) {
-  const atoms = m.d.atoms.map(([el, x, y]) => ({ el, x, y, bs: 0 }));
+  const atoms = m.d.atoms.map(([el, x, y, lp]) => ({ el, x, y, bs: 0, lp0: lp }));   // optional 4th field: lone pairs drawn as given (SO2, SO3 with one double bond)
   const bonds = m.d.bonds.map(([a, b, o]) => { atoms[a].bs += o; atoms[b].bs += o; return { a, b, o }; });
-  atoms.forEach(a => { a.lp = a.el === 'H' ? 0 : a.el === 'B' ? 0 : (VAL[a.el] - a.bs) / 2; });
+  atoms.forEach(a => { a.lp = a.lp0 != null ? a.lp0 : a.el === 'H' ? 0 : a.el === 'B' ? 0 : (VAL[a.el] - a.bs) / 2; });
   return { atoms, bonds };
 }
 function lpAngles(bondAngs, n) {
@@ -935,7 +950,13 @@ function lpAngles(bondAngs, n) {
   if (!bondAngs.length) return Array.from({ length: n }, (_, i) => -Math.PI / 2 + i * TAU / n);
   const a = bondAngs.map(norm).sort((x, y) => x - y);
   const gaps = a.map((s, i) => ({ s, size: (i + 1 < a.length ? a[i + 1] : a[0] + TAU) - s, k: 0 }));
-  for (let i = 0; i < n; i++) { let best = gaps[0]; for (const g of gaps) if (g.size / (g.k + 2) > best.size / (best.k + 2) + 1e-9) best = g; best.k++; }
+  const sc = g => g.size / (g.k + 2), mid = g => g.s + g.size / 2;
+  for (let i = 0; i < n; i++) {   // biggest share first; on a tie, the gap farthest from the lone pairs already placed (XeF4: opposite, not side by side)
+    const top = Math.max(...gaps.map(sc)), used = gaps.filter(g => g.k).map(mid);
+    const far = g => used.length ? Math.min(...used.map(u => { const d = norm(mid(g) - u); return Math.min(d, TAU - d); })) : 0;
+    let best = null; for (const g of gaps) if (sc(g) > top - 1e-9 && (!best || far(g) > far(best) + 1e-9)) best = g;
+    best.k++;
+  }
   const out = []; gaps.forEach(g => { for (let j = 1; j <= g.k; j++) out.push(g.s + g.size * j / (g.k + 1)); });
   return out;
 }
@@ -1069,6 +1090,47 @@ function polarPart(m) {
 function genPolar() {
   const m = M[drawBag('polar', POLAR_SET)];
   return { topic: 'polar', tag: F(m.f), k: 'molecule', stem: figure(molCard(m)), tip: 'A flat Lewis structure hides the 3D shape. Polar bonds cancel only when identical bonds are spread evenly around the central atom (linear, trigonal planar or tetrahedral).', parts: [polarPart(m)] };
+}
+
+/* Shape decides it (harder polarity). FA26 surveys: "Polarity and IMF" was the 2nd-hardest topic and 1A asked for harder practice.
+   The flat Lewis drawing hides the 3D shape: step 1 picks the real shape, step 2 says polar or nonpolar and why. */
+const SHAPE_OF = { '2,0': 'linear', '3,0': 'trigonal planar', '2,1': 'bent', '4,0': 'tetrahedral', '3,1': 'trigonal pyramidal', '2,2': 'bent', '5,0': 'trigonal bipyramidal', '4,1': 'seesaw', '3,2': 'T-shaped', '2,3': 'linear', '6,0': 'octahedral', '5,1': 'square pyramidal', '4,2': 'square planar' };
+const EGEOM = { 2: 'linear', 3: 'trigonal planar', 4: 'tetrahedral', 5: 'trigonal bipyramidal', 6: 'octahedral' };
+const SHAPE_3A = ['SO2', 'CO2', 'BF3', 'NF3', 'PCl3', 'CH2Cl2', 'CCl4', 'SO3', 'OF2', 'HCN', 'CH2O', 'CHCl3', 'SiCl4', 'H2S', 'BCl3'];
+const SHAPE_SET = { '3A': SHAPE_3A, '1A': [...SHAPE_3A, 'PCl5', 'SF4', 'ClF3', 'XeF2', 'SF6', 'BrF5', 'XeF4', 'SF4', 'XeF4', 'ClF3'] };   // 1A: the expanded octets come up more often
+const lpTxt = n => n === 0 ? 'no lone pairs' : n === 1 ? '1 lone pair' : `${n} lone pairs`;
+function centerOf(m) {
+  const S = spec(m), nb = S.atoms.map(() => 0); S.bonds.forEach(b => { nb[b.a]++; nb[b.b]++; });
+  let c = 0; nb.forEach((n, i) => { if (n > nb[c]) c = i; });
+  const outer = S.bonds.filter(b => b.a === c || b.b === c).map(b => S.atoms[b.a === c ? b.b : b.a].el);
+  return { el: S.atoms[c].el, b: nb[c], e: S.atoms[c].lp, outer, same: outer.every(x => x === outer[0]) };
+}
+function genShape() {
+  const m = M[drawBag('shape' + OPTS.course, SHAPE_SET[OPTS.course])], c = centerOf(m), g = c.b + c.e, shape = SHAPE_OF[c.b + ',' + c.e], eg = EGEOM[g];
+  const maxG = OPTS.course === '3A' ? 4 : 6, ce = `the central ${c.el}`;
+  const kind = !m.polar ? 'cancel' : c.e > 0 ? 'lopsided' : 'unequal', outerTxt = [...new Set(c.outer)].join(', ');
+  const lpSpread = c.e === 2 ? 'sit opposite each other, above and below' : c.e === 3 ? 'spread evenly around the middle, 120° apart' : 'sit evenly around the center';
+  // step 1: the real shape. Traps: the electron geometry, and shapes with the same atoms but a different number of lone pairs
+  const seen = new Set([shape]), shapeOpts = [opt(cap(shape), true, `${c.b} bonded atoms + ${lpTxt(c.e)} = ${g} electron groups (${eg} electron geometry). With ${lpTxt(c.e)}, the shape is ${shape}.`)];
+  const add = (name, why, slip) => { if (!name || seen.has(name) || shapeOpts.length >= 4) return; seen.add(name); shapeOpts.push(opt(cap(name), false, why, slip)); };
+  add(eg, `${cap(eg)} is the <b>electron geometry</b> (${g} groups, counting lone pairs). The shape names only where the <b>atoms</b> are. With ${lpTxt(c.e)} on ${c.el}, which shape do the atoms make?`, 'egeom-vs-shape');
+  for (let e2 = 0; e2 <= 3; e2++) if (e2 !== c.e && c.b + e2 <= maxG) add(SHAPE_OF[c.b + ',' + e2], e2 < c.e ? `That shape has ${lpTxt(e2)} on the center. Look at the drawing again: ${c.el} has ${lpTxt(c.e)}. Lone pairs count as electron groups even though the shape name ignores them.` : `That shape needs ${lpTxt(e2)} on the center, but ${c.el} has ${lpTxt(c.e)}.`, 'lonepair-count');
+  ['bent', 'trigonal planar', 'tetrahedral', 'trigonal pyramidal'].forEach(n => add(n, `${cap(n)} does not fit: ${ce} has ${c.b} atoms bonded to it and ${lpTxt(c.e)}, so ${g} electron groups.`, 'lonepair-count'));
+  const shapePart = choicePart(`The drawing is flat. What is the real 3D <b>shape</b> of ${nm(m)}?`, shapeOpts, { solution: `${c.b} bonded atoms + ${lpTxt(c.e)} on ${c.el} = ${g} electron groups: ${eg} electron geometry, <b>${shape}</b> shape.`, hint: `Count the electron groups on ${ce}: each bonded atom is one group (a double bond still counts once), and each lone pair is one group. Then name the shape from where the atoms are.` });
+  // step 2: polar or nonpolar, and the reason
+  const W = {
+    cancel: c.e > 0 ? m.pw : `${c.el} has no lone pairs and every atom around it is ${c.outer[0]}. ${m.pw}`,
+    lopsided: m.pw,
+    unequal: `The atoms around ${c.el} are not all the same (${outerTxt}), so their pulls are unequal and cannot cancel. ${m.pw}`
+  };
+  const polarOpts = [
+    opt('Nonpolar: identical bonds spread evenly, so the dipoles cancel', kind === 'cancel', kind === 'cancel' ? W.cancel : kind === 'lopsided' ? `In a ${shape} shape the lone pair${c.e > 1 ? 's' : ''} on ${c.el} push${c.e > 1 ? '' : 'es'} the atoms to one side, so the dipoles cannot cancel.` : `The atoms around ${c.el} are not all the same (${outerTxt}), so the pulls are unequal.`, 'polarity'),
+    opt(`Polar: lone pairs on ${c.el} make it lopsided`, kind === 'lopsided', kind === 'lopsided' ? W.lopsided : c.e > 0 ? `${c.el} has ${lpTxt(c.e)}, but in a ${shape} shape they ${lpSpread}, so the molecule stays symmetric. Lone pairs do not always make a molecule polar.` : `${c.el} has no lone pairs.${kind === 'unequal' ? ' It is polar for a different reason.' : ''}`, c.e > 0 ? 'lonepair-always-polar' : kind === 'cancel' ? 'polar-bonds-polar-molecule' : 'polarity'),
+    opt('Polar: different atoms around the center pull unequally', kind === 'unequal', kind === 'unequal' ? W.unequal : c.same ? `Every atom around ${c.el} is ${c.outer[0]}.${kind === 'lopsided' ? ` What makes it polar is the lone pair${c.e > 1 ? 's' : ''} on ${c.el}.` : ''}` : `The atoms differ, but that is not what decides it here.`, kind === 'cancel' ? 'polar-bonds-polar-molecule' : 'polarity'),
+    opt('Nonpolar: its bonds are not polar', false, `Its bonds are polar: ${c.outer.every(x => x === 'H') ? `the ${c.el}–H bonds are only slightly polar, but they still count.` : `${c.el} and ${c.outer.find(x => x !== 'H')} have different electronegativities, so the ${c.el}–${c.outer.find(x => x !== 'H')} bonds are polar.`} The question is whether the shape lets the bond dipoles cancel.`, 'polarity')
+  ];
+  const polarP = choicePart(`So is ${nm(m)} polar? Pick the answer <b>and</b> the reason.`, polarOpts, { keep: true, solution: W[kind], hint: 'Identical atoms spread evenly around the center cancel. Lone pairs on the center usually make it lopsided, unless they spread evenly around it (as in XeF₂ and XeF₄). Different atoms around the center pull unequally.' });
+  return { topic: 'shape', tag: F(m.f), k: 'molecule', stem: figure(molCard(m)), tip: 'Two questions: what is the real 3D shape, and do the bond dipoles cancel in it?', parts: [shapePart, polarP] };
 }
 
 const HB_YES = { '3A': ['H2O', 'NH3', 'HF', 'CH3OH', 'C2H5OH', 'CH3NH2'], '1A': ['H2O', 'NH3', 'HF', 'CH3OH', 'C2H5OH', 'CH3NH2', 'H2O2', 'N2H4', 'C2H4O2'], '3B': ['CH3OH', 'C2H5OH', 'C3H7OH', 'CH3NH2', 'C3H7NH2', 'C2H4O2', 'C2H5NO', 'C3H6O2'] };
@@ -2319,6 +2381,7 @@ const ALL = ['3A', '1A', '3B'];
 const TOPICS = {
   concept: { label: 'Forces vs bonds', tile: 't1', gen: genConcept, video: 'basics', courses: ALL },
   polar: { label: 'Polar or nonpolar?', tile: 't1', gen: genPolar, video: 'polar', courses: ['3A', '1A'] },
+  shape: { label: 'Shape decides it (harder)', tile: 't1', gen: genShape, video: 'polar', courses: ['3A', '1A'] },
   hbond: { label: 'Who can hydrogen bond?', tile: 't1', gen: genHbond, video: 'p3', courses: ALL },
   strongest: { label: 'Strongest force', tile: 't1', gen: genStrongest, video: 'p1', courses: ['3A', '1A'] },
   forces: { label: 'Lewis structure → all the forces', tile: 't1', gen: genForces, video: 'p1', courses: ['3A', '1A'] },
@@ -2360,7 +2423,7 @@ const TOPICS = {
   simfold: { label: 'Lab: protein folding', tile: 't7', gen: () => genSim('simfold'), video: 'p3', courses: ['3B'], lab: true }
 };
 const TILES = [
-  { id: 't1', title: 'Spot the Forces', blurb: 'Polar? H on N, O or F? Name every force.', topics: ['concept', 'polar', 'hbond', 'simhb', 'strongest', 'forces', 'organic', 'iondipole', 'simwell'],
+  { id: 't1', title: 'Spot the Forces', blurb: 'Polar? H on N, O or F? Name every force.', topics: ['concept', 'polar', 'shape', 'hbond', 'simhb', 'strongest', 'forces', 'organic', 'iondipole', 'simwell'],
     ideas: ['Intermolecular forces act <b>between</b> molecules. Covalent bonds act inside them and are much stronger.', '<b>Dispersion</b>: everything has it. <b>Dipole–dipole</b>: polar molecules. <b>Hydrogen bonding</b>: H bonded directly to N, O or F.', 'Polar bonds cancel in symmetric shapes (CO₂, CCl₄, BF₃), leaving dispersion only.', 'Boiling and melting separate whole molecules. No covalent bond breaks.'] },
   { id: 't2', title: 'Boiling Point Battles', blurb: 'Stronger attractions → higher boiling point.', topics: ['bppair', 'bprank', 'disp', 'simcoin', 'orgbp', 'fats'],
     ideas: ['Similar molar mass? The <b>type</b> of force decides: dispersion &lt; dipole–dipole &lt; hydrogen bonding.', 'Same type of force? <b>Molar mass</b> decides: a higher molar mass means more electrons → more polarizable → stronger dispersion.', 'A much heavier molecule can win on dispersion alone: octane (114 g/mol, 126 °C) boils above water (18 g/mol, 100 °C).', 'Same molar mass (isomers)? <b>Molecular shape</b> decides last: a long chain boils higher than a compact, branched one.'] },
@@ -2379,7 +2442,7 @@ const topicsFor = (tile, c = OPTS.course) => tile.topics.filter(t => TOPICS[t].c
 const tilesFor = (c = OPTS.course) => TILES.filter(t => topicsFor(t, c).length);
 const generate = t => { const q = TOPICS[t].gen(); q.topic = q.topic || t; if (!q.item) q.item = q.topic + '.' + (q.k || slugK(q.tag) || 'q'); q.parts.forEach(p => { if (!p.hint) p.hint = TOPIC_HINT[q.topic] || TOPIC_HINT[t] || ''; }); return q; };
 /* Daily 5 tiers: 2 easy → 2 medium → 1 hard */
-const TIER = { easy: ['concept', 'hbond', 'polar', 'liquids', 'mixing', 'phasename', 'osmosis', 'colligq', 'vanthoff', 'folding', 'carbs', 'colloid', 'simhb', 'simcell', 'simmix', 'simfold'], medium: ['strongest', 'bppair', 'organic', 'iondipole', 'disp', 'vapor', 'fats', 'endoexo', 'curve', 'tonicity', 'conc', 'dna', 'simwell', 'simcoin', 'simcurve', 'simpd', 'simsol'], hard: ['forces', 'bprank', 'orgbp', 'sidechain', 'pdiagram', 'osmoticp', 'fpbp', 'raoult'] };
+const TIER = { easy: ['concept', 'hbond', 'polar', 'liquids', 'mixing', 'phasename', 'osmosis', 'colligq', 'vanthoff', 'folding', 'carbs', 'colloid', 'simhb', 'simcell', 'simmix', 'simfold'], medium: ['strongest', 'bppair', 'organic', 'iondipole', 'disp', 'vapor', 'fats', 'endoexo', 'curve', 'tonicity', 'conc', 'dna', 'simwell', 'simcoin', 'simcurve', 'simpd', 'simsol'], hard: ['forces', 'shape', 'bprank', 'orgbp', 'sidechain', 'pdiagram', 'osmoticp', 'fpbp', 'raoult'] };
 if (typeof module !== 'undefined') module.exports = { M, PAIRS, FAMILIES, TRIPLES, FA, faPairs, TOPICS, TILES, TIER, OPTS, generate, strongest, electrons, checkRank, spec, topicsFor, tilesFor, LIQ, MIX, MIXK, ALL, SIM_MOLS, SIM, makeSim, stepSim, simPerMol, simMaxBonds, dhaAngle, sitePos, LAB_PRED, forCourse, PHASE, HC, HC_SEG, HC_PRED, hcState, hcX, hcY, curveSvg, makePhaseSim, phaseSync, iceSites, simRelease, PD, PD_PRED, PD_ARROWS, PD_STATES, PD_CHANGE, phaseAt, pdCross, pdVap, pdSub, pdMelt, pdSvg, pdInv, pdX, pdYp, parseNum, countSF, fmtSF, checkNum, BATHS, CELLM, cellConc, cellStep, cellStatus, CELL_PRED, OSM_SOLUTES, RGAS, COLL, VH, PAIRS_V, PW, FPL, fpDrop, CG_PRED, KF, KB, AAS, FOLD_SEQ, FOLD_LINKS, FOLD_PRED, foldState, dnaH, T_FOLD, T_DNA, T_CARB, T_COLL, WELLS, wellV, wellBound, wellTurn, WELL_PRED, evenSplit, NOBLE, COIN_PRED, MIXLAB, AW, molarMass, mmTxt, TOPIC_HINT, SIMQ, genSim, genSimMix };
 /*LOGIC-END*/
 </script>
@@ -2743,7 +2806,7 @@ function mastery(t) { const s = P.topic[t]; if (!s || !s.a) return 0; const n = 
 const pips = t => { const n = Math.min(MASTER_N, runOf(t)); return `<span class="pips${isDue(t) ? ' due' : ''}" role="img" aria-label="${isDue(t) ? 'Mastered over a week ago: answer one to keep it' : `${MASTER_WORD[mastery(t)]}: ${n} of ${MASTER_N} in a row with no hint`}">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`; };
 function tileMast(T) { const ts = tTopics(T); if (!ts.some(t => P.topic[t] && P.topic[t].a)) return ''; const m = ts.filter(t => mastery(t) === 3).length; return `<span class="tmast"><span class="tbar" aria-hidden="true"><i style="width:${Math.round(m / ts.length * 100)}%"></i></span>${m} of ${ts.length} topics mastered</span>`; }
 /* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the topic. CHEM 3A and 1A only (the 1A-only colligative topics and the 3B topics have no class card). Shown with the finished answer, never before. */
-const METHOD_OF = { concept: 'imf.vsBonds', polar: 'lewis.polarity', hbond: 'imf.hbond', simhb: 'imf.hbond', strongest: 'imf.identify', forces: 'imf.identify', iondipole: 'imf.identify', simwell: 'imf.identify', bppair: 'imf.boiling', bprank: 'imf.boiling', disp: 'imf.dispersion', simcoin: 'imf.dispersion', mixing: 'imf.mixing', simmix: 'imf.mixing', liquids: 'imf.liquids', vapor: 'imf.vapor', phasename: 'heat.phaseNames', endoexo: 'heat.phaseNames', pdiagram: 'heat.phaseNames', simpd: 'heat.phaseNames', curve: 'heat.curve', simcurve: 'heat.curve', osmosis: 'imf.osmosis', tonicity: 'imf.osmosis', simcell: 'imf.osmosis' };
+const METHOD_OF = { concept: 'imf.vsBonds', polar: 'lewis.polarity', shape: 'lewis.polarity', hbond: 'imf.hbond', simhb: 'imf.hbond', strongest: 'imf.identify', forces: 'imf.identify', iondipole: 'imf.identify', simwell: 'imf.identify', bppair: 'imf.boiling', bprank: 'imf.boiling', disp: 'imf.dispersion', simcoin: 'imf.dispersion', mixing: 'imf.mixing', simmix: 'imf.mixing', liquids: 'imf.liquids', vapor: 'imf.vapor', phasename: 'heat.phaseNames', endoexo: 'heat.phaseNames', pdiagram: 'heat.phaseNames', simpd: 'heat.phaseNames', curve: 'heat.curve', simcurve: 'heat.curve', osmosis: 'imf.osmosis', tonicity: 'imf.osmosis', simcell: 'imf.osmosis' };
 function methodId(q) { return q && OPTS.course !== '3B' ? METHOD_OF[q.topic] || '' : ''; }
 function methodCard(q) { const id = methodId(q); return id && window.ddMethod ? ddMethod.html(id) : ''; }
 function finishQuestion() {
