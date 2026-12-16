@@ -507,6 +507,8 @@ a{color:var(--accent-d)}
 .field.has-choices{grid-column:1/-1}
 .field .choice-box{margin-top:2px}
 .field .choice-box .choice{font-size:1rem;min-height:52px}
+/* .field span (the field label rule) also hit every span inside an answer card: it turned fractions into blocks, so "c =" sat on one line and the fraction on the next, and it knocked the letter off-centre. Put those spans back. */
+.field .choice span{display:inline;margin:0;font-size:inherit;font-weight:inherit}.field .choice .opt-letter{display:grid;font-size:.85rem;font-weight:900}.field .choice .opt-body{display:block;min-width:0}.field .choice .dd-fr,.field .choice .fraction{display:inline-flex;margin:0 3px;font-size:.92em}.field .choice .dd-fr>span,.field .choice .fraction>span{display:block}.field .choice .dd-nw{display:inline-block}.field .choice .dd-so{display:block}
 .field .choice.picked{border-color:var(--accent);background:var(--accent-soft)}
 .field .choice.picked .opt-letter{background:var(--accent);color:#fff}
 .field .choice.wrong{border-color:#d9776f;background:var(--rose)}.field .choice.right{border-color:#4fa36a;background:var(--mint)}
@@ -624,6 +626,24 @@ a{color:var(--accent-d)}
 .hx-scale span:first-child{color:#5b6cc0}
 @media(max-width:680px){.hx-scale{height:105px}}
 
+
+/* Desktop layout (1100 px and wider). Phones and tablets are unchanged. */
+@media(min-width:1100px){
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px}
+#modes>*{grid-column:1/-1;min-width:0}
+#modes>h3.dd-group{grid-row:1;margin:6px 0}
+#modes>.featured{grid-row:2;margin-top:0}
+#modes>.g-learn{grid-column:1}
+#modes>.g-prac{grid-column:2}
+#modes>.g-test{grid-column:3}
+#modes:not(:has(.g-learn))>.g-prac{grid-column:1/3}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(16,auto) 1fr;column-gap:24px;align-items:start}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure))>*{grid-column:2;min-width:0}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure))>.play-head{grid-column:1/-1;grid-row:1}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure))>.tag-row{grid-column:1/-1;grid-row:2}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure))>#stepProgress{grid-column:1/-1;grid-row:3}
+#practice:not(.hess-step):has(.question :is(svg,canvas,table,img,figure))>.question{grid-column:1;grid-row:4/18;margin-top:0}
+}
 </style><script src="https://itsdrdan.github.io/games/track.js" defer></script>
 
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
@@ -1193,7 +1213,7 @@ function formationCore1A(forced){const x=forced||draw('formation-rxns',RXNS),spe
 function formation1A(){const prediction=draw('formation-prediction',[true,true,true,...Array(17).fill(false)]);const p=formationCore1A(prediction?draw('formation-combustion',RXNS.slice(0,7)):undefined);if(draw('formation-lookup-format',[true,false])&&!p.advancedAudit.missing){const x=p.advancedAudit.x,species=[...new Set([...x.r,...x.p].map(a=>a[0]))];p.lookup=true;p.title='Formation data: search the full table';p.story='Find each species in the OpenStax Appendix G table below. Enter its standard formation enthalpy from the first numeric column (kJ/mol), matching the physical state. Then use the balanced coefficients to calculate reaction enthalpy. C(s) means graphite.';p.visual=math(eqHTML(x));p.steps.unshift(stage('Find the formation values','Search Appendix G by element section or formula. Enter the ΔH°f value for every species; use 0 for an element in its standard state.',species.map((sp,i)=>numeric('lookup-'+i,'ΔH°f: '+sp,FORMATION[sp],'kJ/mol')),dataTable(species),'Use the ΔH°f column, not ΔG°f or entropy. Check (g), (l), (s), and (aq) carefully.'));p.route.unshift('Find and enter each ΔH°f in Appendix G');}return prediction?addCombustionPrediction(p):p;}
 function formulaTextHTML(text){const elements=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U'.split(' '));return text.replace(/\b(?:[A-Z][a-z]?\d*)+(?:\((?:[A-Z][a-z]?\d*)+\)\d*)*/g,formula=>{if(!/\d/.test(formula)||[...formula.matchAll(/[A-Z][a-z]?/g)].some(m=>!elements.has(m[0])))return formula;return formula.replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');});}
 function notationHTML(html){return String(html).split(/(<[^>]*>)/g).map(part=>part.startsWith('<')?part:formulaTextHTML(part.replace(/Δ\s*H\s*(°|∘)?\s*(rxn|reaction|fus|vap|f)\b/g,(_,standard,label)=>'ΔH'+(standard?'<sup>°</sup>':'')+'<sub>'+label+'</sub>').replace(/\bq\s*(reaction|solution|surroundings|absorbed|released|system|water|metal|bomb|cold|hot|rxn|cal|total|p|v)\b/g,'q<sub>$1</sub>').replace(/\bC(total|cal)\b/g,'C<sub>$1</sub>').replace(/\bT(f|i)\b/g,'T<sub>$1</sub>').replace(/\bq([1-9])\b/g,'q<sub>$1</sub>').replace(/\bPext\b/g,'P<sub>ext</sub>'))).join('');}
-function optionDisplay(text){return formulaTextHTML(esc(text)).replace(/<sub>(\d+)<\/sub>/g,(_,n)=>n.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]));}
+function optionDisplay(text){return formulaTextHTML(esc(text)).replace(/<sub>(\d+)<\/sub>/g,(_,n)=>n.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d])).replace(/\bT([fi])\b/g,'<i class="dd-v">T</i><sub>$1</sub>');}
 
 const HESS_BANK=[
 {target:{r:[['C(s)',1],['O2(g)',.5]],p:[['CO(g)',1]]},parts:[{r:[['C(s)',1],['O2(g)',1]],p:[['CO2(g)',1]],factor:1},{r:[['CO(g)',1],['O2(g)',.5]],p:[['CO2(g)',1]],factor:-1}]},
@@ -1337,8 +1357,8 @@ modeButtons=function(){const list=availableModes(),finalIDs=course==='1A'?['mixe
  const card=([id,title,cap])=>{const [ic,ma,mb]=MODE_LOOK[id]||['✦','#8a9be0','#eef0fe'];return '<button type="button" class="pick unit mode'+(mode===id?' active':'')+'" data-mode="'+id+'" aria-pressed="'+(mode===id)+'" style="--ma:'+ma+';--mb:'+mb+'"><img class="ico" src="assets/menu/mode-'+id+'.webp" width="46" height="46" alt="" aria-hidden="true"><span class="ptxt"><b>'+esc(modeName(title))+'</b><small>'+esc(cap)+'</small></span></button>';};
  /* learning order (button standard 2026-12-08): Learn → Practice → Test yourself; ids, data-mode keys and ?topic= links unchanged.
     Learn = Heat Explorer (CHEM 3A only, so CHEM 1A starts at Practice); Practice = Mixed (+ 1A Challenge) and one topic; Test yourself = 10-Question Check. */
- const learn=practice.filter(m=>m[0]==='explore'),topics=practice.filter(m=>m[0]!=='explore'),mix=finals.filter(m=>m[0]!=='quiz'),test=finals.filter(m=>m[0]==='quiz');let g=0;const grp=t=>'<h3 class="dd-group"><i>'+(++g)+'</i>'+t+'</h3>';
- $('modes').innerHTML=(learn.length?grp('Learn')+'<div class="featured">'+learn.map(feat).join('')+'</div>':'')+grp('Practice')+'<div class="featured">'+mix.map(feat).join('')+'</div><div class="divider"><span>or practice one topic</span></div><div class="picker units">'+topics.map(card).join('')+'</div>'+grp('Test yourself')+'<div class="featured">'+test.map(feat).join('')+'</div>';};
+ const learn=practice.filter(m=>m[0]==='explore'),topics=practice.filter(m=>m[0]!=='explore'),mix=finals.filter(m=>m[0]!=='quiz'),test=finals.filter(m=>m[0]==='quiz');let g=0;const grp=(t,c)=>'<h3 class="dd-group g-'+c+'"><i>'+(++g)+'</i>'+t+'</h3>';
+ $('modes').innerHTML=(learn.length?grp('Learn','learn')+'<div class="featured g-learn">'+learn.map(feat).join('')+'</div>':'')+grp('Practice','prac')+'<div class="featured g-prac">'+mix.map(feat).join('')+'</div><div class="divider"><span>or practice one topic</span></div><div class="picker units">'+topics.map(card).join('')+'</div>'+grp('Test yourself','test')+'<div class="featured g-test">'+test.map(feat).join('')+'</div>';};
 /* top bar + progress row mirror the course score */
 const RANK_ICONS=['🌱','🔥','⚡','🏅','🏆'],RANK_NAMES=['Heat Explorer','Energy Apprentice','Thermal Trailblazer','Enthalpy Hero','Thermochemistry Champion'];
 const baseRenderQuest=renderQuest;renderQuest=function(){baseRenderQuest();const xp=score.xp??score.correct*20,level=Math.floor(xp/100)+1,k=Math.min(level-1,RANK_NAMES.length-1);

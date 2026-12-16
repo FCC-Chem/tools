@@ -1,0 +1,63 @@
+{
+  "title": "Trail Mixture! — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A, CHEM 1A, CHEM 3B",
+  "description": "Trail-journey review for all of CHEM 3A. Digby the mole pulls a lab cart from Base Camp to Summit Station, with one stop per chapter (14 stops, then a mixed Summit climb). Every answer is a day on the trail: right on the first try rolls the cart 20 miles, a later try 12, Show answer 6. Students manage food, crew health, spare parts and coins, set a pace (Easy, Steady, Push), handle trail events (a cracked wheel, storms, berry patches, traders, fog), cross four rivers, and trade, rest or forage at each stop. Trips: Trail School (practice, nothing can be lost), The Long Trail (saved on the device), Day Hike (one chapter) and Summit Climb (whole course). No timer and no game over: trouble costs days, never the game. Questions come live from the shared question bank (CHEM 3A items from 20 games and Final Boss), each with a hint, an explanation and a reason for every wrong choice. Deep links ?school=1, ?trail=1, ?ch=6, ?summit=1. v1.2 adds: a CHEM 1A trail (?course=1A, OpenStax chapters 1 to 11, saved apart from 3A); a crew of four with their own health; 23 trail events; lab-skill questions (read a graduated cylinder or a buret, pick the glassware); class method cards, a second chance on the same skill after a miss, and new-numbers calculation questions; a trail report at each stop with the game and video to practice next; Daily Trail with a streak; Weak-Spot Detour built from the chapters a student misses most; a proof-of-practice code; an opt-in class board with a team goal; and sound that starts off. v1.3 adds animated cutscenes on the Long Trail (Base Camp, each stop, a halfway night camp, Summit Station), an Exam Prep Trail for the chapters on the next exam, a Support mode (larger text, read aloud, no motion, gentle trail), thermometer, ruler and balance questions, and an offline copy and lesson videos for CHEM 1A. v1.4 puts the crew of four on screen, adds short animations and sounds for trail events and scenes, a Replay button for each story scene, and a shelf of trail souvenirs earned with three stars at each stop. v1.5 adds painted pictures for every trail event and the three story scenes, fixes found in a full review pass, and chapter-and-skill topics for the Chemistry Professor Hub. v1.6 adds crew jobs, two forks on the Long Trail where the student chooses the next chapter, and weather and time of day on the trail scene. v1.7 sets the trail in the Central Valley and the Sierra: Fresno orchards, the foothills, Sequoia, Kings Canyon and Yosemite. v1.20 adds a CHEM 3B trail (?course=3B): the 15 chapters of the CHEM 3B book (organic and biological chemistry), questions from the 17 bank units mapped onto those chapters, its own stops, story lines, trail notes and souvenirs, saved apart from 3A and 1A. v1.21 gives the CHEM 3B trail its own painted pictures: 15 stop badges and 15 souvenirs (ART-BRIEF Set 7).",
+  "tags": [
+    "chemistry",
+    "CHEM 3A",
+    "final exam review",
+    "journey",
+    "trail",
+    "all chapters",
+    "question bank",
+    "CHEM 1A",
+    "daily",
+    "class board",
+    "CHEM 3B"
+  ],
+  "version": "1.21",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Journey shell that turns shared question-bank items (mc, number, text) into a supplies-and-travel game: miles per answer, days, food, health, parts, coins, pace, random events with a solve-it question, river crossings, stops with a store and forage questions, saved long trip, canvas trail scene",
+      "where": "index.html (STOPS/RIVERS/EVENTS/PACE tables; startTrip/loadLeg/nextTurn/askQ/finish/showEvent/arrive/showStop for the flow; drawScene/drawCart/plant for the canvas)",
+      "use": "Change COURSE, STOPS and the bank names in pool() to make the same game for another course; add an event by adding one entry to EVENTS and its id to RANDOM_EVENTS"
+    },
+    {
+      "what": "Offline snapshot builder (same as molekyway's): 5 Final Boss multiple-choice items per chapter plus each chapter's first lesson video, written into the page between markers",
+      "where": "tools/build-snapshot.js",
+      "use": "node tools/build-snapshot.js [questionbank clone] [games clone]; rerun when a Final Boss bank (3A, 1A or 3B) changes"
+    },
+    {
+      "what": "Lab-skill multiple-choice questions made in code with an SVG picture: read a graduated cylinder (bottom of the meniscus, tenths place), read a buret (numbered top down, hundredths place), pick the right glassware; every wrong choice has its own reason",
+      "where": "index.html (labQ, labSvg, labMC)",
+      "use": "Copy the three functions; labQ() returns a question in the same shape the bank shell uses (prompt, opts with why, key, hint, explain). The Significant Figures game has the full Lab Measurements practice."
+    },
+    {
+      "what": "Journey-game extras built on the Mole-ky Way! pieces: crew of four with per-member health, Daily Trail with a streak, Weak-Spot Detour (weakChs + legPool), trail report with links from questionbank/skills.json, proof-of-practice code (salt trailmixture-proof-1), class board at tmboards",
+      "where": "index.html (hp/riders, dailyCh, weakChs, tripReport, pf*, lb*)",
+      "use": "The class board and proof code are the Mole-ky Way! code with new names; change both games together if the format changes"
+    },
+    {
+      "what": "Animated cutscene player on a game canvas: a timeline of captions under a code-drawn scene (dawn departure, arrival at a painted stop, night camp with campfire and fireflies, summit with snow and fireworks), film bars, Skip/Continue, a still last frame for reduced motion, and a story log",
+      "where": "index.html (CUTS, STORY, playCut, cutCaps, endCut, drawCut, renderStory)",
+      "use": "Add a scene: one entry in CUTS {dur, bio, title, cap:[[seconds, text]]} and a branch in drawCut; call playCut(key, callback) where it should play"
+    },
+    {
+      "what": "Thermometer, ruler and weigh-by-difference lab questions with SVG pictures (same question shape as labQ)",
+      "where": "index.html (thermSvg, rulerSvg, balSvg, inside labQ)",
+      "use": "Copy the three SVG functions with labMC"
+    },
+    {
+      "what": "Short event animations drawn over a game canvas (bouncing wheel, lightning, bees, fog, night with eyes, mudslide, market stall, rope bridge, shooting stars and more), each with an optional Web Audio sound, skipped for reduced motion",
+      "where": "index.html (fxStart, drawFx, FX_SND)",
+      "use": "Call fxStart(id) when the event appears and drawFx(...) once per frame after the scene is drawn; add a branch in drawFx for a new id"
+    },
+    {
+      "what": "Collectible shelf: one souvenir per chapter stop, earned with three stars, shown greyed out until earned",
+      "where": "index.html (SOUV, souvGot, renderShelf, .shelf CSS)",
+      "use": "Copy SOUV and renderShelf; they read the per-chapter star record"
+    }
+  ]
+}

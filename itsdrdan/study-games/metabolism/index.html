@@ -223,6 +223,39 @@ html.dd-embedded{scroll-padding-top:8px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.res-mark{margin-left:.45em;font-weight:800}.choice.right .res-mark,.step.ok .res-mark{color:var(--mint-ink)}.choice.wrong .res-mark,.step.bad .res-mark{color:var(--rose-ink)}.field.is-ok>span:first-child::after{content:" ✓";color:var(--mint-ink)}.field.is-bad>span:first-child::after{content:" ✗";color:var(--rose-ink)}
 /* 🧭 Tour button (games/brand/tour.v2.js) sits under the intro text */
 .tour-slot{margin-top:8px}.tour-slot:empty{display:none}
+/* Desktop layout (1100 px and wider): the topic picker runs down the left and the play card sits beside it, so a question shows on the first screen. Phones and tablets are unchanged. */
+@media(min-width:1100px){
+.wrap{max-width:1380px;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:repeat(3,auto) repeat(12,auto) 1fr;column-gap:22px;align-items:start}
+.wrap>*{grid-column:2;min-width:0}
+.wrap>.chooser,.wrap>#chooserSec{grid-column:1;grid-row:4/-1;margin-top:0}
+.wrap>:has(~.chooser),.wrap>:has(~#chooserSec){grid-column:1/-1}
+.wrap:has(>#focusBar:not([hidden]))>#chooserSec{grid-row:5/-1}
+.wrap>.foot,.wrap>footer,.wrap>.dd-privacy{grid-column:1/-1}
+.wrap>main,.wrap>#play{margin-top:0}
+.chooser .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.chooser .cat{min-height:0;padding:10px 8px}
+.chooser .cat img{width:58px;height:58px}
+.chooser .cat b{font-size:1rem}
+.chooser .cat small{font-size:.8rem}
+.chooser .skill-card{padding:10px 12px}
+.chooser>div:has(>.skill-card){grid-template-columns:minmax(0,1fr)!important}
+.chooser .modes:not(.learn-modes){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser .specials{grid-template-columns:minmax(0,1fr)!important}
+.chooser .labgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser #modes.mode-switch{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser #modes.mode-switch>.g-l{grid-area:1/1!important}
+.chooser #modes.mode-switch>.g-p{grid-area:1/2!important}
+.chooser #modes.mode-switch>[data-mode="learn"]{grid-area:2/1!important}
+.chooser #modes.mode-switch>[data-mode="practice"]{grid-area:2/2!important}
+.chooser #modes.mode-switch>.g-t{grid-area:3/1/4/3!important}
+.chooser #modes.mode-switch>[data-mode="challenge"]{grid-area:4/1!important}
+.chooser #modes.mode-switch>[data-mode="daily"]{grid-area:4/2!important}
+.chooser #modes.mode-switch>[data-mode="challenge"]:last-child{grid-area:4/1/5/3!important}
+.chooser .mode-switch button{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:8px 4px;min-height:84px}
+.chooser .mode-switch small{display:none}
+.chooser .mode-switch b{font-size:1rem}
+}
+/* end desktop layout */
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
@@ -1080,7 +1113,7 @@ const EXAMQ = [
   { q: 'Each turn of the citric acid cycle releases ________ CO2 and makes ________ NADH.', a: '2; 3', w: ['3; 2', '2; 2', '1; 3', '4; 6'], why: 'Two decarboxylations release 2 CO2; three NAD+ oxidations make 3 NADH (plus 1 FADH2 and 1 GTP).', slips: { '4; 6': 'two-turns' } },
   { q: 'Which statement about glycerol released from a triacylglycerol is TRUE?', a: 'It is converted to dihydroxyacetone phosphate, which can enter glycolysis or gluconeogenesis.', w: ['It is broken down by β-oxidation.', 'It is converted directly to urea.', 'It cannot be used for energy.', 'It is turned into ketone bodies.'], why: 'Glycerol is phosphorylated and then oxidized to DHAP, an intermediate of both pathways.' },
   { q: 'The positive charge in NAD^+ is located on the', a: 'nitrogen of the nicotinamide ring, which has 4 bonds', w: ['adenine ring', 'phosphate groups', 'ribose sugar', NOTA], why: 'The nicotinamide N makes 4 bonds instead of 3, so it carries the + charge.' },
-  { q: 'Which coenzyme accepts the hydrogens when malate (a 2° alcohol) is oxidized to oxaloacetate (a ketone)?', a: NOTA, w: ['FAD', 'NADPH', 'coenzyme A', 'ATP'], why: 'None of these: the answer is NAD^+, which oxidizes 2° alcohols to ketones and becomes NADH.', slips: { FAD: 'nad-fad-swap' } },
+  { q: 'Which coenzyme accepts the hydrogens when malate (a 2° alcohol) is oxidized to oxaloacetate (a ketone)?', a: 'NAD^+', w: ['FAD', 'NADPH', 'coenzyme A', 'ATP'], why: 'NAD^+ oxidizes 2° alcohols to ketones and becomes NADH.', slips: { FAD: 'nad-fad-swap' } },
   { q: 'Which pathway converts acetyl CoA into fatty acids in the cytosol using NADPH?', a: 'lipogenesis', w: ['β-oxidation', 'ketogenesis', 'gluconeogenesis', 'glycogenesis'], why: 'Lipogenesis builds fatty acids 2 carbons at a time (from malonyl ACP), using NADPH, in the cytosol.' },
   { q: 'How many electrons are passed along when one FADH2 is oxidized back to FAD in complex II?', a: '2', w: ['0', '1', '3', '4'], why: 'FADH2 carries 2 H atoms, which is 2 electrons (plus 2 H+).' },
   { q: 'Amino acids whose carbon skeletons are degraded to acetyl CoA are called', a: 'ketogenic', w: ['glucogenic', 'essential', 'nonessential', NOTA], why: 'Acetyl CoA can become fatty acids or ketone bodies but not net glucose, so these amino acids are ketogenic.', slip: 'gluco-keto' }
@@ -1095,7 +1128,7 @@ EXAMQ.push(
   { q: 'In complex I, NADH + H^+ + CoQ → NAD^+ + CoQH2. How many electrons are passed from NADH to coenzyme Q?', a: '2', w: ['0', '1', '4', NOTA], why: 'NADH carries a hydride (H⁻ = 2 electrons); with the extra H+, CoQ picks up 2 H and becomes CoQH2.' },
   { q: 'In complex IV, one O2 molecule is reduced to two H2O. How many electrons does one O2 accept?', a: '4', w: ['1', '2', '6', NOTA], why: 'O2 + 4 H^+ + 4 e⁻ → 2 H2O. Each O atom needs 2 electrons.' },
   { q: 'Which equation correctly shows what happens to the iron in cytochrome c when it accepts an electron?', a: 'Fe^3+ + e⁻ → Fe^2+ (iron is reduced)', w: ['Fe^2+ + e⁻ → Fe^3+ (iron is oxidized)', 'Fe^3+ → Fe^2+ + e⁻ (iron is reduced)', 'Fe^2+ → Fe^3+ + 2 e⁻ (iron is reduced)', NOTA], why: 'Gaining an electron lowers the charge from 3+ to 2+: that is reduction (GER).', slip: 'redox-flip' },
-  { q: 'In complex III, CoQH2 → CoQ + 2 H^+ + 2 e⁻, and each cytochrome c takes one electron: cyt c (Fe^3+) + e⁻ → cyt c (Fe^2+). Which statement is TRUE?', a: 'all of the above are TRUE', w: ['CoQH2 is oxidized.', 'The Fe^3+ ions are reduced.', 'One CoQH2 reduces two cytochrome c molecules.'], why: 'CoQH2 loses 2 electrons (oxidized), each Fe3+ gains one (reduced), so one CoQH2 supplies two cytochrome c.' },
+  { q: 'In complex III, CoQH2 → CoQ + 2 H^+ + 2 e⁻, and each cytochrome c takes one electron: cyt c (Fe^3+) + e⁻ → cyt c (Fe^2+). Which statement is TRUE?', a: 'CoQH2 is oxidized, the Fe^3+ ions are reduced, and one CoQH2 reduces two cytochrome c.', w: ['CoQH2 is reduced, and the Fe^3+ ions are oxidized.', 'CoQH2 is oxidized, and one CoQH2 reduces only one cytochrome c.', 'CoQH2 and the Fe^3+ ions are both oxidized.'], why: 'CoQH2 loses 2 electrons (oxidized), each Fe3+ gains one (reduced), so one CoQH2 supplies two cytochrome c.' },
   { q: 'In the electron transport chain, which metal ion in the cytochromes carries the electrons?', a: 'iron', w: ['zinc', 'magnesium', 'sodium', 'calcium'], why: 'Cytochromes contain heme; its iron switches between Fe3+ and Fe2+ as it carries electrons.' },
   { q: 'Succinyl CoA → succinate + CoA–SH releases energy. That energy is most likely used for which reaction?', a: 'GDP + Pi → GTP', w: ['GTP → GDP + Pi', 'NAD^+ → NADH + H^+', 'FADH2 → FAD', 'ATP → AMP + 2 Pi'], why: 'Breaking the high-energy thioester is coupled to making GTP: the only substrate-level phosphorylation in the citric acid cycle.', slip: 'energy-flip' },
   { q: 'Glyceraldehyde 3-phosphate + Pi → 1,3-bisphosphoglycerate. The aldehyde becomes a phosphorylated carboxyl group (more bonds to O). Would ATP most likely be used?', a: 'No; NAD^+ → NADH + H^+ is more likely', w: ['Yes, ATP → ADP', 'Yes, ADP → ATP', 'No; NADH + H^+ → NAD^+ is more likely'], why: 'The phosphate comes from Pi, not ATP. Gaining bonds to O is oxidation, so NAD+ is reduced to NADH (glycolysis step 6).' },
@@ -1534,10 +1567,10 @@ const WHYS_ADD = {
     'Fe^3+ → Fe^2+ + e⁻ (iron is reduced)': 'The electron is on the wrong side. Fe³⁺ gains an electron, so e⁻ belongs on the left.',
     'Fe^2+ → Fe^3+ + 2 e⁻ (iron is reduced)': 'Losing electrons is oxidation, not reduction, and Fe²⁺ → Fe³⁺ loses only 1 electron.',
     [NOTA]: 'One choice is right: Fe³⁺ + e⁻ → Fe²⁺.' } },
-  'In complex III, CoQH2 → CoQ + 2 H^+ + 2 e⁻': { h: 'Check each statement on its own before choosing.', w: {
-    'CoQH2 is oxidized.': 'True, but the other two statements are true as well, so “all of the above” is the best answer.',
-    'The Fe^3+ ions are reduced.': 'True, but the other two statements are true as well, so “all of the above” is the best answer.',
-    'One CoQH2 reduces two cytochrome c molecules.': 'True, but the other two statements are true as well, so “all of the above” is the best answer.' } },
+  'In complex III, CoQH2 → CoQ + 2 H^+ + 2 e⁻': { h: 'Losing electrons is oxidation; gaining them is reduction. Then count: 2 electrons out, 1 electron per cytochrome c.', w: {
+    'CoQH2 is reduced, and the Fe^3+ ions are oxidized.': 'Swapped. CoQH2 loses electrons (oxidized) and each Fe³⁺ gains one (reduced).',
+    'CoQH2 is oxidized, and one CoQH2 reduces only one cytochrome c.': 'CoQH2 gives up 2 electrons, and each cytochrome c takes only 1, so one CoQH2 reduces two cytochrome c.',
+    'CoQH2 and the Fe^3+ ions are both oxidized.': 'In a redox step one side is oxidized and the other reduced. Fe³⁺ gains an electron to become Fe²⁺: reduced.' } },
   'In the electron transport chain, which metal ion in the cytochromes': { h: 'Cytochromes contain heme, the same group that holds O₂ in hemoglobin.', w: {
     'zinc': 'Zinc is a cofactor in some enzymes, but cytochromes carry electrons with the iron in heme.',
     'magnesium': 'Magnesium binds ATP and sits in chlorophyll; cytochromes use iron.',
@@ -1775,7 +1808,7 @@ const WHYS_ADD = {
     'phosphate groups': 'The phosphates carry negative charges, not the +.',
     'ribose sugar': 'Ribose is neutral.',
     [NOTA]: 'One choice is right: the nicotinamide N, with 4 bonds, carries the +.' } },
-  'Which coenzyme accepts the hydrogens when malate': { h: 'Which coenzyme oxidizes alcohols to ketones? Check whether it is in the list.', w: {
+  'Which coenzyme accepts the hydrogens when malate': { h: 'Which coenzyme oxidizes alcohols to ketones?', w: {
     'FAD': 'FAD makes a C=C from a C–C (as in succinate → fumarate). Alcohol → ketone uses NAD⁺.',
     'NADPH': 'NADPH is a reduced coenzyme that gives H for biosynthesis; it does not accept them here.',
     'coenzyme A': 'Coenzyme A carries acyl groups, not hydrogens.',
@@ -2190,7 +2223,7 @@ function afterSelect() { state.quiz = null; state.boss = false; save(); renderCh
 function showPanel(which) { $('emptyBox').hidden = which !== 'empty'; $('playArea').hidden = which !== 'play'; $('reportBox').hidden = which !== 'report'; $('bossHost').hidden = which !== 'boss'; $('skipBtn').hidden = which !== 'play'; }
 function showEmpty() { state.q = null; showPanel('empty'); $('playTitle').textContent = 'Practice'; setMood('idle'); }
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function scrollToPlay() { try { $('play').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }
+function scrollToPlay() { /* shared helper first (embed.js): also moves the Canvas page; the line below is the fallback */ if (window.ddView) { ddView.toQuestion($('play')); return; } try { $('play').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }
 
 /* ---------- questions ---------- */
 function weightedTopic(pool) {

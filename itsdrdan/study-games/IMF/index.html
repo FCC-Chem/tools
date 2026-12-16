@@ -534,6 +534,39 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 @media(max-width:760px){.next-row .btn{width:100%}}
 /* 320px phones (iPhone SE): keep the page from scrolling sideways */
 @media(max-width:380px){.seg button{padding:8px 8px;font-size:.9rem}}
+/* Desktop layout (1100 px and wider): the topic picker runs down the left and the play card sits beside it, so a question shows on the first screen. Phones and tablets are unchanged. */
+@media(min-width:1100px){
+.wrap{max-width:1380px;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:repeat(3,auto) repeat(12,auto) 1fr;column-gap:22px;align-items:start}
+.wrap>*{grid-column:2;min-width:0}
+.wrap>.chooser,.wrap>#chooserSec{grid-column:1;grid-row:4/-1;margin-top:0}
+.wrap>:has(~.chooser),.wrap>:has(~#chooserSec){grid-column:1/-1}
+.wrap:has(>#focusBar:not([hidden]))>#chooserSec{grid-row:5/-1}
+.wrap>.foot,.wrap>footer,.wrap>.dd-privacy{grid-column:1/-1}
+.wrap>main,.wrap>#play{margin-top:0}
+.chooser .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.chooser .cat{min-height:0;padding:10px 8px}
+.chooser .cat img{width:58px;height:58px}
+.chooser .cat b{font-size:1rem}
+.chooser .cat small{font-size:.8rem}
+.chooser .skill-card{padding:10px 12px}
+.chooser>div:has(>.skill-card){grid-template-columns:minmax(0,1fr)!important}
+.chooser .modes:not(.learn-modes){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser .specials{grid-template-columns:minmax(0,1fr)!important}
+.chooser .labgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser #modes.mode-switch{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.chooser #modes.mode-switch>.g-l{grid-area:1/1!important}
+.chooser #modes.mode-switch>.g-p{grid-area:1/2!important}
+.chooser #modes.mode-switch>[data-mode="learn"]{grid-area:2/1!important}
+.chooser #modes.mode-switch>[data-mode="practice"]{grid-area:2/2!important}
+.chooser #modes.mode-switch>.g-t{grid-area:3/1/4/3!important}
+.chooser #modes.mode-switch>[data-mode="challenge"]{grid-area:4/1!important}
+.chooser #modes.mode-switch>[data-mode="daily"]{grid-area:4/2!important}
+.chooser #modes.mode-switch>[data-mode="challenge"]:last-child{grid-area:4/1/5/3!important}
+.chooser .mode-switch button{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:8px 4px;min-height:84px}
+.chooser .mode-switch small{display:none}
+.chooser .mode-switch b{font-size:1rem}
+}
+/* end desktop layout */
 </style>
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
@@ -2547,7 +2580,7 @@ function focusLabel() {
 function setFocus(on) { focusOn = !!on; $('chooserSec').hidden = focusOn; $('howUse').hidden = focusOn; const tips = document.querySelector('.dd-tips'); if (tips) tips.hidden = focusOn; $('focusBar').hidden = !focusOn; if (focusOn) $('focusText').textContent = focusLabel(); }
 function showEmpty() { setFocus(false); closeLab(); state.q = null; $('emptyBox').hidden = false; $('playArea').hidden = true; $('learnBox').hidden = true; $('reportBox').hidden = true; $('playTitle').textContent = state.mode === 'learn' ? 'Learn' : 'Practice'; $('skipBtn').hidden = true; }
 const smoothB = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch (e) { return 'auto'; } };
-function scrollToPlay() { try { $('play').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} }
+function scrollToPlay() { /* shared helper first (embed.js): also moves the Canvas page; the line below is the fallback */ if (window.ddView) { ddView.toQuestion($('play')); return; } try { $('play').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} }
 /* Next / New question / New prediction: put the new question at the top of the screen (ddView also works inside Canvas) */
 function toQuestion() { if (window.ddView) ddView.toQuestion($('play')); else scrollToPlay(); }
 /* after an answer: show the feedback and Next button, but never push the question off the top */

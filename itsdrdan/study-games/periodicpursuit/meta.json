@@ -1,0 +1,145 @@
+{
+  "title": "Periodic Pursuit! — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A and CHEM 1A (four lines for CHEM 3B)",
+  "chapters": {
+    "CHEM 3A": "Chapter 2: Atomic Structure (periodic table, protons/neutrons/electrons, ions) and Chapter 4: Compounds and Chemical Bonds; lab tests from Chapter 10 (electrolytes) and Chapter 12 (acids and bases); More lines: Chapter 4 (ions and names), Chapter 6 (shapes, polarity, attractions), Chapter 10 (reaction types), Chapter 14 (nuclear decay)",
+    "CHEM 1A": "Chapter 2: Atoms, Molecules, and Ions; Chapter 6: Electronic Structure and Periodic Properties; Chapter 4 (electrolytes, acids and bases); More lines: ions and names, molecular shape and polarity, reaction types, quantum numbers and subshells",
+    "CHEM 3B": "Functional groups and their reactions: oxidation and reduction, addition, hydrolysis and condensation, acids and bases at body pH (Functional Group, Molecule and Reaction Pursuit); biomolecules: carbohydrates, lipids, proteins and nucleic acids, with Benedict’s, Seliwanoff’s, iodine, biuret and bromine tests (Biomolecule Pursuit)"
+  },
+  "description": "A detective chase across the periodic table (original design). A masked raccoon from the Free Radicals crew steals something from the chemistry department and rides the Electron Express from element to element. At each stop, three witnesses give clues about the next element (period, group or family, valence electrons and Lewis dots, protons, mass number and neutrons, atomic mass, ion charge, ionic formulas, noble-gas electron counts, metal/nonmetal/metalloid, state, diatomic; CHEM 1A adds configurations, unpaired electrons and atomic radius). The student taps the one element that fits all the clues on a periodic table map. Crime lab bench: the thief leaves a sample at each stop, and the student picks one test to run (add water, conductivity bulb, litmus, flame test, acid drop), watches it, and says what the result means. At the last stop the student names the thief from a lineup of 10 substances, and can run more tests for 2 hours each. Case Book: every thief caught is filed with its test results; catching all 10 opens the final case against the ringleader, The Catalyst. A case report after every case lists the skills missed, and Cold Cases builds new cases from them. The Daily Case is the same for everyone each day, with a day streak. The Detective's Log shows the week's tally, a proof-of-practice code and a skill report, and a class board shows the class top 10 by weekly XP with a team goal. Modes: Detective Training (no clock, a note on every clue), Case Files (4 stops, 36 hours), Chief's Challenge (5 stops, tougher clues) and The Ringleader (6 stops). Wrong picks explain which clue or test the element or substance fails. Hints, Show answer, XP, ranks and badges, tour, Present to class. Decay Chase (CHEM 3A Chapter 14): the loot is radioactive, and at each stop the student reads a nuclear equation with the product missing, taps the new element and picks its mass number (alpha, beta, positron emission, electron capture; real decays only). Decay-series cases add a shield test at each stop (paper, aluminum, lead in front of a Geiger counter) to work out what the sample gives off. More lines (v1.11): the same chase on other maps, in a folded box under the mode list. Ion Pursuit (a board of ions: charges, balancing, name endings, names, Roman numerals), Molecule Pursuit (shape, bond angle, lone pairs, polar or nonpolar, strongest attraction), Reaction Pursuit (name the reaction type and pick the missing product), Quantum Address (CHEM 1A: subshells by n, l, ml, capacity and filling order) Functional Group Pursuit (CHEM 3B: 17 functional groups) and Biomolecule Pursuit (CHEM 3B: 18 biomolecules, a bonus missing-product equation at each stop, and its own crime lab with Benedict’s, Seliwanoff’s, iodine, biuret, bromine and water or CH₂Cl₂). The crime lab tests are hands-on: the student drags the tool onto the sample (or taps it) to see the result.",
+  "icon": "periodic",
+  "tags": [
+    "chemistry",
+    "CHEM 3A",
+    "CHEM 1A",
+    "periodic table",
+    "groups and periods",
+    "valence electrons",
+    "ions",
+    "isotopes",
+    "electrolytes",
+    "flame test",
+    "litmus",
+    "detective",
+    "mystery",
+    "CHEM 3B",
+    "polyatomic ions",
+    "naming",
+    "VSEPR",
+    "polarity",
+    "reaction types",
+    "quantum numbers",
+    "functional groups",
+    "nuclear decay",
+    "biomolecules",
+    "carbohydrates",
+    "lipids",
+    "proteins",
+    "nucleic acids"
+  ],
+  "version": "1.16",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Element clue engine: for any main-group element (Z 1-54) builds clues with a test, a why-right, a why-wrong for every other element and a how-to tip, then picks 3 clues that together fit exactly one element",
+      "where": "index.html (ALL, cluesFor, pickClues, mcLeg)",
+      "use": "Copy for any 'which element am I?' question; mcLeg(course, mode) returns a ready multiple-choice item with per-choice reasons"
+    },
+    {
+      "what": "Mystery-substance crime lab: 10 household substances with solubility, conductivity, litmus, flame color, fizz with acid and ionic/molecular, each with a reason; small animated SVG benches for the five tests; a 'what does this result mean?' question for each result",
+      "where": "index.html (SUS, TESTS, evidenceFor, interp, benchSVG, runTest; pickEvidence and mcSus for ready-made multiple choice)",
+      "use": "Copy for qualitative-analysis or 'identify the unknown' questions; benchSVG(cat, substance) draws the flame, litmus, bulb, add-water or acid-drop picture"
+    },
+    {
+      "what": "Tappable main-group periodic table map (8 columns, fits a phone at 37 x 50 px per box) with metal/metalloid/nonmetal colors",
+      "where": "index.html (mapHTML, drawMap, .map/.el CSS)",
+      "use": "Copy when a game needs a periodic table students can tap on a phone"
+    },
+    {
+      "what": "Skill tracking with a case report and a weak-spot mode: right/wrong per clue type and per lab test, a practice debt that a miss raises and a right answer pays down, and a case builder that prefers the owed skills",
+      "where": "index.html (SKN, sk, reportHTML, weakKeys, coldPlan, pickClues want argument, renderSkills)",
+      "use": "Copy the pattern for any game that wants missed skills to come back on purpose"
+    },
+    {
+      "what": "Date-seeded daily case: a seeded random generator swapped in while the case is built, so every student gets the same case on the same day, with a day streak",
+      "where": "index.html (RAND, seeded, hash, makeCase, J.daily)",
+      "use": "Route every random call in a generator through RAND, then seed it with the date and course"
+    },
+    {
+      "what": "Class board and proof-of-practice code, copied from Mole-ky Way! with the board stored under mwboards/pp-<class> so no new Firebase rules were needed",
+      "where": "index.html (LB, lbSync, renderBoard, teamNow; PF_F, pfCode, pfRead, renderProof)",
+      "use": "A third game should move these into one shared file in games/brand instead of copying again"
+    },
+    {
+      "what": "Why-not checklist on a wrong answer: every clue or test result the student has seen, marked fits / does not fit with the reason",
+      "where": "index.html (check(), .why list; each clue has miss(e), each test has why(s))",
+      "use": "Copy the pattern into any game where an answer must satisfy several conditions at once"
+    },
+    {
+      "what": "Second-chance retry: after a miss, the next question carries one free, marked clue on the missed skill, and using it right refunds the penalty",
+      "where": "index.html (againClue, C.again, renderLeg, finishLeg)",
+      "use": "Same idea as the Mole-ky Way! second chance, for games where a question is built from several clues"
+    },
+    {
+      "what": "Isotope table for average-atomic-mass questions: two main isotopes (mass, percent) for 11 main-group elements, each pair averaging to the periodic-table mass",
+      "where": "index.html (ISO2, isoAvg)",
+      "use": "Copy ISO2 for any average atomic mass question that should use real isotopes"
+    },
+    {
+      "what": "In-page scene player (DOM and CSS, no canvas): a letterboxed box in the page flow with typed captions, Skip, timed steps and a safety timeout; plus a pre-check animation gate (work out the verdict, play the animation, then run the real check); and a code-drawn side-view train (engine, car, turning wheels, smoke) with a night station",
+      "where": "index.html (playScene, endScene, fxType, fxAt, cutOpen, sceneArt, ENG, CAR, miniTrain, cutArrest, fxVerdict, checkShow)",
+      "use": "For a game that is not drawn on a canvas. Trail Mixture! has the canvas version (playCut). Copy the .scene CSS block with the functions."
+    },
+    {
+      "what": "Web Audio sound kit with a three-way button (off, effects, effects + music): named effects made from tones and noise, and a looping chiptune scheduler",
+      "where": "index.html (SND, sndToggle, sndApply)",
+      "use": "Copy SND and the #sndBtn button; call SND.p('right') and so on. Change LEAD and BASS (MIDI note numbers, 0 = rest) for a new tune."
+    },
+    {
+      "what": "Passport collection: a small periodic table that fills in as elements are earned, with period and group sets and badges",
+      "where": "index.html (renderPass, stampIt, passSets, .pmap/.pel CSS)",
+      "use": "Copy for any game that wants a collect-every-element goal. Call stampIt(element) when one is earned; it returns the feedback line."
+    },
+    {
+      "what": "Periodic trend clue makers with the exceptions left out (radius, ionization energy, electronegativity) and a one-skill drill planner",
+      "where": "index.html (cluesFor 1A block, drillPlan, drillTypes)",
+      "use": "Reuse the rule set when writing trend questions: no Group 13 down-a-group, ionization energy only down a group, electronegativity only across a period."
+    },
+    {
+      "what": "Nuclear decay question maker: the three natural decay series (main branches) and 24 light isotopes, with a reason for each wrong element and each wrong mass number",
+      "where": "index.html (DSERIES, DLIGHT, DMODE, dClue, dMassWhy, decayPlan, nucH; small shield test: shieldArt, shieldHTML, drawShield)",
+      "use": "Copy for any 'what does this nucleus become' question. dClue(A, Z, kind) returns the product, the equation with a blank, the worked answer and miss(element) reasons. For the full decay lab and equation boxes use the nuclear repo instead."
+    },
+    {
+      "what": "Board chase engine: turn any set of tiles (ions, molecules, subshells, functional groups) into a three-witness chase where exactly one tile fits all the clues, with a reason for every wrong tile",
+      "where": "index.html (BOARDS, BC, boardPick, boardCase, caseShell, boardHTML; data: ION_ITEMS + ionClues, MOL_ITEMS + molClues, Q_ITEMS + qClues, FG_ITEMS + fgClues)",
+      "use": "Add a board to BOARDS with items, a clues(a, pool) function that returns BC(type, cat, desc, test, ok, miss, tip) objects, and a mode with board: id. audit() checks every clue."
+    },
+    {
+      "what": "Reaction type + missing product + Scheme 2 question set: 39 balanced equations in five types (Scheme 1), each with states, its Scheme 2 class as named in Experiment 10 (precipitation, acid-base, gas evolution, redox, combustion), three wrong products and the reason each is wrong",
+      "where": "index.html (RXT, RXNS, rxCase, checkRx, drawP, rxBalanced)",
+      "use": "Copy RXT, RXNS, S2, s2ok(), s2why() and rxBalanced(); audit() checks that every equation balances, the states match, and the Scheme 2 class fits"
+    },
+    {
+      "what": "Small hands-on test benches: drag (or tap) a wash bottle, conductivity probe, litmus strips, flame-test wire loop or acid dropper onto the sample, then the result plays in the same picture; a real button gives the keyboard path",
+      "where": "index.html (DO, BVB, benchSVG(cat, substance, {pre, wide}), stageHTML, benchWire, benchDone; CSS .bwrap, .bhot, .mv)",
+      "use": "Copy benchSVG + benchWire + benchDone and the DO table. Each test needs the tool in a <g class=\"mv\">, a waiting offset, a drop zone and a button label."
+    },
+    {
+      "what": "CHEM 3B organic reaction data: FG_RX (16 reaction clues by functional group), BIO_ITEMS + BIO_RX (12 metabolism molecules and the reactions that link them), RXT3 + RX3B (six organic reaction types, 20 equations with a missing product and the reason each wrong product is wrong), worded with [O] and [H] like the CHEM 3B textbook",
+      "where": "index.html (FG_RX, BIO_ITEMS, BIO_RX, bioClues, RXT3, RX3B)",
+      "use": "Copy the tables; audit() checks every name and that each type has at least 3 equations"
+    },
+    {
+      "what": "Biomolecule crime lab: 9 biomolecules (glucose, fructose, sucrose, starch, glycogen, oleic acid, tristearin, albumin, glycine) that six class lab tests tell apart (water or CH₂Cl₂, Benedict’s, Seliwanoff’s, iodine, biuret, bromine), each result with a reason for every substance, a 'what does it mean?' question, and a drag-and-drop test-tube bench picture",
+      "where": "index.html (BSUS, BTESTS, bEvidence, bInterp, BDO, bBench, KITS, kit())",
+      "use": "Copy for 'identify the biomolecule' questions; bBench(test, substance, {pre, wide}) draws the tube before and after"
+    },
+    {
+      "what": "Biomolecule board and missing-product equations: 18 biomolecules in four families with clue makers (family, monomer or polymer, building blocks, linking bond, elements, polarity, reducing sugar, ketose, C=C), and 17 hydrolysis / condensation / fermentation / [H] equations with one product missing and a reason for each wrong choice",
+      "where": "index.html (MAC_ITEMS, macClues, MTIP, MFU, fuDraw)",
+      "use": "Copy MFU for missing-product questions on biomolecules; audit() checks that no reason names the answer"
+    }
+  ]
+}
