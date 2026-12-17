@@ -33,7 +33,7 @@
     "alpha and beta",
     "Haworth"
   ],
-  "version": "1.12",
+  "version": "1.13",
   "status": "working",
   "provides": [
     {
@@ -60,6 +60,11 @@
       "what": "Ring-sugar and stereo-move helpers: sugarRing (ring O, anomeric carbon, α/β, D/L and Haworth up/down from 3-D), swapGroups (swap two groups on a chiral carbon in 3-D), FMOPS/fmApply/fmSame/fmCross (Fischer-projection moves and same-or-mirror), haworthP (flat Haworth picture of a ring sugar)",
       "where": "index.html (sugarRing, swapGroups, FMOPS in CORE; haworthP outside CORE)",
       "use": "Copy for anomer, Haworth or Fischer-move questions; tools/check.js sections 10–12 show the checks"
+    },
+    {
+      "what": "Wedge-and-dash (skeletal) drawings from 3-D coordinates: paperLayout picks a flat view, relaxes it in 2-D and places one wedge and one dash at each chiral carbon so the drawing keeps the 3-D handedness; paperSVG draws it (rotate, mirror, swap wedges, stars, tap targets)",
+      "where": "index.html (CORE block: paperLayout, paperSVG)",
+      "use": "Any game that needs exam-style line drawings of a molecule from SMILES: load the CORE block, call paperLayout(mol(id), mol(id).P) then paperSVG(...); tools/check.js section 13 shows how to verify the stereo"
     }
   ],
   "logo": "assets/logo.webp"
