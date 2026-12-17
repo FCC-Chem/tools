@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ============================================================================
+ CHIRALITY PILOT!  ·  ItsDrDan  ·  CHEM 3B  ·  3-D arcade game for chirality (original design)
+ Pilot a small ship around slowly turning 3-D molecules:
+   ★ Star Run    tap (fly to) every chiral carbon; a wrong tag lights up the two identical groups and says why
+   🪞 Mirror Gate turn two molecules at a mirror and call identical, enantiomers, diastereomers or constitutional isomers
+   ⚓ Fischer Dock dock on the carbon that sets D or L; the view turns into a Fischer projection; call D or L
+   Beyond 3B (only with ?course=28A, for organic majors and MCAT): 🔢 Priority Lock, rank groups 1–4 (CIP), call R or S; meso gates.
+ CHEM 3B itself uses no R/S and no meso (textbook/tools/CONVENTIONS.md), so the default course never shows them.
+ Modes: 🎓 Flight School (lessons) → 🚀 Missions (levels, 3 stars) → ⏱️ Hyperdrive (timed mixed run, no hints).
+ Version 1.0 (2026-12-16). Built from game-template.html. Shared pieces: chemparse, tour.v2, track, present, icons, embed,
+ party, methods.v1 (the chirality method cards are added here with ddMethod.add until they move into methods.v1.js),
+ assets/kit3d.js (copy of the shared Kit3D engine: kit colors, sizes, start view and the still pictures in explanations).
+ The CORE block (no DOM) holds the SMILES reader, 3-D model builder, chiral-carbon test, CIP ranks, Fischer D/L and every
+ level; tools/check.js loads it in Node and recomputes every chiral carbon, priority order, R/S, D/L and pair relation.
+ Deep links: ?course=3B|28A &mode=learn|missions|test &level=N · ?mol=<id>&task=tag|dock|rs (one molecule, e.g. for the textbook)
+============================================================================ -->
+<title>Chirality Pilot! • ItsDrDan • CHEM 3B</title>
+<meta property="og:image" content="https://itsdrdan.github.io/chiralitypilot/assets/share.jpg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chirality Pilot! 3-D chirality game">
+<meta property="og:description" content="Fly through turning 3-D molecules: star the chiral carbons, sort mirror images and dock on D or L. A CHEM 3B study game by Dr. Dan.">
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
+<script src="assets/kit3d.js"></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6;--space:#0d1630}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#e3e8ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3f6ff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+html{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#nextBottom{width:100%;margin-top:10px}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e0f1;background:linear-gradient(115deg,#fff,#eef2ff 55%,#fff1ee);box-shadow:0 12px 30px #2a3a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#5160d6,#2f8fd0 50%,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:112px;flex:0 0 112px}.logo img{display:block;width:100%;height:auto}
+.course{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.course button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:900;cursor:pointer}
+.course button.on{background:#263840;color:#fff;border-color:#263840}
+.modes>.dd-group,.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:25px;font-weight:900;flex:1 1 auto;line-height:1.15}.toprow h2 small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{display:inline-flex;flex-direction:column;align-items:center;min-width:70px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:21px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#e9ecfb}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.55;cursor:default}
+.task{font-size:19px;font-weight:800;margin:12px 0 8px;line-height:1.3}.task small{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.coach{border-left:7px solid #8d9cf0;background:linear-gradient(90deg,#eef0ff,#f8f9ff);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+.coach b{color:#3b3f9a}
+/* the flight stage */
+.stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1d2c5c,#0d1630 70%);box-shadow:inset 0 0 0 2px #2b3c74;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;touch-action:none;cursor:grab;outline:none}
+.stage canvas:active{cursor:grabbing}.stage canvas:focus-visible{box-shadow:inset 0 0 0 3px #f7c968}
+.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#e8edff;font-weight:800;font-size:14px;text-shadow:0 1px 2px #000a}
+.hud .nm{background:#0d163099;border:1px solid #ffffff2a;border-radius:999px;padding:4px 10px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .rt{display:flex;gap:6px}.hud .pill{background:#0d163099;border:1px solid #ffffff2a;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.turns{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.turns button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #ffffff3a;background:#0d1630b3;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.turns button[aria-pressed="true"]{background:#f7c968;color:#22313b}
+.say{position:absolute;left:8px;right:8px;bottom:60px;background:#fffefaf2;color:#22313b;border-radius:14px;padding:8px 12px;font-size:14.5px;font-weight:650;line-height:1.35;box-shadow:0 6px 18px #0006;border-left:6px solid #d9776f;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;max-height:45%;overflow:hidden}
+.say.on{opacity:1;transform:none}.say.good{border-left-color:#4fa36a}.say.info{border-left-color:#8d9cf0}
+.ghint{position:absolute;left:10px;bottom:10px;color:#c9d3ff;font-size:12.5px;font-weight:700;pointer-events:none;max-width:52%;text-shadow:0 1px 2px #000}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;gap:10px;align-items:center;justify-content:center;text-align:center;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 12px;min-height:56px;font-size:17px;font-weight:800;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt.right{border-color:#4fa36a;background:#e8f7ec}.opt.wrong{border-color:#d9776f;background:#fdeeed}.opt:disabled{cursor:default}
+.opt .k{font-size:12px;color:#5c6a75;font-weight:800}
+.big{font-size:26px}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.actions>*{flex:1 1 160px}
+.dd-answer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hintbox{display:none;margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}.hintbox.on{display:block}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:12px 14px}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:12px 14px}
+.fb.info{border-left:7px solid #8d9cf0;background:linear-gradient(90deg,#eef0ff,#f8f9ff);padding:12px 14px}
+.fb .clinic{display:block;margin-top:6px;font-size:14px;color:#4c5a65}
+.fb .grp{display:inline-block;background:#fff;border:1px solid #e6c3bf;border-radius:8px;padding:0 6px;font-weight:800}
+.fb .pic{float:right;width:132px;margin:0 0 6px 10px;background:#fff;border:1px solid #e3e7f3;border-radius:12px}
+.fb .pic svg{display:block;width:100%;height:auto}
+.fischer{display:inline-block;background:#fff;border:1px solid #dfe3f1;border-radius:12px;padding:4px;margin:6px 0}
+.fischer svg{display:block;width:170px;height:auto}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+/* mission map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.lv{position:relative;text-align:left;border:2px solid #cfd8f3;border-bottom-width:5px;border-radius:16px;background:linear-gradient(150deg,#fff,#eef2ff);padding:10px 12px;min-height:84px;cursor:pointer;font-weight:800}
+.lv:hover{border-color:#8d9cf0}.lv .n{font-size:12px;color:#4f58a0;font-weight:900}.lv b{display:block;font-size:16px;line-height:1.2;margin:2px 0}
+.lv .st{color:#f0b429;letter-spacing:2px;font-size:16px}.lv .st i{color:#d5dae6;font-style:normal}.lv.beyond{background:linear-gradient(150deg,#fff,#fff0f6);border-color:#efc3d8}
+.lv small{display:block;font-size:12px;color:#5c6a75;font-weight:700}
+.lv.pic{padding-left:70px}.lv .tile.emo{display:grid;place-items:center;font-size:34px;line-height:1}.bemo{display:grid;place-items:center;width:44px;height:44px;font-size:30px;flex:none}
+.tile{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:56px;height:56px}
+@media(max-width:560px){.lv.pic{padding-left:10px}.lv .tile{position:static;transform:none;float:right;width:42px;height:42px;margin:0 0 2px 4px}}
+.nav{float:left;width:44px;height:44px;margin:-2px 8px 2px 0}.nav.big{float:none;display:block;width:84px;height:84px;margin:0 auto 2px}.hintbox::after,.coach::after{content:'';display:block;clear:both}
+.painth{margin:12px 0 6px;font-size:15px}.painth small{font-weight:600;color:#5a6390;font-size:12px}
+.paints{display:flex;flex-wrap:wrap;gap:6px}.paints button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px 4px 6px;border-radius:999px;border:2px solid #d9def5;background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.paints button[aria-pressed=true]{border-color:#4b57d6;box-shadow:0 0 0 2px #4b57d633}.paints button:disabled{opacity:.6;cursor:default}.paints i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+.secbar{border:2px solid #b9e3d3;background:linear-gradient(150deg,#fff,#eafaf3);border-radius:16px;padding:10px 12px;margin:0 0 12px}
+.secbar h3{margin:0 0 8px;font-size:16px}.secbar h3 small{display:block;font-weight:600;font-size:13px;color:#3d6b5b}.secbar .row{display:flex;flex-wrap:wrap;gap:8px}
+.secbar a{align-self:center;font-weight:800;color:#1f6f57}
+.lv .sec{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#e3f5ee;color:#1f6f57;font-size:11px}.lv .sec.x{background:#f1edff;color:#5b4bb0}
+.secf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;font-weight:800;color:#3d4670}
+.secf button{min-height:36px;padding:2px 12px;border-radius:999px;border:2px solid #d9def5;background:#fff;font:inherit;cursor:pointer}.secf button[aria-pressed=true]{border-color:#1f8a70;background:#e3f5ee;color:#1f6f57}
+.map .lv.dim{opacity:.35}
+#modeSub a{color:inherit;font-weight:800}
+.today{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:stretch}.today>button{flex:1 1 200px;min-height:48px}.today .dd-btn{flex:2 1 260px}
+.cmore{border:0;background:none;color:#3b3f9a;font-weight:800;padding:2px 4px;cursor:pointer;text-decoration:underline;font:inherit;font-size:14px}
+.guidehand{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%)}.guidehand i{display:block;width:46px;height:46px;border-radius:50%;border:4px solid #f7c968;box-shadow:0 0 14px #f7c968;animation:gpulse 1.1s ease-in-out infinite}
+.guidehand span{position:absolute;left:26px;top:26px;font-size:34px;animation:gtap 1.1s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0008)}
+@keyframes gpulse{50%{transform:scale(1.25);opacity:.7}}@keyframes gtap{50%{transform:translate(-5px,-6px)}}
+.pulse{animation:bpulse 1.2s ease-in-out infinite}@keyframes bpulse{50%{box-shadow:0 0 0 7px #f7c96899}}
+@media (prefers-reduced-motion:reduce){.guidehand i,.guidehand span,.pulse{animation:none}}
+.swapcount{font-weight:900;text-align:center;margin:2px 0 8px;color:#3b4a8a}
+.fixbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 12px}.fixbar small{color:#64748b;font-weight:700}
+table.skill{margin:10px auto 4px;border-collapse:collapse;font-size:.95rem;text-align:left}table.skill caption{font-weight:800;margin-bottom:4px}table.skill td{padding:4px 10px;border-top:1px solid #e2e8f0}.ov .small{font-size:.85rem;color:#64748b;margin:2px 0 8px}
+.bdg{display:flex;gap:8px;align-items:center}.bdg img{width:44px;height:44px;flex:0 0 44px;filter:grayscale(1)}.bdg.got img{filter:none}
+.ov{border:2px solid #f0cf86;background:linear-gradient(150deg,#fffaf0,#fff);border-radius:18px;padding:16px;text-align:center;margin-top:12px}
+.ov h3{margin:4px 0;font-size:24px}.ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0}.ov .stars i{color:#d5dae6;font-style:normal}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#ecefff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #8d9cf0;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8d9cf0,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#a34a40}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:76px;flex-basis:76px}.stats{width:100%}.stat{flex:1;min-width:0}
+ .toprow h2{font-size:21px}.task{font-size:17px}.card{padding:14px}#practice{padding:12px}.choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opt{font-size:15.5px;padding:8px}.big{font-size:22px}
+ .hud{font-size:12.5px}.ghint{display:none}.fb .pic{width:104px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🚀 Chirality • ItsDrDan • CHEM 3B</span>
+ <h1><span class="a">Chirality</span> <span class="b">Pilot!</span></h1>
+ <p class="subtitle">Fly through turning 3-D molecules: star the chiral carbons, sort mirror images and dock on D or L.</p>
+ <div class="course" id="coursePick"></div>
+</div>
+<div class="logo" aria-hidden="true"><img src="assets/logo.webp" width="512" height="512" alt=""></div>
+</section>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Tap a carbon to fly there</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? Start at the top: <b>Learn → Practice → Test yourself</b>.</li>
+ <li><b>Drag</b> the molecule (or use the arrow keys) to turn it. <b>Tap</b> a carbon to fly your ship to it.</li>
+ <li>Wrong tags never end a flight: read why, then keep going. <b>👀 Show answer</b> earns no star.</li>
+ <li>⏸ stops the slow spin. Phones: keep the molecule small by turning it, not pinching.</li></ul></details></div>
+<div class="secbar" id="secBar" hidden></div>
+<div class="today" id="today" hidden></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Mode<small id="modeSub"></small></h2><button type="button" class="dd-btn-quiet" id="backBtn">↩ Map</button><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nHull">🛡️🛡️🛡️</b><small>Shields</small></span>
+ </div></div>
+ <div id="qArea"></div>
+ <div id="play" class="hidden">
+  <div class="coach hidden" id="coach"></div>
+  <p class="task" id="task"></p>
+  <div class="stage" id="stage"><canvas id="cv" tabindex="0" aria-describedby="task"></canvas><div class="guidehand" id="guideHand" hidden aria-hidden="true"><i></i><span>👆</span></div>
+   <div class="hud"><span class="nm" id="hudName"></span><span class="rt"><span class="pill" id="hudLeft"></span><span class="pill" id="hudScore">0</span></span></div>
+   <div class="ghint" id="ghint">Drag to turn · tap a carbon to fly</div>
+   <div class="turns"><button type="button" id="spinBtn" aria-pressed="false" aria-label="Stop the spin">⏸</button><button type="button" id="turnL" aria-label="Turn left">⟲</button><button type="button" id="turnR" aria-label="Turn right">⟳</button><button type="button" id="turnU" aria-label="Tip forward">⤓</button></div>
+   <div class="say" id="say" aria-hidden="true"></div>
+   <p class="sr" id="srAtoms" aria-live="polite"></p>
+  </div>
+  <div id="answers"></div>
+  <div class="dd-answer" id="btnRow"><button class="btn dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
+  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <button class="btn dd-btn dd-wide hidden" id="nextBottom">Next →</button>
+ </div>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Pilot Log <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div>
+ <h4 class="painth">🎨 Ship paint <small>new colors unlock as you level up</small></h4><div class="paints" id="paints" role="group" aria-label="Ship paint"></div>
+ <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button><button type="button" class="dd-btn-quiet" id="resetBtn">Reset progress</button></div></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* ============== CORE (no DOM): molecules, chemistry, levels. tools/check.js loads this block in Node. ============== */
+/*CORE-START*/
+/* ---------- elements ---------- */
+const ZN = {H: 1, C: 6, N: 7, O: 8, F: 9, P: 15, S: 16, Cl: 17, Br: 35, I: 53};
+const VAL = {C: 4, N: 3, O: 2, S: 2, P: 3, F: 1, Cl: 1, Br: 1, I: 1};
+const SUBS = '₀₁₂₃₄₅₆₇₈₉', sub = n => String(n).replace(/\d/g, d => SUBS[d]);
+
+/* ---------- SMILES reader (the subset the molecule list uses) ----------
+   Atoms C N O S P F Cl Br I (organic subset) and [..] brackets with @/@@, H count and charge; bonds - = #;
+   branches ( ); ring digits 1–9. No aromatic lowercase: rings are written in Kekulé form (C1=CC=CC=C1).
+   Every H becomes a real atom. nb[i] keeps each atom's neighbors in SMILES order, so @/@@ can be read:
+   '@' = looking from the first neighbor, the other three run counterclockwise. */
+function parseSmiles(s){
+  const A = [], B = [], nb = [], ring = {}, stack = []; let prev = null, bo = 1, i = 0;
+  const addAtom = (el, o) => { const k = A.length; A.push(Object.assign({el, q: 0}, o)); nb.push([]); return k; };
+  const bond = (a, b, o) => { B.push({i: a, j: b, o}); };
+  while (i < s.length){
+    const ch = s[i];
+    if (ch === '('){ stack.push(prev); i++; continue; }
+    if (ch === ')'){ prev = stack.pop(); i++; continue; }
+    if (ch === '=' || ch === '#' || ch === '-'){ bo = ch === '=' ? 2 : ch === '#' ? 3 : 1; i++; continue; }
+    if (/\d/.test(ch)){ const d = ch;
+      if (ring[d]){ const r = ring[d]; delete ring[d]; const o = Math.max(bo, r.o); bond(r.a, prev, o); nb[r.a][r.slot] = prev; nb[prev].push(r.a); }
+      else { ring[d] = {a: prev, o: bo, slot: nb[prev].length}; nb[prev].push(null); }
+      bo = 1; i++; continue; }
+    let el, o = {};
+    if (ch === '['){ const j = s.indexOf(']', i), t = s.slice(i + 1, j); i = j + 1;
+      const m = t.match(/^(Cl|Br|[A-Z])(@@|@)?(H\d?)?([+-]\d?)?$/); if (!m) throw new Error('SMILES token ' + t);
+      el = m[1]; o.chi = m[2] || ''; o.hc = m[3] ? (m[3].length > 1 ? +m[3][1] : 1) : 0; o.q = m[4] ? (m[4][0] === '+' ? 1 : -1) * (m[4].length > 1 ? +m[4][1] : 1) : 0; o.br = 1; }
+    else { el = s.startsWith('Cl', i) ? 'Cl' : s.startsWith('Br', i) ? 'Br' : ch; if (!VAL[el]) throw new Error('SMILES atom ' + el + ' in ' + s); i += el.length; }
+    const k = addAtom(el, o);
+    if (prev != null){ bond(prev, k, bo); nb[prev].push(k); nb[k].push(prev); }
+    if (o.br && o.hc){ for (let h = 0; h < o.hc; h++){ const hk = addAtom('H', {imp: 1}); bond(k, hk, 1); nb[k].push(hk); nb[hk].push(k); } }
+    bo = 1; prev = k;
+  }
+  if (Object.keys(ring).length) throw new Error('open ring in ' + s);
+  /* implicit H on organic-subset atoms; appended after the SMILES neighbors */
+  const heavy = A.length;
+  for (let k = 0; k < heavy; k++){ const a = A[k]; if (a.br || a.el === 'H') continue;
+    const used = B.filter(b => b.i === k || b.j === k).reduce((t, b) => t + b.o, 0), n = VAL[a.el] - used;
+    for (let h = 0; h < n; h++){ const hk = addAtom('H', {imp: 1}); bond(k, hk, 1); nb[k].push(hk); nb[hk].push(k); } }
+  return {a: A, b: B, nb};
+}
+/* adjacency with bond orders */
+function adj(g){ if (g._adj) return g._adj; const L = g.a.map(() => []); g.b.forEach(b => { L[b.i].push({k: b.j, o: b.o}); L[b.j].push({k: b.i, o: b.o}); }); g._adj = L; return L; }
+const bo = (g, i, j) => { const e = adj(g)[i].find(x => x.k === j); return e ? e.o : 0; };
+const heavyN = (g, i) => adj(g)[i].filter(x => g.a[x.k].el !== 'H');
+const hCount = (g, i) => adj(g)[i].filter(x => g.a[x.k].el === 'H').length;
+
+/* ---------- branches: an exact "same group?" test ----------
+   Unfold the molecule as a tree from center c through neighbor n (never stepping back along the path) and write it as a
+   canonical string. Two groups are the same exactly when their strings match. Depth = atom count, so rings unfold fully. */
+function branchKey(g, c, n, depth){ depth = depth || g.a.length + 2; const L = adj(g);
+  const go = (a, path, d, o) => { const kids = d <= 0 ? [] : L[a].filter(x => !path.includes(x.k)).map(x => go(x.k, path.concat(a), d - 1, x.o)).sort();
+    const back = L[a].filter(x => path.length && path.includes(x.k) && x.k !== path[path.length - 1]).length;   /* ring closures */
+    return o + g.a[a].el + (g.a[a].q || '') + (back ? '%' + back : '') + (kids.length ? '(' + kids.join(',') + ')' : ''); };
+  return go(n, [c], depth, bo(g, c, n)); }
+
+/* ---------- chiral carbons ----------
+   A carbon is chiral when it has four single bonds and four different groups. why() gives the reason a carbon is NOT. */
+function carbonCheck(g, c){ const L = adj(g)[c], x = g.a[c];
+  if (x.el !== 'C') return {chiral: false, kind: 'notC'};
+  if (L.some(e => e.o > 1) || L.length < 4) return {chiral: false, kind: 'multiple', o: Math.max(...L.map(e => e.o))};
+  const h = hCount(g, c); if (h >= 2) return {chiral: false, kind: 'hs', h};
+  const keys = L.map(e => branchKey(g, c, e.k));
+  for (let p = 0; p < 4; p++) for (let q = p + 1; q < 4; q++) if (keys[p] === keys[q]) return {chiral: false, kind: 'twin', pair: [L[p].k, L[q].k]};
+  return {chiral: true, kind: 'chiral', groups: L.map(e => e.k)}; }
+const chiralCenters = g => g.a.map((_, i) => i).filter(i => carbonCheck(g, i).chiral);
+
+/* ---------- condensed text for a group (for explanations: "CH₂CH₃", "COOH", "the benzene ring") ---------- */
+function ringOf(g, start, block){ /* smallest ring through start that avoids block; returns atom list or null */
+  const L = adj(g), q = [[start]], seen = new Set([start]);
+  while (q.length){ const p = q.shift(), a = p[p.length - 1]; if (p.length > 8) continue;
+    for (const e of L[a]){ if (e.k === block) continue; if (e.k === start && p.length > 2) return p; if (!seen.has(e.k) && g.a[e.k].el !== 'H'){ seen.add(e.k); q.push(p.concat(e.k)); } } }
+  return null; }
+function inRing(g, a){ const L = adj(g); for (const e of L[a]){ if (g.a[e.k].el === 'H') continue; const r = ringOfEdge(g, a, e.k); if (r) return r; } return null; }
+function ringOfEdge(g, a, b){ /* shortest path b → a not using edge a-b: ring a…b */
+  const L = adj(g), q = [[b]], seen = new Set([b]);
+  while (q.length){ const p = q.shift(), x = p[p.length - 1]; if (p.length > 8) continue;
+    for (const e of L[x]){ if (x === b && e.k === a) continue; if (e.k === a) return [a].concat(p); if (!seen.has(e.k) && g.a[e.k].el !== 'H'){ seen.add(e.k); q.push(p.concat(e.k)); } } }
+  return null; }
+const isBenzene = (g, r) => r && r.length === 6 && r.every(a => g.a[a].el === 'C' && adj(g)[a].some(e => e.o === 2 && r.includes(e.k)));
+function groupText(g, c, n, depth = 5){ const L = adj(g);
+  if (g.a[n].el === 'H') return 'H';
+  const r = ringOfEdge(g, c, n);
+  if (r && r.includes(n)) return 'ring path';   /* the center is in this ring: one way around the ring */
+  const out = (a, from, d) => { const x = g.a[a]; const ring = inRing(g, a);
+    if (ring){ if (!isBenzene(g, ring)) return x.el !== 'C' ? x.el + ' (in a ring)' : ring.every(k => adj(g)[k].some(e => e.o === 2)) ? 'two joined benzene rings (naphthalene)' : 'another ring'; const nh = ring.filter(k => hCount(g, k)).length; return nh === 5 ? 'C₆H₅' : 'benzene ring'; }
+    const kids = L[a].filter(e => e.k !== from && g.a[e.k].el !== 'H'), h = hCount(g, a), q = x.q ? (x.q > 0 ? '⁺' : '⁻') : '';
+    const head = x.el + (h ? 'H' + (h > 1 ? sub(h) : '') : '') + (q ? sub('') + q : '');
+    if (x.el === 'C'){ const dO = kids.find(e => e.o === 2 && g.a[e.k].el === 'O'), rest = kids.filter(e => e !== dO);
+      if (dO){ if (!rest.length) return h ? 'CHO' : 'C=O';
+        if (rest.length === 1 && g.a[rest[0].k].el === 'O' && !heavyN(g, rest[0].k).some(e => e.k !== a)) return g.a[rest[0].k].q < 0 ? 'COO⁻' : 'COOH';
+        if (rest.length === 1 && g.a[rest[0].k].el === 'O') return 'COO' + out(heavyN(g, rest[0].k).find(e => e.k !== a).k, rest[0].k, d - 1);
+        if (rest.length === 1 && d > 1) return 'CO' + out(rest[0].k, a, d - 1);
+        return 'C(=O)…'; } }
+    if (!kids.length) return head;
+    if (d <= 1) return head + '…';
+    const parts = kids.map(e => (e.o === 2 ? '=' : e.o === 3 ? '≡' : '') + out(e.k, a, d - 1));
+    if (parts.length === 1) return head + parts[0];
+    const cnt = {}; parts.forEach(p => cnt[p] = (cnt[p] || 0) + 1); const ks = Object.keys(cnt);
+    if (ks.length === 1) return head + '(' + ks[0] + ')' + sub(parts.length);
+    const last = parts.reduce((b, p) => p.length > b.length ? p : b, ''), others = parts.filter((p, i) => p !== last || parts.indexOf(p) !== i);
+    return head + others.map(p => '(' + p + ')').join('') + last; };
+  const t = out(n, c, depth);
+  return t === 'C₆H₅' ? 'C₆H₅ (benzene ring)' : t; }
+
+/* ---------- 3-D coordinates ----------
+   A small spring model: bond lengths, ideal angles (109.5°, 120°, 180°) as 1-3 distances, flat C=C and C=O, flat rings
+   that hold a C=C, a soft push between atoms that are not bonded, and the @/@@ handedness of every stereo atom.
+   Seeded, so the game and tools/check.js get the same model. */
+const BL = {C: .77, N: .73, O: .73, S: 1.02, P: 1.07, F: .71, Cl: .99, Br: 1.14, I: 1.33, H: .37};
+function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const V = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]), norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }};
+const triple = (a, b, c) => V.dot(a, V.cross(b, c));
+function bondLen(g, i, j){ const o = bo(g, i, j); return (BL[g.a[i].el] + BL[g.a[j].el]) * (o === 2 ? .87 : o === 3 ? .78 : 1); }
+function angleOf(g, c){ const L = adj(g)[c]; if (L.some(e => e.o === 3) || L.filter(e => e.o === 2).length === 2) return Math.PI;
+  if (L.some(e => e.o === 2)) return 2 * Math.PI / 3; if (L.length === 3 && g.a[c].el === 'C') return 2 * Math.PI / 3;
+  if (g.a[c].el === 'N' && L.length === 3 && L.some(e => adj(g)[e.k].some(f => f.o === 2))) return 2 * Math.PI / 3;   /* amide N */
+  return 1.9106; }
+function embed(g, seed = 7){
+  const n = g.a.length, L = adj(g), C = [];
+  /* 1-2 and 1-3 distance targets */
+  const known = new Map(), key = (i, j) => i < j ? i * 1000 + j : j * 1000 + i;
+  g.b.forEach(b => { const d = bondLen(g, b.i, b.j); C.push([b.i, b.j, d, 1]); known.set(key(b.i, b.j), 1); });
+  for (let c = 0; c < n; c++){ const th = angleOf(g, c); const ns = L[c];
+    for (let p = 0; p < ns.length; p++) for (let q = p + 1; q < ns.length; q++){ const a = ns[p].k, b = ns[q].k, da = bondLen(g, c, a), db = bondLen(g, c, b);
+      C.push([a, b, Math.sqrt(da * da + db * db - 2 * da * db * Math.cos(th)), 1.0]); known.set(key(a, b), 1); } }
+  /* planarity: flat atoms (3 neighbors at 120°) and every C=X double bond (x–a=b–y torsions flat); ring double bonds cis */
+  const flat = [], tors = [];
+  for (let c = 0; c < n; c++) if (L[c].length === 3 && Math.abs(angleOf(g, c) - 2 * Math.PI / 3) < .01) flat.push([c, L[c][0].k, L[c][1].k, L[c][2].k]);
+  g.b.filter(b => b.o === 2).forEach(b => { L[b.i].filter(e => e.k !== b.j).forEach(x => L[b.j].filter(e => e.k !== b.i).forEach(y => {
+    tors.push([x.k, b.i, b.j, y.k]);
+    const r = ringOfEdge(g, b.i, b.j); if (r && r.includes(x.k) && r.includes(y.k)){
+      const a1 = bondLen(g, x.k, b.i), m = bondLen(g, b.i, b.j), a2 = bondLen(g, b.j, y.k), t = Math.PI / 3;   /* cis: x and y on the same side */
+      const px = [-a1 * Math.cos(t), a1 * Math.sin(t)], py = [m + a2 * Math.cos(t), a2 * Math.sin(t)];
+      C.push([x.k, y.k, Math.hypot(px[0] - py[0], px[1] - py[1]), .5]); known.set(key(x.k, y.k), 1); } })); });
+  /* stereo atoms: wanted sign of triple(n1 - c, n2 - c, n3 - c); '@' → negative */
+  const chi = [], chiC = []; g.a.forEach((x, c) => { if (x.chi){ const o = g.nb[c], s = x.chi === '@' ? -1 : 1; chi.push([c, o[1], o[2], o[3], s, o[0]]);
+    /* the center itself must sit inside its four neighbors (a ring can otherwise fold one neighbor over to the wrong side): every set of three, seen from c */
+    chiC.push([c, o[1], o[2], o[3], s], [c, o[0], o[2], o[3], -s], [c, o[0], o[1], o[3], s], [c, o[0], o[1], o[2], -s]); } });
+  const best = {E: Infinity, P: null}, R = rng(seed);
+  for (let tryN = 0; tryN < 12; tryN++){
+    /* start: walk the molecule outward from atom 0 with random directions */
+    const P = new Array(n); P[0] = [0, 0, 0]; const q = [0], seen = new Set([0]);
+    while (q.length){ const a = q.shift(); for (const e of L[a]) if (!seen.has(e.k)){ seen.add(e.k); const d = V.norm([R() - .5, R() - .5, R() - .5]); P[e.k] = V.add(P[a], V.mul(d, bondLen(g, a, e.k))); q.push(e.k); } }
+    for (let k = 0; k < n; k++) if (!P[k]) P[k] = [R() * 3, R() * 3, R() * 3];
+    let E = 0;
+    const steps = 1400;
+    for (let it = 0; it < steps; it++){
+      const F = P.map(() => [0, 0, 0]), cool = 1 - it / steps; E = 0;
+      for (const [i, j, d, w] of C){ const v = V.sub(P[j], P[i]), l = V.len(v) || 1e-6, e = l - d; E += w * e * e; const f = V.mul(v, w * e / l); F[i] = V.add(F[i], f); F[j] = V.sub(F[j], f); }
+      /* soft push apart (not 1-2 or 1-3) */
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ if (known.has(key(i, j))) continue; const v = V.sub(P[j], P[i]), l = V.len(v) || 1e-6;
+        const m = (g.a[i].el === 'H' || g.a[j].el === 'H') ? (g.a[i].el === 'H' && g.a[j].el === 'H' ? 1.8 : 2.3) : 2.6; if (l < m){ const e = l - m; E += .25 * e * e; const f = V.mul(v, .25 * e / l); F[i] = V.add(F[i], f); F[j] = V.sub(F[j], f); } }
+      /* flat atoms and flat double bonds: push the volume toward 0 */
+      const vol0 = (ids, w) => { const [a, b, c, d] = ids.map(k => P[k]); const u = V.sub(b, a), v = V.sub(c, a), x = V.sub(d, a), t = triple(u, v, x); E += w * t * t;
+        const gb = V.cross(v, x), gc = V.cross(x, u), gd = V.cross(u, v), ga = V.mul(V.add(V.add(gb, gc), gd), -1), k2 = w * t * .5;
+        F[ids[0]] = V.sub(F[ids[0]], V.mul(ga, k2)); F[ids[1]] = V.sub(F[ids[1]], V.mul(gb, k2)); F[ids[2]] = V.sub(F[ids[2]], V.mul(gc, k2)); F[ids[3]] = V.sub(F[ids[3]], V.mul(gd, k2)); };
+      flat.forEach(f => vol0(f, .3)); tors.forEach(t => vol0(t, .15));
+      /* handedness: the volume of the four neighbors (n0 n1 n2 n3) has the sign of '@' (−) or '@@' (+) */
+      for (const [c, a, b, d, s, z] of chi){ const u = V.sub(P[a], P[z]), v = V.sub(P[b], P[z]), x = V.sub(P[d], P[z]), t = triple(u, v, x), want = 2.2;
+        if (s * t < want){ const e = s * t - want, w = .5; E += w * e * e; const k2 = w * e * s * .5;
+          const gu = V.cross(v, x), gv = V.cross(x, u), gx = V.cross(u, v);
+          F[a] = V.sub(F[a], V.mul(gu, k2)); F[b] = V.sub(F[b], V.mul(gv, k2)); F[d] = V.sub(F[d], V.mul(gx, k2)); F[z] = V.add(F[z], V.mul(V.add(V.add(gu, gv), gx), k2)); } }
+      for (const [c, a, b, d, s] of chiC){ const u = V.sub(P[a], P[c]), v = V.sub(P[b], P[c]), x = V.sub(P[d], P[c]), t = triple(u, v, x), want = .8;
+        if (s * t < want){ const e = s * t - want, w = .5; E += w * e * e; const k2 = w * e * s * .5;
+          const gu = V.cross(v, x), gv = V.cross(x, u), gx = V.cross(u, v);
+          F[a] = V.sub(F[a], V.mul(gu, k2)); F[b] = V.sub(F[b], V.mul(gv, k2)); F[d] = V.sub(F[d], V.mul(gx, k2)); F[c] = V.add(F[c], V.mul(V.add(V.add(gu, gv), gx), k2)); } }
+      const step = .12 * (.3 + .7 * cool);
+      for (let k = 0; k < n; k++){ let f = F[k]; const l = V.len(f); if (l > 1) f = V.mul(f, 1 / l); P[k] = V.add(P[k], V.mul(f, step));
+        if (it < steps * .4) P[k] = V.add(P[k], [(R() - .5) * .04 * cool, (R() - .5) * .04 * cool, (R() - .5) * .04 * cool]); }
+    }
+    const okChi = chi.every(([c, a, b, d, s, z]) => s * triple(V.sub(P[a], P[c]), V.sub(P[b], P[c]), V.sub(P[d], P[c])) > .3 && s * triple(V.sub(P[a], P[z]), V.sub(P[b], P[z]), V.sub(P[d], P[z])) > 1)
+      && chiC.every(([c, a, b, d, s]) => s * triple(V.sub(P[a], P[c]), V.sub(P[b], P[c]), V.sub(P[d], P[c])) > .3);
+    const score = E + (okChi ? 0 : 1e6);
+    if (score < best.E){ best.E = score; best.P = P; }
+    if (okChi && E < .05 * n) break;
+  }
+  /* center it */
+  const P = best.P, cen = V.mul(P.reduce((s, p) => V.add(s, p), [0, 0, 0]), 1 / n);
+  return {P: P.map(p => V.sub(p, cen)), E: best.E}; }
+
+/* ---------- CIP priorities (Beyond 3B only) ----------
+   Hierarchical digraph from the stereocenter: a double bond adds a duplicate atom at each end; a ring closure adds a
+   duplicate of the atom met again. Branches are compared sphere by sphere: first the atomic number of the attached atom,
+   then the sets of atoms one bond farther out (highest first), exploring in order of rank. */
+function cipTree(g, c, n){ const L = adj(g);
+  const mk = (a, path, dup) => ({a, Z: ZN[g.a[a].el], path, dup, _k: null});
+  const kids = node => { if (node._k) return node._k; if (node.dup){ node._k = []; return node._k; }
+    const a = node.a, from = node.path[node.path.length - 1], out = [];
+    for (const e of L[a]){ if (e.k === from){ for (let d = 1; d < e.o; d++) out.push(mk(e.k, node.path.concat(a), true)); continue; }
+      if (node.path.includes(e.k)){ out.push(mk(e.k, node.path.concat(a), true)); continue; }
+      out.push(mk(e.k, node.path.concat(a), false)); for (let d = 1; d < e.o; d++) out.push(mk(e.k, node.path.concat(a), true)); }
+    node._k = out; return out; };
+  const root = mk(n, [c], false); root.kids = kids; return {root, kids}; }
+function cipCompare(g, c, n1, n2){ /* > 0 when n1 outranks n2; detail says where they first differ */
+  const T1 = cipTree(g, c, n1), T2 = cipTree(g, c, n2), kids = T1.kids;
+  const setZ = node => kids(node).map(k => k.Z).sort((a, b) => b - a).concat([0, 0, 0]).slice(0, 3);
+  const cmpNode = (x, y, depth) => { /* used to order siblings: same sphere-by-sphere rule */
+    if (x.Z !== y.Z) return x.Z - y.Z; if (depth > 12) return 0;
+    let A = [x], B = [y];
+    for (let s = 0; s < 12; s++){
+      for (let i = 0; i < Math.max(A.length, B.length); i++){ const a = A[i] ? setZ(A[i]) : [0, 0, 0], b = B[i] ? setZ(B[i]) : [0, 0, 0];
+        for (let k = 0; k < 3; k++) if (a[k] !== b[k]) return a[k] - b[k]; }
+      A = A.flatMap(o => ordered(o, depth + 1)); B = B.flatMap(o => ordered(o, depth + 1)); if (!A.length && !B.length) return 0; }
+    return 0; };
+  const ordered = (node, depth) => kids(node).slice().sort((p, q) => -cmpNode(p, q, depth));
+  const a0 = T1.root, b0 = T2.root;
+  if (a0.Z !== b0.Z) return {s: a0.Z - b0.Z, sphere: 1, A: [g.a[n1].el], B: [g.a[n2].el]};
+  let A = [a0], B = [b0];
+  for (let s = 2; s < 14; s++){
+    for (let i = 0; i < Math.max(A.length, B.length); i++){ const a = A[i] ? setZ(A[i]) : [0, 0, 0], b = B[i] ? setZ(B[i]) : [0, 0, 0];
+      for (let k = 0; k < 3; k++) if (a[k] !== b[k]) return {s: a[k] - b[k], sphere: s, at: [A[i] && A[i].a, B[i] && B[i].a], A: a, B: b}; }
+    A = A.flatMap(o => ordered(o, 0)); B = B.flatMap(o => ordered(o, 0)); if (!A.length && !B.length) break; }
+  return {s: 0}; }
+const ZEL = Object.fromEntries(Object.entries(ZN).map(([e, z]) => [z, e]));
+/* the four groups of c, highest priority first */
+function cipOrder(g, c){ const ns = adj(g)[c].map(e => e.k); return ns.sort((x, y) => -cipCompare(g, c, x, y).s); }
+/* R or S from 3-D positions: with the lowest group away, 1 → 2 → 3 clockwise = R (triple product < 0) */
+function rsLabel(g, P, c){ const o = cipOrder(g, c); const t = triple(V.sub(P[o[0]], P[c]), V.sub(P[o[1]], P[c]), V.sub(P[o[2]], P[c])); return t < 0 ? 'R' : 'S'; }
+
+/* ---------- Fischer projection, D and L ----------
+   At carbon c, put the chain neighbor toward the top (the C=O end) up and the other chain neighbor down, both going back;
+   the two side groups come toward you. side() says whether atom x shows on the right or left. */
+function fischerSide(P, c, up, down, x){ const u = V.sub(P[up], P[c]), d = V.sub(P[down], P[c]);
+  const w = V.norm(V.mul(V.add(u, d), -1));                 /* toward the viewer */
+  const y = V.norm(V.sub(u, V.mul(w, V.dot(u, w))));         /* screen up */
+  const xr = V.cross(y, w);                                  /* screen right */
+  return V.dot(V.sub(P[x], P[c]), xr) > 0 ? 'right' : 'left'; }
+/* main carbon chain, top (most oxidized end) first */
+function mainChain(g){ const L = adj(g), Cs = g.a.map((x, i) => i).filter(i => g.a[i].el === 'C' && !inRing(g, i));
+  let best = [];
+  const dfs = (a, path) => { if (path.length > best.length) best = path; for (const e of L[a]) if (g.a[e.k].el === 'C' && !path.includes(e.k) && !inRing(g, e.k)) dfs(e.k, path.concat(e.k)); };
+  Cs.forEach(s => dfs(s, [s]));
+  const ox = a => adj(g)[a].filter(e => g.a[e.k].el === 'O').reduce((t, e) => t + e.o, 0) + (adj(g)[a].some(e => g.a[e.k].el === 'O' && e.o === 2) ? 1 : 0);
+  /* top end: the end nearer the most oxidized carbon (C=O or COOH) */
+  const score = p => { let s = 0; p.forEach((a, i) => { s += ox(a) * Math.pow(.5, i); }); return s; };
+  if (score(best.slice().reverse()) > score(best)) best = best.reverse();
+  return best; }
+/* D or L, read at the bottom-most chiral carbon of the chain (sugars: OH right = D; amino acids: NH₃⁺ right = D) */
+const isCarboxyl = (g, a) => g.a[a].el === 'C' && adj(g)[a].filter(e => g.a[e.k].el === 'O').length === 2;
+/* α-amino acid: the chiral carbon that holds the N and the COO⁻ (or COOH). D/L of an amino acid is read there. */
+function alphaCarbon(g){ for (let a = 0; a < g.a.length; a++){ if (!carbonCheck(g, a).chiral) continue; const L = adj(g)[a];
+  const N = L.find(e => g.a[e.k].el === 'N'), C = L.find(e => isCarboxyl(g, e.k)); if (N && C) return {c: a, up: C.k, het: N.k, down: L.find(e => e.k !== N.k && e.k !== C.k && g.a[e.k].el !== 'H').k}; } return null; }
+function fischerDL(g, P){ const aa = alphaCarbon(g);
+  if (aa){ const side = fischerSide(P, aa.c, aa.up, aa.down, aa.het); return Object.assign({side, dl: side === 'right' ? 'D' : 'L', aa: 1}, aa); }
+  const ch = mainChain(g), cc = ch.filter(a => carbonCheck(g, a).chiral); if (!cc.length) return null;
+  const c = cc[cc.length - 1], i = ch.indexOf(c), up = ch[i - 1], down = ch[i + 1]; if (up == null || down == null) return null;
+  const het = adj(g)[c].map(e => e.k).find(k => k !== up && k !== down && g.a[k].el !== 'H');
+  const side = fischerSide(P, c, up, down, het);
+  return {c, up, down, het, side, dl: side === 'right' ? 'D' : 'L', chain: ch}; }
+/* every chiral carbon's Fischer row (for the drawn projection) */
+function fischerRows(g, P){ const ch = mainChain(g); return ch.map((a, i) => { if (!carbonCheck(g, a).chiral || i === 0 || i === ch.length - 1) return null;
+  const het = adj(g)[a].map(e => e.k).find(k => k !== ch[i - 1] && k !== ch[i + 1] && g.a[k].el !== 'H');
+  return {c: a, het, side: fischerSide(P, a, ch[i - 1], ch[i + 1], het)}; }); }
+
+/* ---------- comparing two molecules ---------- */
+const formula = g => { const c = {}; g.a.forEach(x => c[x.el] = (c[x.el] || 0) + 1); return ['C', 'H', ...Object.keys(c).filter(e => e !== 'C' && e !== 'H').sort()].filter(e => c[e]).map(e => e + (c[e] > 1 ? sub(c[e]) : '')).join(''); };
+/* constitution fingerprint: sorted unfolded-tree keys of every heavy atom */
+const constKey = g => g.a.map((x, i) => x.el === 'H' ? '' : x.el + '[' + adj(g)[i].map(e => branchKey(g, i, e.k, 8)).sort().join('|') + ']').filter(Boolean).sort().join('/');
+/* ---------- molecules ----------
+   smi: SMILES with @/@@ (Kekulé rings). n: chiral carbons (hand count, checked). rs: R/S of each chiral carbon in SMILES
+   atom order (from the name; checked against the 3-D model). dl: D or L (checked from the 3-D model's Fischer view).
+   note: a clinic or kitchen line shown after the molecule. Source of the chiral-carbon counts: CHEM 3B textbook 5.5
+   (2-butanol, lactic acid, glyceraldehyde, citric acid, ibuprofen) and 7 (epinephrine); the rest by the same rule. */
+const MOL = {
+  ethanol: {name: 'ethanol', smi: 'CCO', n: 0, note: 'The alcohol in drinks and hand sanitizer.'},
+  propanol2: {name: '2-propanol (rubbing alcohol)', smi: 'CC(O)C', n: 0, note: 'Rubbing alcohol: the middle carbon holds two CH₃ groups.'},
+  propanol1: {name: '1-propanol', smi: 'CCCO', n: 0},
+  butanol2: {name: '(R)-2-butanol', smi: 'C[C@@H](O)CC', n: 1, rs: 'R'},
+  butanol2s: {name: '(S)-2-butanol', smi: 'C[C@H](O)CC', n: 1, rs: 'S'},
+  tbutanol: {name: '2-methyl-2-propanol', smi: 'CC(C)(C)O', n: 0},
+  bromobutane2: {name: '(S)-2-bromobutane', smi: 'C[C@H](Br)CC', n: 1, rs: 'S'},
+  bromobutane1: {name: '1-bromobutane', smi: 'BrCCCC', n: 0},
+  chlorobutane2: {name: '(R)-2-chlorobutane', smi: 'C[C@@H](Cl)CC', n: 1, rs: 'R'},
+  bcf: {name: '(R)-bromochlorofluoromethane', smi: 'F[C@H](Cl)Br', n: 1, rs: 'R'},
+  bce: {name: '(S)-1-bromo-1-chloroethane', smi: 'C[C@@H](Cl)Br', n: 1, rs: 'S'},
+  pentanol3: {name: '3-pentanol', smi: 'CCC(O)CC', n: 0},
+  methylbutane: {name: '2-methylbutane', smi: 'CC(C)CC', n: 0},
+  methylhexane3: {name: '(S)-3-methylhexane', smi: 'CC[C@H](C)CCC', n: 1, rs: 'S'},
+  lactic: {name: 'L-lactic acid', smi: 'C[C@H](O)C(=O)O', n: 1, rs: 'S', dl: 'L', note: 'Made in your muscles during hard exercise.'},
+  lacticD: {name: 'D-lactic acid', smi: 'C[C@@H](O)C(=O)O', n: 1, rs: 'R', dl: 'D'},
+  glyD: {name: 'D-glyceraldehyde', smi: 'O=C[C@H](O)CO', n: 1, rs: 'R', dl: 'D', note: 'The simplest sugar: D and L for every sugar are set by comparing to it.'},
+  glyL: {name: 'L-glyceraldehyde', smi: 'O=C[C@@H](O)CO', n: 1, rs: 'S', dl: 'L'},
+  citric: {name: 'citric acid', smi: 'OC(=O)CC(O)(CC(=O)O)C(=O)O', n: 0, note: 'Lemon juice: the middle carbon has two identical CH₂COOH arms.'},
+  glycine: {name: 'glycine', smi: 'C(C(=O)[O-])[NH3+]', n: 0, note: 'The only amino acid with no chiral carbon: its R group is H.'},
+  alaL: {name: 'L-alanine', smi: 'C[C@H]([NH3+])C(=O)[O-]', n: 1, rs: 'S', dl: 'L'},
+  alaD: {name: 'D-alanine', smi: 'C[C@@H]([NH3+])C(=O)[O-]', n: 1, rs: 'R', dl: 'D', note: 'Found in bacterial cell walls, not in your proteins.'},
+  serL: {name: 'L-serine', smi: 'OC[C@H]([NH3+])C(=O)[O-]', n: 1, rs: 'S', dl: 'L'},
+  cysL: {name: 'L-cysteine', smi: 'SC[C@H]([NH3+])C(=O)[O-]', n: 1, rs: 'R', dl: 'L', noteRS: 'L but R: sulfur outranks the COO⁻ oxygens, so this L amino acid is R.'},
+  valL: {name: 'L-valine', smi: 'CC(C)[C@H]([NH3+])C(=O)[O-]', n: 1, rs: 'S', dl: 'L'},
+  pheL: {name: 'L-phenylalanine', smi: '[NH3+][C@@H](CC1=CC=CC=C1)C(=O)[O-]', n: 1, rs: 'S', dl: 'L'},
+  thrL: {name: 'L-threonine', smi: 'C[C@@H](O)[C@H]([NH3+])C(=O)[O-]', n: 2, rs: 'RS', dl: 'L'},
+  thrD: {name: 'D-threonine', smi: 'C[C@H](O)[C@@H]([NH3+])C(=O)[O-]', n: 2, rs: 'SR', dl: 'D'},
+  athrL: {name: 'L-allothreonine', smi: 'C[C@H](O)[C@H]([NH3+])C(=O)[O-]', n: 2, rs: 'SS', dl: 'L'},
+  ileL: {name: 'L-isoleucine', smi: 'CC[C@H](C)[C@H]([NH3+])C(=O)[O-]', n: 2, rs: 'SS', dl: 'L'},
+  aileL: {name: 'L-alloisoleucine', smi: 'CC[C@@H](C)[C@H]([NH3+])C(=O)[O-]', n: 2, rs: 'RS', dl: 'L'},
+  ibuS: {name: '(S)-ibuprofen', smi: 'CC(C)CC1=CC=C(C=C1)[C@H](C)C(=O)O', n: 1, rs: 'S', note: 'Only one enantiomer eases pain; your body slowly turns the other one into it.'},
+  ibuR: {name: '(R)-ibuprofen', smi: 'CC(C)CC1=CC=C(C=C1)[C@@H](C)C(=O)O', n: 1, rs: 'R'},
+  naproxen: {name: '(S)-naproxen', smi: 'C[C@H](C(=O)O)C1=CC2=CC=C(OC)C=C2C=C1', n: 1, rs: 'S', note: 'Sold as a single enantiomer (Aleve).'},
+  epiR: {name: '(R)-epinephrine', smi: 'CNC[C@H](O)C1=CC(O)=C(O)C=C1', n: 1, rs: 'R', note: 'Adrenaline in a dental cartridge: one enantiomer is far more active than its mirror image.'},
+  dopamine: {name: 'dopamine', smi: 'NCCC1=CC=C(O)C(O)=C1', n: 0},
+  amphS: {name: '(S)-amphetamine', smi: 'C[C@H](N)CC1=CC=CC=C1', n: 1, rs: 'S'},
+  ephedrine: {name: '(1R,2S)-ephedrine', smi: 'C[C@H](NC)[C@H](O)C1=CC=CC=C1', n: 2, rs: 'SR'},
+  pseudoephedrine: {name: '(1S,2S)-pseudoephedrine', smi: 'C[C@H](NC)[C@@H](O)C1=CC=CC=C1', n: 2, rs: 'SS', note: 'The decongestant behind the pharmacy counter.'},
+  limoneneR: {name: '(R)-limonene', smi: 'CC1=CC[C@@H](CC1)C(C)=C', n: 1, rs: 'R', note: 'One enantiomer smells like oranges; its mirror image smells like pine and lemon.'},
+  limoneneS: {name: '(S)-limonene', smi: 'CC1=CC[C@H](CC1)C(C)=C', n: 1, rs: 'S'},
+  carvoneR: {name: '(R)-carvone', smi: 'CC1=CC[C@H](CC1=O)C(C)=C', n: 1, rs: 'R', note: 'One enantiomer smells like spearmint; its mirror image smells like caraway (rye bread).'},
+  carvoneS: {name: '(S)-carvone', smi: 'CC1=CC[C@@H](CC1=O)C(C)=C', n: 1, rs: 'S'},
+  menthol: {name: '(1R,2S,5R)-menthol', smi: 'CC(C)[C@@H]1CC[C@@H](C)C[C@H]1O', n: 3, rs: 'SRR', note: 'The cooling molecule in mint: 3 chiral carbons, so 2³ = 8 stereoisomers.'},
+  cyclohexanol: {name: 'cyclohexanol', smi: 'OC1CCCCC1', n: 0},
+  mecyhexol: {name: '1-methylcyclohexanol', smi: 'CC1(O)CCCCC1', n: 0},
+  mecyhexone: {name: '(R)-2-methylcyclohexanone', smi: 'C[C@@H]1CCCCC1=O', n: 1, rs: 'R'},
+  thalR: {name: '(R)-thalidomide', smi: 'O=C1CC[C@@H](N2C(=O)C3=CC=CC=C3C2=O)C(=O)N1', n: 1, rs: 'R', note: 'The 1950s morning-sickness drug: one enantiomer calms, the other causes birth defects, and the body turns one into the other.'},
+  thalS: {name: '(S)-thalidomide', smi: 'O=C1CC[C@H](N2C(=O)C3=CC=CC=C3C2=O)C(=O)N1', n: 1, rs: 'S'},
+  glcD: {name: 'D-glucose (open chain)', smi: 'O=C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO', n: 4, rs: 'RSRR', dl: 'D', note: 'Blood sugar: 4 chiral carbons, one of 2⁴ = 16 aldohexoses.'},
+  glcL: {name: 'L-glucose (open chain)', smi: 'O=C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)CO', n: 4, rs: 'SRSS', dl: 'L'},
+  galD: {name: 'D-galactose (open chain)', smi: 'O=C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)CO', n: 4, rs: 'RSSR', dl: 'D', note: 'Half of lactose (milk sugar).'},
+  manD: {name: 'D-mannose (open chain)', smi: 'O=C[C@@H](O)[C@@H](O)[C@H](O)[C@H](O)CO', n: 4, rs: 'SSRR', dl: 'D'},
+  ribD: {name: 'D-ribose (open chain)', smi: 'O=C[C@H](O)[C@H](O)[C@H](O)CO', n: 3, rs: 'RRR', dl: 'D', note: 'The sugar in RNA.'},
+  eryD: {name: 'D-erythrose', smi: 'O=C[C@H](O)[C@H](O)CO', n: 2, rs: 'RR', dl: 'D'},
+  eryL: {name: 'L-erythrose', smi: 'O=C[C@@H](O)[C@@H](O)CO', n: 2, rs: 'SS', dl: 'L'},
+  thrD_ose: {name: 'D-threose', smi: 'O=C[C@@H](O)[C@H](O)CO', n: 2, rs: 'SR', dl: 'D'},
+  thrL_ose: {name: 'L-threose', smi: 'O=C[C@H](O)[C@@H](O)CO', n: 2, rs: 'RS', dl: 'L'},
+  fruD: {name: 'D-fructose (open chain)', smi: 'OCC(=O)[C@@H](O)[C@H](O)[C@H](O)CO', n: 3, rs: 'SRR', dl: 'D', note: 'Fruit sugar, a ketose: C2 is the C=O and C1 is a CH₂OH, so neither is chiral.'},
+  /* 💍 ring forms (CHEM 3B 8.3). Ring SMILES from PubChem (glucose, galactose, fructose, ribose); hw = each ring carbon's OH from the
+     anomeric carbon on, up or down in the Haworth view of a D sugar (CH₂OH up); tools/check.js compares the 3-D model with it. */
+  bglc: {name: 'β-D-glucose (ring)', smi: 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', n: 5, ring: 1, rs: 'RRRSS', ab: 'β', dl: 'D', hw: 'up down up down -', note: 'Closing the ring turns the C=O carbon (C1) into a new chiral carbon: 5 in the ring, 4 in the open chain. Cellulose (paper, cotton) is a chain of β-glucose.'},
+  aglc: {name: 'α-D-glucose (ring)', smi: 'OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O', n: 5, ring: 1, rs: 'RSRSS', ab: 'α', dl: 'D', hw: 'down down up down -', note: 'Starch and glycogen are chains of α-glucose. In water, glucose swaps between α and β through the open chain (mutarotation).'},
+  aglcL: {name: 'α-L-glucose (ring)', smi: 'OC[C@@H]1O[C@@H](O)[C@@H](O)[C@H](O)[C@H]1O', n: 5, ring: 1, rs: 'SRSRR', ab: 'α', dl: 'L', hw: 'down down up down -', note: 'The mirror image of α-D-glucose: every chiral carbon is flipped. Your body can’t use L-glucose for energy.'},
+  bgal: {name: 'β-D-galactose (ring)', smi: 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@H]1O', n: 5, ring: 1, rs: 'RRRSR', ab: 'β', dl: 'D', hw: 'up down up up -', note: 'Only C4 differs from β-glucose (its OH points up): one flipped carbon, so they are diastereomers. Lactose (milk sugar) is galactose + glucose.'},
+  bfru: {name: 'β-D-fructose (ring)', smi: 'C([C@@H]1[C@H]([C@@H]([C@](O1)(CO)O)O)O)O', n: 4, ring: 1, rs: 'RSSR', ab: 'β', dl: 'D', hw: 'up up down -', note: 'Fructose is a ketose: the old C=O carbon is C2, so C2 is the anomeric carbon and the ring has five atoms. It holds an OH and a CH₂OH.'},
+  afru: {name: 'α-D-fructose (ring)', smi: 'C([C@@H]1[C@H]([C@@H]([C@@](O1)(CO)O)O)O)O', n: 4, ring: 1, rs: 'RSSS', ab: 'α', dl: 'D', hw: 'down up down -'},
+  brib: {name: 'β-D-ribose (ring)', smi: 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H]1O', n: 4, ring: 1, rs: 'RRRS', ab: 'β', dl: 'D', hw: 'up down down -', note: 'RNA, ATP and NADH all use β-D-ribose: the base sits on the anomeric carbon, on the same face as the CH₂OH.'},
+  arib: {name: 'α-D-ribose (ring)', smi: 'OC[C@H]1O[C@H](O)[C@H](O)[C@@H]1O', n: 4, ring: 1, rs: 'RSRS', ab: 'α', dl: 'D', hw: 'down down down -'},
+  /* Beyond 3B: meso compounds */
+  dbbMeso: {name: 'meso-2,3-dibromobutane', smi: 'C[C@@H](Br)[C@@H](Br)C', n: 2, rs: 'RS', meso: 1},
+  dbbRR: {name: '(2R,3R)-2,3-dibromobutane', smi: 'C[C@@H](Br)[C@H](Br)C', n: 2, rs: 'RR'},
+  tartMeso: {name: 'meso-tartaric acid', smi: 'OC(=O)[C@H](O)[C@H](O)C(=O)O', n: 2, rs: 'RS', meso: 1},
+  tartRR: {name: '(2R,3R)-tartaric acid', smi: 'OC(=O)[C@H](O)[C@@H](O)C(=O)O', n: 2, rs: 'RR', note: 'The natural form in grapes and wine.'},
+  butanediolMeso: {name: 'meso-2,3-butanediol', smi: 'C[C@@H](O)[C@@H](O)C', n: 2, rs: 'RS', meso: 1}
+};
+
+/* ---------- molecule cache: graph + 3-D model + answers ---------- */
+const CACHE = {};
+function mol(id){ if (CACHE[id]) return CACHE[id]; const m = MOL[id]; if (!m) throw new Error('no molecule ' + id);
+  const g = parseSmiles(m.smi), P = embed(g, 7).P, cc = chiralCenters(g);
+  const o = {id, m, g, P, cc, rs: cc.map(c => rsLabel(g, P, c)).join(''), dl: m.ring ? null : fischerDL(g, P), ring: m.ring ? sugarRing(g, P) : null};
+  return (CACHE[id] = o); }
+/* ---------- 💍 sugar rings (CHEM 3B 8.3: cyclic forms, α and β) ----------
+   The ring O and the two ring carbons bonded to it: the anomeric carbon (it also holds an OH: the new chiral carbon made
+   when the ring closes) and the reference carbon (it holds the CH₂OH outside the ring). Each ring substituent is "up" when it
+   sits on the same face of the ring as that CH₂OH (the Haworth view of a D sugar, CH₂OH up).
+   β = the anomeric OH is on the same face as the CH₂OH (cis); α = opposite faces (trans).
+   D or L from the ring: seen from the CH₂OH face, O → anomeric carbon → … runs clockwise in a D sugar (Haworth: ring O at
+   the back right, C1 at the right). tools/check.js compares every ring sugar with its hand-written Haworth pattern. */
+function sugarRing(g, P){ const L = adj(g);
+  for (let o = 0; o < g.a.length; o++){ if (g.a[o].el !== 'O') continue; const cs = L[o].filter(e => g.a[e.k].el === 'C'); if (cs.length !== 2) continue;
+    const r = ringOfEdge(g, o, cs[0].k); if (!r || r.length < 5) continue;
+    const exO = c => L[c].find(e => g.a[e.k].el === 'O' && !r.includes(e.k)), exC = c => L[c].find(e => g.a[e.k].el === 'C' && !r.includes(e.k));
+    const [c1, c2] = cs.map(e => e.k), ano = exO(c1) ? c1 : exO(c2) ? c2 : null; if (ano == null) continue; const ref = ano === c1 ? c2 : c1;
+    const refC = exC(ref); if (!refC) continue;
+    /* walk the ring O → anomeric → … → reference */
+    const ring = [o, ano]; while (ring.length < r.length){ const last = ring[ring.length - 1], nx = L[last].find(e => r.includes(e.k) && !ring.includes(e.k)); if (!nx) break; ring.push(nx.k); }
+    let n = [0, 0, 0]; ring.forEach((a, i) => { const p = P[a], q = P[ring[(i + 1) % ring.length]]; n = V.add(n, [(p[1] - q[1]) * (p[2] + q[2]), (p[2] - q[2]) * (p[0] + q[0]), (p[0] - q[0]) * (p[1] + q[1])]); });
+    n = V.norm(n); const face = a => Math.sign(V.dot(V.sub(P[a], P[ring.find(x => L[x].some(e => e.k === a))]), n));
+    const top = face(refC.k), anoO = exO(ano).k;
+    const up = ring.slice(1).map(c => { const x = exO(c); return x ? (face(x.k) === top ? 'up' : 'down') : '-'; });
+    return {o, ano, ref, refC: refC.k, anoO, ring, up, ab: face(anoO) === top ? 'β' : 'α', dl: top < 0 ? 'D' : 'L'}; }
+  return null; }
+/* ---------- 🔄 swapping two groups on a chiral carbon ----------
+   Turn the two branches 180° about the line that splits the angle between them (through the carbon): each branch lands
+   exactly where the other one was, the rest of the molecule stays put. One swap = the mirror image at that carbon. */
+function branchSet(g, c, n){ const out = [n], seen = new Set([c, n]); for (let k = 0; k < out.length; k++) adj(g)[out[k]].forEach(e => { if (!seen.has(e.k)){ seen.add(e.k); out.push(e.k); } }); return out; }
+function rotAbout(p, C, a, t){ const v = V.sub(p, C), cs = Math.cos(t), sn = Math.sin(t); return V.add(C, V.add(V.add(V.mul(v, cs), V.mul(V.cross(a, v), sn)), V.mul(a, V.dot(a, v) * (1 - cs)))); }
+function swapAxis(P, c, n1, n2){ return V.norm(V.add(V.norm(V.sub(P[n1], P[c])), V.norm(V.sub(P[n2], P[c])))); }
+function swapGroups(g, P, c, n1, n2, t = Math.PI){ const a = swapAxis(P, c, n1, n2), b1 = branchSet(g, c, n1), b2 = branchSet(g, c, n2), others = adj(g)[c].map(e => e.k).filter(k => k !== n1 && k !== n2);
+  if (b1.includes(n2) || [...b1, ...b2].some(k => others.includes(k))) return null;   /* a ring ties the branches together: can't swap them by turning */
+  const move = new Set([...b1, ...b2]);
+  return P.map((p, k) => move.has(k) ? rotAbout(p, P[c], a, t) : p); }
+
+/* ---------- ✋ Fischer moves ----------
+   A one-carbon Fischer projection: top and bottom groups go back, left and right come toward you. Moves: turn it in the page
+   (90°, 180°, 270° clockwise), swap one pair, swap two pairs, or hold one group and turn the other three (= two swaps).
+   fmSame decides from 3-D: each spot is a direction, and the handedness of the four groups is the sign of a triple product. */
+const FMOPS = {
+  r180: {t: 'Turned 180° in the page', f: x => ({t: x.b, b: x.t, l: x.r, r: x.l}), rot: 180},
+  r90: {t: 'Turned 90° (clockwise)', f: x => ({t: x.l, r: x.t, b: x.r, l: x.b}), rot: 90},
+  r270: {t: 'Turned 90° (counterclockwise)', f: x => ({t: x.r, l: x.t, b: x.l, r: x.b}), rot: -90},
+  swLR: {t: 'Left and right groups swapped', f: x => ({t: x.t, b: x.b, l: x.r, r: x.l}), sw: [['l', 'r']]},
+  swTB: {t: 'Top and bottom groups swapped', f: x => ({t: x.b, b: x.t, l: x.l, r: x.r}), sw: [['t', 'b']]},
+  sw2: {t: 'Two pairs swapped (top ↔ left, bottom ↔ right)', f: x => ({t: x.l, l: x.t, b: x.r, r: x.b}), sw: [['t', 'l'], ['b', 'r']]},
+  cyc3: {t: 'H held still, the other three turned around', cyc: 1}};
+const FMPOS = {t: [0, 1, -1], b: [0, -1, -1], l: [-1, 0, 1], r: [1, 0, 1]};
+function fmApply(x, op){ const o = FMOPS[op]; if (o.f) return o.f(x);
+  const h = ['t', 'r', 'b', 'l'].find(k => x[k] === 'H'), ring = ['t', 'r', 'b', 'l'].filter(k => k !== h), y = Object.assign({}, x);
+  ring.forEach((k, i) => { y[ring[(i + 1) % 3]] = x[k]; }); return y; }
+function fmHand(x){ const ks = ['t', 'r', 'b', 'l'].sort((p, q) => x[p] < x[q] ? -1 : 1); return Math.sign(triple(FMPOS[ks[0]], FMPOS[ks[1]], FMPOS[ks[2]])); }
+const fmSame = (x, y) => fmHand(x) === fmHand(y);
+/* the starting cross, read from the molecule's own Fischer view (one chiral carbon) */
+function fmCross(M){ const d = M.dl, g = M.g, het = groupText(g, d.c, d.het); return {t: groupText(g, d.c, d.up), b: groupText(g, d.c, d.down), l: d.side === 'left' ? het : 'H', r: d.side === 'right' ? het : 'H'}; }
+
+/* symmetric two-center chains (2,3-dibromobutane, tartaric acid): reading the centers in the other order is the same molecule */
+const atomKey = (g, i) => adj(g)[i].map(e => branchKey(g, i, e.k)).sort().join('|');
+function symmetric(M){ return M.cc.length === 2 && atomKey(M.g, M.cc[0]) === atomKey(M.g, M.cc[1]); }
+const flipRS = s => [...s].map(x => x === 'R' ? 'S' : 'R').join('');
+/* how two molecules are related; diff = which chiral carbons differ (same skeleton only) */
+function relation(a, b){ const A = mol(a), B = mol(b);
+  if (formula(A.g) !== formula(B.g)) return {rel: 'Not isomers'};
+  if (constKey(A.g) !== constKey(B.g)) return {rel: 'Constitutional isomers'};
+  const ra = A.rs, rb = B.rs, sym = symmetric(A), rev = s => [...s].reverse().join('');
+  const same = rb === ra || (sym && rev(rb) === ra), mirror = rb === flipRS(ra) || (sym && rev(rb) === flipRS(ra));
+  const diff = A.cc.map((c, i) => ra[i] !== rb[i]);
+  if (same) return {rel: 'Identical', diff: diff.map(() => false), meso: sym && ra === flipRS(rev(ra)) ? 1 : 0};
+  if (mirror) return {rel: 'Enantiomers', diff};
+  return {rel: 'Diastereomers', diff}; }
+const RELS = ['Identical', 'Enantiomers', 'Diastereomers', 'Constitutional isomers'];
+
+/* ---------- challenges ----------
+   'tag:id'  star every chiral carbon · 'tag+:id' then count the stereoisomers (2ⁿ) · 'gate:a/b' how are a and b related?
+   'dock:id' fly to the carbon that sets D or L, then call D or L · 'rs:id' rank the groups 1–4, call R or S (Beyond 3B)
+   'rs4:id' the same, starting with group 4 pointing at you · 'pol:qid' what does this tube do to plane-polarized light? (POLQ)
+   'swap:id' swap groups on the ★ carbon to make the mirror image · 'swap:a/b' start from b, make it identical to a
+   'fm:id/op' a Fischer projection after a move (FMOPS): same molecule or mirror image? · 'ano:id' dock on the anomeric carbon of a ring sugar, call α or β */
+function parseCh(s){ const [k, rest] = s.split(':'); if (k === 'fm'){ const [a, op] = rest.split('/'); if (!FMOPS[op]) throw new Error('no Fischer move ' + op); return {k: 'fm', a, op, src: s}; }
+  if (k === 'pol'){ const q = POLQ[rest]; if (!q) throw new Error('no polarimeter question ' + rest); return {k: 'pol', q: rest, a: q.a, b: q.b, src: s}; } const ids = rest.split('/'); return {k: k.replace('+', '').replace('4', ''), count: k.endsWith('+'), toward: k === 'rs4', a: ids[0], b: ids[1], src: s}; }
+
+/* ---------- 🔦 Polarimeter (optical activity): CHEM 3B textbook 8.2, Looking Closer: Polarized Light ----------
+   kind sets the answer (polAnswer): achiral or racemic = 0 (no turn); mirror = the opposite sign of the given enantiomer (rot);
+   pure, dia (a diastereomer) or other (another compound) = '?': it turns light, but only measuring tells which way.
+   val: the measured specific rotation (water unless noted). Sources: glyceraldehyde ±8.7° (CHEM 3B textbook 7.2);
+   D-glucose +52.7°, D-galactose +80.2°, D-fructose −92° (equilibrium mixtures in water); L-(+)-lactic acid +3.8°;
+   (R)-(−)-carvone (spearmint) −61°, (S)-(+)-carvone (caraway) +61°; (R)-(+)-limonene (orange); (R)-(−)-2-butanol −13.5°;
+   (S)-(+)-ibuprofen. tools/check.js checks every kind against the molecules (relation, chiral carbons). */
+const POLQ = {
+  eth: {a: 'ethanol', kind: 'achiral', say: 'A tube of pure <b>ethanol</b> sits in the polarimeter.'},
+  cit: {a: 'citric', kind: 'achiral', say: 'A tube of <b>citric acid</b> from lemon juice.'},
+  glyL: {a: 'glyL', ref: 'glyD', kind: 'mirror', rot: '+8.7°', val: '−8.7°', say: '<b>D-glyceraldehyde</b> turns the light <b>+8.7°</b> (right). This tube holds its mirror image, <b>L-glyceraldehyde</b>.'},
+  glyD: {a: 'glyD', ref: 'glyL', kind: 'mirror', rot: '−8.7°', val: '+8.7°', say: '<b>L-glyceraldehyde</b> turns the light <b>−8.7°</b> (left). This tube holds its mirror image, <b>D-glyceraldehyde</b>.'},
+  lacD: {a: 'lacticD', ref: 'lactic', kind: 'mirror', rot: '+3.8°', val: '−3.8°', say: '<b>L-lactic acid</b> (the kind your muscles make) turns the light <b>+3.8°</b> (right). This tube holds its mirror image, <b>D-lactic acid</b>.', extra: 'Notice that L-lactic acid turns light to the <b>right</b>: the D or L in a name comes from the Fischer drawing, not from the light.'},
+  carvS: {a: 'carvoneS', ref: 'carvoneR', kind: 'mirror', rot: '−61°', val: '+61°', say: 'The <b>carvone</b> in spearmint turns the light <b>−61°</b> (left). This tube holds its mirror image, the carvone in caraway seeds (rye bread).', extra: 'Same atoms, mirror shape, different smell: the smell receptors in your nose are chiral too.'},
+  limS: {a: 'limoneneS', ref: 'limoneneR', kind: 'mirror', rot: '+', val: '−', say: 'Orange-peel <b>limonene</b> turns the light to the <b>right (+)</b>. This tube holds its mirror image, the limonene that smells like pine and lemon.'},
+  glcL: {a: 'glcL', ref: 'glcD', kind: 'mirror', rot: '+52.7°', val: '−52.7°', say: '<b>D-glucose</b> (blood sugar) turns the light <b>+52.7°</b>. This tube holds its mirror image, <b>L-glucose</b>.', extra: 'Your cells use D-glucose; L-glucose tastes sweet but your body cannot burn it.'},
+  racIbu: {a: 'ibuS', b: 'ibuR', kind: 'racemic', say: 'Store-bought <b>ibuprofen</b> is a 50:50 mix of these two mirror images.', extra: 'Only one form eases pain; your body slowly turns the other one into it.'},
+  racThal: {a: 'thalR', b: 'thalS', kind: 'racemic', say: 'In the 1950s, <b>thalidomide</b> was sold as a 50:50 mix of these two mirror images.', extra: 'One form calmed morning sickness; the other caused birth defects. A pure dose would not have been safe either: the body turns one form into the other.'},
+  racLac: {a: 'lactic', b: 'lacticD', kind: 'racemic', say: '<b>Lactic acid</b> made in a lab (not by your muscles) is a 50:50 mix of these two mirror images.'},
+  pureBut: {a: 'butanol2', kind: 'pure', val: '−13.5°', say: 'A bottle holds <b>only one</b> of the two mirror forms of <b>2-butanol</b>, and nothing else.'},
+  pureIbu: {a: 'ibuS', kind: 'pure', val: '+ (right)', say: 'A bottle holds <b>only the pain-relief form</b> of ibuprofen.'},
+  diaGal: {a: 'galD', ref: 'glcD', kind: 'dia', rot: '+52.7°', val: '+80.2°', say: '<b>D-glucose</b> turns the light <b>+52.7°</b>. This tube holds <b>D-galactose</b>: only one of its chiral carbons is flipped, so it is a <b>diastereomer</b> of glucose.'},
+  fru: {a: 'fruD', ref: 'glcD', kind: 'other', rot: '+52.7°', val: '−92°', say: '<b>D-glucose</b> turns the light <b>+52.7°</b>. This tube holds <b>D-fructose</b>, another D sugar with the same formula.', extra: 'D-fructose is a D sugar that turns light to the <b>left</b>. D and L come from the Fischer drawing; they do not predict + or −. (An old name for fructose is levulose: “turns left”.)'},
+  mesoTart: {a: 'tartMeso', kind: 'achiral', meso: 1, say: 'A tube of <b>meso-tartaric acid</b>.'}
+};
+const flipSign = x => x === '+' ? '−' : '+';
+function polAnswer(q){ return q.kind === 'achiral' || q.kind === 'racemic' ? '0' : q.kind === 'mirror' ? flipSign(q.rot[0]) : '?'; }
+
+const LEARN = [
+  {id: 'four', t: 'Four different groups', card: 'chiral.find', coach: 'A chiral carbon carries <b>four different groups</b>. Fly to each carbon and ask: are all four of its groups different?', ch: ['tag:butanol2', 'tag:lactic']},
+  {id: 'skip', t: 'Skip CH₃, CH₂ and C=O', card: 'chiral.find', coach: 'Skip carbons fast: a <b>CH₃ or CH₂</b> has two identical H atoms, and a carbon in a <b>double bond</b> has only two or three neighbors.', ch: ['tag:ethanol', 'tag:glyD', 'tag:alaL']},
+  {id: 'twins', t: 'Two identical arms', card: 'chiral.find', coach: 'A CH can still fail: if two of its groups are the <b>same</b> (two CH₃, two CH₂CH₃), it is not chiral.', ch: ['tag:propanol2', 'tag:pentanol3', 'tag:citric']},
+  {id: 'rings', t: 'Rings', card: 'chiral.find', rule: 'In a ring, walk both ways around from the carbon: two <b>different</b> paths = chiral.', coach: 'In a ring, walk both ways around from the carbon. If the two paths are the same, it is not chiral. Benzene ring carbons are in double bonds: skip them.', ch: ['tag:cyclohexanol', 'tag:mecyhexone', 'tag:ibuS']},
+  {id: 'count', t: 'Count them: 2ⁿ', card: 'chiral.count', coach: 'Each chiral carbon can be arranged two ways, so <b>n chiral carbons give at most 2ⁿ stereoisomers</b>.', ch: ['tag+:thrL', 'tag+:ribD']},
+  {id: 'mirror', t: 'Mirror Gate: enantiomers', card: 'chiral.relate', rule: 'Mirror images that <b>cannot</b> be lined up on each other are <b>enantiomers</b>.', coach: 'Two molecules float at the mirror. Turn them. Mirror images that <b>cannot</b> be lined up are <b>enantiomers</b>. If one turns to match the other, they are <b>identical</b>.', ch: ['gate:butanol2/butanol2s', 'gate:lactic/lactic', 'gate:alaL/alaD']},
+  {id: 'dia', t: 'Diastereomers', card: 'chiral.relate', coach: 'With two or more chiral carbons, <b>count the flipped ones</b>: all flipped = enantiomers, some flipped = diastereomers, none = identical.', ch: ['gate:eryD/thrD_ose', 'gate:thrL/thrD', 'gate:glcD/galD']},
+  {id: 'const', t: 'Same atoms, new order', card: 'chiral.relate', rule: 'Same formula, atoms joined in a <b>different order</b> = <b>constitutional isomers</b>.', coach: 'First check the connections. Same formula but atoms joined in a different order = <b>constitutional isomers</b>, not stereoisomers. One pair here is a trick: check the connections before you call it.', ch: ['gate:propanol1/propanol2', 'gate:bromobutane1/bromobutane2', 'gate:ephedrine/pseudoephedrine']},
+  {id: 'fischer', t: 'Fischer Dock: D or L', card: 'chiral.fischer', coach: 'Dock on the chiral carbon <b>farthest from the C=O</b>. The view turns into a Fischer projection: OH on the <b>right = D</b>, left = L.', ch: ['dock:glyD', 'dock:glyL', 'dock:lactic']},
+  {id: 'sugars', t: 'Sugars and amino acids', card: 'chiral.fischer', coach: 'Sugars: read the <b>bottom-most</b> chiral carbon. Amino acids: read the carbon that holds the <b>NH₃⁺</b>; NH₃⁺ on the left = L.', ch: ['dock:glcD', 'dock:alaL', 'dock:fruD']},
+  {id: 'light', t: 'Polarized light: + or −', card: 'chiral.light', rule: 'One pure chiral form turns plane-polarized light; its mirror image turns it the <b>same amount the other way</b>.', coach: 'A <b>polarimeter</b> shines plane-polarized light through a tube. One pure chiral form turns the light: right = <b>(+)</b>, left = <b>(−)</b>. Its mirror image turns it the <b>same amount the other way</b>. No chiral carbon, or a 50:50 mix of mirror images (<b>racemic</b>): 0°.', ch: ['pol:eth', 'pol:glyL', 'pol:racIbu', 'pol:pureBut', 'pol:fru']},
+  {id: 'swap', t: 'Swap two: mirror image', card: 'chiral.swap', coach: 'Swap <b>any two groups</b> on a chiral carbon and you get its <b>mirror image</b> (enantiomer). Swap a second pair and you are back to the same molecule. Tap a group on <b>your</b> molecule (right), then the group to trade places with.', ch: ['swap:butanol2', 'swap:lactic', 'swap:alaL/alaD', 'swap:glyD/glyD']},
+  {id: 'fmoves', t: 'Fischer moves', card: 'chiral.fmove', rule: 'Fischer projection: <b>180°</b> turn = same molecule; <b>90°</b> turn or <b>one swap</b> = mirror image.', coach: 'A Fischer projection may be <b>turned 180°</b> in the page: same molecule. <b>Turning it 90°</b> or <b>swapping one pair</b> of groups gives the mirror image. Two swaps put it back.', ch: ['fm:glyD/r180', 'fm:glyD/r90', 'fm:lactic/swLR', 'fm:alaL/sw2', 'fm:glyL/cyc3']},
+  {id: 'anomer', t: 'Sugar rings: α or β', card: 'chiral.ring', coach: 'When a sugar closes into a ring, the C=O carbon becomes a <b>new chiral carbon</b>: the <b>anomeric carbon</b>, bonded to the ring O and an OH. Its OH on the <b>same face</b> of the ring as the CH₂OH = <b>β</b>; opposite faces = <b>α</b>. α and β are diastereomers (anomers).', ch: ['tag+:bglc', 'ano:bglc', 'ano:aglc', 'gate:aglc/bglc', 'ano:bfru']},
+  /* Beyond 3B (R/S): only with ?course=28A */
+  {id: 'prio', t: 'R/S: rank by atomic number', card: 'chiral.cip', beyond: 1, coach: 'Rank the four groups by the <b>atomic number</b> of the atom on the chiral carbon: Br 35 › Cl 17 › F 9 › C 6 › H 1.', ch: ['rs:bcf', 'rs:bce']},
+  {id: 'ties', t: 'R/S: breaking ties', card: 'chiral.cip', beyond: 1, rule: 'Two groups tie? Go <b>one atom out</b> and compare the sets, highest first.', coach: 'Two carbons tie? Go one atom out and compare the <b>sets</b>, highest first. A double bond counts its atom twice.', ch: ['rs:butanol2s', 'rs:glyD']},
+  {id: 'toward', t: 'R/S: group 4 toward you', card: 'chiral.cip', beyond: 1, coach: 'If group 4 points <b>toward</b> you, the turn you see is backwards: <b>flip your answer</b>. Or turn the molecule so 4 goes to the back.', ch: ['rs4:alaL', 'rs4:lactic']},
+  {id: 'meso', t: 'Meso: chiral carbons, achiral molecule', card: 'chiral.relate', beyond: 1, coach: 'A <b>meso</b> compound has chiral carbons but a mirror plane inside, so it is identical to its mirror image.', ch: ['tag:dbbMeso', 'gate:dbbMeso/dbbMeso', 'gate:tartMeso/tartRR', 'pol:mesoTart']}
+];
+const MISSIONS = [
+  {id: 'pad', t: 'Launch Pad', ch: ['tag:butanol2', 'tag:ethanol', 'tag:bromobutane2', 'tag:propanol2']},
+  {id: 'acids', t: 'Sour Belt', ch: ['tag:lactic', 'tag:citric', 'tag:glyD', 'tag:pentanol3']},
+  {id: 'amino', t: 'Amino Nebula', ch: ['tag:glycine', 'tag:alaL', 'tag:serL', 'tag:valL', 'tag+:thrL']},
+  {id: 'rings', t: 'Ring Moons', ch: ['tag:cyclohexanol', 'tag:mecyhexol', 'tag:mecyhexone', 'tag:limoneneR']},
+  {id: 'pharm', t: 'Pharmacy Station', ch: ['tag:ibuS', 'tag:epiR', 'tag:dopamine', 'tag:amphS', 'tag:naproxen']},
+  {id: 'sugar', t: 'Sugar Comet', ch: ['tag+:glyD', 'tag+:eryD', 'tag+:ribD', 'tag+:glcD']},
+  {id: 'mirror', t: 'Mirror Moons', ch: ['gate:butanol2/butanol2s', 'gate:chlorobutane2/chlorobutane2', 'gate:lactic/lacticD', 'gate:alaD/alaL']},
+  {id: 'dia', t: 'Diastereomer Drift', ch: ['gate:thrL/athrL', 'gate:eryD/eryL', 'gate:eryL/thrD_ose', 'gate:ileL/aileL']},
+  {id: 'mixgate', t: 'Asteroid Sort', ch: ['gate:propanol1/propanol2', 'gate:ibuS/ibuR', 'gate:glcD/manD', 'gate:tbutanol/butanol2', 'gate:thrD/thrL']},
+  {id: 'dock', t: 'Fischer Dock', ch: ['dock:glyD', 'dock:glyL', 'dock:lacticD', 'dock:eryL']},
+  {id: 'dock2', t: 'Sugar Harbor', ch: ['dock:glcD', 'dock:galD', 'dock:glcL', 'dock:ribD', 'dock:fruD']},
+  {id: 'dock3', t: 'Protein Port', ch: ['dock:alaL', 'dock:alaD', 'dock:serL', 'dock:pheL', 'dock:cysL']},
+  {id: 'light', t: 'Polar Lights', ch: ['pol:cit', 'pol:glyD', 'pol:lacD', 'pol:racLac', 'pol:diaGal', 'pol:pureIbu']},
+  {id: 'swap', t: 'Mirror Workshop', ch: ['swap:bromobutane2', 'swap:ibuS/ibuR', 'swap:bcf/bcf', 'fm:alaL/r90', 'fm:lactic/r180', 'fm:glyD/swTB', 'fm:alaD/cyc3']},
+  {id: 'anomer', t: 'Sugar Rings', ch: ['tag+:aglc', 'ano:aglc', 'ano:bgal', 'ano:afru', 'ano:brib', 'gate:bglc/bgal', 'gate:aglc/aglcL', 'ano:arib']},
+  {id: 'scent', t: 'Scent Sector', ch: ['tag+:menthol', 'gate:limoneneR/limoneneS', 'gate:carvoneR/carvoneS', 'tag:carvoneR', 'pol:carvS', 'pol:limS']},
+  {id: 'clinic', t: 'Clinic Run', ch: ['tag:thalR', 'gate:thalR/thalS', 'tag+:ephedrine', 'gate:ephedrine/pseudoephedrine', 'gate:ibuS/ibuS', 'pol:racThal']},
+  {id: 'final', t: 'Deep Space', ch: ['tag+:galD', 'gate:galD/glcD', 'dock:manD', 'tag+:ileL', 'gate:glcD/glcL', 'dock:thrL', 'pol:glcL']},
+  /* Beyond 3B */
+  {id: 'rs1', t: 'Priority Lock', beyond: 1, ch: ['rs:bcf', 'rs:bromobutane2', 'rs:chlorobutane2', 'rs:butanol2']},
+  {id: 'rs2', t: 'Tie Breakers', beyond: 1, ch: ['rs:glyL', 'rs:lacticD', 'rs:serL', 'rs:methylhexane3']},
+  {id: 'rs3', t: 'Backwards View', beyond: 1, ch: ['rs4:alaD', 'rs4:cysL', 'rs4:epiR', 'rs4:ibuS']},
+  {id: 'rs4', t: 'Ring Priorities', beyond: 1, ch: ['rs:limoneneR', 'rs:carvoneR', 'rs:mecyhexone', 'rs:amphS']},
+  {id: 'meso', t: 'Meso Mirror', beyond: 1, ch: ['gate:dbbMeso/dbbMeso', 'gate:dbbMeso/dbbRR', 'gate:tartRR/tartMeso', 'tag:butanediolMeso', 'gate:butanediolMeso/butanediolMeso', 'pol:mesoTart']}
+];
+
+/* ---------- lining two molecules up (Horn's quaternion fit) ---------- */
+function fitRotation(PA, PB, idx){ /* rotation (as a 3×3 matrix) that best turns PB onto PA over atoms idx */
+  const ca = [0, 0, 0], cb = [0, 0, 0]; idx.forEach(i => { for (let k = 0; k < 3; k++){ ca[k] += PA[i][k] / idx.length; cb[k] += PB[i][k] / idx.length; } });
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  idx.forEach(i => { const a = V.sub(PA[i], ca), b = V.sub(PB[i], cb); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) S[r][c] += b[r] * a[c]; });
+  const [[xx, xy, xz], [yx, yy, yz], [zx, zy, zz]] = S;
+  const N = [[xx + yy + zz, yz - zy, zx - xz, xy - yx], [yz - zy, xx - yy - zz, xy + yx, zx + xz], [zx - xz, xy + yx, -xx + yy - zz, yz + zy], [xy - yx, zx + xz, yz + zy, -xx - yy + zz]];
+  const sh = N.reduce((t, r) => t + r.reduce((u, x) => u + Math.abs(x), 0), 0) + 1; let q = [1, .1, .1, .1];
+  for (let it = 0; it < 300; it++){ const nq = [0, 1, 2, 3].map(r => N[r].reduce((t, x, c) => t + x * q[c], 0) + sh * q[r]); const l = Math.hypot(...nq); q = nq.map(x => x / l); }
+  return quatMat(q); }
+function quatMat([w, x, y, z]){ return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]; }
+const matVec = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]];
+/*CORE-END*/
+/* ============================== SETTINGS ============================== */
+const GAME_ID='chiralitypilot',GAME_NAME='Chirality Pilot!',GAME_ICON='🚀',GAME_KEY='itsdrdan-chiralitypilot';
+const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+const MODES=[{id:'learn',title:'Flight School',short:'Lessons: one skill at a time',icon:'🎓',mb:'#e9ecff',ma:'#8d9cf0',group:'Learn'},
+ {id:'missions',title:'Missions',short:'Levels with 3 stars',icon:'🚀',mb:'#e6f2ff',ma:'#5aa6dc',group:'Practice'},
+ {id:'test',title:'Hyperdrive',short:'8 mixed, timed, no hints (10 with R/S)',icon:'⏱️',mb:'#fdeee9',ma:'#e0897a',group:'Test yourself'}];
+const GROUPS=['Learn','Practice','Test yourself'];
+/* Video matched to each challenge: [id, start s, title] (VIDEO-CATALOG.md; times from games/data/transcripts.json) */
+const VIDEO_FOR={find:['4Z7_TvNmeR4',74,'Tips and tricks to finding chiral carbons'],ring:['4Z7_TvNmeR4',1255,'Chiral carbons in drugs and rings'],
+ enant:['RudBXy5lTuU',596,'Mirror images: enantiomers or the same?'],dia:['RudBXy5lTuU',961,'Diastereomers: one side flipped'],fischer:['RudBXy5lTuU',1145,'Most oxidized on top: reading D and L'],
+ intro:['RudBXy5lTuU',5,'Introduction to chirality, enantiomers and diastereomers']};
+/* Class method cards, in the words of the CHEM 3B textbook's Lecture Connection (5.5). Added to the shared ddMethod set. */
+const CARDS={
+ 'chiral.find':{title:'Find the chiral carbons',steps:['Go carbon by carbon and ask one question: <b>does this carbon carry four different things?</b>','Skip every CH<sub>3</sub> and CH<sub>2</sub>: two or more H atoms are identical groups.','Skip every carbon in a double or triple bond (C=O, C=C, benzene ring carbons): only two or three neighbors.','Check what is left for two identical groups, like two CH<sub>3</sub> or two identical paths around a ring.','Mark each chiral carbon with a star (*). Count them: n.'],tip:'Imagine swapping two groups. If you get the same molecule back, the carbon is not chiral.',from:'CHEM 3B textbook 5.5, Lecture Connection'},
+ 'chiral.count':{title:'How many stereoisomers?',steps:['Count the chiral carbons: n.','Each one can be arranged two ways, so there are at most <b>2<sup>n</sup></b> stereoisomers.','One chiral carbon gives 2 (one pair of enantiomers). Two give up to 4.'],tip:'Glucose has 4 chiral carbons: one of 2<sup>4</sup> = 16 aldohexoses.',from:'CHEM 3B textbook 5.5, Lecture Connection'},
+ 'chiral.relate':{title:'Enantiomers, diastereomers or the same?',steps:['Same connectivity? If not, they are <b>constitutional isomers</b>.','Imagine the mirror image of the first molecule.','Turn the second one to match. A drawing that looks different may be the same molecule seen from another side.','Count the flipped chiral carbons: all flipped = <b>enantiomers</b>; some flipped = <b>diastereomers</b>; none = <b>identical</b>.'],tip:'Diastereomers need two or more chiral carbons.',from:'CHEM 3B textbook 5.5, Lecture Connection'},
+ 'chiral.fischer':{title:'D or L from a Fischer projection',steps:['Most oxidized group (CHO, C=O, COO<sup>−</sup>) on top.','Vertical bonds go back, away from you; horizontal bonds come toward you.','Sugars: find the chiral carbon <b>farthest from the C=O</b>, the bottom-most one.','OH on the right = <b>D</b>; on the left = <b>L</b>. Amino acids: read the carbon with the NH<sub>3</sub><sup>+</sup>; on the left = L.'],tip:'D/L describes one carbon, not the whole molecule. The amino acids in your proteins are L.',from:'CHEM 3B textbook 5.5 and 10.1, Lecture Connection'},
+ 'chiral.light':{title:'Will it turn polarized light?',steps:['Look for a chiral carbon. None? The molecule is its own mirror image: <b>0°</b>, not optically active.','Is the tube a 50:50 mix of two enantiomers (<b>racemic</b>)? Their turns cancel: <b>0°</b>.','One pure enantiomer turns the light: right = <b>(+)</b> dextrorotatory, left = <b>(−)</b> levorotatory.','Its enantiomer turns it the <b>same amount the other way</b>: +8.7° ↔ −8.7°.','Anything else (a diastereomer, another sugar): you have to <b>measure</b>. D/L does not predict + or −.'],tip:'D-fructose is a D sugar that turns light to the left (−92°).',from:'CHEM 3B textbook 8.2, Looking Closer: Polarized Light'},
+ 'chiral.swap':{title:'Swap two groups: mirror image',steps:['Pick any two groups on the chiral carbon and trade their places.','One swap makes the <b>mirror image</b> (enantiomer) at that carbon.','A second swap undoes it: an <b>even</b> number of swaps (or none) = same molecule, an <b>odd</b> number = mirror image.'],from:'Chirality Pilot! rule, used for Fischer projections in CHEM 3B 5.5 and 8.2'},
+ 'chiral.fmove':{title:'Moving a Fischer projection',steps:['Vertical groups go back, horizontal groups come toward you.','Turn it <b>180°</b> in the page: still the same molecule.','Turn it <b>90°</b>, or swap <b>one</b> pair of groups: you drew the <b>mirror image</b>.','Swap two pairs, or hold one group and turn the other three: same molecule.'],from:'Fischer projections, CHEM 3B 5.5 and 8.2'},
+ 'chiral.ring':{title:'Sugar rings: α or β',steps:['Find the ring O. The <b>anomeric carbon</b> is the ring carbon next to it that also holds an OH (the old C=O carbon: C1, or C2 in fructose).','Closing the ring makes it a <b>new chiral carbon</b>, so the ring has one more than the open chain.','OH on the <b>same face</b> of the ring as the CH₂OH = <b>β</b>. Opposite faces = <b>α</b>.','α and β differ only at that carbon: they are <b>diastereomers</b> (anomers).'],from:'CHEM 3B textbook 8.3, cyclic structures of monosaccharides'},
+ 'chiral.cip':{title:'R or S (beyond CHEM 3B)',steps:['Rank the 4 groups by the <b>atomic number</b> of the atom on the chiral carbon: higher = higher priority.','Tie? Go one atom farther out and compare the <b>sets</b> of attached atoms, highest first. Stop at the first difference.','A double bond counts its atom twice (C=O counts as O, O).','Turn the molecule so priority 4 points <b>away</b> from you.','Trace 1 → 2 → 3: clockwise = <b>R</b>, counterclockwise = <b>S</b>. If 4 points toward you, flip your answer.'],from:'Cahn–Ingold–Prelog sequence rules (OpenStax Organic Chemistry 5.5); not used in CHEM 3B'}};
+const REFERENCE=[['Chiral carbon','A carbon with <b>four different groups</b>. Mark it with a star (*).'],['Never chiral','CH<sub>3</sub>, CH<sub>2</sub>, and any carbon in a double bond (C=O, C=C, benzene).'],
+ ['Stereoisomers','n chiral carbons → at most 2<sup>n</sup>.'],['Enantiomers','Mirror images that do not line up: <b>every</b> chiral carbon flipped.'],['Diastereomers','Stereoisomers, not mirror images: <b>some</b> chiral carbons flipped.'],
+ ['Constitutional isomers','Same formula, atoms joined in a different order.'],['Fischer projection','Vertical bonds back, horizontal bonds toward you. Bottom chiral carbon: OH right = D, left = L.'],
+ ['Swap rule','Swap <b>any two groups</b> on a chiral carbon → its mirror image. Two swaps → the same molecule again.'],['Fischer moves','Turn 180° in the page: same. Turn 90°, or swap one pair: mirror image. Two swaps: same.'],['Anomeric carbon: α or β','In a ring sugar, the old C=O carbon is a new chiral carbon bonded to the ring O and an OH. OH on the same face as CH₂OH = β; opposite = α. α and β are diastereomers (anomers).'],['Optical activity','One pure chiral form turns plane-polarized light: right = (+), left = (−). Its enantiomer turns it the same amount the other way. No chiral carbon, or a 50:50 (racemic) mix: 0°. D/L does not predict + or −.'],
+ ['⌨️ Keyboard','Click the picture first. Arrows turn · N / P move between carbons · Enter flies there · 1–4 pick an answer · D Done (or D/L at the dock) · H hint · L line them up · M pick which molecule turns.']];
+const REF_BEYOND=[['R or S','Priority by atomic number (Br › Cl › O › N › C › H). 4 in back: 1→2→3 clockwise = R, counterclockwise = S.'],['Meso','Chiral carbons but a mirror plane inside: identical to its mirror image.']];
+
+/* ============================== ENGINE ============================== */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const params=new URLSearchParams(location.search),RM=matchMedia('(prefers-reduced-motion: reduce)').matches||params.get('motion')==='0';
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+/* Beyond 3B (R/S, meso) is only offered when the link asks for it (?course=28A): CHEM 3B uses no R/S */
+const BEYOND_OK=params.get('course')==='28A'||ui.course==='28A'&&ui.beyondSeen;
+const COURSES=BEYOND_OK?['3B','28A']:['3B'];if(params.get('course')==='28A'){ui.beyondSeen=1;saveUI()}
+const S={mode:MODES.some(m=>m.id===(params.get('mode')||ui.mode))?(params.get('mode')||ui.mode):'learn',course:COURSES.includes(params.get('course')||ui.course)?(params.get('course')||ui.course):'3B',
+ correct:0,streak:0,list:null,ci:0,misses:0,score:0,combo:1,def:null,kind:null,playing:false};
+const beyond=()=>S.course==='28A';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+/* ---------- sound (made in code; ?mute=1 silences it through embed.js) ---------- */
+let AC=null,SND=ui.snd!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function sfx(k){if(!SND)return;try{if(k==='fly')tone(330,.18,'triangle',.03);else if(k==='star'){tone(784,.12,'triangle',.06);tone(1175,.2,'triangle',.05,.07)}
+ else if(k==='bad')tone(150,.22,'sawtooth',.025);else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}
+ else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
+/* ---------- journey ---------- */
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,tags:0,gates:0,docks:0,pols:0,swaps:0,fms:0,anos:0,rs:0,clean:0,day:{},learn:{},mis:{},test:0,badges:{},fix:{},fixed:0});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const saveJ=()=>{try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}};
+const lessons=()=>LEARN.filter(l=>beyond()||!l.beyond),missions=()=>MISSIONS.filter(l=>beyond()||!l.beyond);
+/* new in v1.3: emoji until the ChatGPT art is made (ART-BRIEF.md, section 7) */
+const ART_TODO={swap:'🔄',fmoves:'✋',anomer:'💍',fmove:'✋',ring:'💍',day3:'🔥',day7:'🌠'};
+const BADGES=[['first','⭐ First Star','Star a chiral carbon',j=>j.tags>=1],['tags25','🌟 Star Chart','25 chiral carbons starred',j=>j.tags>=25],
+ ['clean','🎯 Clean Flight','10 molecules with no miss',j=>j.clean>=10],['mirror','🪞 Mirror Master','10 Mirror Gates right',j=>j.gates>=10],['dock','⚓ Dock Pilot','10 Fischer docks',j=>j.docks>=10],
+ ['school','🎓 Flight School','Finish every 3B lesson',j=>LEARN.filter(l=>!l.beyond).every(l=>j.learn[l.id])],['ace','🏆 Ace','3 stars on 5 missions',j=>Object.values(j.mis).filter(s=>s>=3).length>=5],
+ ['all','🌌 Deep Space','Clear every 3B mission',j=>MISSIONS.filter(l=>!l.beyond).every(l=>j.mis[l.id])],['hyper','⏱️ Hyperdrive','3 stars in Hyperdrive',j=>j.test>=3],
+ ['light','🔦 Light Bender','10 polarimeter tubes right',j=>j.pols>=10],['fix','🔁 Comeback','Fix 5 molecules you missed',j=>j.fixed>=5],['swap','🔄 Swap Master','Make 10 molecules right by swapping groups',j=>j.swaps>=10],['fmove','✋ Fischer Juggler','10 Fischer moves called right',j=>j.fms>=10],['ring','💍 Ring Reader','Call α or β right 10 times',j=>j.anos>=10],['day3','🔥 Daily Pilot','Daily Flight 3 days in a row',j=>(j.day&&j.day.best||0)>=3],['day7','🌠 Week Flyer','Daily Flight 7 days in a row',j=>(j.day&&j.day.best||0)>=7],['s10','🔥 On Fire','10 right in a row',j=>j.best>=10],['rs','🔢 Priority Pro','10 R/S calls (beyond 3B)',j=>j.rs>=10]];
+function renderJ(){renderPaints();const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.filter(b=>b[0]!=='rs'||beyond()||J.badges.rs).map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART_TODO[id]?`<span class="bemo" aria-hidden="true">${ART_TODO[id]}</span>`:`<img src="assets/badge-${id}.webp" alt="" width="44" height="44">`}<span><b>${t.replace(/^\S+\s/,'')}</b>${d}</span></div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
+function award(xp){const before=Math.floor(J.xp/100);J.xp+=xp;if(Math.floor(J.xp/100)>before){const lv=lvOf(),np=PAINTS.find(p=>p.lv===lv);toast(np?`Level up! New ship paint: ${np.t} 🎨 (Pilot Log)`:lv===TRAIL_LV?'Level up! ✨ Star trail unlocked':'Level up!')}badgeCheck()}
+/* ---------- stats ---------- */
+function stats(){const hull=Math.max(0,3-S.misses);[['nCorrect',S.correct],['nStreak',S.streak],['nHull',!helps()?'—':'🛡️'.repeat(hull)+'▫️'.repeat(3-hull)]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
+function ddLog(ok,slip){try{const c=S.ch;if(!c||c.logged)return;c.logged=1;if(!window.ddTrack)return;
+ window.ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:TOPIC[c.k],correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(S.t0||Date.now()))/1000)})}catch(e){}}
+const TOPIC={tag:'Chiral carbons',gate:'Isomer relationships',dock:'Fischer D/L',pol:'Optical activity',swap:'Mirror images (swaps)',fm:'Fischer moves',ano:'Sugar rings (α/β)',rs:'R/S (beyond 3B)'};
+/* not a timed Hyperdrive run: hints, Show answer and Line them up are on (a Fix-it round in Hyperdrive keeps them) */
+const helps=()=>S.mode!=='test'||!!(S.def&&S.def.fix);
+function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+function cardHTML(id){if(window.ddMethod&&ddMethod.has(id))return ddMethod.html(id);const c=CARDS[id];if(!c)return '';
+ return `<details class="ddm-card"><summary>📋 How we solve it in class: ${c.title}</summary><ol>${c.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${c.tip?`<p>💡 ${c.tip}</p>`:''}<small>${c.from}</small></details>`}
+/* Scrolling: only through ddView (embed.js) */
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nextBottom');ddView.reveal(nb.classList.contains('hidden')?$('fb'):nb,{keep:$('task')})}
+
+/* ============================== 3-D STAGE ============================== */
+const EL=(window.Kit3D&&Kit3D.EL)||{H:{c:'#f4f4f1',tx:'#1e293b',r:.3},C:{c:'#2a2e33',tx:'#fff',r:.42},N:{c:'#2f62d0',tx:'#fff',r:.42},O:{c:'#cf2f2b',tx:'#fff',r:.42},S:{c:'#e3bd1c',tx:'#2a2000',r:.52},F:{c:'#9bd77a',tx:'#10230a',r:.38},Cl:{c:'#46ad4f',tx:'#0b1f10',r:.5},Br:{c:'#ef8d2c',tx:'#2a1600',r:.54},I:{c:'#7d47b8',tx:'#fff',r:.58}};
+const Q={mul:(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]],
+ axis:(ax,an)=>{const s=Math.sin(an/2);return [Math.cos(an/2),ax[0]*s,ax[1]*s,ax[2]*s]},norm:q=>{const l=Math.hypot(...q)||1;return q.map(x=>x/l)},
+ rot:(q,v)=>{const [w,x,y,z]=q,ix=w*v[0]+y*v[2]-z*v[1],iy=w*v[1]+z*v[0]-x*v[2],iz=w*v[2]+x*v[1]-y*v[0],iw=-x*v[0]-y*v[1]-z*v[2];return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x]},
+ slerp:(a,b,t)=>{let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(x=>-x);d=-d}if(d>.9995)return Q.norm(a.map((x,i)=>x+(b[i]-x)*t));const th=Math.acos(d),s=Math.sin(th);return a.map((x,i)=>(x*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s)},
+ fromMat:m=>{const tr=m[0][0]+m[1][1]+m[2][2];let w,x,y,z;if(tr>0){const s=Math.sqrt(tr+1)*2;w=s/4;x=(m[2][1]-m[1][2])/s;y=(m[0][2]-m[2][0])/s;z=(m[1][0]-m[0][1])/s}
+  else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){const s=Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;w=(m[2][1]-m[1][2])/s;x=s/4;y=(m[0][1]+m[1][0])/s;z=(m[0][2]+m[2][0])/s}
+  else if(m[1][1]>m[2][2]){const s=Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2;w=(m[0][2]-m[2][0])/s;x=(m[0][1]+m[1][0])/s;y=s/4;z=(m[1][2]+m[2][1])/s}
+  else{const s=Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2;w=(m[1][0]-m[0][1])/s;x=(m[0][2]+m[2][0])/s;y=(m[1][2]+m[2][1])/s;z=s/4}return Q.norm([w,x,y,z])}};
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=f>0?(v=>v+(255-v)*f):(v=>v*(1+f));return `rgb(${m(r)|0},${m(g)|0},${m(b)|0})`};
+/* painted art (ART-BRIEF.md); the code drawing stays as the fallback until each picture loads */
+/* 🎨 ship paint: each color unlocks at a level (100 XP a level); the ship picture is recolored once, keeping its shading */
+const PAINTS=[{id:'gold',t:'Gold',c:'#f7c968',lv:1},{id:'coral',t:'Coral',c:'#ff7d73',lv:2},{id:'mint',t:'Mint',c:'#5fd3a0',lv:3},{id:'sky',t:'Sky',c:'#5aa6dc',lv:4},
+ {id:'violet',t:'Violet',c:'#9b7cf0',lv:6},{id:'rose',t:'Rose',c:'#f27bc0',lv:8},{id:'chrome',t:'Mirror chrome',c:'#c9d1e6',lv:10,gray:1},{id:'nebula',t:'Nebula',c:'linear-gradient(135deg,#2ec4c4,#7c6cf0,#ff5fae)',lv:12,grad:['#2ec4c4','#7c6cf0','#ff5fae']}];
+const TRAIL_LV=5;
+const lvOf=()=>Math.floor(J.xp/100)+1,paintOf=()=>PAINTS.find(p=>p.id===J.paint&&p.lv<=lvOf())||PAINTS[0];
+const SHIPS={};
+function shipArt(){const p=paintOf();if(!ART.ship)return null;if(p.id==='gold')return ART.ship;if(SHIPS[p.id])return SHIPS[p.id];
+ const im=ART.ship,w=im.naturalWidth||256,h=im.naturalHeight||256,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+ try{x.drawImage(im,0,0,w,h);x.globalCompositeOperation=p.gray?'saturation':'hue';
+  if(p.grad){const g=x.createLinearGradient(w*.3,h*.25,w*.7,h*.75);p.grad.forEach((c,i)=>g.addColorStop(i/(p.grad.length-1),c));x.fillStyle=g}else x.fillStyle=p.gray?'#808080':p.c;
+  x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,w,h)}catch(e){return ART.ship}
+ return SHIPS[p.id]=cv}
+function renderPaints(){const el=$('paints');if(!el)return;const lv=lvOf(),cur=paintOf();
+ el.innerHTML=PAINTS.map(p=>{const open=p.lv<=lv;return `<button type="button" data-p="${p.id}" aria-pressed="${p===cur}" ${open?'':'disabled'} title="${open?p.t:'Unlocks at level '+p.lv}"><i style="background:${p.c}"></i>${open?p.t:`🔒 Level ${p.lv}`}</button>`}).join('')+
+  `<small style="flex-basis:100%;color:#5a6390">${lv>=TRAIL_LV?'✨ Star trail is on: your ship leaves sparkles when it flies.':`✨ Star trail unlocks at level ${TRAIL_LV}.`}</small>`;
+ el.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{J.paint=b.dataset.p;saveJ();renderPaints();if(STG.ctx&&!STG.raf)draw(performance.now()/1000)})}
+const ART={};['ship','bg-tag','bg-gate','bg-dock','bg-light','bg-beyond'].forEach(k=>{const im=new Image();im.onload=()=>{ART[k]=im;if(STG.ctx&&!STG.raf)draw(performance.now()/1000)};im.src='assets/'+k+'.webp'});
+const STG={cv:null,ctx:null,w:0,h:0,dpr:1,slots:[],fx:[],ship:{x:0,y:0,s:1,a:0,vis:1},anim:null,spin:!RM,raf:0,last:0,low:false,frames:[],drag:null,reticle:-1,stars:[],tween:null};
+function stageInit(){STG.cv=$('cv');STG.ctx=STG.cv.getContext('2d');
+ const coarse=matchMedia('(pointer:coarse)').matches;STG.dpr=Math.min(window.devicePixelRatio||1,2);if(coarse&&(navigator.hardwareConcurrency||4)<=4)STG.dpr=Math.min(STG.dpr,1.5);
+ for(let i=0;i<70;i++)STG.stars.push([Math.random(),Math.random(),Math.random()*1.4+.3,Math.random()*.5+.2]);
+ const cv=STG.cv;cv.addEventListener('pointerdown',pDown);cv.addEventListener('pointermove',pMove);cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',()=>{STG.drag=null});
+ cv.addEventListener('keydown',keyStage);
+ cv.addEventListener('focus',paintGhint);cv.addEventListener('blur',paintGhint);
+ $('spinBtn').onclick=()=>{STG.spin=!STG.spin;paintSpin();kick()};$('turnL').onclick=()=>turnAll(0,-Math.PI/6);$('turnR').onclick=()=>turnAll(0,Math.PI/6);$('turnU').onclick=()=>turnAll(Math.PI/6,0);
+ addEventListener('resize',()=>{if(S.playing){sizeStage();kick()}});document.addEventListener('visibilitychange',kick);paintSpin()}
+function paintSpin(){$('spinBtn').setAttribute('aria-pressed',!STG.spin);$('spinBtn').textContent=STG.spin?'⏸':'▶';$('spinBtn').setAttribute('aria-label',STG.spin?'Stop the spin':'Start the spin')}
+function sizeStage(){const w=$('stage').clientWidth||600,h=Math.round(Math.max(280,Math.min(w*(w<560?1:.62),520,innerHeight*.6)));STG.w=w;STG.h=h;
+ STG.cv.width=Math.round(w*STG.dpr);STG.cv.height=Math.round(h*STG.dpr);STG.cv.style.height=h+'px';STG.ctx.setTransform(STG.dpr,0,0,STG.dpr,0,0);layoutSlots()}
+/* a slot = one molecule on screen with its own turn (quaternion), marks and box */
+function mkSlot(M,q){const R=Math.max(1.5,...M.P.map(p=>Math.hypot(...p)))+.6;return {M,q:q||startQ(M),R,mk:{star:{},glow:{},ring:{},num:{},lab:{}},box:null,pos:[]}}
+function startQ(M){let q=[1,0,0,0];if(window.Kit3D&&Kit3D.bestView){try{const v=Kit3D.bestView({a:M.g.a.map(a=>({el:a.el})),b:M.g.b},{P:M.P,LPD:[],HD:[]});q=Q.mul(Q.axis([1,0,0],v.pitch||0),Q.axis([0,1,0],v.yaw||0))}catch(e){}}
+ return Q.norm(Q.mul(Q.axis([0,1,0],.4),q))}
+function layoutSlots(){const n=STG.slots.length,w=STG.w,h=STG.h,vert=n===2&&w/h<.95;
+ STG.slots.forEach((s,i)=>{let bx=0,by=0,bw=w,bh=h-46;if(n===2){if(vert){bh=(h-40)/2;by=i*bh}else{bw=w/2;bx=i*bw}}s.box={x:bx,y:by,w:bw,h:bh};s.cx=bx+bw/2;s.cy=by+bh/2+(n===1?14:8);s.k=Math.min(bw,bh)*.46/s.R;s.Dc=s.R*3.2});STG.vert=vert}
+/* s.focus (an atom) and s.fz (0–1): slide that atom to the middle and zoom in, as when the ship docks */
+function project(s){const out=[],fz=s.focus!=null?(s.fz||0):0,F=fz?V.mul(s.M.P[s.focus],fz):[0,0,0],k=s.k*(1+.7*fz);
+ for(let i=0;i<s.M.P.length;i++){const v=Q.rot(s.q,V.sub(s.M.P[i],F)),p=s.Dc/(s.Dc-v[2]);out.push({x:s.cx+v[0]*k*p,y:s.cy-v[1]*k*p,z:v[2],p,r:(EL[s.M.g.a[i].el]||EL.C).r*k*p*.95})}s.pos=out;return out}
+function kick(){if(STG.raf||document.hidden||!S.playing)return;STG.last=performance.now();STG.raf=requestAnimationFrame(frame)}
+function frame(t){STG.raf=0;const dt=Math.min(.05,(t-STG.last)/1000);STG.last=t;
+ if(STG.frames.length<90){STG.frames.push(dt);if(STG.frames.length===90){const avg=STG.frames.reduce((a,b)=>a+b,0)/90;if(avg>.03){STG.low=true;STG.dpr=1;sizeStage()}}}
+ if(STG.spin&&!STG.drag&&!STG.tween)STG.slots.forEach((s,i)=>{s.q=Q.norm(Q.mul(Q.axis([0,1,0],dt*(i?-.22:.22)),s.q))});
+ if(STG.tween){const tw=STG.tween;tw.t=Math.min(1,tw.t+dt/tw.d);tw.slots.forEach(([s,a,b])=>{s.q=Q.slerp(a,b,ease(tw.t));if(tw.zoom)s.fz=ease(tw.t)});if(tw.t>=1){STG.tween=null;tw.done&&tw.done()}}
+ if(STG.anim){const a=STG.anim;a.t=Math.min(1,a.t+dt/a.d);a.step(a.t);if(a.t>=1){STG.anim=null;a.done&&a.done()}}
+ STG.fx=STG.fx.filter(f=>(f.t+=dt)<f.life);draw(t/1000);
+ const busy=STG.spin||STG.tween||STG.anim||STG.fx.length||STG.drag;if(busy&&S.playing&&!document.hidden){if(STG.low&&!STG.tween&&!STG.anim){STG.raf=-1;setTimeout(()=>{STG.raf=0;kick()},33)}else STG.raf=requestAnimationFrame(frame)}}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function redraw(){if(!STG.raf)draw(performance.now()/1000)}
+function draw(T){const c=STG.ctx,w=STG.w,h=STG.h;c.clearRect(0,0,w,h);
+ const bk=S.ch&&(ART[{tag:'bg-tag',gate:'bg-gate',dock:'bg-dock',pol:'bg-light',swap:'bg-gate',fm:'bg-dock',ano:'bg-tag',rs:'bg-beyond'}[S.ch.k]]||(S.ch.k==='pol'&&ART['bg-gate']));if(bk){const z=Math.max(w,h);c.drawImage(bk,(w-z)/2,(h-z)/2,z,z)}
+ /* stars */
+ c.fillStyle='#fff';STG.stars.forEach(([x,y,r,a])=>{const yy=STG.low||RM?y:(y+T*.004*r)%1;c.globalAlpha=a;c.fillRect(x*w,yy*h,r,r)});c.globalAlpha=1;
+ if(STG.slots.length===2){c.save();c.strokeStyle='#9fd8ff';c.globalAlpha=.55;c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();if(STG.vert){c.moveTo(14,STG.slots[0].box.h);c.lineTo(w-14,STG.slots[0].box.h)}else{c.moveTo(w/2,18);c.lineTo(w/2,h-50)}c.stroke();c.restore();
+  c.fillStyle='#cfe9ff';c.font='800 12px system-ui';c.textAlign='center';if(S.ch&&S.ch.k==='swap'){STG.slots.forEach((sl,j)=>c.fillText(j?'yours: swap here':'target',sl.box.x+sl.box.w/2,sl.box.y+(STG.vert?16:58)))}else if(STG.vert)c.fillText('🪞 mirror',w/2,STG.slots[0].box.h-6);else{c.fillText('🪞 mirror',w/2,58);mirrorShips(c,w/2,84)}}
+ STG.slots.forEach(s=>drawSlot(c,s,T));
+ /* reticle (keyboard) */
+ const rsl=S.ch&&S.ch.k==='swap'?STG.slots[1]:STG.slots[0];if(STG.reticle>=0&&rsl){const p=rsl.pos[STG.reticle];if(p){c.save();c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(p.x,p.y,Math.max(p.r+7,16),0,7);c.stroke();c.restore()}}
+ STG.fx.forEach(f=>f.draw(c,f.t/f.life));
+ if(STG.pol)drawPol(c);
+ if(STG.fm)drawFm(c);
+ drawShip(c,T);guidePlace()}
+/* the ship and its mirror image face each other across the Mirror Gate: the coral stripe is on one wing only, so the ship is chiral too */
+function mirrorShips(c,x,y){const shp=shipArt();if(!shp||STG.w<420)return;const z=26;c.save();c.globalAlpha=.9;c.translate(x-22,y);c.rotate(Math.PI/2);c.drawImage(shp,-z/2,-z/2,z,z);c.restore();
+ c.save();c.globalAlpha=.9;c.translate(x+22,y);c.scale(-1,1);c.rotate(Math.PI/2);c.drawImage(shp,-z/2,-z/2,z,z);c.restore()}
+function drawSlot(c,s,T){const P=project(s),g=s.M.g,mk=s.mk,items=[],keep=s.fischer?new Set([s.fischer.c,...adj(g)[s.fischer.c].map(e=>e.k)]):null;
+ g.a.forEach((a,i)=>items.push([P[i].z,0,i]));g.b.forEach((b,i)=>items.push([(P[b.i].z+P[b.j].z)/2-.02,1,i]));items.sort((x,y)=>x[0]-y[0]);
+ for(const [,kind,i] of items){if(keep)c.globalAlpha=(kind===1?keep.has(g.b[i].i)&&keep.has(g.b[i].j):keep.has(i))?1:.28;if(kind===1){const b=g.b[i],A=P[b.i],B=P[b.j],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,lw=Math.max(2,s.k*.11*(A.p+B.p)/2),off=b.o>1?lw*.9:0;
+   c.strokeStyle=mk.glow[b.i]&&mk.glow[b.j]?'#ffb4a8':'#b8c2e6';c.lineWidth=b.o>1?lw*.75:lw;c.lineCap='round';
+   for(let k=0;k<b.o;k++){const o=b.o===1?0:(k-(b.o-1)/2)*2*off;c.beginPath();c.moveTo(A.x+nx*o,A.y+ny*o);c.lineTo(B.x+nx*o,B.y+ny*o);c.stroke()}continue}
+  const p=P[i],el=g.a[i].el,E=EL[el]||EL.C,r=Math.max(3,p.r);
+  if(mk.glow[i]){c.fillStyle=mk.glow[i]==='good'?'#7ee2a855':'#ff7d7366';c.beginPath();c.arc(p.x,p.y,r*1.75+4,0,7);c.fill()}
+  const gr=c.createRadialGradient(p.x-r*.35,p.y-r*.35,r*.1,p.x,p.y,r);gr.addColorStop(0,shade(E.c,.55));gr.addColorStop(.55,E.c);gr.addColorStop(1,shade(E.c,-.5));
+  c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();c.strokeStyle=el==='C'?'#8d9ad0':'#0005';c.lineWidth=1;c.stroke();
+  if(el!=='C'&&el!=='H'&&r>8){c.fillStyle=E.tx;c.font=`900 ${Math.round(Math.min(16,r*.95))}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(el,p.x,p.y+1)}
+  const ring=mk.ring[i];if(ring){c.save();c.strokeStyle=ring.c;c.lineWidth=3;if(ring.dash)c.setLineDash([5,4]);c.beginPath();c.arc(p.x,p.y,r+5,0,7);c.stroke();c.restore()}}
+ c.globalAlpha=1;
+ /* labels above everything */
+ g.a.forEach((a,i)=>{const p=P[i];if(mk.star[i]){c.font=`900 ${Math.round(Math.max(18,p.r*1.5))}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffd34d';c.strokeStyle='#0d1630';c.lineWidth=3;c.strokeText('★',p.x+p.r*.9,p.y-p.r*.9);c.fillText('★',p.x+p.r*.9,p.y-p.r*.9)}
+  if(mk.num[i]){const x=p.x+p.r*.8,y=p.y-p.r*.8;c.fillStyle='#f7c968';c.beginPath();c.arc(x,y,11,0,7);c.fill();c.strokeStyle='#0d1630';c.lineWidth=2;c.stroke();c.fillStyle='#0d1630';c.font='900 13px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(mk.num[i],x,y+.5)}
+  if(mk.lab[i]){c.font='800 12px system-ui';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#e8edff';c.strokeStyle='#0d1630';c.lineWidth=3;c.strokeText(mk.lab[i],p.x+p.r+4,p.y+p.r*.6);c.fillText(mk.lab[i],p.x+p.r+4,p.y+p.r*.6)}});
+ if(s.fischer)drawFischerCross(c,s);
+ if(s.arrow)drawArrow(c,s)}
+function drawFischerCross(c,s){const f=s.fischer,P=s.pos,C=P[f.c];c.save();c.strokeStyle='#f7c968';c.lineWidth=2.5;c.setLineDash([6,5]);c.globalAlpha=.9;
+ const L=Math.min(Math.max(80,s.k*2.9),C.x-12,STG.w-C.x-12);c.beginPath();c.moveTo(C.x-L,C.y);c.lineTo(C.x+L,C.y);c.moveTo(C.x,C.y-L);c.lineTo(C.x,C.y+L);c.stroke();c.setLineDash([]);
+ c.font='900 13px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#0d1630';c.fillStyle='#f7c968';
+ const top=Math.max(14,C.y-L-8),bot=Math.min(STG.h-58,C.y+L+16);[['↑ back',C.x,top,'center'],['↓ back',C.x,bot,'center'],...(STG.w<480?[['← toward you →',C.x,C.y+24,'center']]:[['← toward you',C.x-L,C.y+22,'left'],['toward you →',C.x+L,C.y+22,'right']])].forEach(([t,x,y,al])=>{c.textAlign=al;c.strokeText(t,x,y);c.fillText(t,x,y)});c.restore()}
+function drawArrow(c,s){const ids=s.arrow.map(i=>s.pos[i]);const cx=(ids[0].x+ids[1].x+ids[2].x)/3,cy=(ids[0].y+ids[1].y+ids[2].y)/3;c.save();c.strokeStyle='#9fd8ff';c.lineWidth=3;c.globalAlpha=.9;
+ for(let k=0;k<2;k++){const a=ids[k],b=ids[k+1],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ox=(mx-cx)*.35,oy=(my-cy)*.35;c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(mx+ox,my+oy,b.x,b.y);c.stroke();
+  const t=.92,qx=(1-t)*(1-t)*a.x+2*(1-t)*t*(mx+ox)+t*t*b.x,qy=(1-t)*(1-t)*a.y+2*(1-t)*t*(my+oy)+t*t*b.y,an=Math.atan2(b.y-qy,b.x-qx);
+  c.fillStyle='#9fd8ff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-12*Math.cos(an-.45),b.y-12*Math.sin(an-.45));c.lineTo(b.x-12*Math.cos(an+.45),b.y-12*Math.sin(an+.45));c.fill()}c.restore()}
+/* the ship waits at the bottom, left of the turn buttons (they cover the middle on phones) */
+function shipHome(){const t=document.querySelector('#play .turns'),cv=document.getElementById('cv');let x=STG.w/2;
+ if(t&&cv){const L=t.getBoundingClientRect().left-cv.getBoundingClientRect().left;if(L>0)x=Math.min(x,L-30)}return {x:Math.max(30,x),y:STG.h-24}}
+function drawShip(c,T){const sh=STG.ship;if(!sh.vis||!S.playing||STG.slots.length===2||S.ch&&(S.ch.k==='pol'||S.ch.k==='fm'))return;const home=shipHome();const x=STG.anim?sh.x:home.x,y=STG.anim?sh.y:home.y,s=STG.anim?sh.s:1,a=STG.anim?sh.a:0;
+ c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);const fl=RM?1:.75+.25*Math.sin(T*30);
+ const shp=shipArt();if(shp){const z=40;c.drawImage(shp,-z/2,-z/2,z,z);c.restore();drawTrail(c,T);return}
+ c.fillStyle='#ff8a5c';c.beginPath();c.moveTo(-5,10);c.lineTo(0,10+12*fl);c.lineTo(5,10);c.fill();
+ c.fillStyle=paintOf().grad?paintOf().grad[1]:paintOf().c;c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-16);c.lineTo(11,10);c.lineTo(0,6);c.lineTo(-11,10);c.closePath();c.fill();c.stroke();
+ c.fillStyle='#5aa6dc';c.beginPath();c.arc(0,-3,3.5,0,7);c.fill();c.restore();drawTrail(c,T)}
+/* ✨ star trail (level 5+): sparkles left behind while the ship flies */
+function drawTrail(c,T){const tr=STG.trail||(STG.trail=[]);if(RM||lvOf()<TRAIL_LV)return;const sh=STG.ship;
+ if(STG.anim&&sh.vis){const l=tr[tr.length-1];if(!l||Math.hypot(l.x-sh.x,l.y-sh.y)>6)tr.push({x:sh.x,y:sh.y,t:T})}
+ while(tr.length&&T-tr[0].t>.6)tr.shift();if(!tr.length)return;const p=paintOf(),col=p.grad?p.grad[1]:p.id==='gold'?'#ffe08a':p.c;
+ c.save();tr.forEach(q=>{const a=1-(T-q.t)/.6;c.globalAlpha=a*.9;c.fillStyle=col;c.beginPath();c.arc(q.x,q.y,1.5+3*a,0,7);c.fill()});c.restore()}
+/* fly the ship to atom i of slot s, then run done() */
+function fly(s,i,done){if(RM){done();return}const home=shipHome(),p=s.pos[i]||{x:home.x,y:home.y},cx=(home.x+p.x)/2+(p.x-home.x)*.2,cy=Math.min(home.y,p.y)-40;
+ sfx('fly');STG.anim={t:0,d:.5,step(t){const e=ease(t),u=1-e;const x=u*u*home.x+2*u*e*cx+e*e*p.x,y=u*u*home.y+2*u*e*cy+e*e*p.y;const dx=2*u*(cx-home.x)+2*e*(p.x-cx),dy=2*u*(cy-home.y)+2*e*(p.y-cy);
+  const q=s.pos[i]||p;STG.ship.x=x+(q.x-p.x)*e;STG.ship.y=y+(q.y-p.y)*e;STG.ship.s=1-.45*e;STG.ship.a=Math.atan2(dy,dx)+Math.PI/2},done};kick()}
+function burst(s,i,col){if(RM)return;const p=s.pos[i];if(!p)return;const n=STG.low?6:14,parts=[];for(let k=0;k<n;k++){const an=Math.random()*7,v=40+Math.random()*80;parts.push([Math.cos(an)*v,Math.sin(an)*v])}
+ STG.fx.push({t:0,life:.6,draw(c,u){c.fillStyle=col;c.globalAlpha=1-u;parts.forEach(([vx,vy])=>{c.beginPath();c.arc(p.x+vx*u,p.y+vy*u,3*(1-u)+1,0,7);c.fill()});c.globalAlpha=1}});kick()}
+function turnAll(px,yw,only){STG.slots.forEach((s,j)=>{if(only!=null&&j!==only)return;s.q=Q.norm(Q.mul(Q.mul(Q.axis([1,0,0],px),Q.axis([0,1,0],yw)),s.q))});redraw();kick()}
+function tweenTo(pairs,d,done,zoom){if(RM){pairs.forEach(([s,,b])=>{s.q=b;if(zoom)s.fz=1});redraw();done&&done();return}STG.tween={t:0,d,slots:pairs,done,zoom};kick()}
+/* pointer: drag turns the molecule under the finger; a tap (no drag) picks an atom */
+function evXY(e){const r=STG.cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function slotAt(x,y){return STG.slots.find(s=>x>=s.box.x&&x<=s.box.x+s.box.w&&y>=s.box.y&&y<=s.box.y+s.box.h+46)||STG.slots[0]}
+function pDown(e){if(!S.playing)return;ac();const [x,y]=evXY(e);STG.drag={x,y,x0:x,y0:y,moved:false,slot:slotAt(x,y),id:e.pointerId};try{STG.cv.setPointerCapture(e.pointerId)}catch(_){}}
+function pMove(e){const d=STG.drag;if(!d||d.id!==e.pointerId)return;const [x,y]=evXY(e),dx=x-d.x,dy=y-d.y;if(!d.moved&&Math.hypot(x-d.x0,y-d.y0)<7)return;d.moved=true;d.x=x;d.y=y;
+ const rot=Q.mul(Q.axis([0,1,0],dx*.011),Q.axis([1,0,0],dy*.011));(STG.slots.length===2?[d.slot]:STG.slots).forEach(s=>s.q=Q.norm(Q.mul(rot,s.q)));STG.tween=null;if(!STG.raf)draw(performance.now()/1000);onTurn()}
+function pUp(e){const d=STG.drag;STG.drag=null;if(!d)return;if(!d.moved){const [x,y]=evXY(e);const hit=pickAtom(x,y);if(hit)onAtom(hit.s,hit.i)}else kick()}
+const COARSE=matchMedia('(pointer:coarse)').matches;
+function pickAtom(x,y){let best=null;const k=S.ch&&S.ch.k,cOnly=['tag','dock','ano','pol'].includes(k)&&!(k==='ano'&&S.ch.phase!=='go');
+ STG.slots.forEach(s=>s.pos.forEach((p,i)=>{const isC=s.M.g.a[i].el==='C',d=Math.hypot(p.x-x,p.y-y),lim=COARSE?Math.max(p.r+(isC&&cOnly?18:10),isC&&cOnly?34:26):Math.max(p.r+4,20);
+  if(d<=lim){const sc=d/lim-p.z*.08+(cOnly&&!isC?.6:0);if(!best||sc<best.sc)best={s,i,sc}}}));return best}
+/* keyboard on the stage: arrows turn, N / P move the dashed ring over the carbons, Enter or Space flies there */
+function keyStage(e){if(!S.playing||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,lk=k.toLowerCase(),c=S.ch,s=c&&c.k==='swap'?STG.slots[1]:STG.slots[0];
+ const click=id=>{const b=$(id);if(b&&!b.hidden&&!b.disabled&&b.offsetParent){e.preventDefault();b.click();return true}};
+ if(c&&c.phase==='done'){if(k==='Enter'||k===' '){e.preventDefault();nextCh()}return}
+ if(/^[1-4]$/.test(k)){const b=[...$('answers').querySelectorAll('.opt')][k-1];if(b&&!b.disabled){e.preventDefault();b.click()}return}
+ if(c&&c.k==='dock'&&c.phase==='call'&&(lk==='d'||lk==='l')){const b=$('answers').querySelector(`.opt[data-v="${k.toUpperCase()}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}return}
+ if(lk==='h'){click('hintBtn');return}if(lk==='d'){click('doneBtn');return}if(lk==='l'){click('lineBtn');return}
+ if(lk==='r'&&c&&c.k==='fm'){click('replayBtn');return}
+ if(!s)return;
+ if(lk==='m'&&STG.slots.length===2){e.preventDefault();STG.kslot=STG.kslot==null?0:STG.kslot===0?1:null;$('srAtoms').textContent=STG.kslot==null?'Arrow keys turn both molecules.':`Arrow keys turn the ${STG.vert?(STG.kslot?'bottom':'top'):(STG.kslot?'right':'left')} molecule only.`;return}
+ if(k.startsWith('Arrow')){e.preventDefault();const a=Math.PI/12;turnAll(k==='ArrowUp'?-a:k==='ArrowDown'?a:0,k==='ArrowLeft'?-a:k==='ArrowRight'?a:0,STG.kslot);onTurn();return}
+ const cs=c&&c.k==='swap'?adj(s.M.g)[c.center].map(e=>e.k):s.M.g.a.map((a,i)=>i).filter(i=>S.ch&&S.ch.k==='rs'||s.M.g.a[i].el==='C');
+ if(k==='n'||k==='N'||k==='p'||k==='P'){e.preventDefault();const j=cs.indexOf(STG.reticle);STG.reticle=cs[(j+(k.toLowerCase()==='n'?1:cs.length-1)+cs.length)%cs.length];$('srAtoms').textContent=describeAtom(s,STG.reticle);redraw();return}
+ if((k==='Enter'||k===' ')&&STG.reticle>=0){e.preventDefault();onAtom(s,STG.reticle)}}
+function describeAtom(s,i){const g=s.M.g,a=g.a[i],nb=adj(g)[i].map(e=>groupText(g,i,e.k)),Cs=g.a.map((x,j)=>j).filter(j=>g.a[j].el==='C'),n=Cs.indexOf(i);
+ return `${a.el==='C'?`Carbon ${n+1} of ${Cs.length}`:{H:'Hydrogen',O:'Oxygen',N:'Nitrogen',S:'Sulfur',Cl:'Chlorine',Br:'Bromine',F:'Fluorine',I:'Iodine',P:'Phosphorus'}[a.el]||a.el}${s.mk.lab[i]?' ('+s.mk.lab[i]+')':''}${s.mk.star[i]?', starred':''}: bonded to ${nb.join(', ')}. Press Enter to ${S.ch&&S.ch.k==='pol'?'hear its groups':'fly there'}.`}
+/* what a screen reader hears when a challenge starts */
+function srIntro(c){const M=M_(c.a),nC=M.g.a.filter(a=>a.el==='C').length;
+ const keys={tag:'N and P move between carbons, Enter flies there, D when done.',gate:'Keys 1 to 4 pick an answer. M picks which molecule the arrows turn. L lines them up.',dock:'N and P move between carbons, Enter docks there; then D or L.',pol:'Keys 1 to 4 pick an answer. N and P move between carbons.',swap:'N and P move between the four groups on the starred carbon of your molecule; Enter picks one, then pick a second to swap them. D when done, L lines them up.',fm:'Keys 1 and 2 pick an answer. R replays the move.',ano:'N and P move between carbons, Enter docks there; then 1 for alpha or 2 for beta.',rs:'N and P move between atoms, Enter picks one.'}[c.k];
+ return `${nameFor(c)}: ${c.b?'two molecules, ':''}${showName(c.a)}${c.b&&c.b!==c.a?' and '+showName(c.b):''}, ${nC} carbons. Arrow keys turn. ${keys} H for a hint.`}
+
+/* ============================== GAME ============================== */
+function M_(id){return mol(id)}
+function nameFor(c){if(c.k==='gate')return '🪞 Mirror Gate';if(c.k==='pol')return '🔦 Polarimeter';if(c.k==='swap')return '🔄 Swap Bay';if(c.k==='fm')return '✋ Fischer Moves';const n=MOL[c.a].name.replace(/^\((?:\d?[RS],?)+\)-/,'');return c.k==='dock'?n.replace(/^[DL]-/,''):n}
+function setHud(){const c=S.ch;if(!c)return;$('hudName').textContent=nameFor(c);
+ const lefts=!helps()?`⏱ ${fmtT((Date.now()-S.testT0)/1000)}`:`${S.ci+1} / ${S.list.length}`;$('hudLeft').textContent=lefts;$('hudScore').textContent='★ '+S.score}
+/* names shown to students never carry R/S in CHEM 3B */
+function showName(id){const n=MOL[id].name;return beyond()?n:n.replace(/^\((?:\d?[RS],?)+\)-/,'').replace(/^\([RS]\)-/,'')}
+const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();showMap();goTop()})}
+function buildCourses(){if(COURSES.length<2){$('coursePick').innerHTML='';return}$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">${c==='3B'?'CHEM 3B':'Beyond 3B: R/S'}</button>`).join('');
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildRef();renderJ();showMap()})}
+function buildRef(){$('refBody').innerHTML=[...REFERENCE,...(beyond()?REF_BEYOND:[])].map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('')}
+/* the map: lessons, missions or the Hyperdrive start */
+function showMap(){stopPlay();if(window.renderSecBar&&$('secBar'))renderSecBar();const m=MODES.find(x=>x.id===S.mode);$('modeTitle').innerHTML=`${m.icon} ${m.title}<small id="modeSub">${S.mode==='learn'?'Pick a lesson. Each one teaches one skill.':S.mode==='missions'?'Pick a mission. Fewer misses = more stars.':`${beyond()?10:8} mixed challenges, timed, no hints.`}</small>`;
+ $('backBtn').hidden=true;let h='';
+ if(S.mode==='learn')h=`<div class="map">${lessons().map((l,i)=>`<button type="button" class="lv ${l.beyond?'beyond':''}" data-i="${i}"><span class="n">Lesson ${i+1}${l.beyond?' · beyond 3B':''} ${secChip(l)}</span><b>${l.t}</b><span class="st">${J.learn[l.id]?'✓ done':'<i>○</i>'}</span></button>`).join('')}</div>`;
+ else if(S.mode==='missions')h=`<div class="map">${missions().map((l,i)=>{const st=J.mis[l.id]||0;return `<button type="button" class="lv pic ${l.beyond?'beyond':''}" data-i="${i}">${ART_TODO[l.id]?`<span class="tile emo" aria-hidden="true">${ART_TODO[l.id]}</span>`:`<img class="tile" src="assets/tile-${l.id}.webp" alt="" width="56" height="56">`}<span class="n">Mission ${i+1}${l.beyond?' · R/S':''} ${secChip(l)}</span><b>${l.t}</b><small>${l.ch.length} challenges · ${kinds(l)}</small><span class="st" aria-label="${st} of 3 stars">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></span></button>`}).join('')}</div>`;
+ else h=`<div class="ov">${NAV('nav','',1)}<p style="margin:0;font-weight:800">⏱️ Hyperdrive</p><h3>${beyond()?10:8} mixed challenges</h3><p>Star chiral carbons, sort mirror pairs, dock on D or L, swap groups or move a Fischer projection, call α or β, and read the polarimeter${beyond()?', plus R/S':''}. No hints. Best: <b>${'★'.repeat(J.test)||'none yet'}</b></p><button type="button" class="btn dd-btn" id="goTest">Launch ▶</button></div>`;
+ if(S.mode!=='test'){const f=S.secF||'',ks=[...new Set((S.mode==='learn'?lessons():missions()).flatMap(L=>L.sec))].sort((a,b)=>parseFloat(a)-parseFloat(b));
+  h=`<div class="secf" role="group" aria-label="Show levels for a textbook section">📖 Textbook: <button type="button" data-f="" aria-pressed="${!f}">All</button>${ks.map(k=>`<button type="button" data-f="${k}" aria-pressed="${f===k}" title="${BOOK[k][0]}">${k}</button>`).join('')}<button type="button" data-f="x" aria-pressed="${f==='x'}">➕ Extra</button></div>`+h.replace(/class="lv ([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="lv ${c}${secOK((S.mode==='learn'?lessons():missions())[+i],f)?'':' dim'}" data-i="${i}"`)}
+ if(S.mode!=='learn'&&fixDue().length)h=`<div class="fixbar">${fixBtn('fixGo')}<small>Molecules you missed come back here until you get them right twice.</small></div>`+h;
+ $('qArea').innerHTML=h;if($('fixGo'))$('fixGo').onclick=startFix;$('qArea').querySelectorAll('.secf button').forEach(b=>b.onclick=()=>{S.secF=b.dataset.f;showMap()});$('qArea').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const L=(S.mode==='learn'?lessons():missions())[+b.dataset.i];startLevel(L,+b.dataset.i)});
+ if($('goTest'))$('goTest').onclick=startTest;stats();renderToday()}
+function kinds(l){const k=new Set(l.ch.map(s=>parseCh(s).k));return [...k].map(x=>({tag:'★ stars',gate:'🪞 gates',dock:'⚓ docks',pol:'🔦 light',swap:'🔄 swaps',fm:'✋ Fischer moves',ano:'💍 rings',rs:'🔢 R/S'}[x])).join(' · ')}
+function startLevel(L,i){S.def=L;S.lvIndex=i;S.list=L.ch.map(parseCh);begin()}
+function startTest(){const pool=[...new Set(missions().flatMap(l=>l.ch))];const byK=k=>shuf(pool.filter(s=>parseCh(s).k===k));
+ const pickN=[['tag',2],['gate',2],['dock',1],['pol',1],[pick(['swap','fm']),1],['ano',1]].concat(beyond()?[['rs',2]]:[]);let list=pickN.flatMap(([k,n])=>byK(k).slice(0,n));list=shuf(list).slice(0,beyond()?10:8);
+ S.def={id:'test',t:'Hyperdrive'};S.list=list.map(parseCh);S.testT0=Date.now();S.firstTry=0;begin()}
+function begin(){S.ci=0;S.misses=0;S.score=0;S.combo=1;S.firstTry=0;S.res=[];S.playing=true;$('qArea').innerHTML='';$('play').classList.remove('hidden');$('backBtn').hidden=false;
+ $('modeTitle').innerHTML=`${S.def.daily?'':MODES.find(m=>m.id===S.mode).icon+' '}${esc(S.def.t)}<small id="modeSub">${S.def.daily?'3 quick ones, new every day':S.mode==='learn'?'Lesson':S.mode==='missions'?'Mission':'Test yourself'}${S.def.sec&&S.def.sec.length&&S.mode!=='test'?' · '+S.def.sec.map(k=>params.get('view')==='lab'?`📖 ${k}`:`<a href="${bookURL(k)}" target="_blank" rel="noopener" title="${BOOK[k][0]}">📖 ${k}</a>`).join(' '):''}</small>`;
+ const learn=S.mode==='learn'&&S.def.coach;$('coach').classList.toggle('hidden',!learn);if(learn){$('coach').innerHTML=`${NAV('nav','🎓')}${shortCoach(S.def.coach,S.def.rule)}${cardHTML(S.def.card)}`;const mb=$('coach').querySelector('.cmore');if(mb)mb.onclick=()=>{const r=$('coach').querySelector('.crest');r.hidden=!r.hidden;mb.setAttribute('aria-expanded',String(!r.hidden));mb.textContent=r.hidden?'More ▸':'Less ▴'}}
+ $('btnRow').classList.toggle('hidden',!helps());sizeStage();loadCh();goTop()}
+function stopPlay(){S.playing=false;STG.slots=[];STG.anim=null;STG.tween=null;$('play').classList.add('hidden');if(STG.raf>0)cancelAnimationFrame(STG.raf);STG.raf=0}
+function loadCh(){const c=S.list[S.ci];S.ch=c;$('say').className='say';c.logged=0;S.t0=Date.now();S.missedCh=false;S.assisted=false;S.hintN=0;STG.reticle=-1;
+ fb('','');$('hintBox').className='hintbox';$('nextBottom').classList.add('hidden');$('btnRow').classList.toggle('hidden',!helps());['hintBtn','showBtn'].forEach(id=>$(id).disabled=false);
+ const A=M_(c.a);
+ if(c.k==='swap'){const B=M_(c.b||c.a),mine=Object.assign({},B,{P:B.P.map(p=>p.slice())}),qa=startQ(A);STG.slots=[mkSlot(A,qa),mkSlot(mine,Q.norm(Q.mul(Q.axis([0,1,0],1.1),qa)))];c.base=mine.P.map(p=>p.slice())}
+ else if(c.k==='fm')STG.slots=[];
+ else if(c.b){const B=M_(c.b);const qa=startQ(A);let qb=Q.norm(Q.mul(Q.axis(V.norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),1.2+Math.random()*2),qa));STG.slots=[mkSlot(A,qa),mkSlot(B,qb)];if(c.k==='gate')c.relI=relation(c.a,c.b)}
+ else STG.slots=[mkSlot(A)];
+ STG.kslot=null;STG.pol=c.k==='pol'?{ang:0,label:''}:null;STG.fm=null;STG.swapAnim=null;document.querySelectorAll('.turns').forEach(t=>t.style.visibility=c.k==='fm'?'hidden':'');
+ layoutSlots();c.phase='go';c.found={};
+ if(c.k==='tag')setupTag(c);else if(c.k==='gate')setupGate(c);else if(c.k==='dock')setupDock(c);else if(c.k==='pol')setupPol(c);else if(c.k==='swap')setupSwap(c);else if(c.k==='fm')setupFm(c);else if(c.k==='ano')setupAno(c);else setupRS(c);
+ guideStart(c);
+ $('srAtoms').textContent=srIntro(c);
+ setHud();video();stats();if(STG.slots[0])project(STG.slots[0]);if(STG.slots[1])project(STG.slots[1]);redraw();kick();
+ STG.ghint=c.k==='swap'?'Drag each molecule to turn it · tap groups on the right one to swap them':c.k==='fm'?'Watch the move, then pick an answer':c.k==='gate'||c.b?'Drag each molecule to turn it':c.k==='pol'?'Drag to turn · tap a carbon to see its groups':'Drag to turn · tap a carbon to fly';paintGhint()}
+/* the line under the stage: touch help, or the keys while the stage has keyboard focus */
+function paintGhint(){$('ghint').textContent=document.activeElement===STG.cv?'⌨️ Arrows turn · N/P next carbon · Enter fly · 1–4 answer · H hint':STG.ghint||'Drag to turn · tap a carbon to fly'}
+/* ---------- ★ Star Run ---------- */
+function setupTag(c){const M=M_(c.a);$('task').innerHTML=`Fly to every <b>chiral carbon</b> and star it ★, then press <b>Done</b>.<small>${esc(showName(c.a))} · ${formula(M.g)}${S.mode==='learn'?` · this one has ${M.cc.length===0?'no chiral carbons (press Done)':M.cc.length===1?'1 chiral carbon':M.cc.length+' chiral carbons'}`:''}</small>`;
+ $('answers').innerHTML=`<div class="actions"><button type="button" class="btn dd-btn" id="doneBtn">✓ Done: no more chiral carbons</button></div>`;$('doneBtn').onclick=()=>tagDone(c)}
+function tagWhy(M,i){const g=M.g,r=carbonCheck(g,i),nb=adj(g)[i];
+ if(r.kind==='multiple')return {slip:'double',txt:`This carbon is in a <b>${r.o===3?'triple':'double'} bond</b>${nb.some(e=>e.o===2&&g.a[e.k].el==='O')?' (C=O)':nb.some(e=>e.o===2&&isBenzene(g,inRing(g,i)))?' (a benzene ring carbon)':''}. It has only three groups, so it can never be chiral.`,glow:nb.filter(e=>e.o>1).map(e=>e.k)};
+ if(r.kind==='hs')return {slip:'hs',txt:`This is a <b>CH${r.h===2?'₂':'₃'}</b>: its ${r.h} H atoms are identical groups.`,glow:nb.filter(e=>g.a[e.k].el==='H').map(e=>e.k)};
+ if(r.kind==='twin'){const [a,b]=r.pair,ta=groupText(g,i,a),ring=ta==='ring path';
+  return {slip:'twin',txt:ring?`Walk both ways around the ring from this carbon: the <b>two paths are identical</b>, so two of its groups are the same.`:`Two of its groups are the same: <span class="grp">${ta}</span> and <span class="grp">${groupText(g,i,b)}</span>. That is not four different groups.`,glow:[...branchAtoms(g,i,a,14),...branchAtoms(g,i,b,14)]}}
+ return {slip:'notC',txt:'Only carbons count here.',glow:[]}}
+function branchAtoms(g,c,n,max){const out=[n],seen=new Set([c,n]);for(let k=0;k<out.length;k++)adj(g)[out[k]].forEach(e=>{if(!seen.has(e.k)){seen.add(e.k);out.push(e.k)}});return max&&out.length>max?[n]:out}
+function fourGroups(M,i){let rp=0;const t=adj(M.g)[i].map(e=>{const x=groupText(M.g,i,e.k);return x==='ring path'?(rp++?'ring path (other way)':'ring path (one way)'):x});
+ return t.map(x=>`<span class="grp">${x}</span>`).join(', ')+(rp===2?' (walk each way around the ring: the two paths are different)':'')}
+function onAtom(s,i){const c=S.ch;if(!c||c.phase==='done'||STG.anim)return;ac();
+ if(c.k==='pol'){const el=s.M.g.a[i].el;fbSay('info',el==='C'?`This carbon’s four groups: ${fourGroups(s.M,i)}.`:`That is ${el==='H'?'an H':el==='O'?'an O':el==='N'?'an N':'a '+el} atom. Tap the <b>carbons</b> (dark balls) to check them.`);return}
+ if(c.k==='swap'){swapAtom(c,s,i);return}if(c.k==='ano'){anoAtom(c,s,i);return}
+ if(c.k==='tag')tagAtom(c,s,i);else if(c.k==='dock')dockAtom(c,s,i);else if(c.k==='rs')rsAtom(c,s,i);else if(c.k==='gate')fbSay('info','🪞 Turn the two molecules and compare them, then pick an answer below.')}
+function tagAtom(c,s,i){const M=s.M,el=M.g.a[i].el;
+ if(el!=='C'){fbSay('info',el==='H'?'That is an H atom. Fly to the <b>carbons</b> (dark balls).':`That is ${el==='O'?'an O':'a'+(el==='N'?'n N':' '+el)} atom. Only <b>carbons</b> are chiral carbons here.`);return}
+ if(s.mk.star[i]){fbSay('info','Already starred ★. Look for another, or press Done.');return}
+ if(c.seen&&c.seen[i]){const w=tagWhy(M,i);fbSay('info',`🔎 You checked this one: not chiral. ${w.txt}`);return}
+ fly(s,i,()=>{const chi=M.cc.includes(i);
+  if(chi){s.mk.star[i]=1;s.mk.ring[i]=null;S.score+=100*S.combo;S.combo=Math.min(S.combo+1,5);burst(s,i,'#ffd34d');sfx('star');J.tags++;saveJ();badgeCheck();
+   fbSay('good',`★ Chiral carbon! Four different groups: ${fourGroups(M,i)}.`);setHud();guideStarred()}
+  else{const w=tagWhy(M,i);(c.seen=c.seen||{})[i]=1;Object.keys(s.mk.glow).forEach(k=>delete s.mk.glow[k]);w.glow.forEach(k=>s.mk.glow[k]=1);s.mk.glow[i]=1;burst(s,i,'#ff7d73');sfx('bad');miss(w.slip,`🔎 Not chiral. ${w.txt}`);
+   setTimeout(()=>{Object.keys(s.mk.glow).forEach(k=>delete s.mk.glow[k]);redraw()},3500)}
+  redraw()})}
+function tagDone(c){if(c.phase!=='go')return;const s=STG.slots[0],M=s.M,left=M.cc.filter(i=>!s.mk.star[i]);
+ if(left.length){const i=left[0];s.mk.ring[i]={c:'#7ee2a8',dash:1};miss('missed',`🔎 Not yet: ${left.length===1?'one chiral carbon is':left.length+' chiral carbons are'} still unstarred. The <b>green dashed ring</b> marks one: its four groups are ${fourGroups(M,i)}.`);redraw();return}
+ if(c.count&&M.cc.length){c.phase='count';const n=M.cc.length,opts=shuf([...new Set([2**n,n,2*n,n*n,2**n+2])].filter(x=>x>0)).slice(0,4);if(!opts.includes(2**n))opts[0]=2**n;
+  $('task').innerHTML=`${n} chiral carbon${n>1?'s':''} ★. How many <b>stereoisomers</b> can this molecule have, at most?<small>${esc(showName(c.a))}</small>`;
+  $('answers').innerHTML=`<div class="choices">${shuf(opts).map(o=>`<button type="button" class="opt big" data-v="${o}">${o}</button>`).join('')}</div>`;
+  $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(c.phase!=='count')return;const v=+b.dataset.v;if(v===2**n){b.classList.add('right');finishCh(`${n} chiral carbon${n>1?'s':''} → 2<sup>${n}</sup> = <b>${2**n}</b> stereoisomers at most.`)}
+   else{b.classList.add('wrong');b.disabled=true;miss('2n',`🔎 Each chiral carbon can be arranged 2 ways, and the choices multiply: ${n===1?'2':Array(n).fill(2).join(' × ')} = 2<sup>${n}</sup> = ${2**n}.`);revealFb()}});revealFb();return}
+ finishCh(M.cc.length?(M.cc.length===1?'The chiral carbon is starred ★.':`All ${M.cc.length} chiral carbons are starred ★.`):`Right: no carbon here has four different groups, so <b>no chiral carbons</b> and no stereoisomers.`)}
+/* ---------- 🪞 Mirror Gate ---------- */
+function setupGate(c){$('task').innerHTML=`How are these two molecules related? <small>Drag each one to turn it. Left ${formula(M_(c.a).g)} · right ${formula(M_(c.b).g)}</small>`;
+ const opts=RELS;$('answers').innerHTML=`<div class="choices">${opts.map(o=>`<button type="button" class="opt" data-v="${o}">${o}</button>`).join('')}</div>${!helps()?'':`<div class="actions"><button type="button" class="dd-btn-quiet" id="lineBtn">🪞 Line them up</button></div>`}`;
+ $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>gatePick(c,b));if($('lineBtn'))$('lineBtn').onclick=()=>lineUp(c)}
+function relWhy(c){const r=c.relI,A=M_(c.a),n=A.cc.length,k=(r.diff||[]).filter(Boolean).length;
+ return {Identical:r.meso?`Turn one and it lands right on the other: the <b>same molecule</b>. It has ${n} chiral carbons but a mirror plane inside (a <b>meso</b> compound), so it is its own mirror image.`:`Turn one and it lands right on the other: every chiral carbon matches. <b>Identical</b>, the same molecule seen from another side.`,
+  Enantiomers:`Every chiral carbon is flipped (${k} of ${n}): mirror images that can’t be lined up → <b>enantiomers</b>.`,
+  Diastereomers:`Only ${k} of ${n} chiral carbons ${k===1?'is':'are'} flipped: stereoisomers that are not mirror images → <b>diastereomers</b>.`,
+  'Constitutional isomers':`Same formula (${formula(A.g)}), but the atoms are joined in a different order → <b>constitutional isomers</b>, not stereoisomers.`}[r.rel]}
+function whyNot(c,pick){const r=c.relI,A=M_(c.a),n=A.cc.length,k=(r.diff||[]).filter(Boolean).length,T=r.rel;
+ if(T==='Constitutional isomers')return `Look at the connections first: the atoms are joined in a different order, so these are not stereoisomers at all.`;
+ if(pick==='Constitutional isomers')return T==='Identical'?`Same atoms joined in the same order, so not constitutional isomers. Turn one and it lands right on the other: they are the same molecule.`:`Same atoms joined in the same order (same connectivity). Only the 3-D arrangement differs, so they are stereoisomers.`;
+ if(T==='Identical')return r.meso?`Line them up: they match. A meso compound has a mirror plane inside, so its “mirror image” is the same molecule.`:`Keep turning one of them: they line up perfectly, so they are the same molecule.`;
+ if(pick==='Identical')return `They can’t be lined up: ${k} chiral carbon${k>1?'s are':' is'} flipped. ${helps()?'Try 🪞 Line them up and look for the dashed coral rings.':''}`;
+ if(pick==='Diastereomers')return n===1?`Diastereomers need two or more chiral carbons; this molecule has one. One flipped center makes mirror images.`:`Count the flipped chiral carbons: all ${n} are flipped, so they are mirror images (enantiomers).`;
+ if(pick==='Enantiomers')return `Only ${k} of ${n} chiral carbons ${k===1?'is':'are'} flipped. Enantiomers need <b>every</b> one flipped.`;return 'Not quite.'}
+function gatePick(c,b){if(c.phase!=='go')return;const v=b.dataset.v;if(v===c.relI.rel){b.classList.add('right');scoreUp();c.phase='done';markDiff(c);J.gates++;finishCh(relWhy(c))}
+ else{b.classList.add('wrong');b.disabled=true;miss('rel-'+v.split(' ')[0].toLowerCase(),'🔎 '+whyNot(c,v));revealFb()}}
+function markDiff(c){const r=c.relI;if(!r.diff)return;const [sa,sb]=STG.slots;M_(c.a).cc.forEach((ci,k)=>{const f=r.diff[k],m=f?{c:'#ff7d73',dash:1}:{c:'#7ee2a8'};[sa,sb].forEach(s=>{s.mk.ring[ci]=m;s.mk.lab[ci]=f?'⇄ flipped':'✓ same'})});redraw()}
+function lineUp(c){if(c.phase!=='go'&&c.phase!=='done')return;S.hintN++;const [sa,sb]=STG.slots;
+ if(c.relI.rel==='Constitutional isomers'){fbSay('info','🪞 These can’t be lined up atom for atom: the atoms are joined in a different order. Compare where the groups are attached.');return}
+ const heavy=sa.M.g.a.map((a,i)=>i).filter(i=>sa.M.g.a[i].el!=='H');const F=fitRotation(sa.M.P,sb.M.P,heavy);   /* turns B's frame onto A's */
+ const qF=Q.fromMat(F),target=Q.norm(Q.mul(sa.q,qF));STG.spin=false;paintSpin();
+ tweenTo([[sb,sb.q,target]],.9,()=>{markDiff(c);fbSay('info',`🪞 Lined up as well as they go. Solid green rings ✓: chiral carbons that match. Dashed coral rings ⇄: chiral carbons that are flipped. ${(c.relI.diff||[]).some(Boolean)?'':'Every one matches.'}`)})}
+/* ---------- ⚓ Fischer Dock ---------- */
+function chainLabels(s,M){const d=M.dl;if(!d)return;const ch=d.aa?[d.up,d.c,d.down]:d.chain;ch.forEach((a,k)=>{s.mk.lab[a]='C'+(k+1)})}
+function setupDock(c){const s=STG.slots[0],M=s.M;chainLabels(s,M);const aa=M.dl.aa;
+ $('task').innerHTML=`Fly to the carbon that sets <b>D or L</b>.<small>${esc(showName(c.a).replace(/^[DL]-/,''))} · ${aa?'amino acid: read the carbon with the NH₃⁺':'read the chiral carbon farthest from the C=O'}</small>`;$('answers').innerHTML=''}
+function dockAtom(c,s,i){const M=s.M,d=M.dl;if(c.phase!=='go')return;const lab=s.mk.lab[i]||'That carbon';
+ if(i===d.c){fly(s,i,()=>{burst(s,i,'#9fd8ff');sfx('ding');c.phase='call';toFischer(s,d,()=>{s.fischer=d;$('task').innerHTML=`Docked on ${lab}. Fischer view: the chain goes up and down (back), the side groups come toward you. <b>D or L?</b>`;
+  $('answers').innerHTML=`<div class="choices"><button type="button" class="opt big" data-v="D">D <span class="k">(right)</span></button><button type="button" class="opt big" data-v="L">L <span class="k">(left)</span></button></div>`;
+  $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>dockCall(c,b));redraw()})});return}
+ if(M.g.a[i].el!=='C'){fbSay('info','Fly to a <b>carbon</b> on the main chain (the labeled C1, C2, …).');return}
+ fly(s,i,()=>{burst(s,i,'#ff7d73');sfx('bad');s.mk.ring[i]={c:'#ff7d73'};const r=carbonCheck(M.g,i),nb=adj(M.g)[i];
+  const what=r.chiral?'is chiral, but it is not the one':r.kind==='multiple'?(nb.some(e=>e.o===2&&M.g.a[e.k].el==='O')?'is a C=O carbon: not chiral':'is in a double bond: not chiral'):r.kind==='hs'?`is a CH${r.h===2?'₂':'₃'}: not chiral`:'has two identical groups: not chiral';
+  miss('dock-carbon',`🔎 ${lab} ${what}. ${d.aa?'For an amino acid, read the <b>α-carbon</b>: the one that holds the NH₃⁺ (C2).':`D or L is read at the chiral carbon <b>farthest from the C=O</b>: the bottom-most one, ${s.mk.lab[d.c]}.`}`);
+  setTimeout(()=>{s.mk.ring[i]=null;redraw()},2500);redraw()})}
+function toFischer(s,d,done){const P=s.M.P,u=V.sub(P[d.up],P[d.c]),dn=V.sub(P[d.down],P[d.c]),w=V.norm(V.mul(V.add(u,dn),-1)),y=V.norm(V.sub(u,V.mul(w,V.dot(u,w)))),x=V.cross(y,w);
+ const target=Q.fromMat([x,y,w]);STG.spin=false;paintSpin();s.focus=d.c;s.fz=0;tweenTo([[s,s.q,target]],1,done,true)}
+function dockCall(c,b){if(c.phase!=='call')return;const M=M_(c.a),d=M.dl,v=b.dataset.v,het=d.aa?'NH₃⁺':M.g.a[d.het].el==='O'?'OH':M.g.a[d.het].el;
+ const why=`In the Fischer view the <b>${het}</b> on ${STG.slots[0].mk.lab[d.c]} points to the <b>${d.side}</b> → <b>${d.dl}</b>.`;
+ if(v===d.dl){b.classList.add('right');scoreUp();c.phase='done';J.docks++;finishCh(why+fischerPic(M))}else{b.classList.add('wrong');b.disabled=true;miss('dl','🔎 '+why+` (Right = D, left = L.)`);revealFb()}}
+/* a flat Fischer projection drawn from the 3-D model */
+function fischerPic(M){const d=M.dl,g=M.g;let rows,top,bot;
+ if(d.aa){top='COO⁻';bot=groupText(g,d.c,d.down);rows=[{l:d.side==='left'?'H₃N⁺':'H',r:d.side==='right'?'NH₃⁺':'H',hit:1}]}
+ else{const ch=d.chain,fr=fischerRows(g,M.P);top=groupText(g,ch[1],ch[0]);bot=groupText(g,ch[ch.length-2],ch[ch.length-1]);
+  rows=ch.slice(1,-1).map((a,k)=>{const f=fr[k+1];if(!f)return {mid:a,l:'',r:'',flat:groupText(g,ch[k],a)};const het=g.a[f.het].el==='O'?'OH':g.a[f.het].el;return {l:f.side==='left'?'H'+het.replace(/^OH$/,'O'):'H',r:f.side==='right'?het:'H',hit:a===d.c}})}
+ const H=40+rows.length*40+34;let s=`<text x="85" y="22" text-anchor="middle" font-size="14" font-weight="800">${top}</text>`;let y=36;
+ rows.forEach(r=>{y+=20;if(r.flat!=null){s+=`<line x1="85" y1="${y-14}" x2="85" y2="${y-6}" stroke="#334" stroke-width="2"/><text x="85" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700">C=O</text><line x1="85" y1="${y+8}" x2="85" y2="${y+20}" stroke="#334" stroke-width="2"/>`;y+=20;return}
+  s+=`<line x1="85" y1="${y-20}" x2="85" y2="${y+20}" stroke="#334" stroke-width="2"/><line x1="45" y1="${y}" x2="125" y2="${y}" stroke="${r.hit?'#e0675a':'#334'}" stroke-width="${r.hit?3:2}"/>`+
+   `<text x="40" y="${y+5}" text-anchor="end" font-size="13" font-weight="700">${r.l.replace('HO','HO')}</text><text x="130" y="${y+5}" font-size="13" font-weight="700">${r.r}</text>${r.hit?`<circle cx="85" cy="${y}" r="4" fill="#e0675a"/>`:''}`;y+=20});
+ s+=`<text x="85" y="${y+16}" text-anchor="middle" font-size="14" font-weight="800">${bot}</text>`;
+ return `<br><span class="fischer"><svg viewBox="-10 0 190 ${y+26}" role="img" aria-label="Fischer projection; the coral line is the carbon that sets D or L">${s}</svg></span>`}
+/* ---------- 🔢 Priority Lock (beyond 3B) ---------- */
+function setupRS(c){const s=STG.slots[0],M=s.M,ci=M.cc[0];c.center=ci;c.order=cipOrder(M.g,ci);c.k2=0;s.mk.ring[ci]={c:'#f7c968'};s.mk.star[ci]=1;
+ if(c.toward){const v=V.sub(M.P[c.order[3]],M.P[ci]);s.q=Q.norm(rotTo(V.norm(v),[0,0,1]));STG.spin=false;paintSpin()}
+ $('task').innerHTML=`Tap the four groups on the ★ carbon in priority order: <b>1</b> (highest) → <b>4</b>.<small>${esc(MOL[c.a].name.replace(/^\([^)]*\)-/,''))}</small>`;$('answers').innerHTML=''}
+function rotTo(a,b){const ax=V.cross(a,b),l=V.len(ax),an=Math.atan2(l,V.dot(a,b));return l<1e-6?[1,0,0,0]:Q.axis(V.mul(ax,1/l),an)}
+/* which of the 4 groups on c holds atom i: the first step of the shortest path from c (null if two paths tie, as across a ring) */
+function groupOf(M,c,i){if(i===c)return null;const L=adj(M.g);if(L[c].some(e=>e.k===i))return i;const first=new Map(),dist=new Map([[c,0]]),q=[];
+ L[c].forEach(e=>{first.set(e.k,new Set([e.k]));dist.set(e.k,1);q.push(e.k)});
+ while(q.length){const a=q.shift();for(const e of L[a]){if(e.k===c)continue;if(!dist.has(e.k)){dist.set(e.k,dist.get(a)+1);first.set(e.k,new Set(first.get(a)));q.push(e.k)}else if(dist.get(e.k)===dist.get(a)+1)first.get(a).forEach(f=>first.get(e.k).add(f))}}
+ const f=first.get(i);return f&&f.size===1?[...f][0]:null}
+const ZNAME=z=>z?({1:'H',6:'C',7:'N',8:'O',9:'F',15:'P',16:'S',17:'Cl',35:'Br',53:'I'}[z]||z):'—';
+function cipWhy(M,c,hi,lo){const d=cipCompare(M.g,c,hi,lo),g=M.g;
+ if(d.sphere===1)return `Compare the atoms attached to the chiral carbon: <b>${g.a[hi].el}</b> (${ZN[g.a[hi].el]}) beats <b>${g.a[lo].el}</b> (${ZN[g.a[lo].el]}).`;
+ const dup=[hi,lo].some(k=>adj(g)[k].some(e=>e.o>1));
+ return `Tie at the attached atom (${g.a[hi].el} vs ${g.a[lo].el}). ${d.sphere>2?'Still tied one atom out, so keep going outward until the sets differ:':'Go one atom farther out:'} {${d.A.map(ZNAME).join(', ')}} beats {${d.B.map(ZNAME).join(', ')}} at the first difference.${dup?' A double bond counts its atom twice.':''}`}
+function rsAtom(c,s,i){const M=s.M;if(c.phase==='go'){const gi=groupOf(M,c.center,i);if(gi==null){fbSay('info','Tap one of the four groups on the ★ carbon: the ball bonded right to it is safest (around a ring, both paths meet).');return}
+  if(s.mk.num[gi]){fbSay('info',`That group is already number ${s.mk.num[gi]}.`);return}
+  const want=c.order[c.k2];if(gi===want){s.mk.num[gi]=c.k2+1;c.k2++;sfx('ding');burst(s,gi,'#f7c968');
+   if(c.k2===3){s.mk.num[c.order[3]]=4;c.k2=4}
+   if(c.k2>=4){c.phase='call';s.arrow=c.order.slice(0,3);fbSay('good','Priorities locked: 1 → 2 → 3 → 4.');
+    $('task').innerHTML=`Turn it so <b>4</b> points away from you, then follow 1 → 2 → 3. <b>R or S?</b>`;
+    $('answers').innerHTML=`<div class="choices"><button type="button" class="opt big" data-v="R">↻ R <span class="k">clockwise</span></button><button type="button" class="opt big" data-v="S">↺ S <span class="k">counterclockwise</span></button></div><div class="actions"><button type="button" class="dd-btn-quiet" id="backFour">📐 Put 4 in the back</button></div>`;
+    $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>rsCall(c,b));$('backFour').onclick=()=>{const v=V.norm(V.sub(M.P[c.order[3]],M.P[c.center]));const cur=Q.rot(s.q,v);tweenTo([[s,s.q,Q.norm(Q.mul(rotTo(V.norm(cur),[0,0,-1]),s.q))]],.8)}}
+   redraw();return}
+  s.mk.ring[gi]={c:'#ff7d73'};setTimeout(()=>{s.mk.ring[gi]=null;redraw()},1800);miss('prio',`🔎 That group isn’t number ${c.k2+1}. ${cipWhy(M,c.center,want,gi)}`);redraw()}}
+function rsCall(c,b){if(c.phase!=='call')return;const s=STG.slots[0],M=s.M,truth=rsLabel(M.g,M.P,c.center),v=b.dataset.v;
+ if(v===truth){b.classList.add('right');scoreUp();c.phase='done';J.rs++;finishCh(`With group 4 in the back, 1 → 2 → 3 runs ${truth==='R'?'clockwise':'counterclockwise'} → <b>${truth}</b>.${MOL[c.a].note&&/R but|L but/.test(MOL[c.a].note)?'':''}`);return}
+ const P=s.pos,ids=c.order.slice(0,3).map(k=>P[k]),cr=(ids[1].x-ids[0].x)*(ids[2].y-ids[1].y)-(ids[1].y-ids[0].y)*(ids[2].x-ids[1].x),seen=cr>0?'R':'S',z4=P[c.order[3]].z-P[c.center].z;
+ b.classList.add('wrong');b.disabled=true;
+ miss(z4>0&&v===seen?'rs-flip':'rs',z4>0&&v===seen?`🔎 Group 4 points <b>toward</b> you, so the turn you see is backwards: <b>flip your answer</b>. (Or tap 📐 Put 4 in the back.)`:`🔎 Put group 4 in the back and trace 1 → 2 → 3 again: clockwise = R, counterclockwise = S.`);revealFb()}
+/* ---------- 🔦 Polarimeter ---------- */
+/* ---------- 🔄 Swap Bay: swap two groups on the ★ carbon ---------- */
+function setupSwap(c){const [sa,sb]=STG.slots,ci=sa.M.cc[0];c.center=ci;c.swaps=0;c.sel=null;c.want=c.b?'same':'mirror';c.startSame=!c.b||relation(c.a,c.b).rel==='Identical';[sa,sb].forEach(x=>x.mk.star[ci]=1);
+ $('task').innerHTML=c.want==='mirror'?`Make the <b>mirror image</b> of the target (left). Tap two groups on the ★ carbon of <b>your</b> molecule (right) to swap them, then press <b>Done</b>.<small>${esc(showName(c.a))} · tap a group, then the group to trade places with</small>`:`Make your molecule (right) <b>identical</b> to the target (left). Swap groups on the ★ carbon if you need to (or don’t), then press <b>Done</b>.<small>${esc(showName(c.a))} · turn both to compare</small>`;
+ $('answers').innerHTML=`<div class="swapcount" id="swapN" aria-live="polite">Swaps: 0</div><div class="actions"><button type="button" class="btn dd-btn" id="doneBtn">✓ Done</button><button type="button" class="dd-btn-quiet" id="swapResetBtn">↺ Start over</button>${helps()?'<button type="button" class="dd-btn-quiet" id="lineBtn">🪞 Line them up</button>':''}</div>`;
+ $('doneBtn').onclick=()=>swapDone(c);$('swapResetBtn').onclick=()=>swapReset(c);if($('lineBtn'))$('lineBtn').onclick=()=>{if(c.phase!=='go'||STG.swapAnim)return;S.hintN++;const same=swapSame(c);swapLine(c,same,()=>fbSay('info',`🪞 Lined up. At the ★ carbon your molecule is ${same?'<b>the same</b> as the target (green ring)':'<b>flipped</b> (dashed coral ring): the mirror image'}.`))}}
+const swapSame=c=>{const [sa,sb]=STG.slots;return rsLabel(sa.M.g,sa.M.P,c.center)===rsLabel(sb.M.g,sb.M.P,c.center)};
+function swapAtom(c,s,i){if(c.phase!=='go'||STG.swapAnim)return;const sb=STG.slots[1];
+ if(s!==sb){fbSay('info',`That is the <b>target</b>. Swap groups on <b>your</b> molecule (${STG.vert?'bottom':'right'}).`);return}
+ const gi=groupOf(s.M,c.center,i);if(gi==null){fbSay('info','Tap one of the four <b>groups</b> on the ★ carbon: an atom bonded to it, or any atom farther out on that branch.');return}
+ if(c.sel==null){c.sel=gi;s.mk.ring[gi]={c:'#f7c968'};s.mk.lab[gi]='swap with…';say('info',`Picked ${groupText(s.M.g,c.center,gi)}. Now tap the group to trade places with.`);sfx('fly');redraw();return}
+ const a=c.sel;c.sel=null;s.mk.ring[a]=null;s.mk.lab[a]='';if(a===gi){redraw();return}doSwap(c,s,a,gi)}
+function doSwap(c,s,a,b){const g=s.M.g,P0=s.M.P.map(p=>p.slice()),ga=groupText(g,c.center,a),gb=groupText(g,c.center,b);
+ const fin=()=>{s.M.P=swapGroups(g,P0,c.center,a,b);STG.swapAnim=null;c.swaps++;$('swapN').textContent='Swaps: '+c.swaps;sfx('ding');say('info',`Swapped ${ga} ↔ ${gb}.`);redraw()};
+ if(RM){fin();return}const t0=performance.now();STG.swapAnim=1;const step=now=>{const k=Math.min(1,(now-t0)/550);if(k<1&&S.ch===c){s.M.P=swapGroups(g,P0,c.center,a,b,Math.PI*ease(k));redraw();requestAnimationFrame(step)}else fin()};requestAnimationFrame(step)}
+function swapReset(c){if(c.phase!=='go'||STG.swapAnim)return;const s=STG.slots[1];s.M.P=c.base.map(p=>p.slice());c.swaps=0;c.sel=null;s.mk.ring={};s.mk.lab={};$('swapN').textContent='Swaps: 0';fb('','');redraw()}
+function swapLine(c,same,done){const [sa,sb]=STG.slots,heavy=sa.M.g.a.map((a,i)=>i).filter(i=>sa.M.g.a[i].el!=='H');const F=fitRotation(sa.M.P,sb.M.P,heavy),target=Q.norm(Q.mul(sa.q,Q.fromMat(F)));STG.spin=false;paintSpin();
+ tweenTo([[sb,sb.q,target]],.8,()=>{const m=same?{c:'#7ee2a8'}:{c:'#ff7d73',dash:1};[sa,sb].forEach(x=>{x.mk.ring[c.center]=m;x.mk.lab[c.center]=same?'✓ same':'⇄ flipped'});redraw();done&&done()})}
+function swapWhy(c,same){const n=c.swaps;return `${n?`${n} swap${n===1?'':'s'}`:'No swaps'}: ${n%2?'an <b>odd</b> number of swaps flips the ★ carbon':'an <b>even</b> number of swaps (or none) keeps the ★ carbon as it was'}${c.startSame?'':' (yours started as the mirror image)'}, so your molecule ${same?'<b>matches</b> the target':'is the <b>mirror image</b> (enantiomer) of the target'}. Swapping <b>any two groups</b> on a chiral carbon makes its mirror image; a second swap undoes it.`}
+function swapDone(c){if(c.phase!=='go'||STG.swapAnim)return;const same=swapSame(c),good=c.want==='mirror'?!same:same,n=c.swaps;
+ if(good){scoreUp();c.phase='done';$('swapResetBtn').remove();J.swaps++;saveJ();badgeCheck();swapLine(c,same);finishCh(swapWhy(c,same));return}
+ miss('swap-'+(n%2?'odd':'even'),`🔎 After ${n} swap${n===1?'':'s'}, your molecule is ${same?'<b>the same as</b>':'the <b>mirror image</b> of'} the target. ${c.want==='mirror'?'One swap (or any odd number) makes the mirror image.':c.startSame?'Zero or two swaps keep it the same.':'It started as the mirror image, so one swap puts it back.'} Keep going, or tap ↺ Start over.`);revealFb()}
+function swapShow(c){const s=STG.slots[1],g=s.M.g;s.M.P=c.base.map(p=>p.slice());c.swaps=0;s.mk.ring={};s.mk.lab={};
+ if(c.want==='mirror'||!c.startSame){const ns=adj(g)[c.center].map(e=>e.k);s.M.P=swapGroups(g,s.M.P,c.center,ns[0],ns[1]);c.swaps=1}
+ $('swapN').textContent='Swaps: '+c.swaps;c.phase='done';$('swapResetBtn').remove();const same=swapSame(c);swapLine(c,same);finishCh(swapWhy(c,same),true)}
+
+/* ---------- ✋ Fischer Moves: the right projection is the left one after a move ---------- */
+function setupFm(c){const M=M_(c.a),x=fmCross(M),y=fmApply(x,c.op);c.same=fmSame(x,y);STG.fm={x,y,op:c.op,k:0};
+ $('task').innerHTML=`${esc(showName(c.a))} as a Fischer projection (left). Right: <b>${FMOPS[c.op].t}</b>. Same molecule, or its mirror image?<small>Horizontal groups come toward you · vertical groups go back</small>`;
+ $('answers').innerHTML=`<div class="choices"><button type="button" class="opt" data-v="same">Same molecule</button><button type="button" class="opt" data-v="mirror">Mirror image (enantiomer)</button></div><div class="actions"><button type="button" class="dd-btn-quiet" id="replayBtn">▶ Replay the move</button></div>`;
+ $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>fmPick(c,b));$('replayBtn').onclick=()=>fmPlay(0);fmPlay(450)}
+function fmPlay(delay){const f=STG.fm;if(!f)return;f.k=0;redraw();if(RM){f.k=1;redraw();return}const go=()=>{const t0=performance.now(),step=now=>{if(STG.fm!==f)return;f.k=Math.min(1,(now-t0)/1300);redraw();if(f.k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};setTimeout(go,delay)}
+function fmWhy(c){const o=FMOPS[c.op];return (o.rot===180?'Turning a Fischer projection <b>180°</b> in the page keeps the vertical groups going back and the horizontal groups coming toward you: <b>same molecule</b>.':o.rot?'Turning it <b>90°</b> puts the groups that came toward you on the vertical line (going back), and the other way around: that makes the <b>mirror image</b>. Never turn a Fischer projection 90°.':o.cyc?'Holding one group still and turning the other three around is the same as <b>two swaps</b>: <b>same molecule</b>.':o.sw.length===2?'Two swaps undo each other: <b>same molecule</b>.':'Swapping <b>one pair</b> of groups makes the <b>mirror image</b>.')}
+function fmPick(c,b){if(c.phase!=='go')return;const v=b.dataset.v;if(v===(c.same?'same':'mirror')){b.classList.add('right');scoreUp();c.phase='done';J.fms++;saveJ();badgeCheck();finishCh(fmWhy(c))}
+ else{b.classList.add('wrong');b.disabled=true;miss('fm-'+c.op,'🔎 '+fmWhy(c));revealFb()}}
+/* two crosses on the stage; the right one acts out the move (turns in the page, or groups slide to their new spots) */
+function drawFm(c){const f=STG.fm,w=STG.w,h=STG.h,narrow=w<520,L=Math.max(30,Math.min(58,w*.085)),cy=h*.44,X=[w*.27,w*.73],k=ease(f.k),o=FMOPS[f.op];
+ const DIR={t:[0,-1],r:[1,0],b:[0,1],l:[-1,0]},rotP=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];
+ const cross=(cx,ang,labels,cap)=>{c.save();c.translate(cx,cy);c.lineCap='round';
+   const hz=rotP([1,0],ang),vt=rotP([0,1],ang);c.lineWidth=5;c.strokeStyle='#f7c968';c.beginPath();c.moveTo(-hz[0]*L,-hz[1]*L);c.lineTo(hz[0]*L,hz[1]*L);c.stroke();c.strokeStyle='#9fb0e8';c.beginPath();c.moveTo(-vt[0]*L,-vt[1]*L);c.lineTo(vt[0]*L,vt[1]*L);c.stroke();
+   c.fillStyle='#e8edff';c.beginPath();c.arc(0,0,4,0,7);c.fill();
+   c.font=`900 ${narrow?13:16}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#0d1630';
+   labels.forEach(([t,p])=>{const x=p[0]*(L+(narrow?22:28)),y=p[1]*(L+16);c.fillStyle=t==='H'?'#cfd6f5':'#fff';c.strokeText(t,x,y);c.fillText(t,x,y)});
+   c.font='800 12px system-ui';c.fillStyle='#cfe9ff';c.strokeText(cap,0,L+44);c.fillText(cap,0,L+44);c.restore()};
+ const keys=['t','r','b','l'];cross(X[0],0,keys.map(q=>[f.x[q],DIR[q]]),'start');
+ if(o.rot){const a=o.rot*Math.PI/180*k;cross(X[1],a,keys.map(q=>[f.x[q],rotP(DIR[q],a)]),k<1?'turning…':'after the move')}
+ else{const lab=keys.map(q=>{const to=keys.find(z=>f.y[z]===f.x[q]),A=DIR[q],B=DIR[to];if(q===to)return [f.x[q],A];const m=[(A[0]+B[0])/2,(A[1]+B[1])/2],bump=Math.sin(Math.PI*k)*.45,len=Math.hypot(m[0],m[1])||1;
+   return [f.x[q],[A[0]+(B[0]-A[0])*k+(m[0]/len)*bump*(len>.01?1:0)+(len<.01?-A[1]*bump:0),A[1]+(B[1]-A[1])*k+(m[1]/len)*bump*(len>.01?1:0)+(len<.01?A[0]*bump:0)]]});
+  cross(X[1],0,lab,k<1?'moving…':'after the move')}
+ c.save();c.font='800 12px system-ui';c.textAlign='center';c.fillStyle='#f7c968';c.fillText('gold = toward you · blue = back',w/2,h-62);c.restore()}
+
+/* ---------- 💍 Ring Dock: the anomeric carbon, then α or β ---------- */
+function setupAno(c){const s=STG.slots[0];s.M=Object.assign({},s.M,{P:s.M.P.map(p=>p.slice())});const M=s.M,R=M.ring;s.mk.lab[R.o]='ring O';
+ $('task').innerHTML=`Fly to the <b>anomeric carbon</b>: the new chiral carbon made when the ring closed. It is bonded to the <b>ring O</b> and to an <b>OH</b>.<small>${esc(showName(c.a))} · ${formula(M.g)}</small>`;$('answers').innerHTML=''}
+function anoMarks(s,R){s.mk.ring[R.ano]={c:'#9fd8ff'};s.mk.lab[R.ano]='anomeric C';s.mk.lab[R.anoO]='OH';s.mk.ring[R.anoO]={c:'#f7c968'};s.mk.lab[R.refC]='CH₂OH';s.mk.ring[R.refC]={c:'#7ee2a8'}}
+function anoWhy(R){return `The OH on the anomeric carbon is on the <b>${R.ab==='β'?'same face of the ring as':'opposite face from'}</b> the CH₂OH → <b>${R.ab}</b>. α and β differ only at the anomeric carbon, so they are <b>diastereomers</b> (called anomers).`}
+/* the Haworth picture: the ring made flat, every group on a ring atom moved straight up or down (same face as in the
+   3-D model), seen a little from above with the ring O at the back and the CH₂OH side up */
+function ringNormal(P,R){const ring=R.ring;let n=[0,0,0];ring.forEach((a,i)=>{const p=P[a],q=P[ring[(i+1)%ring.length]];n=V.add(n,[(p[1]-q[1])*(p[2]+q[2]),(p[2]-q[2])*(p[0]+q[0]),(p[0]-q[0])*(p[1]+q[1])])});n=V.norm(n);return V.dot(V.sub(P[R.refC],P[R.ref]),n)<0?V.mul(n,-1):n}
+function haworthP(g,P,R){const ring=R.ring,N=ring.length,n=ringNormal(P,R),cen=V.mul(ring.reduce((a,q)=>V.add(a,P[q]),[0,0,0]),1/N),inP=v=>V.sub(v,V.mul(n,V.dot(v,n)));
+ const ex=V.norm(inP(V.sub(P[R.o],cen))),side=V.norm(inP(V.sub(P[ring[1]],cen))),ey=V.norm(V.sub(side,V.mul(ex,V.dot(side,ex)))),rad=ring.reduce((a,q)=>a+V.len(inP(V.sub(P[q],cen))),0)/N;
+ const out=P.map(p=>p.slice()),inRing=new Set(ring);
+ ring.forEach((a,k)=>{const th=2*Math.PI*k/N,to=V.add(cen,V.add(V.mul(ex,rad*Math.cos(th)),V.mul(ey,rad*Math.sin(th))));
+  const exo=adj(g)[a].map(e=>e.k).filter(e=>!inRing.has(e)),sg=exo.map(e=>Math.sign(V.dot(V.sub(P[e],P[a]),n))||1);
+  if(exo.length===2&&sg[0]===sg[1]){const d=exo.map(e=>V.dot(V.sub(P[e],P[a]),n));sg[d[0]>d[1]?1:0]*=-1}
+  exo.forEach((e,j)=>{const L=V.len(V.sub(P[e],P[a])),tgt=V.add(to,V.mul(n,sg[j]*L)),dv=V.sub(tgt,P[e]);branchSet(g,a,e).forEach(q=>{out[q]=V.add(P[q],dv)})});
+  out[a]=to});
+ return {P:out,n,cen,ex}}
+function toHaworth(s,R,done){const P0=s.M.P.map(p=>p.slice()),H=haworthP(s.M.g,P0,R),t=.5,w0=H.ex.map(v=>-v),w=V.norm(V.add(V.mul(w0,Math.cos(t)),V.mul(H.n,Math.sin(t)))),y=V.norm(V.sub(V.mul(H.n,Math.cos(t)),V.mul(w0,Math.sin(t)))),x=V.cross(y,w);
+ STG.spin=false;paintSpin();const lerp=k=>{s.M.P=P0.map((p,i)=>V.add(p,V.mul(V.sub(H.P[i],p),k)))};
+ if(!RM){const t0=performance.now(),c=S.ch,step=now=>{const k=Math.min(1,(now-t0)/1000);if(S.ch!==c)return;lerp(ease(k));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}else lerp(1);
+ tweenTo([[s,s.q,Q.fromMat([x,y,w])]],1,()=>{lerp(1);redraw();done&&done()})}
+function anoAtom(c,s,i){if(c.phase!=='go')return;const M=s.M,R=M.ring,g=M.g;
+ if(i===R.ano){fly(s,i,()=>{burst(s,i,'#9fd8ff');sfx('ding');c.phase='call';fb('','');anoMarks(s,R);toHaworth(s,R,()=>{
+   $('task').innerHTML=`Docked on the anomeric carbon. The ring now lies flat with the CH₂OH on top. Is the <b>OH</b> (yellow ring) on the <b>same face</b> of the ring as the <b>CH₂OH</b> (green ring)?<small>Same face = β · opposite faces = α</small>`;
+   $('answers').innerHTML=`<div class="choices"><button type="button" class="opt big" data-v="α">α <span class="k">(opposite faces)</span></button><button type="button" class="opt big" data-v="β">β <span class="k">(same face)</span></button></div>`;
+   $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>anoCall(c,b));redraw()})});return}
+ if(g.a[i].el!=='C'){fbSay('info','Fly to a <b>carbon</b> (dark balls). The anomeric carbon is in the ring, next to the ring O.');return}
+ fly(s,i,()=>{burst(s,i,'#ff7d73');sfx('bad');s.mk.ring[i]={c:'#ff7d73'};const inR=R.ring.includes(i),nO=adj(g)[i].filter(e=>g.a[e.k].el==='O').length;
+  const what=i===R.ref?'is bonded to the ring O, but it holds the CH₂OH, not an OH: its O is the one that closed the ring':!inR?'is outside the ring':nO<2?'is in the ring, but it holds only one O':'is not the anomeric carbon';
+  miss('ano-carbon',`🔎 This carbon ${what}. The anomeric carbon is the ring carbon with <b>two O atoms</b>: the ring O and an OH.`);setTimeout(()=>{s.mk.ring[i]=null;redraw()},2500);redraw()})}
+function anoCall(c,b){if(c.phase!=='call')return;const R=M_(c.a).ring,v=b.dataset.v;
+ if(v===R.ab){b.classList.add('right');scoreUp();c.phase='done';J.anos++;saveJ();badgeCheck();finishCh(anoWhy(R))}
+ else{b.classList.add('wrong');b.disabled=true;miss('ab-'+(v==='α'?'alpha':'beta'),`🔎 Look again: the OH is on the <b>${R.ab==='β'?'same face as':'opposite face from'}</b> the CH₂OH. Same face = β, opposite = α.`);revealFb()}}
+
+const POLOPT=[['+','Turns it right (+)'],['−','Turns it left (−)'],['0','No turn (0°)'],['?','It turns, but only measuring shows which way']];
+function setupPol(c){const q=POLQ[c.q];c.ans=polAnswer(q);
+ $('task').innerHTML=`${q.say} What does it do to <b>plane-polarized light</b>?<small>${formula(M_(c.a).g)}${c.b?' · two mirror images, 50:50':' · tap a carbon to see its groups'}</small>`;
+ $('answers').innerHTML=`<div class="choices">${POLOPT.map(([v,t])=>`<button type="button" class="opt" data-v="${v}">${t}</button>`).join('')}</div>`;
+ $('answers').querySelectorAll('.opt').forEach(b=>b.onclick=()=>polPick(c,b))}
+function polWhy(q){const v=q.val?`<b>${q.val}</b>`:'';
+ const t={achiral:q.meso?'It has two chiral carbons but a mirror plane inside (meso), so it is the same as its mirror image: <b>not optically active</b>, 0°.':'No carbon has four different groups, so the molecule is the same as its mirror image: <b>not optically active</b>, 0°.',
+  racemic:'Each mirror form turns the light the same amount in opposite directions. In a 50:50 (<b>racemic</b>) mix they cancel: <b>0°</b>.',
+  mirror:`Enantiomers turn light the <b>same amount in opposite directions</b>: ${q.rot} → ${v}.`,
+  pure:`One pure form of a chiral molecule <b>is optically active</b>, but nothing in the drawing tells you right or left. Measured: ${v}.`,
+  dia:`Diastereomers are not mirror images: they are different compounds, and their rotations are not related. You must measure: ${v}.`,
+  other:`A different compound with the same formula: only measuring tells you its rotation: ${v}.`}[q.kind];
+ return t+(q.extra?' '+q.extra:'')}
+function polWhyNot(q,v){const T=polAnswer(q);
+ if(T==='0'&&q.kind==='racemic')return v==='?'?'Both mirror forms are in the tube, 50:50. Their turns are equal and opposite, so they cancel.':'One form turns the light that way, but its mirror image (also in the tube, 50:50) turns it back the same amount.';
+ if(T==='0')return q.meso?'This molecule has chiral carbons, but it has a mirror plane inside: it is its own mirror image, so it cannot turn light.':'Check each carbon: none has four different groups. A molecule with no chiral carbon is its own mirror image, so it cannot turn light.';
+ if(v==='0')return q.kind==='mirror'?'This molecule has a chiral carbon and the tube holds only one mirror form, so it <b>does</b> turn the light.':'It has chiral carbons and only one form is in the tube, so it <b>does</b> turn the light (it is optically active).';
+ if(q.kind==='mirror')return v==='?'?'You don’t have to measure this one: it is the mirror image of a molecule you know, and mirror images turn light the same amount the other way.':`Mirror images turn light the same amount in <b>opposite</b> directions. Its mirror image turns it ${q.rot}.`;
+ if(q.kind==='dia')return 'A diastereomer is not a mirror image of glucose, so its rotation can’t be worked out from glucose’s. It has to be measured.';
+ if(q.kind==='other')return 'D and L come from the Fischer drawing. They do not tell you which way a sugar turns light: you have to measure.';
+ return 'Nothing in the drawing (and nothing in a D or L name) tells you which way the light turns. Only measuring shows it.'}
+function polPick(c,b){if(c.phase!=='go')return;const v=b.dataset.v,q=POLQ[c.q];if(v===c.ans){b.classList.add('right');scoreUp();c.phase='done';J.pols++;saveJ();badgeCheck();polShow(c);finishCh(polWhy(q))}
+ else{b.classList.add('wrong');b.disabled=true;miss('pol-'+({'+':'plus','−':'minus','0':'zero','?':'measure'}[v]),'🔎 '+polWhyNot(q,v));revealFb()}}
+/* the dial: + turns the light plane clockwise (right) as the observer sees it. The turn is drawn bigger than the real angle so it can be seen. */
+function polShow(c){const q=POLQ[c.q],a=c.ans,sg=a==='0'?0:a==='?'?(q.val&&q.val[0]==='−'?-1:1):a==='−'?-1:1;polTo(sg*35,a==='0'?'0°':q.val||(sg>0?'+':'−'))}
+function polTo(deg,label){const p=STG.pol;if(!p)return;p.label=label;const a0=p.ang,a1=deg*Math.PI/180,t0=performance.now();if(RM){p.ang=a1;redraw();return}
+ const step=t=>{if(STG.pol!==p)return;const k=Math.min(1,(t-t0)/900);p.ang=a0+(a1-a0)*ease(k);redraw();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function drawPol(c){const p=STG.pol,r=Math.max(24,Math.min(36,STG.h*.085)),x=STG.w-r-14,y=r+54;c.save();c.translate(x,y);
+ c.fillStyle='rgba(8,14,34,.78)';c.strokeStyle='#9fd8ff';c.lineWidth=2;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.stroke();
+ c.strokeStyle='rgba(207,233,255,.55)';c.lineWidth=1;for(let d=-60;d<=60;d+=30){const a=d*Math.PI/180;c.beginPath();c.moveTo(Math.sin(a)*(r-6),-Math.cos(a)*(r-6));c.lineTo(Math.sin(a)*r,-Math.cos(a)*r);c.stroke()}
+ c.setLineDash([3,3]);c.beginPath();c.moveTo(0,-r+4);c.lineTo(0,r-4);c.stroke();c.setLineDash([]);
+ c.rotate(p.ang);c.strokeStyle='#fff3b8';c.lineWidth=3;if(!STG.low){c.shadowColor='#f7c968';c.shadowBlur=8}c.beginPath();c.moveTo(0,-r+5);c.lineTo(0,r-5);c.stroke();
+ c.fillStyle='#fff3b8';[-1,1].forEach(k=>{c.beginPath();c.moveTo(0,k*(r-3));c.lineTo(-5,k*(r-11));c.lineTo(5,k*(r-11));c.closePath();c.fill()});c.restore();
+ c.fillStyle='#cfe9ff';c.font='800 11px system-ui';c.textAlign='right';c.fillText(p.label?'turned '+p.label:'polarimeter',x+r,y+r+15)}
+
+/* ---------- ▶ Continue, ☀️ Daily Flight, 🔁 Review: the strip under the modes ---------- */
+const pad2=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+/* 📖 CHEM 3B textbook sections (LibreTexts book, live numbering 2026-12): which section each lesson and mission practices; [] = extra practice beyond the book */
+const BOOK={'5.5':['Introduction to Stereochemistry',597106],'8.2':['Classes of Monosaccharides',597135],'8.3':['Important Hexoses',597136],'8.4':['Cyclic Structures of Monosaccharides',597137],'10.1':['Properties of Amino Acids',597154]};
+const LSEC={four:['5.5'],skip:['5.5'],twins:['5.5'],rings:['5.5'],count:['5.5'],mirror:['5.5'],dia:['5.5'],const:['5.5'],fischer:['5.5','8.2'],sugars:['8.2','10.1'],light:['8.2'],swap:['5.5'],fmoves:[],anomer:['8.4'],prio:[],ties:[],toward:[],meso:[]};
+const MSEC={pad:['5.5'],acids:['5.5'],amino:['5.5','10.1'],rings:['5.5'],pharm:['5.5'],sugar:['5.5','8.2'],mirror:['5.5'],dia:['5.5'],mixgate:['5.5','8.3'],dock:['5.5','8.2'],dock2:['8.2','8.3'],dock3:['10.1'],light:['8.2'],swap:['5.5'],anomer:['8.4'],scent:['5.5','8.2'],clinic:['5.5','8.2'],final:['5.5','8.3','10.1'],rs1:[],rs2:[],rs3:[],rs4:[],meso:[]};
+LEARN.forEach(l=>l.sec=LSEC[l.id]||[]);MISSIONS.forEach(m=>m.sec=MSEC[m.id]||[]);
+const bookURL=k=>'https://chem.libretexts.org/@go/page/'+BOOK[k][1];
+const secChip=L=>L.sec&&L.sec.length?`<span class="sec">📖 ${L.sec.join(', ')}</span>`:`<span class="sec x">➕ extra</span>`;
+const secOK=(L,f)=>!f||(f==='x'?!(L.sec&&L.sec.length):(L.sec||[]).includes(f));
+/* ?sec=8.4: "This week in the textbook" strip with the matching lessons and missions (class pages link here) */
+const SEC_Q=(params.get('sec')||'').trim();if(BOOK[SEC_Q])S.secF=SEC_Q;
+function renderSecBar(){const el=$('secBar');if(!el)return;const k=SEC_Q;if(!BOOK[k]||params.get('view')==='lab'){el.hidden=true;return}
+ const ls=lessons(),ms=missions(),items=[];ls.forEach((L,i)=>{if(secOK(L,k))items.push({mode:'learn',i,L,lab:`🎓 Lesson ${i+1} · ${L.t}`,done:!!J.learn[L.id]})});
+ ms.forEach((L,i)=>{if(secOK(L,k))items.push({mode:'missions',i,L,lab:`🚀 Mission ${i+1} · ${L.t}`,done:(J.mis[L.id]||0)>=3,st:J.mis[L.id]||0})});
+ const done=items.filter(x=>x.done).length,show=items.map((x,j)=>j).filter(j=>!items[j].done).slice(0,3);el.hidden=false;
+ el.innerHTML=`<h3>📖 This week: Textbook ${k}<small>${BOOK[k][0]}. ${done} of ${items.length} levels done${show.length?'; next up:':' 🎉'}</small></h3><div class="row">${show.map((j,n)=>{const x=items[j];return `<button type="button" class="${n===0?'btn dd-btn':'dd-btn-quiet'}" data-j="${j}">${x.lab}${x.mode==='missions'&&x.st?` ${'★'.repeat(x.st)}`:''}</button>`}).join('')}${items.length>show.length?`<button type="button" class="dd-btn-quiet" id="secAll">📋 All ${items.length} for ${k}</button>`:''}<a href="${bookURL(k)}" target="_blank" rel="noopener">Read ${k} ↗</a></div>`;
+ el.querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.j];S.mode=x.mode;ui.mode=x.mode;saveUI();buildModes();startLevel(x.L,x.i)});
+ if($('secAll'))$('secAll').onclick=()=>{S.secF=k;const m=items.some(x=>x.mode==='learn'&&!x.done)||!items.some(x=>x.mode==='missions')?'learn':'missions';S.mode=m;ui.mode=m;saveUI();buildModes();showMap();if(window.ddView)ddView.toQuestion($('practice'),{behavior:'auto'})}}
+function nextUp(){const ls=lessons();let i=ls.findIndex(l=>!J.learn[l.id]);if(i>=0)return {mode:'learn',i,L:ls[i],label:`Lesson ${i+1} · ${ls[i].t}`};
+ const ms=missions();i=ms.findIndex(l=>(J.mis[l.id]||0)<3);if(i>=0)return {mode:'missions',i,L:ms[i],label:`Mission ${i+1} · ${ms[i].t}`};return {mode:'test',label:'Hyperdrive'}}
+const contBtnHTML=(id,cls)=>`<button type="button" class="${cls}" id="${id}">▶ Continue: ${esc(nextUp().label)}</button>`;
+function goContinue(){const n=nextUp();S.mode=n.mode;ui.mode=n.mode;saveUI();buildModes();if(n.mode==='test')startTest();else startLevel(n.L,n.i)}
+function dayInfo(){const d=J.day||{},t=today();return {done:d.last===t,streak:d.last===t||d.last===yesterday()?d.streak||0:0,best:d.best||0}}
+function dayMark(){J.day=J.day||{};const t=today();if(J.day.last!==t){J.day.streak=J.day.last===yesterday()?(J.day.streak||0)+1:1;J.day.last=t;J.day.best=Math.max(J.day.best||0,J.day.streak);saveJ();badgeCheck()}return dayInfo()}
+/* the same 3 for everyone on a given day: one star flight, one of gate/dock/light, one of swap/Fischer move/ring */
+function dailyList(){const r=rng(+today().replace(/-/g,'')+(beyond()?7:0)),pool=[...new Set(missions().flatMap(l=>l.ch))],of=ks=>pool.filter(x=>ks.includes(parseCh(x).k)),pk=a=>a[Math.floor(r()*a.length)];
+ return [pk(of(['tag'])),pk(of(beyond()?['gate','dock','pol','rs']:['gate','dock','pol'])),pk(of(['swap','fm','ano']))]}
+function startDaily(){if(S.mode==='test'){S.mode='missions';buildModes()}S.def={id:'daily',t:'☀️ Daily Flight',daily:1};S.lvIndex=0;S.list=dailyList().map(parseCh);begin()}
+function renderToday(){const el=$('today');if(!el)return;if(!J.xp&&!J.correct){el.hidden=true;return}
+ const d=dayInfo(),n=fixDue().length;el.hidden=false;
+ el.innerHTML=contBtnHTML('contBtn',BOOK[SEC_Q]&&params.get('view')!=='lab'?'dd-btn-quiet':'btn dd-btn')+`<button type="button" class="dd-btn-quiet" id="dailyBtn">☀️ Daily Flight ${d.done?'✓ done today':'· 3 quick ones'}${d.streak?` · 🔥 ${d.streak} day${d.streak>1?'s':''}`:''}</button>`+(n?`<button type="button" class="dd-btn-quiet" id="reviewBtn">🔁 ${n} due for review</button>`:'');
+ $('contBtn').onclick=goContinue;$('dailyBtn').onclick=startDaily;if($('reviewBtn'))$('reviewBtn').onclick=startFix}
+/* a lesson's coach line: the first sentence, the rest behind More */
+function shortCoach(h,rule){if(rule)return rule+` <button type="button" class="cmore" aria-expanded="false">More ▸</button><span class="crest" hidden> ${h}</span>`;const m=h.match(/[.?!](<\/b>)? /);if(!m)return h;const i=m.index+m[0].length;if(h.length-i<25)return h;
+ return h.slice(0,i)+`<button type="button" class="cmore" aria-expanded="false">More ▸</button><span class="crest" hidden> ${h.slice(i)}</span>`}
+
+/* ---------- 👆 First flight: a new student's first molecule shows where to tap, then the Done button ---------- */
+function guideStart(c){const g=$('guideHand');if(!g)return;g.hidden=true;$('doneBtn')&&$('doneBtn').classList.remove('pulse');
+ if(S.guide!==1||c.k!=='tag'||!STG.slots[0])return;STG.spin=false;paintSpin();S.guideAt=STG.slots[0].M.cc[0];
+ $('task').innerHTML=`<b>Your first flight:</b> tap the carbon under the 👆 hand. Your ship flies there and checks its four groups.<small>Drag the molecule any time to turn it.</small>`;g.hidden=false;guidePlace()}
+function guidePlace(){const g=$('guideHand');if(!g||g.hidden)return;const s=STG.slots[0];if(!s||!s.pos||!s.pos[S.guideAt])return;const p=s.pos[S.guideAt],cv=STG.cv;
+ g.style.left=(cv.offsetLeft+p.x)+'px';g.style.top=(cv.offsetTop+p.y)+'px'}
+function guideStarred(){if(S.guide!==1)return;S.guide=2;$('guideHand').hidden=true;const b=$('doneBtn');if(b)b.classList.add('pulse');
+ const M=STG.slots[0].M;fbSay('good',`★ Chiral carbon! Four different groups: ${fourGroups(M,S.guideAt)}. ${M.cc.length>1?'Find the others, then':'Every other carbon has two matching groups, so you are done:'} press <b>✓ Done</b>.`)}
+function guideDone(){if(!S.guide)return;S.guide=0;$('guideHand').hidden=true;setTimeout(()=>toast('Nice flying! 🧭 Tour shows every button.'),1800)}
+
+/* ---------- 🔁 Fix my mistakes: a missed challenge comes back now, then (right first try) once more a day later; right again = fixed ---------- */
+const DAY=864e5;
+function fixBeyond(src){try{const c=parseCh(src);return c.k==='rs'||!!MOL[c.a].meso||!!(c.b&&MOL[c.b].meso)}catch(e){return true}}
+function fixValid(src){try{const c=parseCh(src);return !!MOL[c.a]&&(!c.b||!!MOL[c.b])}catch(e){return false}}
+function fixDue(){const now=Date.now();return Object.entries(J.fix||{}).filter(([s,v])=>v.due<=now&&fixValid(s)&&(beyond()||!fixBeyond(s))).map(([s])=>s)}
+function fixNote(src,clean){if(!src)return;J.fix=J.fix||{};const f=J.fix[src],now=Date.now();
+ if(!clean){J.fix[src]={r:0,due:now};saveJ();return}
+ if(f&&f.due<=now){f.r++;if(f.r>=2){delete J.fix[src];J.fixed=(J.fixed||0)+1;badgeCheck()}else f.due=now+DAY;saveJ()}}
+function startFix(){const due=shuf(fixDue()).slice(0,8);if(!due.length){toast('Nothing to fix right now');showMap();return}S.def={id:'fix',t:'Fix my mistakes',fix:1};S.lvIndex=0;S.list=due.map(parseCh);begin()}
+const fixBtn=(id,cls)=>{const n=fixDue().length;return n?`<button type="button" class="${cls||'dd-btn-quiet'}" id="${id}">🔁 Fix my mistakes (${n})</button>`:''};
+
+/* ---------- misses, hints, answers ---------- */
+function scoreUp(){if(S.missedCh)return;S.score+=100*S.combo;S.combo=Math.min(S.combo+1,5);setHud()}
+function miss(slip,msg){S.misses++;S.combo=1;S.streak=0;if(!S.missedCh){S.missedCh=true;ddLog(false,slip)}stats();fb('bad',msg);say('bad',msg)}
+/* the same message inside the stage, so a student who is aiming never has to scroll */
+function say(k,h){const e=$('say');e.className='say '+k+' on';e.innerHTML=h;clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),k==='bad'?7000:3500)}
+function fbSay(k,h){fb(k,h);say(k,h)}
+function hint(){const c=S.ch;if(!c||c.phase==='done'||!helps())return;S.hintN++;const s=STG.slots[0],M=s&&s.M;let h='';
+ if(c.k==='tag'){if(S.hintN===1)h='Skip every CH₃ and CH₂ and every carbon in a double bond. Check the CH carbons (and C with no H) that are left: do they carry four <b>different</b> groups?';
+  else{const cand=M.g.a.map((a,i)=>i).filter(i=>{const r=carbonCheck(M.g,i);return M.g.a[i].el==='C'&&r.kind!=='multiple'&&r.kind!=='hs'&&!s.mk.star[i]});cand.forEach(i=>s.mk.ring[i]={c:'#f7c968',dash:1});
+   h=cand.length?`The <b>dashed yellow rings</b> mark the only carbons worth checking (${cand.length}). For each one, compare its four groups.`:'Every carbon left is a CH₃, CH₂ or in a double bond. Press Done.';redraw()}}
+ else if(c.k==='gate')h=`Check the connections first (same atoms in the same order?). Then compare each chiral carbon: flipped or the same? Tap <b>🪞 Line them up</b> to see.`;
+ else if(c.k==='pol'){const q=POLQ[c.q];h=S.hintN===1?'Ask two questions. 1) Does the molecule have a chiral carbon? None: 0°. 2) What is in the tube: one pure form, the mirror image of a form you know, or a 50:50 mix of mirror images?':q.kind==='mirror'?'This is the <b>mirror image</b> of the molecule you were given. Mirror images turn light the same amount in <b>opposite</b> directions.':q.kind==='racemic'?'Two mirror forms, 50:50. One turns the light right, the other turns it left by the same amount.':q.kind==='achiral'?(q.meso?'Two chiral carbons, but look for a mirror plane inside the molecule.':'Tap the carbons: does any carbon carry four different groups?'):'It is chiral and only one form is in the tube, so it turns the light. Can you tell which way from the drawing or from D/L alone?'}
+ else if(c.k==='swap')h=S.hintN===1?'One swap of two groups makes the mirror image; a second swap puts it back. Turn both molecules: does yours match the target right now?':c.want==='mirror'?'Any <b>one</b> swap will do: tap one group on the ★ carbon, then another.':c.startSame?'It already matches the target: press Done (or swap twice).':'It starts as the <b>mirror image</b> of the target: one swap fixes it.';
+ else if(c.k==='fm'){const o=FMOPS[c.op];h=S.hintN===1?'Rules: a 180° turn in the page keeps the same molecule. A 90° turn, or one swap, gives the mirror image. Two swaps give the same molecule back.':o.rot?`This move is a <b>${Math.abs(o.rot)}°</b> turn.`:o.cyc?'Turning three groups around while one stays put is the same as <b>two</b> swaps.':`This move is <b>${o.sw.length}</b> swap${o.sw.length>1?'s':''}.`}
+ else if(c.k==='ano')h=c.phase==='go'?'Find the ring O (labeled). Of the two ring carbons bonded to it, the anomeric carbon is the one that also holds an <b>OH</b>.':'Is the yellow-ringed OH on the same side of the ring as the green-ringed CH₂OH (both up or both down)? Same = β, opposite = α.';
+ else if(c.k==='dock')h=c.phase==='go'?(M.dl.aa?'Amino acids: read the α-carbon, the carbon bonded to the NH₃⁺ and the COO⁻ (C2).':'Number from the C=O end (C1 at the top). Read the chiral carbon farthest from C1: the bottom-most one.'):'In the Fischer view, the horizontal groups come toward you. Is the OH (or NH₃⁺) on the right (D) or the left (L)?';
+ else h=c.phase==='go'?'Look at the atoms bonded directly to the ★ carbon. Higher atomic number = higher priority. Tie? Go one atom farther out.':'Tap 📐 Put 4 in the back, then follow the arrows 1 → 2 → 3.';
+ $('hintBox').innerHTML=NAV('nav-hmm','💡')+h+(vidKey()?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:'');$('hintBox').className='hintbox on'}
+function showAnswer(){const c=S.ch;if(!c||c.phase==='done')return;S.assisted=true;S.misses++;const s=STG.slots[0],M=s&&s.M;
+ if(c.k==='swap'){swapShow(c);return}if(c.k==='fm'){c.phase='done';$('answers').querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===(c.same?'same':'mirror'))b.classList.add('right')});finishCh(fmWhy(c),true);return}
+ if(c.k==='ano'){const R=M.ring;c.phase='done';anoMarks(s,R);toHaworth(s,R,()=>redraw());finishCh(anoWhy(R),true);return}
+ if(c.k==='tag'){M.cc.forEach(i=>{s.mk.star[i]=1});c.phase='done';finishCh(M.cc.length?`The chiral carbon${M.cc.length>1?'s are':' is'} starred ★${M.ring?`: all ${M.cc.length} carbons in the ring. Each holds two different paths around the ring plus two different groups (H and OH; H and CH₂OH; or, at the anomeric carbon, the OH and an H or CH₂OH). The CH₂OH carbon outside the ring has two H’s, so it is not chiral`:`: ${M.cc.map(i=>`(${fourGroups(M,i)})`).join('; ')}`}.${c.count?` ${M.cc.length} chiral carbons → at most 2<sup>${M.cc.length}</sup> = ${2**M.cc.length} stereoisomers.`:''}`:'No carbon has four different groups: <b>no chiral carbons</b>.',true)}
+ else if(c.k==='gate'){c.phase='done';markDiff(c);$('answers').querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===c.relI.rel)b.classList.add('right')});finishCh(relWhy(c),true)}
+ else if(c.k==='pol'){const q=POLQ[c.q];c.phase='done';$('answers').querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===c.ans)b.classList.add('right')});polShow(c);finishCh(polWhy(q),true)}
+ else if(c.k==='dock'){const d=M.dl;c.phase='done';toFischer(s,d,()=>{s.fischer=d;redraw()});finishCh(`Dock on ${s.mk.lab[d.c]}. In the Fischer view its ${d.aa?'NH₃⁺':'OH'} points ${d.side} → <b>${d.dl}</b>.`+fischerPic(M),true)}
+ else{c.order.forEach((k,j)=>s.mk.num[k]=j+1);s.arrow=c.order.slice(0,3);c.phase='done';finishCh(`Priorities: ${c.order.map((k,j)=>`${j+1} = ${groupText(M.g,c.center,k)}`).join(', ')}. With 4 in the back, 1 → 2 → 3 gives <b>${rsLabel(M.g,M.P,c.center)}</b>.`,true)}}
+function finishCh(why,assisted){const c=S.ch;c.phase='done';const db=$('doneBtn');if(db)db.hidden=true;guideDone();ddLog(!assisted&&!S.missedCh,assisted?'shown':'');
+ const clean=!assisted&&!S.missedCh;S.res.push({k:c.k,ok:clean});fixNote(c.src,clean);
+ if(!assisted){S.correct++;S.streak++;J.correct++;J.best=Math.max(J.best,S.streak);if(!S.missedCh){J.clean++;S.firstTry++}award(10+Math.min(S.streak,5)*2);sfx('ding');if(!S.missedCh)confetti()}else{S.streak=0;award(2)}
+ const nt=c.k==='pol'?'':(beyond()&&MOL[c.a].noteRS)||MOL[c.a].note,names=c.k==='gate'?`<span class="clinic">Left: ${esc(showName(c.a))} · right: ${esc(showName(c.b))}${showName(c.a)===showName(c.b)&&c.a!==c.b?' (same name: the name alone doesn’t show the 3-D arrangement)':''}</span>`:'',note=names+(nt?`<span class="clinic">🩺 ${esc(nt)}</span>`:'');
+ const card={tag:c.count?'chiral.count':'chiral.find',gate:'chiral.relate',dock:'chiral.fischer',pol:'chiral.light',swap:'chiral.swap',fm:'chiral.fmove',ano:'chiral.ring',rs:'chiral.cip'}[c.k];
+ fb('good',`${assisted?'👀 ':'✅ '}${why}${note}${assisted?'<br><small>Assisted: no star this time.</small>':''}${cardHTML(card)}`);
+ ['hintBtn','showBtn'].forEach(id=>$(id).disabled=true);$('btnRow').classList.add('hidden');const last=S.ci>=S.list.length-1;
+ $('nextBottom').textContent=last?(S.def.fix?'Finish →':S.mode==='test'?'See your score →':S.mode==='learn'?'Finish lesson →':'Finish mission →'):'Next →';$('nextBottom').classList.remove('hidden');stats();setHud();redraw();revealFb();
+ const a=document.activeElement;if(!a||a===document.body||a.disabled)$('nextBottom').focus({preventScroll:true})}
+/* Hyperdrive skill report: first-try results by topic, for a screenshot */
+/* Nav, the guide robot (ART-BRIEF section 6): normal in lessons, "hmm" in hints, cheering at the end. The emoji stays if a picture is missing. */
+function NAV(k,emo,big){return `<img class="nav${big?' big':''}" src="assets/${k}.webp" alt="" width="${big?84:44}" height="${big?84:44}" onerror="this.replaceWith(document.createTextNode('${emo} '))">`}
+function skillTable(){const by={};S.res.forEach(r=>{const t=by[r.k]||(by[r.k]={n:0,ok:0});t.n++;if(r.ok)t.ok++});
+ const ic={tag:'★',gate:'🪞',dock:'⚓',pol:'🔦',rs:'🔢'};const rows=Object.keys(TOPIC).filter(k=>by[k]).map(k=>`<tr><td>${ic[k]} ${TOPIC[k]}</td><td><b>${by[k].ok} / ${by[k].n}</b></td><td>${by[k].ok===by[k].n?'✅':'🔁 practice'}</td></tr>`).join('');
+ return `<table class="skill"><caption>Skill check · ${new Date().toLocaleDateString()} · first try</caption>${rows}</table><p class="small">📸 Screenshot this card if your instructor asks for it.</p>`}
+function nextCh(){if(S.ci<S.list.length-1){S.ci++;loadCh();goTop();return}endLevel()}
+function endLevel(){const L=S.def,st=S.misses===0?3:S.misses===1?2:1;let h='';sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti();
+ if(L.fix){const n=S.list.length,left=fixDue().length;
+  h=`<div class="ov">${NAV('nav-cheer','',1)}<p style="margin:0;font-weight:800">🔁 Fix-it round done</p><h3>${S.firstTry} of ${n} right first try</h3><p>${S.firstTry?'The ones you got right come back <b>once more tomorrow</b>. Right again, and they are fixed for good.':'They stay on your list. Read each explanation, then try again.'}</p><div class="actions">${left?fixBtn('fixAgain','btn dd-btn'):''}<button type="button" class="dd-btn-quiet" id="toMap">↩ Map</button></div></div>`}
+ else if(L.daily){const d=dayMark(),n=S.list.length;
+  h=`<div class="ov">${NAV('nav-cheer','',1)}<p style="margin:0;font-weight:800">☀️ Daily Flight done</p><h3>${S.firstTry} of ${n} right first try</h3><p>${d.streak>1?`🔥 <b>${d.streak}-day streak!</b> Come back tomorrow to make it ${d.streak+1}.`:'🔥 Day 1 of your streak. Come back tomorrow for 3 new ones.'}${d.best>d.streak?` Best: ${d.best} days.`:''}</p><div class="actions">${contBtnHTML('contGo','btn dd-btn')}${fixBtn('fixAgain')}<button type="button" class="dd-btn-quiet" id="toMap">↩ Map</button></div></div>`}
+ else if(S.mode==='test'){const t=(Date.now()-S.testT0)/1000,n=S.list.length,sc=S.firstTry/n,ts=sc>=.85?3:sc>=.6?2:1;J.test=Math.max(J.test,ts);badgeCheck();
+  h=`<div class="ov">${NAV('nav-cheer','',1)}<p style="margin:0;font-weight:800">⏱️ Hyperdrive complete</p><h3>${S.firstTry} of ${n} on the first try</h3><div class="stars" aria-label="${ts} of 3 stars">${'★'.repeat(ts)}<i>${'★'.repeat(3-ts)}</i></div><p>Time ${fmtT(t)} · score ★ ${S.score}</p>${skillTable()}<div class="actions"><button type="button" class="btn dd-btn" id="again">Fly again ▶</button>${fixBtn('fixAgain')}</div></div>`}
+ else if(S.mode==='learn'){J.learn[L.id]=1;badgeCheck();const nx=lessons()[S.lvIndex+1];
+  h=`<div class="ov">${NAV('nav-cheer','',1)}<p style="margin:0;font-weight:800">🎓 Lesson ${S.lvIndex+1} done</p><h3>${esc(L.t)}</h3><p>${S.misses?`${S.misses} miss${S.misses>1?'es':''} along the way: that is how you learn it.`:'No misses!'}</p><div class="actions">${nx?`<button type="button" class="btn dd-btn" id="nextLv">Next lesson: ${esc(nx.t)} ▶</button>`:`<button type="button" class="btn dd-btn" id="toMis">On to Missions 🚀</button>`}<button type="button" class="dd-btn-quiet" id="again">↻ Again</button></div></div>`}
+ else{J.mis[L.id]=Math.max(J.mis[L.id]||0,st);badgeCheck();const nx=missions()[S.lvIndex+1];
+  h=`<div class="ov">${NAV('nav-cheer','',1)}<p style="margin:0;font-weight:800">🚀 Mission ${S.lvIndex+1} cleared</p><h3>${esc(L.t)}</h3><div class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><p>Score ★ ${S.score} · ${S.misses} miss${S.misses===1?'':'es'}${st<3?' · stars = shields left (no misses = 3)':''}</p><div class="actions">${nx?`<button type="button" class="btn dd-btn" id="nextLv">Next: ${esc(nx.t)} ▶</button>`:''}<button type="button" class="dd-btn-quiet" id="again">↻ Replay</button>${fixBtn('fixAgain')}</div></div>`}
+ stopPlay();$('qArea').innerHTML=h;$('backBtn').hidden=false;
+ if($('again'))$('again').onclick=()=>S.mode==='test'?startTest():startLevel(L,S.lvIndex);
+ if($('fixAgain'))$('fixAgain').onclick=startFix;if($('toMap'))$('toMap').onclick=()=>{showMap();goTop()};
+ if($('nextLv'))$('nextLv').onclick=()=>{const list=S.mode==='learn'?lessons():missions();startLevel(list[S.lvIndex+1],S.lvIndex+1)};
+ if($('contGo'))$('contGo').onclick=goContinue;
+ if($('toMis'))$('toMis').onclick=()=>{S.mode='missions';ui.mode='missions';saveUI();buildModes();showMap()};
+ renderToday();
+ if(window.ddView)ddView.reveal($('qArea'),{keep:$('modeTitle')})}
+function onTurn(){}
+/* ---------- matched video ---------- */
+function vidKey(){const c=S.ch;if(!c)return 'intro';if(c.k==='tag'){const M=M_(c.a);return M.g.b.some(b=>ringOfEdge(M.g,b.i,b.j))?'ring':'find'}if(c.k==='gate')return c.relI&&c.relI.rel==='Diastereomers'?'dia':'enant';if(c.k==='dock'||c.k==='fm')return 'fischer';return ''}
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(){const v=VIDEO_FOR[vidKey()];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;
+ $('vidCard').innerHTML=v?`<small>🎯 Matched to this challenge</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:'<small>📺 Course playlist</small>';
+ $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(){$('videoPanel').open=true;if($('player').dataset.want)$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').getAttribute('src')&&$('player').dataset.want)$('player').src=$('player').dataset.want});
+/* ---------- wiring ---------- */
+$('hintBtn').onclick=()=>{hint();if(window.ddView)ddView.reveal($('hintBox'),{keep:$('task')})};$('showBtn').onclick=showAnswer;$('nextBottom').onclick=nextCh;$('backBtn').onclick=()=>{showMap();goTop()};
+$('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound off';if(SND)sfx('ding')};$('sndBtn').setAttribute('aria-pressed',SND);if(!SND)$('sndBtn').textContent='🔇 Sound off';
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();if(!S.playing)showMap()}}
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t)||e.target===STG.cv)return;
+ if(S.playing&&/^[1-4]$/.test(e.key)){const bs=[...$('answers').querySelectorAll('.opt')];const b=bs[e.key-1];if(b&&!b.disabled){b.click();return}}
+ if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)&&!$('nextBottom').classList.contains('hidden')){e.preventDefault();nextCh()}});
+addEventListener('DOMContentLoaded',()=>{if(window.ddMethod&&ddMethod.add)try{ddMethod.add(CARDS)}catch(e){}});
+setInterval(()=>{if(S.playing&&!helps()&&!document.hidden)setHud()},1000);
+stageInit();buildModes();buildCourses();buildRef();renderJ();
+video();
+/* ?view=lab: compact view for a CHEM 3B textbook box (copied from organic, 2026-11-14): only the play card plus "Open the full game" */
+function ddLabView(keep){try{if(new URLSearchParams(location.search).get('view')!=='lab')return false;const ks=keep.map(k=>typeof k==='string'?document.getElementById(k):k).filter(Boolean);if(!ks.length)return false;const need=new Set();ks.forEach(k=>{for(let e=k;e&&e!==document.body;e=e.parentElement)need.add(e)});need.forEach(e=>{const p=e.parentElement;if(!p)return;[...p.children].forEach(c=>{if(need.has(c)||/^(SCRIPT|STYLE|DIALOG|CANVAS|TEMPLATE|LINK|NOSCRIPT)$/.test(c.tagName)||getComputedStyle(c).position==='fixed')return;c.setAttribute('data-dd-labhide','')})});const st=document.createElement('style');st.textContent='[data-dd-labhide]{display:none!important}.dd-labbar{display:flex;justify-content:flex-end;padding:4px 10px 0;font:600 14px/1.4 system-ui,-apple-system,sans-serif}.dd-labbar a{color:inherit;text-decoration:underline}';document.head.appendChild(st);document.documentElement.classList.add('dd-labview');const u=new URL(location.href);u.searchParams.delete('view');const bar=document.createElement('div');bar.className='dd-labbar';const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener';a.textContent='Open the full game ↗';bar.appendChild(a);document.body.insertBefore(bar,document.body.firstChild);window.scrollTo(0,0);return true}catch(e){return false}}
+/* deep links: ?mode=&level=N, or ?mol=<id>&task=tag|dock|rs for one molecule */
+(function(){const mid=params.get('mol'),task=params.get('task')||'tag',lv=+params.get('level');
+ if(mid&&MOL[mid]){const k=task==='dock'&&M_(mid).dl?'dock':task==='rs'&&beyond()?'rs':'tag';S.def={id:'one',t:showName(mid)};S.list=[parseCh(k+':'+mid)];S.lvIndex=0;begin();return}
+ if(lv&&S.mode!=='test'){const list=S.mode==='learn'?lessons():missions();if(list[lv-1]){startLevel(list[lv-1],lv-1);return}}
+ if(!J.xp&&!J.correct&&!params.get('mode')&&!BOOK[SEC_Q]){S.mode='learn';buildModes();S.guide=params.get('view')==='lab'?0:1;startLevel(lessons()[0],0);return}
+ showMap()})();
+renderToday();renderSecBar();
+/* a new student lands on the first flight, not on the mode list */
+if(S.guide===1)addEventListener('load',()=>setTimeout(goTop,300));
+ddLabView(['practice']);
+const TOUR_STEPS=[...(COURSES.length>1?[['#coursePick','Organic majors: pick Beyond 3B for R/S.']]:[]),...(BOOK[SEC_Q]?[['#secBar','📖 This week in the textbook: the lessons and missions that practice this section, in order.']]:[]),['#modes','Modes go in order: Flight School, then Missions, then Hyperdrive. Molecules you miss come back in 🔁 Fix my mistakes.'],['#today','▶ Continue picks up where you stopped. ☀️ Daily Flight: 3 quick ones a day; play on back-to-back days for a 🔥 streak. 🔁 Review: molecules you missed that are due again today.'],['#coach','Each lesson starts with one rule. More ▸ shows the rest; 📋 shows how we solve it in class.'],
+ ['#stage','Drag to turn the molecule. Tap a carbon and your ship flies there to check it. Keyboard: click here, then arrows turn, N/P pick a carbon, Enter flies.'],['.turns','⏸ stops the spin. ⟲ ⟳ ⤓ turn the molecule.'],['#answers','Star flights: press Done when every chiral carbon has a ★. Mirror Gates: pick how the two molecules are related (🪞 Line them up helps). Fischer Dock: pick D or L. Polarimeter: pick what the light does. Swap Bay: tap two groups to swap them, then Done (↺ Start over resets). Fischer Moves: same molecule or mirror image (▶ Replay shows the move again). Ring sugars: dock on the anomeric carbon, then pick α or β.'],
+ ['.stats','Each miss costs a shield. Shields left at the end = stars.'],
+ ['#btnRow','💡 Hint shows where to look. 👀 Show answer earns no star.'],['#backBtn','↩ Map goes back to the list of lessons or missions. On the map, 📖 Textbook buttons show only the levels for one CHEM 3B textbook section.'],['#refPanel','🧠 Reference: every rule on one card, plus the keyboard keys.'],['#journey','Your XP, level and badges. 🎨 Ship paint: pick a color for your ship; new colors (and a ✨ star trail) unlock as you level up.'],['#videoPanel','🎥 Dr. Dan explains the skill you are on.']];
+if(window.ddTour)ddTour.init({id:'chiralitypilot',button:'#tourSlot',steps:TOUR_STEPS,auto:()=>false,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')&&!params.get('mol')&&params.get('view')!=='lab'});
+/* 📺 Present to class (present.js): text questions about chiral-carbon counts and pair relations */
+function cgpMake(n){const out=[],seen=new Set(),ids=Object.keys(MOL).filter(id=>beyond()||!MOL[id].meso);
+ for(let k=0;k<n*30&&out.length<n;k++){if(k%2){const id=pick(ids),M=M_(id),c=M.cc.length,opts=[c,c+1,c+2,Math.max(0,c-1),c+3].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4);if(opts.length<4||seen.has(id))continue;seen.add(id);
+   out.push({t:'Chiral carbons',q:`How many chiral carbons does ${showName(id)} have?`,c:[String(c),...opts.filter(x=>x!==c).slice(0,3).map(String)],x:['',...opts.filter(x=>x!==c).slice(0,3).map(x=>x>c?'Count only carbons with four different groups: skip CH₃, CH₂ and double-bond carbons.':'Check every CH carbon: one more has four different groups.')],h:'A chiral carbon has four different groups.',w:`${showName(id)}: ${c}.`})}
+  else if(k%3===2){const ps=[...new Set(missions().flatMap(l=>l.ch).filter(s=>s.startsWith('pol')))],src=pick(ps);if(seen.has(src))continue;seen.add(src);const q=POLQ[parseCh(src).q],T=polAnswer(q),txt=x=>x.replace(/<[^>]+>/g,''),lab=v=>POLOPT.find(o=>o[0]===v)[1],wrong=POLOPT.map(o=>o[0]).filter(v=>v!==T);
+   out.push({t:'Optical activity',q:`${txt(q.say)} What does it do to plane-polarized light?`,c:[lab(T),...wrong.map(lab)],x:['',...wrong.map(v=>txt(polWhyNot(q,v)))],h:'Chiral carbon? One pure form, a mirror image, or a 50:50 mix?',w:txt(polWhy(q))})}
+  else{const gs=[...new Set(missions().flatMap(l=>l.ch).filter(s=>s.startsWith('gate')))],ch=parseCh(pick(gs));if(seen.has(ch.src)||ch.a!==ch.b&&showName(ch.a)===showName(ch.b))continue;seen.add(ch.src);ch.relI=relation(ch.a,ch.b);
+   const wrong=RELS.filter(r=>r!==ch.relI.rel);out.push({t:'Isomer relationships',q:`How are ${showName(ch.a)} and ${showName(ch.b)}${ch.a===ch.b?' (the same compound, drawn turned)':''} related?`,c:[ch.relI.rel,...wrong],x:['',...wrong.map(w=>whyNot(ch,w).replace(/<[^>]+>/g,''))],h:'Same connections? Then count the flipped chiral carbons.',w:relWhy(ch).replace(/<[^>]+>/g,'')})}}
+ return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return '3B'},make:cgpMake,hostIn:'#qArea'})});
+</script>
+</body></html>

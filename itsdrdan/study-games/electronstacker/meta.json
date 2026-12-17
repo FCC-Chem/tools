@@ -1,0 +1,52 @@
+{
+  "title": "Hotel Inspector!: Electron Configurations — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A and CHEM 1A",
+  "chapters": {
+    "CHEM 3A": "Chapter 3 (electrons: configurations, orbital diagrams, ions)",
+    "CHEM 1A": "Chapter 6.4: Electronic Structure of Atoms (OpenStax)"
+  },
+  "description": "Puzzle game for electron configurations and orbital diagrams (original design; repo name electronstacker from v1, a falling-electron game). Every guest at the Orbital Hotel gets a room: an orbital diagram with at most one planted mistake. The student taps the row (subshell) with the mistake, or 'Room is right', then picks the rule it breaks: Aufbau (incl. 4s before 3d), Pauli (same spin in one box), Hund (paired too soon or mixed spins), electron count (atoms, and ions drawn as the neutral atom), 4s leave first (transition-metal cations) or the exception (Cr, Cu; Mo, Ag in 1A). Wrong rules explain why not; the room is then fixed with the reason and the right noble-gas configuration. Modes: Inspector School (9 lessons, free hints, no timer), Inspection Levels (13 in CHEM 3A, 15 in CHEM 1A, 5 lives, 3 stars, bonus exception levels, row 5 for 1A) and Inspector Rush (90 seconds, every kind of mistake, some rooms right). Class method cards (methods.v1.js econf.*), hints, XP, badges, painted Orbital Hotel art (Upton and Dawn), matched ItsDrDan videos, Present to class (configuration questions). Deep links: ?course=1A|3A&mode=learn|stack|rush&level=N.",
+  "icon": "🛎️",
+  "tags": [
+    "puzzle",
+    "spot the mistake",
+    "CHEM 1A",
+    "CHEM 3A",
+    "chemistry",
+    "electron configuration",
+    "orbital diagrams",
+    "Aufbau principle",
+    "Pauli exclusion principle",
+    "Hund's rule",
+    "noble gas configuration",
+    "ions",
+    "transition metals",
+    "4s before 3d",
+    "exceptions"
+  ],
+  "version": "2.2",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Spot-the-mistake orbital diagrams: makeRoom(id, kind, rows) gives an atom's or ion's orbital diagram with one planted mistake (Pauli same spins, Hund pairing too soon or mixed spins, Aufbau jump or gap, 4s left empty for 3d, wrong electron count incl. an ion drawn as the neutral atom, a cation that lost 3d before 4s, Cr/Cu/Mo/Ag drawn without the exception), the rows it sits in, the student-facing reason and the fixed diagram; faults(board, species) independently lists every rule a board breaks",
+      "where": "index.html (CORE block: makeRoom, planRooms, faults, RULES, KIND_RULE)",
+      "use": "Load the CORE block (tools/check.js shows how) and call makeRoom('Fe2+','ion4s',rowsFor(['Fe2+'])); use faults() to grade any orbital diagram a student draws"
+    },
+    {
+      "what": "Orbital-diagram rule judge: given a board of orbital boxes and a target configuration, judgeAdd() checks one dropped electron (Aufbau incl. 4s before 3d and 3d before 4p, Pauli, Hund, full subshells, the Cr/Cu/Mo/Ag exceptions) and judgeRemove() checks one removed electron for cations (highest n first, 4s leave first, take from a paired box); each refusal comes with a slip code, a student-facing reason and the methods.v1.js card id; hintAdd/hintRemove give the right move",
+      "where": "index.html (between CORE-START and CORE-END: emptyBoard, fillCounts, nextAdd, removeFrom, judgeAdd, judgeRemove, hintAdd, hintRemove, setup, unpaired)",
+      "use": "Copy the CORE block for any orbital-diagram drawing or checking task; tools/check.js shows how to load it in Node. The configuration engine inside it is the Periodic Trends copy (neutralCfg, ionCfg, cfgText)"
+    },
+    {
+      "what": "Pick-the-configuration questions: configQ(id) gives the noble-gas configuration of an atom or ion (Z ≤ 54) with 3 wrong choices that are real mistakes, each with its reason and slip code (4s leave first, exceptions, 4s before 3d, skipped 3d, neutral instead of ion, gained instead of lost, wrong core, superscripts that don't add up); coreQ(id) asks for the noble-gas core",
+      "where": "index.html (CORE block: configQ, coreQ, shortC, fullC)",
+      "use": "Load the CORE block and call configQ('Fe2+'); it returns {prompt, answer, options, whyNot, slip, hint, why} in the template's multiple-choice shape (also used for Present to class)"
+    },
+    {
+      "what": "Easy-access periodic table panel: all 118 elements fit a phone with no swiping, colored by s/p/d/f block, noble-gas cores dashed, current element outlined in gold; tap an element for its period, block and the subshell its last electrons go into (no configurations, so no answers given away)",
+      "where": "electronstacker/index.html (PT_SYM, ptPos, ptInfo, buildPT, ptToggle; .ptpanel/.pt/.pe CSS; #ptBtn in the hud)",
+      "use": "Copy into any electron or periodic-table game that needs a quick table beside the question; call ptMark() when the current element changes"
+    }
+  ]
+}

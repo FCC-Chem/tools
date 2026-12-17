@@ -1,0 +1,66 @@
+{
+  "title": "Chirality Pilot!: Chiral Carbons & Stereoisomers — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3B",
+  "chapters": {
+    "CHEM 3B": "5.5 Stereoisomers (chiral carbons, 2ⁿ, enantiomers and diastereomers), carbohydrates (Fischer projections, D/L sugars) and amino acids (L amino acids); 8.2 polarized light (optical activity, + and −, racemic mixtures)"
+  },
+  "description": "3-D arcade game for chirality. A small ship flies around real 3-D molecules (drag to turn them on a phone, mouse or arrow keys on a desktop). ⭐ Star Chart: fly to every chiral carbon and star it; every wrong carbon says why it isn't chiral (a CH₂ or CH₃, a double bond, two identical groups named for that molecule, two identical paths around a ring), then 2ⁿ: how many stereoisomers at most. 🪞 Mirror Gate: two molecules at a mirror, turn them and call identical, enantiomers, diastereomers or constitutional isomers; 🪞 Line them up fits one onto the other and rings each chiral carbon green (matches) or coral (flipped). ⚓ Fischer Dock: dock on the carbon that decides D or L (the bottom-most chiral carbon of a sugar, the α-carbon of an amino acid), the molecule turns into the Fischer view (chain back, side groups toward you) and the student calls D or L, then sees the Fischer projection. Every molecule (64: sugars, amino acids, lactic acid, ibuprofen, naproxen, limonene, carvone, thalidomide, menthol, epinephrine, ephedrine…) is built from SMILES and embedded in 3-D in the page, so chiral carbons, groups, D/L and relations are computed, not typed. Follows the CHEM 3B textbook (no R/S, meso or E/Z in 3B). A 🔭 Beyond 3B: R/S course (?course=28A, for organic majors and MCAT) adds 🔐 Priority Lock (tap groups in CIP order; ties explained sphere by sphere, double bonds counted twice), R/S with group 4 in back or toward you, and meso compounds. 🔦 Polarimeter: what does a tube do to plane-polarized light (+, −, 0°, or measure)? Mirror images turn it equally the other way, racemic mixtures give 0°, D/L doesn't predict the sign. Modes Learn → Practice → Test: Flight School (11 lessons, +4 beyond), Missions (16 missions with 3 stars, +5 beyond) and Hyperdrive (8 mixed, 10 beyond, with a skill report by topic). 🔁 Fix my mistakes brings back every miss until it is right twice. Full keyboard play and screen-reader readouts. Hints in two steps, Show answer, shields, XP and badges, method cards from the textbook's Lecture Connection, matched ItsDrDan videos, Present to class. Reduced-motion fallback (no spin or flight, same teaching). Deep links: ?mode=learn|missions|test&level=N, ?mol=<id>&task=tag|dock, ?view=lab (textbook box).",
+  "icon": "🚀",
+  "tags": [
+    "arcade",
+    "3-D",
+    "chemistry",
+    "CHEM 3B",
+    "organic chemistry",
+    "stereochemistry",
+    "chirality",
+    "chiral carbons",
+    "stereoisomers",
+    "enantiomers",
+    "diastereomers",
+    "constitutional isomers",
+    "Fischer projections",
+    "D and L sugars",
+    "amino acids",
+    "R and S",
+    "CIP priorities",
+    "meso compounds",
+    "optical activity",
+    "polarimeter",
+    "racemic mixtures",
+    "anomers",
+    "alpha and beta",
+    "Haworth"
+  ],
+  "version": "1.6",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Stereo chemistry core: SMILES (with @/@@) → 3-D coordinates that keep each chiral center's handedness; chiral-carbon finder with student-ready reasons (carbonCheck, groupText); CIP ranker with the first-difference explanation (cipCompare, cipOrder); R/S from 3-D (rsLabel); D/L from 3-D (fischerDL, fischerRows); isomer relation of two molecules incl. meso (relation); 64 molecules (MOL) with R/S, D/L and notes",
+      "where": "index.html (between CORE-START and CORE-END)",
+      "use": "Copy the CORE block for any chirality, R/S, D/L or isomer question; tools/check.js shows how to load it in Node and recomputes every center, priority order and label"
+    },
+    {
+      "what": "Canvas 2-D 3-D molecule stage (ball and stick with Kit3D colors, drag/arrow-key turning, tap an atom, two molecules at a mirror with a Horn-fit 'line them up', Fischer-view turn), capped pixel ratio and automatic low-detail mode",
+      "where": "index.html (STG, stageInit, project, draw, fitRotation)",
+      "use": "Reuse for any game that needs a light 3-D molecule viewer on phones without WebGL"
+    },
+    {
+      "what": "Embed one molecule task",
+      "where": "index.html",
+      "use": "?mol=<MOL id>&task=tag|dock (e.g. ?mol=glcD&task=dock); add &course=28A&task=rs for R/S"
+    },
+    {
+      "what": "Polarimeter question set (POLQ + polAnswer): achiral, mirror image, racemic, pure, diastereomer and other-compound tubes with measured rotations",
+      "where": "index.html (CORE)",
+      "use": "Copy POLQ for optical-activity questions; tools/check.js checks each answer kind against the molecules"
+    },
+    {
+      "what": "Ring-sugar and stereo-move helpers: sugarRing (ring O, anomeric carbon, α/β, D/L and Haworth up/down from 3-D), swapGroups (swap two groups on a chiral carbon in 3-D), FMOPS/fmApply/fmSame/fmCross (Fischer-projection moves and same-or-mirror), haworthP (flat Haworth picture of a ring sugar)",
+      "where": "index.html (sugarRing, swapGroups, FMOPS in CORE; haworthP outside CORE)",
+      "use": "Copy for anomer, Haworth or Fischer-move questions; tools/check.js sections 10–12 show the checks"
+    }
+  ],
+  "logo": "assets/logo.webp"
+}

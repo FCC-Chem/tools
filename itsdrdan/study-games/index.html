@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-flask" viewBox="0 0 256 256"><g fill="currentColor"><path d="M208,216H48a8,8,0,0,1-6.86-12.12l30.48-50.8h0c13.23-2.48,32-1.41,56.37,10.92,32.25,16.33,54.75,12.91,67.5,7.65h0l19.34,32.23A8,8,0,0,1,208,216Z" opacity="0.2"/><path d="M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.73,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z"/></g></symbol><symbol id="i-formula" viewBox="0 0 256 256"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="56" width="224" height="144" rx="24" fill="currentColor" opacity=".2" stroke="none"/><rect x="16" y="56" width="224" height="144" rx="24"/><text x="128" y="152" font-size="76" fill="currentColor" font-family="Inter,system-ui,sans-serif" font-weight="800" text-anchor="middle" stroke="none">NaCl</text></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-flask" viewBox="0 0 256 256"><g fill="currentColor"><path d="M208,216H48a8,8,0,0,1-6.86-12.12l30.48-50.8h0c13.23-2.48,32-1.41,56.37,10.92,32.25,16.33,54.75,12.91,67.5,7.65h0l19.34,32.23A8,8,0,0,1,208,216Z" opacity="0.2"/><path d="M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.73,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z"/></g></symbol></svg>
 <header>
   <div class="wrap">
     <div class="brand">
@@ -176,12 +176,24 @@ const GAMES = [
  {
   "id": "saltmine",
   "title": "Salt Mine! (Formulas & Naming)",
-  "blurb": "Link touching tiles into salts, molecules, acids and hydrates, then build their names. Fill orders, crack mystery-metal charges, and ask: metal or not?",
+  "blurb": "Link touching tiles into salts, molecules, acids and hydrates, then build their names. Crack a new 📅 vault puzzle every day, and take a 📝 Skill Check like the test: missed names come back until they stick.",
   "courses": [
    "1A",
    "3A"
   ],
-  "icon": "formula"
+  "icon": "formula",
+  "logo": "logos/saltmine.webp"
+ },
+ {
+  "id": "electronstacker",
+  "title": "Hotel Inspector! (Electron Configurations)",
+  "blurb": "Every guest’s orbital diagram hides a mistake: find it and name the rule it breaks (Aufbau, Pauli, Hund, electron count, 4s leave first, Cr and Cu).",
+  "courses": [
+   "1A",
+   "3A"
+  ],
+  "icon": "orbital",
+  "logo": "logos/electronstacker.webp"
  },
  {
   "id": "quantumchemistry",
@@ -216,6 +228,17 @@ const GAMES = [
   ],
   "icon": "reaction",
   "logo": "logos/reactions.webp"
+ },
+ {
+  "id": "reactionrunner",
+  "title": "Reaction Runner! (Balancing & Reaction Types)",
+  "blurb": "Run the lab bench: balance the equation so Fizz fits through the wall, then run into the lane with the right reaction type, product, solubility or net ionic equation.",
+  "courses": [
+   "3A",
+   "1A"
+  ],
+  "icon": "flask",
+  "logo": "logos/reactionrunner.webp"
  },
  {
   "id": "redox",
@@ -261,6 +284,17 @@ const GAMES = [
   ],
   "icon": "gauge",
   "logo": "logos/gaslaws.webp"
+ },
+ {
+  "id": "gaspinball",
+  "title": "Gas Law Pinball",
+  "blurb": "The pinball is a gas. Hit the glowing bumper to heat, cool, squeeze or pump it, sink the ball in the Gas Lab, predict what happens to P, V, T and n, then solve the gas-law math with sig figs.",
+  "courses": [
+   "3A",
+   "1A"
+  ],
+  "icon": "gauge",
+  "logo": "logos/gaspinball.webp"
  },
  {
   "id": "thermochemistry",
@@ -324,6 +358,17 @@ const GAMES = [
   ],
   "icon": "ph",
   "logo": "logos/acidbase.webp"
+ },
+ {
+  "id": "buffertower",
+  "title": "Buffer Tower Defense (Acids, Bases & Buffers)",
+  "blurb": "Build acid, base and buffer towers to keep the beaker's pH in its band. Earn each tower with a card, refill towers that run dry, and work out the pH between waves.",
+  "courses": [
+   "3A",
+   "1B"
+  ],
+  "icon": "ph",
+  "logo": "logos/buffertower.webp"
  },
  {
   "id": "nuclear",
@@ -410,6 +455,16 @@ const GAMES = [
   ],
   "icon": "benzene",
   "logo": "logos/stereochemistry.webp"
+ },
+ {
+  "id": "chiralitypilot",
+  "title": "Chirality Pilot! (3-D Chirality)",
+  "blurb": "Fly a ship around real 3-D molecules: star the chiral carbons, line up mirror images to call enantiomers or diastereomers, and dock in the Fischer view to read D or L.",
+  "courses": [
+   "3B"
+  ],
+  "icon": "game",
+  "logo": "logos/chiralitypilot.webp"
  },
  {
   "id": "phcharge",

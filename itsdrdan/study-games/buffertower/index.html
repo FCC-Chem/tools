@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ============================================================================
+ BUFFER TOWER DEFENSE  ·  ItsDrDan  ·  CHEM 3A • 1B  ·  acid–base tower defense (original design)
+ H₃O⁺ and OH⁻ creatures flow down glass tubing toward a beaker. Answer a card to build a tower on a pad:
+ 🟠 acid tower (weak acid, catches OH⁻), 🔵 base tower (conjugate base, catches H₃O⁺), 🟣 buffer tower (a weak acid with
+ its own conjugate base, catches both). Each catch flips one slot (HA ⇄ A⁻), so a tower runs out: buffer capacity.
+ 💥 Blasts are strong acids or bases: they cancel what is on the tube, and the extra overshoots into the beaker.
+ The beaker’s pH comes from the full charge balance (Proton Swap!'s solver) and must stay in its band.
+ Modes: 🎓 Buffer School → 🏰 Siege Levels → ♾️ Endless Siege.  CHEM 3A (Ch 12) and a 1B track (Henderson–Hasselbalch,
+ buffer capacity; Study Hub only, never Canvas). Version 1.0 (2026-12-16).
+ Built from game-template.html. Shared pieces: chemparse, tour.v2, track, present, icons, embed, party, methods.v1,
+ calc.v1, mathfmt.v1. Reused data: Proton Swap! SUBST, strong-acid list, Buffer Lab systems and solveH; Name That
+ Compound! acid-family look-alikes. tools/check.js checks the CORE block. Deep links: ?course=3A|1B&mode=learn|siege|endless&level=N
+============================================================================ -->
+<title>Buffer Tower Defense • ItsDrDan • CHEM 3A • 1B</title>
+<meta property="og:title" content="Buffer Tower Defense: Acids, Bases &amp; Buffers">
+<meta property="og:description" content="Build acid, base and buffer towers to keep the beaker's pH in its band. A CHEM 3A and 1B study game by Dr. Dan.">
+<meta property="og:image" content="https://itsdrdan.github.io/buffertower/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Buffer Tower Defense">
+<meta property="og:description" content="Build weak-acid, conjugate-base and buffer towers to keep the beaker's pH in range. A CHEM 3A and 1B study game by Dr. Dan.">
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script>window.ddCalcOpts={hint:'.ov .dd-hint',top:'#tourSlot'};</script>
+<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#f1e6ff 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#f7f1ff);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+html{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#f6efff);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#7b5cc4,#2f8fd0 60%,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+.course{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.course button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:900;cursor:pointer}
+.course button.on{background:#263840;color:#fff;border-color:#263840}
+/* modes */
+.modes>.dd-group,.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:25px;font-weight:900;flex:1 1 auto;line-height:1.15}.toprow h2 small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
+.dd-btn-quiet[aria-pressed=false]{opacity:.6}
+.stat{display:inline-flex;flex-direction:column;align-items:center;min-width:70px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:21px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:10px 0 8px}
+.goal{flex:1 1 230px;display:flex;align-items:center;gap:8px;background:#f2f8ff;border:2px solid #cfe2f3;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px;min-height:48px}
+.lvrow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin:6px 0 0;scrollbar-width:thin}
+.lv{flex:0 0 auto;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #d8d1c2;background:#fff;font-weight:900;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:3px 6px}
+.lv small{font-size:10.5px;color:#c9962b;letter-spacing:-.5px}
+.lv.on{background:#263840;color:#fff;border-color:#263840}.lv.on small{color:#f7c968}
+/* play area: the stage keeps one shape, so nothing under a finger ever moves */
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:1100px){.play{grid-template-columns:min(440px,calc((var(--ddVh,1vh)*100 - 150px)*.643)) minmax(0,1fr);align-items:start}}
+.stagecol{min-width:0;width:100%;max-width:min(460px,calc((var(--ddVh,1vh)*100 - 150px)*.643));min-width:min(100%,300px);margin:0 auto}
+.meter{height:58px;overflow:hidden;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;background:#f4fbf6;border:2px solid #bfe3c8;font-weight:800;font-size:15px;margin-bottom:8px;line-height:1.25}
+.meter .ph{font-size:22px;font-weight:900;white-space:nowrap}.meter .tg{margin-left:auto;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.meter .msg{font-size:13.5px;font-weight:700;color:#41505b;flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meter.warn{background:#fff6e6;border-color:#f0cf86}.meter.bad{background:#fdeeed;border-color:#e6a49d}
+.stage{position:relative;width:100%;aspect-ratio:360/560;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 2px #d6e4ee,0 6px 0 #cbd9e4;background:#f6fbff;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage{background:radial-gradient(42% 9% at 18% 7%,#86c07a 0 70%,transparent 72%),radial-gradient(48% 10% at 78% 7.5%,#74b26a 0 70%,transparent 72%),radial-gradient(30% 7% at 50% 6%,#a5d48f 0 70%,transparent 72%),linear-gradient(#a9d8f5,#e2f4ff 6%,#79b86c 9%,#5d9a5a 100%)}
+.board{position:absolute;inset:0;transform:perspective(1100px) rotateX(8deg);transform-origin:50% 100%;border-radius:18px;overflow:hidden;box-shadow:0 10px 18px rgba(20,50,30,.35)}
+@media(prefers-reduced-motion:reduce){.board{transform:none}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad{position:absolute;width:clamp(44px,13%,58px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0;z-index:2}
+.pad:focus-visible{outline:4px solid #f7c968;outline-offset:0}
+.pad:disabled{cursor:default}
+.ov{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;padding:10px;background:#1d2430a8;border-radius:20px}
+.ov .box{background:#fffefa;border-radius:18px;padding:14px 16px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #0005;text-align:center}
+.ov h3{margin:2px 0 6px;font-size:21px;font-weight:900;line-height:1.15}
+.ov p{margin:6px 0;font-size:15px;text-align:left}
+.ov .ovk{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#7b5cc4;text-align:center}
+.ov .ovgoal{background:#f2f8ff;border:2px solid #cfe2f3;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center;font-size:14.5px}
+.ov .stars{font-size:34px;letter-spacing:4px;color:#f0b429;margin:2px 0}
+.ov .dd-btn{margin-top:8px;width:100%}.ov .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.ov .prompt{font-size:16.5px;font-weight:800;text-align:left;margin:4px 0 8px}
+.kinds{display:grid;gap:8px;margin:8px 0}
+.kind{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;min-height:56px;border:2px solid var(--kc);border-bottom-width:4px;border-radius:14px;background:#fff;padding:6px 10px;cursor:pointer}
+.kind i{grid-row:span 2;width:36px;height:36px;border-radius:10px;background:var(--kc);display:grid;place-items:center;font-style:normal;color:#fff;font-weight:900;font-size:18px}
+.kind b{font-size:16px}.kind small{font-size:12.5px;color:#4c5a65;font-weight:600}
+.nopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.nopt{min-height:52px;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:14px;background:#fff;font-weight:800;font-size:15.5px;cursor:pointer;padding:6px 8px;line-height:1.2}
+.nopt:hover:not(:disabled){border-color:var(--blue)}.nopt.sel{border-color:var(--blue);background:#eaf5fd}
+.nopt.right{border-color:#4fa36a;background:#e8f7ec}.nopt.wrong{border-color:#d9776f;background:#fdeeed;opacity:.8}
+.numrow{display:flex;gap:8px;align-items:center;margin:6px 0}
+.num{flex:1;min-width:0;min-height:52px;font-size:19px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px}
+.unit{font-weight:800}
+.cardbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cardbtns .dd-btn{margin-top:0;flex:2 1 110px;width:auto}
+.cardbtns>*{min-height:48px;flex:1 1 76px;white-space:nowrap}
+.dd-btn-soft.hintmc{background:var(--amber,#fff3c9);border-color:var(--amber-line,#efd27a);color:var(--amber-ink,#6b4e00)}
+.nfb{text-align:left;font-size:14.5px;line-height:1.45}.nfb:empty{display:none}
+.nfb .good,.nfb .bad,.nfb .hintx{border-radius:12px;padding:8px 12px;margin-top:6px}
+.nfb .good{border-left:6px solid #4fa36a;background:#e6f6ea}.nfb .bad{border-left:6px solid #d9776f;background:#fdecea}.nfb .hintx{border-left:6px solid #efc94c;background:#fff5d2}
+.tip{font-size:13px;color:var(--muted);margin:4px 2px}
+.actrow{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;margin-top:10px}
+.actrow>*{min-height:54px}
+.sidecol h3{margin:0 0 8px;font-size:18px;font-weight:900}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.curvebox{background:#fff;border:2px solid #e3e9f0;border-radius:14px;padding:8px 10px 6px;margin:0 0 10px}
+.cvh{display:flex;align-items:baseline;gap:8px;font-size:14.5px}.cvh small{margin-left:auto;color:var(--muted);font-weight:700;font-size:12.5px;text-align:right}
+#curve{display:block;width:100%;height:130px}
+.cvl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 0;font-size:12px;font-weight:700;color:#4b5966}.cvl span{display:flex;align-items:center;gap:5px}
+.cvl i{display:inline-block;width:16px;height:4px;border-radius:2px}.cvl .k1{background:#6a4fc4}.cvl .k2{background:repeating-linear-gradient(90deg,#9aa6b1 0 4px,transparent 4px 7px)}.cvl .k3{height:10px;background:#5db85a44}.cvl .k4{width:9px;height:9px;border-radius:50%;background:#d9443a}
+.checkmode #actRow,.checkmode .sidecol,.checkmode #hud,.checkmode #meter{display:none}.checkmode .stage{min-height:520px}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chkres{font-size:42px;font-weight:900;text-align:center;margin:6px 0}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;font-size:13.5px;font-weight:700}
+.legend span{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e6e0d2;border-radius:10px;padding:4px 8px}
+.legend i{flex:0 0 18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow:auto}
+.log li{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #8fd8c8;border-radius:12px;padding:6px 10px;font-size:14px}
+.log li.bad{border-left-color:#e6a49d}.log li.warn{border-left-color:#f0cf86}.log li.empty{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* side panels */
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.pktab{width:100%;border-collapse:collapse;font-size:13px}.pktab td{padding:2px 4px;border-bottom:1px solid #eee}.pktab td:last-child{text-align:right;font-weight:800}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+.logo img{display:block;width:100%;height:auto}.logo img+svg{display:none}
+.mode .ic img{width:52px;height:52px;margin:-5px;display:block;border-radius:12px}.mode .ic.art{background:none}
+.bdg{display:grid;grid-template-columns:40px 1fr;column-gap:8px;align-items:center}.bdg img{width:40px;height:40px;grid-row:span 2;filter:grayscale(1);opacity:.7}.bdg.got img{filter:none;opacity:1}.bdg .bt{min-width:0}
+.ov .scene{display:block;width:calc(100% + 32px);margin:-14px -16px 8px;height:auto;max-height:170px;object-fit:cover;border-radius:18px 18px 0 0}
+.ov .por{display:block;width:96px;height:96px;margin:0 auto -4px}
+@media(max-width:700px){.ov .scene{max-height:96px}.ov .por{width:64px;height:64px}.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}
+ #practice{padding:12px 10px}.toprow h2{font-size:21px}.stat{min-width:58px;padding:4px 6px}.stat b{font-size:18px}.hud{gap:6px;margin:8px 0 6px}
+ .goal{font-size:14px;flex-basis:100%;min-height:42px}.meter{padding:4px 10px}.meter .ph{font-size:19px}.nopt{font-size:14.5px}
+ .ov{bottom:auto;min-height:100%}.ov .box{max-height:none}.stage.ovopen{overflow:visible;z-index:7}}
+@media(max-width:380px){.nopts{grid-template-columns:1fr}.nopt{min-height:46px}.actrow{grid-template-columns:1fr 1fr}.actrow #mainBtn{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🛡️ Acids, Bases &amp; Buffers • ItsDrDan • CHEM 3A • 1B</span>
+ <h1><span class="a">Buffer</span> <span class="b">Tower Defense</span></h1>
+ <p class="subtitle">Build acid, base and buffer towers to keep the beaker’s pH in range.</p>
+ <div class="course" id="coursePick"></div>
+</div>
+<div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="96" height="96" onerror="this.remove()"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#f3eeff" stroke="#cdbbec" stroke-width="3"/>
+ <path d="M14 22h40v12H34v14" fill="none" stroke="#b9d7ec" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 22h40v12H34v14" fill="none" stroke="#eef8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="24" cy="22" r="5" fill="#e5544b"/><circle cx="46" cy="22" r="5" fill="#3d7fd6"/>
+ <path d="M22 56h28v18a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#fff" stroke="#7b8fa0" stroke-width="3"/><path d="M24.5 64h23v10a6 6 0 0 1-6 6h-11a6 6 0 0 1-6-6z" fill="#5db85a"/>
+ <path d="M66 40h10M68 40v10l-8 16a4 4 0 0 0 4 6h14a4 4 0 0 0 4-6l-8-16V40" fill="#fff" stroke="#7b5cc4" stroke-width="3" stroke-linejoin="round"/><path d="M62 62h22l2 4a4 4 0 0 1-4 6H64a4 4 0 0 1-4-6z" fill="#ad8cce"/></svg></div>
+</section>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Tap a pad to build</span></li><li><i>2</i><span>Answer to earn the tower</span></li><li><i>3</i><span>Keep pH in the <b>band</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? <b>Buffer School</b>, then <b>Siege Levels</b>, then <b>Endless Siege</b>.</li>
+ <li>🟠 Acid towers catch OH⁻. 🔵 Base towers catch H₃O⁺. 🟣 Buffer towers catch both.</li>
+ <li>Each catch turns HA into A⁻ (or back). A tower that runs out of one side lets that kind through: <b>buffer capacity</b>.</li>
+ <li>💥 Blasts are strong acids or bases: they cancel what is on the tube, and anything extra falls into the beaker.</li>
+ <li>A wrong pick costs nothing but a star, and it tells you why it’s wrong.</li></ul></details></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Buffer School</h2></div>
+ <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
+ <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hBuilds">0</b><small>🧱 Builds</small></span><span class="stat s3"><b id="hWave">1/1</b><small>🌊 Wave</small></span><div class="goal" id="goal"></div></div>
+ <div class="play">
+  <div class="stagecol" id="stagecol">
+   <div class="meter" id="meter"></div>
+   <div class="stage" id="stage"><div class="board" id="board"><canvas id="cv" aria-hidden="true"></canvas><div id="pads"></div></div>
+    <div class="ov hidden" id="ov" role="region" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div></div>
+   <div class="actrow" id="actRow"><button type="button" class="dd-btn" id="mainBtn">▶ Start wave 1</button><button type="button" class="dd-btn-soft dd-hint" id="playHint">💡 Hint</button><button type="button" class="dd-btn-soft" id="blastBtn" style="background:#fde8e4;border-color:#efb3a8">💥 Blast</button></div>
+   <div class="sr" id="sr" role="status" aria-live="polite"></div>
+  </div>
+  <div class="sidecol"><div class="curvebox" id="curveBox"><div class="cvh"><b>📈 pH curve</b><small id="curveTxt"></small></div><canvas id="curve" role="img" aria-label="pH curve of the beaker"></canvas>
+    <p class="cvl"><span><i class="k1"></i>this beaker</span><span id="cvWater"><i class="k2"></i>plain water</span><span><i class="k3"></i>band</span><span><i class="k4"></i>now</span></p></div>
+   <div class="opts"><button type="button" class="dd-btn-quiet" id="speedBtn" aria-pressed="false">⏩ Fast</button><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div>
+   <div class="legend" aria-label="What the pieces are"><span><i style="background:#e5544b">+</i>H₃O⁺ (acid)</span><span><i style="background:#3d7fd6">−</i>OH⁻ (base)</span><span><i style="background:#f4c9a0;color:#8a4b12">HA</i>Weak acid (¼ H₃O⁺)</span><span><i style="background:#25569b">X</i>Boss: many OH⁻</span><span><i style="background:#f29a44">A</i>Acid tower</span><span><i style="background:#2f9e94">B</i>Base tower</span><span><i style="background:#8b6bd0">⇄</i>Buffer tower</span><span><i style="background:#b9c2cb;font-size:10px">Na</i>Spectator</span></div>
+   <h3>📜 Reaction log</h3><ol class="log" id="log"></ol><p class="tip" id="sideTip"></p></div>
+ </div>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* ============== CORE (no DOM): chemistry data, question cards, levels and the siege simulation.
+   tools/check.js loads this block in Node and checks every pKa, pair, card, pH answer and level. ============== */
+/*CORE-START*/
+const KW=1.0e-14;
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const supN=n=>String(n).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPD[c]);
+let RNG=Math.random;                                   /* check.js swaps in a seeded one */
+const rnd=(a,b)=>a+Math.floor(RNG()*(b-a+1)),pick=a=>a[Math.floor(RNG()*a.length)],shuf=a=>a.map(x=>[RNG(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const r2=x=>Math.round(x*100)/100;
+/* formula with unicode sub/superscripts → {el:{C:2,H:4,O:2}, q, ok}  (used to prove a pair differs by exactly one H⁺) */
+function parseSp(f){let q=0,body=f;const m=f.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/);
+ if(m){const n=m[1]?Number([...m[1]].map(c=>SUPD.indexOf(c)).join('')):1;q=m[2]==='⁺'?n:-n;body=f.slice(0,f.length-m[0].length)}
+ body=body.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>String(SUBD.indexOf(c)));const el={};const ok=/^(?:[A-Z][a-z]?\d*)+$/.test(body);
+ body.replace(/([A-Z][a-z]?)(\d*)/g,(_,e,n)=>{el[e]=(el[e]||0)+(n?+n:1);return ''});return {el,q,ok}}
+/* a conjugate pair: same atoms except one more H on the acid, and one more + charge */
+function isConjPair(acid,base){const A=parseSp(acid),B=parseSp(base);if(!A.ok||!B.ok)return false;if(A.q-B.q!==1)return false;
+ const ks=new Set([...Object.keys(A.el),...Object.keys(B.el)]);for(const k of ks){const d=(A.el[k]||0)-(B.el[k]||0);if(k==='H'?d!==1:d!==0)return false}return true}
+
+/* Weak acid / conjugate base pairs. Ka at 25 °C from OpenStax Chemistry 2e, Appendix H (acids) and Appendix I
+   (Kb of the base; Ka = Kw / Kb). Blood uses the body value (37 °C, pKa 6.10), the same number as Proton Swap!'s Buffer Lab.
+   salt: how the conjugate base goes into the beaker; asalt: how the acid goes in when it is an ion. lvl: '3A' pairs appear in both tracks. */
+const PAIRS=[
+ {id:'acetic',acid:'CH₃COOH',base:'CH₃COO⁻',salt:'NaCH₃COO',Ka:1.8e-5,src:'App. H',name:'acetic acid / acetate',real:'vinegar',lvl:'3A'},
+ {id:'formic',acid:'HCOOH',base:'HCOO⁻',salt:'NaHCOO',Ka:1.8e-4,src:'App. H',name:'formic acid / formate',real:'ant stings',lvl:'3A'},
+ {id:'hf',acid:'HF',base:'F⁻',salt:'NaF',Ka:6.4e-4,src:'App. H',name:'hydrofluoric acid / fluoride',real:'etching glass',lvl:'3A'},
+ {id:'nitrous',acid:'HNO₂',base:'NO₂⁻',salt:'NaNO₂',Ka:4.6e-4,src:'App. H',name:'nitrous acid / nitrite',real:'cured meats (nitrite)',lvl:'3A'},
+ {id:'hypo',acid:'HClO',base:'ClO⁻',salt:'NaClO',Ka:2.9e-8,src:'App. H',name:'hypochlorous acid / hypochlorite',real:'bleach (hypochlorite)',lvl:'3A'},
+ {id:'carbonic',acid:'H₂CO₃',base:'HCO₃⁻',salt:'NaHCO₃',Ka:4.3e-7,src:'App. H',name:'carbonic acid / bicarbonate',real:'soda water',lvl:'3A'},
+ {id:'ammonium',acid:'NH₄⁺',base:'NH₃',asalt:'NH₄Cl',Ka:KW/1.8e-5,src:'App. I (Kb of NH₃ = 1.8 × 10⁻⁵)',name:'ammonium / ammonia',real:'window cleaner',lvl:'3A'},
+ {id:'phos',acid:'H₂PO₄⁻',base:'HPO₄²⁻',salt:'Na₂HPO₄',asalt:'NaH₂PO₄',Ka:6.2e-8,src:'App. H (2nd Ka of H₃PO₄)',name:'dihydrogen phosphate / hydrogen phosphate',real:'inside your cells',lvl:'1B'},
+ {id:'bicarb',acid:'HCO₃⁻',base:'CO₃²⁻',salt:'Na₂CO₃',asalt:'NaHCO₃',Ka:4.7e-11,src:'App. H (2nd Ka of H₂CO₃)',name:'bicarbonate / carbonate',real:'washing soda',lvl:'1B'},
+ {id:'methyl',acid:'CH₃NH₃⁺',base:'CH₃NH₂',asalt:'CH₃NH₃Cl',Ka:KW/4.4e-4,src:'App. I (Kb of CH₃NH₂ = 4.4 × 10⁻⁴)',name:'methylammonium / methylamine',real:'fishy smells',lvl:'1B'},
+ {id:'blood',acid:'H₂CO₃',base:'HCO₃⁻',salt:'NaHCO₃',Ka:7.9e-7,src:'body value at 37 °C (pKa 6.10)',name:'blood: carbonic acid / bicarbonate',real:'your blood (7.35–7.45)',lvl:'1B',body:true}];
+const PAIR={};PAIRS.forEach(p=>{p.pKa=-Math.log10(p.Ka);PAIR[p.id]=p});
+const pKa2=p=>r2(p.pKa);                                 /* the pKa students see: 2 decimal places (Ka has 2 sig figs) */
+const kaTxt=p=>{const e=Math.floor(Math.log10(p.Ka)),m=p.Ka/10**e;return m.toFixed(1)+' × 10'+supN(e)};
+
+/* Substances, copied from Proton Swap! (acidbase/tools/src/1-data.js, SUBST): [formula, category, family, why, name].
+   SA strong acid · WA weak acid · SB strong base · WB weak base · N neither. tools/check.js keeps this copy in step. */
+const SUBST=[
+ ['HCl','SA','binary','is on the strong-acid list: it gives away all of its H⁺ in water','hydrochloric acid (stomach acid)'],
+ ['HBr','SA','binary','is on the strong-acid list: it gives away all of its H⁺ in water','hydrobromic acid'],
+ ['HI','SA','binary','is on the strong-acid list: it gives away all of its H⁺ in water','hydroiodic acid'],
+ ['HNO₃','SA','oxy','is on the strong-acid list: it gives away all of its H⁺ in water','nitric acid'],
+ ['H₂SO₄','SA','oxy','is on the strong-acid list: it gives away its H⁺ in water','sulfuric acid (battery acid)'],
+ ['HClO₄','SA','oxy','is on the strong-acid list: it gives away all of its H⁺ in water','perchloric acid'],
+ ['HF','WA','binary','gives off H⁺, but only a little: HF is not on the strong-acid list','hydrofluoric acid'],
+ ['H₂S','WA','binary','gives off a little H⁺: H₂S is not on the strong-acid list','hydrosulfuric acid'],
+ ['CH₃COOH','WA','carb','has a –COOH (carboxylic acid) group that gives off a little H⁺','acetic acid (vinegar)'],
+ ['HCOOH','WA','carb','has a –COOH group that gives off a little H⁺','formic acid (ant stings)'],
+ ['C₆H₅COOH','WA','carb','has a –COOH group that gives off a little H⁺','benzoic acid (a food preservative)'],
+ ['CH₃CH(OH)COOH','WA','carb','has a –COOH group that gives off a little H⁺ (its –OH is an alcohol group, not hydroxide)','lactic acid (from hard exercise)'],
+ ['H₂CO₃','WA','oxy','gives off a little H⁺: it is not on the strong-acid list','carbonic acid (in soda and blood)'],
+ ['H₃PO₄','WA','oxy','gives off a little H⁺: it is not on the strong-acid list','phosphoric acid (in cola)'],
+ ['HNO₂','WA','oxy','gives off a little H⁺: it is HNO₂ (nitrous acid), not HNO₃ (nitric acid)','nitrous acid'],
+ ['HClO','WA','oxy','gives off a little H⁺: it is HClO, not HClO₄ (perchloric acid)','hypochlorous acid'],
+ ['NaOH','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','sodium hydroxide (lye, drain cleaner)'],
+ ['KOH','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','potassium hydroxide'],
+ ['LiOH','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','lithium hydroxide'],
+ ['Ca(OH)₂','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','calcium hydroxide (slaked lime)'],
+ ['Ba(OH)₂','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','barium hydroxide'],
+ ['Sr(OH)₂','SB','oh','is a soluble hydroxide: it releases all of its OH⁻ in water','strontium hydroxide'],
+ ['NH₃','WB','amine','has a lone pair on N that accepts H⁺, which makes only a little OH⁻','ammonia (window cleaner)'],
+ ['CH₃NH₂','WB','amine','has an amine group (–NH₂) whose N lone pair accepts H⁺','methylamine'],
+ ['CH₃CH₂NH₂','WB','amine','has an amine group (–NH₂) whose N lone pair accepts H⁺','ethylamine'],
+ ['(CH₃)₂NH','WB','amine','has an amine N (–NH–) whose lone pair accepts H⁺','dimethylamine (fishy smell)'],
+ ['Na₂CO₃','WB','co3','contains the carbonate ion, CO₃²⁻, which accepts H⁺','sodium carbonate (washing soda)'],
+ ['NaHCO₃','WB','co3','contains the bicarbonate ion, HCO₃⁻, which accepts H⁺','sodium bicarbonate (baking soda)'],
+ ['K₂CO₃','WB','co3','contains the carbonate ion, CO₃²⁻, which accepts H⁺','potassium carbonate'],
+ ['NaCl','N','none','is a salt of Na⁺ and Cl⁻: it releases neither H⁺ nor OH⁻','sodium chloride (table salt)'],
+ ['KNO₃','N','none','is a salt of K⁺ and NO₃⁻: it releases neither H⁺ nor OH⁻','potassium nitrate'],
+ ['CH₃OH','N','none','is an alcohol: its O–H is a covalent bond, so it does not release OH⁻ (or H⁺)','methanol'],
+ ['CH₃CH₂OH','N','none','is an alcohol: its O–H is a covalent bond, so it does not release OH⁻ (or H⁺)','ethanol'],
+ ['C₆H₁₂O₆','N','none','is a sugar: its –OH groups are alcohol groups, not hydroxide ions','glucose'],
+ ['CH₄','N','none','has H atoms, but they are bonded to carbon and are not given off as H⁺','methane'],
+ ['CH₃COOCH₃','N','none','is an ester (–COO–): it has no –COOH hydrogen to give off and no amine','methyl acetate (nail polish remover)']];
+const SUB={};SUBST.forEach(s=>SUB[s[0]]=s);
+const ofCat=c=>SUBST.filter(s=>s[1]===c);
+/* strong acids and the anion each leaves behind (too weak a base to take H⁺ back) */
+const STRONG_ANION={HCl:'Cl⁻',HBr:'Br⁻',HI:'I⁻','HNO₃':'NO₃⁻','HClO₄':'ClO₄⁻'};
+const ANION_OF=Object.fromEntries(Object.entries(STRONG_ANION).map(([a,b])=>[b,a]));
+/* look-alike traps from Name That Compound!'s acid families: the weak one and the strong one differ by O atoms */
+const LOOKALIKE={'HNO₂':'HNO₃','HClO':'HClO₄'};
+
+/* ---------------- question cards ----------------
+   {kind, type:'mc'|'num', topic, prompt, options, answer, whyNot{option:reason}, hint, why, method (ddMethod id), video,
+    num: answer, dp (decimal places required) or sf (sig figs required), tol (absolute for dp, relative for sf), unit}
+   Every wrong choice carries its own reason. */
+const EQ={acid:p=>`${p.acid} + OH⁻ → ${p.base} + H₂O`,base:p=>`${p.base} + H₃O⁺ → ${p.acid} + H₂O`};
+const weakAcids=(c)=>PAIRS.filter(p=>!p.body&&!/[⁺⁻]$/.test(p.acid)&&(c==='1B'||p.lvl==='3A'));
+const weakBases=(c)=>PAIRS.filter(p=>!p.body&&(c==='1B'||p.lvl==='3A'));
+function mc(o){const opts=shuf([o.answer,...o.wrong.map(w=>w[0])]);const whyNot={};o.wrong.forEach(([w,r])=>whyNot[w]=r);
+ return Object.assign({type:'mc',options:opts,whyNot},o,{wrong:undefined})}
+function wrongFor(f,need){const s=SUB[f];if(!s)return null;const [,c,,w]=s;
+ if(need==='acid'){if(c==='SA')return `${f} ${w}. It is already all H₃O⁺ in water, so it would drop the pH by itself. A strong acid is a one-shot 💥 blast, not a tower.`;
+  if(c==='SB')return `${f} is a strong base: it adds OH⁻ to the water. It can’t catch OH⁻.`;
+  if(c==='WB')return `${f} is a weak base: it ${w}. A base catches H₃O⁺, not OH⁻.`;
+  if(c==='N')return `${f} ${w}, so it can’t catch OH⁻.`}
+ if(need==='base'){if(c==='SB')return `${f} ${w}. It is already all OH⁻, so it would raise the pH by itself. A strong base is a one-shot 💥 blast, not a tower.`;
+  if(c==='SA')return `${f} is a strong acid: it adds H₃O⁺. It can’t catch H₃O⁺.`;
+  if(c==='WA')return `${f} is a weak acid: it ${w}. An acid catches OH⁻, not H₃O⁺.`;
+  if(c==='N')return `${f} ${w}, so it can’t catch H₃O⁺.`}
+ if(need==='sa'){if(c==='WA')return `${f} is a weak acid: it ${w}. Only a little H₃O⁺: no blast.`;
+  if(c==='SB'||c==='WB')return `${f} is a base, not an acid: it would add to the OH⁻ problem.`;if(c==='N')return `${f} ${w}.`}
+ if(need==='sb'){if(c==='WB')return `${f} is a weak base: it ${w}. Only a little OH⁻: no blast.`;
+  if(c==='SA'||c==='WA')return `${f} is an acid, not a base: it would add to the H₃O⁺ problem.`;if(c==='N')return `${f} ${w}.`}
+ return null}
+function cardAcid(c){const p=pick(weakAcids(c)),pool=[...ofCat('SA'),...ofCat('WB'),...ofCat('N'),...ofCat('SB')].map(s=>s[0]);
+ let wrong=shuf(pool).slice(0,3);if(LOOKALIKE[p.acid]&&RNG()<.6)wrong=[LOOKALIKE[p.acid],...wrong.filter(x=>x!==LOOKALIKE[p.acid]).slice(0,2)];
+ return mc({kind:'acid',topic:'Weak acids catch OH⁻',prompt:`Build an 🟠 <b>acid tower</b> to catch OH⁻. Which one is a <b>weak acid</b>?`,answer:p.acid,pair:p.id,
+  wrong:wrong.map(f=>[f,wrongFor(f,'acid')]),hint:`Strong acids (${Object.keys(STRONG_ANION).join(', ')}, H₂SO₄) are blasts. A tower needs an acid that is <b>not</b> on the strong-acid list.`,
+  why:`${p.acid} ${SUB[p.acid]?SUB[p.acid][3]:'is a weak acid'}. Your tower catches OH⁻: <b>${EQ.acid(p)}</b>. Each catch turns one ${p.acid} into its conjugate base, ${p.base}.`,method:'acid.strong',video:'strength'})}
+function baseOpt(p){return p.base}
+function cardBase(c){const p=pick(weakBases(c));const pool=[...Object.values(STRONG_ANION).map(a=>['ion',a]),...ofCat('SB').map(s=>['s',s[0]]),...weakAcids(c).filter(x=>x.id!==p.id).map(x=>['s',x.acid]),...ofCat('N').map(s=>['s',s[0]])];
+ const wrong=shuf(pool).slice(0,3).map(([k,f])=>[f,k==='ion'?`${f} is the conjugate base of ${ANION_OF[f]}, a <b>strong</b> acid. It is far too weak a base to pull H⁺ back, so it catches nothing.`:wrongFor(f,'base')]);
+ return mc({kind:'base',topic:'Conjugate bases catch H₃O⁺',prompt:`Build a 🔵 <b>base tower</b> to catch H₃O⁺. Which one catches H₃O⁺?`,answer:baseOpt(p),pair:p.id,wrong,
+  hint:`Look for the conjugate base of a <b>weak</b> acid (or a weak base like NH₃). Cl⁻, Br⁻, I⁻, NO₃⁻ and ClO₄⁻ come from strong acids and don’t catch H⁺.`,
+  why:`${p.base} is the conjugate base of the weak acid ${p.acid}${p.salt?` (it goes in as the salt ${p.salt})`:''}. It catches H₃O⁺: <b>${EQ.base(p)}</b>.`,method:'acid.conj',video:'conj'})}
+/* wrong buffer pairs, each with its reason. A pair card asks for "a weak acid with its own conjugate base", so every one of these is wrong by definition. */
+const BAD_PAIRS=[
+ ...Object.entries(STRONG_ANION).map(([a,b])=>[`${a} / ${b}`,`${a} is a <b>strong</b> acid, and ${b} is too weak a base to catch H₃O⁺. A strong acid’s pair can’t buffer.`]),
+ ['H₂CO₃ / CO₃²⁻','These differ by <b>two</b> H⁺, so they are not a conjugate pair. A conjugate pair differs by exactly one H⁺ (H₂CO₃ / HCO₃⁻ is a pair).'],
+ ['H₃PO₄ / HPO₄²⁻','These differ by <b>two</b> H⁺, so they are not a conjugate pair (H₃PO₄ / H₂PO₄⁻ is a pair).'],
+ ['H₂PO₄⁻ / PO₄³⁻','These differ by <b>two</b> H⁺, so they are not a conjugate pair (H₂PO₄⁻ / HPO₄²⁻ is a pair).'],
+ ['H₂S / S²⁻','These differ by <b>two</b> H⁺, so they are not a conjugate pair (H₂S / HS⁻ is a pair).'],
+ ['HCl / NaOH','A strong acid and a strong base just neutralize each other into salt water. No weak acid, no buffer.'],
+ ['CH₃COOH / HCl','Two acids. Nothing here catches H₃O⁺.'],['NH₃ / NaOH','Two bases. Nothing here catches OH⁻.'],
+ ['CH₃COOH / F⁻','Not a conjugate pair: CH₃COOH’s conjugate base is CH₃COO⁻, and F⁻ goes with HF.'],
+ ['HF / CH₃COO⁻','Not a conjugate pair: HF’s conjugate base is F⁻, and CH₃COO⁻ goes with CH₃COOH.'],
+ ['HNO₂ / NO₃⁻','Not a conjugate pair: HNO₂ and NO₃⁻ have different numbers of O atoms. HNO₂ goes with NO₂⁻ (and NO₃⁻ comes from the strong acid HNO₃).'],
+ ['CH₃COOH / NaCl','NaCl gives Cl⁻, which comes from a strong acid and can’t catch H₃O⁺. CH₃COOH needs its own conjugate base, CH₃COO⁻.']];
+const pairTxt=p=>`${p.acid} / ${p.base}`;
+function cardPair(c){const p=pick(PAIRS.filter(x=>!x.body&&(c==='1B'||x.lvl==='3A')));
+ return mc({kind:'pair',topic:'Buffer pairs',prompt:`Build a 🟣 <b>buffer tower</b>: pick a <b>weak acid with its own conjugate base</b>.`,answer:pairTxt(p),pair:p.id,wrong:shuf(BAD_PAIRS).slice(0,3),
+  hint:`A buffer = a weak acid + its conjugate base. The two formulas differ by exactly <b>one H⁺</b> (one H and one charge), and the acid is <b>not</b> on the strong-acid list.`,
+  why:`${p.acid} (weak acid) catches OH⁻ and ${p.base} (its conjugate base) catches H₃O⁺. They differ by one H⁺, so they are a conjugate pair.<br>${EQ.acid(p)}<br>${EQ.base(p)}`,method:'acid.buffer',video:'buffer'})}
+function cardStrong(k){const sa=k==='sa',right=pick(ofCat(sa?'SA':'SB'))[0];const pool=sa?[...ofCat('WA'),...ofCat('N'),...ofCat('SB'),...ofCat('WB')]:[...ofCat('WB'),...ofCat('N'),...ofCat('SA'),...ofCat('WA')];
+ let wrong=shuf(pool.map(s=>s[0])).slice(0,3);if(sa){const la=Object.entries(LOOKALIKE).find(([w,s])=>s===right);if(la&&RNG()<.7)wrong=[la[0],...wrong.filter(x=>x!==la[0]).slice(0,2)]}
+ return mc({kind:k,topic:'Strong vs. weak',prompt:sa?`💥 <b>Acid blast</b>: it wipes out the OH⁻ on screen. Which one is a <b>strong acid</b>?`:`💥 <b>Base blast</b>: it wipes out the H₃O⁺ on screen. Which one is a <b>strong base</b>?`,answer:right,
+  wrong:wrong.map(f=>[f,wrongFor(f,k)]),hint:sa?`Strong acids are on the Green Sheet list: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄.`:`Strong bases are soluble hydroxides of group 1 and Ca, Sr, Ba: NaOH, KOH, LiOH, Ca(OH)₂, Sr(OH)₂, Ba(OH)₂.`,
+  why:`${right} ${SUB[right][3]}. ${sa?'All of it becomes H₃O⁺, so it neutralizes OH⁻ one to one: H₃O⁺ + OH⁻ → 2 H₂O.':'All of it becomes OH⁻, so it neutralizes H₃O⁺ one to one: OH⁻ + H₃O⁺ → 2 H₂O.'} Any blast left over goes into the beaker.`,method:'acid.strong',video:'strength'})}
+/* neutralization (3A): a blast of n meets m creatures */
+function cardNeut(){const sa=RNG()<.5,n=rnd(3,8),m=rnd(2,9);if(n===m)return cardNeut();const B=sa?'H₃O⁺':'OH⁻',C=sa?'OH⁻':'H₃O⁺',left=Math.abs(n-m),who=n>m?B:C;
+ const ans=`${left} ${who} left`,opts=new Set([ans]);const wrong=[];
+ const add=(t,r)=>{if(!opts.has(t)){opts.add(t);wrong.push([t,r])}};
+ add(`${n+m} ${B} left`,`Neutralization uses them up: each H₃O⁺ cancels one OH⁻ (H₃O⁺ + OH⁻ → 2 H₂O). You don’t add them.`);
+ add(`${left} ${n>m?C:B} left`,`Check which side was bigger: ${n} ${B} vs ${m} ${C}. The leftover is the one there was more of.`);
+ add('Nothing left: pH 7','Only equal amounts cancel completely. '+n+' and '+m+' are not equal.');
+ add(`${Math.min(n,m)} ${who} left`,`${Math.min(n,m)} pairs cancel. What is left is the difference, ${Math.max(n,m)} − ${Math.min(n,m)}.`);
+ return mc({kind:'neut',topic:'Neutralization',prompt:`A 💥 blast of <b>${n} ${B}</b> hits <b>${m} ${C}</b> on the path. After they neutralize, what is left?`,answer:ans,wrong:wrong.slice(0,3),
+  hint:`H₃O⁺ + OH⁻ → 2 H₂O, one to one. Cancel ${Math.min(n,m)} pairs, then see what is left.`,
+  why:`${Math.min(n,m)} H₃O⁺ and ${Math.min(n,m)} OH⁻ cancel (H₃O⁺ + OH⁻ → 2 H₂O). ${left} ${who} ${left===1?'is':'are'} left over, and ${left===1?'it goes':'they go'} into the beaker${n>m?' (the blast overshot)':''}.`,method:'acid.reactions',video:'stoich'})}
+
+/* ---- typed pH cards (3A). pH answers: decimal places = sig figs of the concentration (Dr. Dan's log rule). ---- */
+const sciTxt=(m,e,sf)=>`${m.toFixed(sf-1)} × 10${supN(-e)}`;
+function mant(sf){return sf===2?rnd(11,99)/10:rnd(101,999)/100}
+function cardPH(kind,live){kind=kind||pick(['phH','phH','phOH','hPH','pohPH','phHCl']);
+ if(kind==='live'&&live){const h=live,e=Math.ceil(-Math.log10(h)),m=Number((h*10**e).toFixed(1));const c=m*10**-e,ph=-Math.log10(c);
+  return {kind:'ph',type:'num',topic:'pH from [H₃O⁺]',prompt:`🧪 <b>Lab check</b>: the beaker’s probe reads [H₃O⁺] = ${sciTxt(m,e,2)} M. What is the pH?`,num:ph,dp:2,tol:0.006,
+   hint:`pH = −log[H₃O⁺]. The concentration has 2 sig figs, so the pH gets <b>2 decimal places</b>.`,why:`pH = −log(${sciTxt(m,e,2)}) = <b>${ph.toFixed(2)}</b> (2 sig figs → 2 decimal places).`,method:'acid.pH',video:'ph'}}
+ const sf=rnd(2,3),m=mant(sf);
+ if(kind==='phH'||kind==='phOH'){const e=rnd(2,12),c=m*10**-e,lg=-Math.log10(c),oh=kind==='phOH',ph=oh?14-lg:lg;
+  return {kind:'ph',type:'num',topic:oh?'pH from [OH⁻]':'pH from [H₃O⁺]',prompt:`🧪 <b>Lab check</b>: [${oh?'OH⁻':'H₃O⁺'}] = ${sciTxt(m,e,sf)} M. What is the <b>pH</b>?`,num:ph,dp:sf,tol:sf===2?0.006:0.0006,
+   hint:oh?`First pOH = −log[OH⁻], then pH = 14.00 − pOH. ${sf} sig figs → <b>${sf} decimal places</b>.`:`pH = −log[H₃O⁺]. ${sf} sig figs in the concentration → <b>${sf} decimal places</b> in the pH.`,
+   why:oh?`pOH = −log(${sciTxt(m,e,sf)}) = ${lg.toFixed(sf+1)}<br>pH = 14.00 − ${lg.toFixed(sf+1)} = <b>${ph.toFixed(sf)}</b> (${sf} sig figs → ${sf} decimal places).`:`pH = −log(${sciTxt(m,e,sf)}) = <b>${ph.toFixed(sf)}</b> (${sf} sig figs → ${sf} decimal places).`,method:'acid.pH',video:oh?'ph':'log'}}
+ if(kind==='hPH'){const ph=rnd(150,1250)/100,h=10**-ph;
+  return {kind:'ph',type:'num',topic:'[H₃O⁺] from pH',prompt:`🧪 <b>Lab check</b>: the beaker reads pH ${ph.toFixed(2)}. What is [H₃O⁺] in M? (E notation is fine: 3.2E-5)`,num:h,sf:2,tol:0.012,unit:'M',
+   hint:`[H₃O⁺] = 10<sup>−pH</sup> (the inverse log: 2nd, then log). 2 decimal places in the pH → <b>2 sig figs</b>.`,why:`[H₃O⁺] = 10<sup>−${ph.toFixed(2)}</sup> = <b>${sciTxt(Number((h*10**Math.ceil(ph)).toFixed(1)),Math.ceil(ph),2)} M</b> (2 decimal places → 2 sig figs).`,method:'acid.invLog',video:'inv'}}
+ if(kind==='pohPH'){const ph=rnd(100,1300)/100,poh=14-ph;
+  return {kind:'ph',type:'num',topic:'pOH from pH',prompt:`🧪 <b>Lab check</b>: the beaker reads pH ${ph.toFixed(2)}. What is the <b>pOH</b>?`,num:poh,dp:2,tol:0.006,
+   hint:`pH + pOH = 14.00.`,why:`pOH = 14.00 − ${ph.toFixed(2)} = <b>${poh.toFixed(2)}</b>`,method:'acid.pH',video:'ph'}}
+ /* phHCl: a strong acid, [H₃O⁺] = its molarity; regular numbers (≥ 0.001) */
+ const acid=pick(['HCl','HBr','HNO₃','HClO₄','HI']),e=rnd(2,3),c=Number((m*10**-e).toFixed(e+sf-1)),ph=-Math.log10(c),ctxt=c.toFixed(e+sf-1);
+ return {kind:'ph',type:'num',topic:'pH of a strong acid',prompt:`🧪 <b>Lab check</b>: a ${ctxt} M ${acid} solution. What is its pH?`,num:ph,dp:sf,tol:sf===2?0.006:0.0006,
+  hint:`${acid} is strong, so [H₃O⁺] = ${ctxt} M. pH = −log[H₃O⁺]. ${sf} sig figs → <b>${sf} decimal places</b>.`,why:`${acid} is a strong acid, so [H₃O⁺] = ${ctxt} M.<br>pH = −log(${ctxt}) = <b>${ph.toFixed(sf)}</b> (${sf} sig figs → ${sf} decimal places).`,method:'acid.pH',video:'ph'}}
+
+/* ---- 1B cards: choose the pair, Henderson–Hasselbalch, buffer capacity ---- */
+const HH=(pKa,b,a)=>pKa+Math.log10(b/a);
+function cardPKa(target){const ps=PAIRS.filter(p=>!p.body);let p,T;
+ if(target!=null){T=target;p=ps.slice().sort((x,y)=>Math.abs(x.pKa-T)-Math.abs(y.pKa-T))[0]}else{p=pick(ps);T=r2(p.pKa+(rnd(-35,35)/100))}
+ const far=shuf(ps.filter(x=>Math.abs(pKa2(x)-T)>1.05&&x.acid!==p.acid)),wrong=[];const seen=new Set([p.pKa.toFixed(2)]);
+ for(const x of far){if(wrong.length>=3)break;if(seen.has(x.pKa.toFixed(2)))continue;seen.add(x.pKa.toFixed(2));const d=Math.abs(pKa2(x)-T);
+  wrong.push([`${pairTxt(x)} (pKa ${pKa2(x).toFixed(2)})`,`pKa ${pKa2(x).toFixed(2)} is ${d.toFixed(2)} units from pH ${T.toFixed(2)}. A buffer works best within pKa ± 1; this far away you’d need a ratio of about ${Math.round(10**d).toLocaleString('en-US')} to 1, so one side would be nearly gone (almost no capacity).`])}
+ return mc({kind:'pka',topic:'Choosing a buffer',prompt:`Your beaker must hold <b>pH ${T.toFixed(2)}</b>. Which buffer pair should you use?`,answer:`${pairTxt(p)} (pKa ${pKa2(p).toFixed(2)})`,pair:p.id,target:T,wrong,
+  hint:`Pick the pair whose <b>pKa</b> is closest to the target pH (within ±1). Then the acid and base amounts can be close to 1 : 1, the most capacity.`,
+  why:`pKa ${pKa2(p).toFixed(2)} is within 1 of pH ${T.toFixed(2)} (pKa = −log K<sub>a</sub>, K<sub>a</sub> = ${kaTxt(p)}). A buffer works best within pKa ± 1, where both parts are in good supply.`,method:'acid.buffer',video:'bufCap'})}
+function cardRatio(pid,T){const p=pid?PAIR[pid]:pick(PAIRS.filter(x=>!x.body));if(T==null)T=r2(p.pKa+rnd(-60,60)/100);const pk=pKa2(p),ratio=10**(T-pk);
+ return {kind:'ratio',type:'num',topic:'Henderson–Hasselbalch ratio',pair:p.id,target:T,prompt:`Set up the beaker: you need <b>pH ${T.toFixed(2)}</b> with ${pairTxt(p)} (pKa ${pk.toFixed(2)}). What ratio <b>[${p.base}] / [${p.acid}]</b> do you need?`,
+  num:ratio,sf:2,tol:0.012,hint:`pH = pKa + log([base]/[acid]), so [base]/[acid] = 10<sup>(pH − pKa)</sup>. Give 2 sig figs.`,
+  why:`pH = pKa + log([${p.base}]/[${p.acid}])<br>${T.toFixed(2)} = ${pk.toFixed(2)} + log(ratio)<br>ratio = 10<sup>${(T-pk).toFixed(2)}</sup> = <b>${ratio.toPrecision(2)}</b>${ratio>1?` (more ${p.base} than ${p.acid}, because the target is above the pKa)`:ratio<1?` (more ${p.acid} than ${p.base}, because the target is below the pKa)`:''}.`,method:'acid.buffer',video:'buffer'}}
+const mm=x=>x.toFixed(2);
+/* H–H is only used where it agrees with the full charge balance (0.100 L) to 0.01; otherwise a new set of numbers
+   (live beaker numbers: null, and the page asks a different card) */
+function cardHH(p,a,b,addH,addOH){const live=a!=null;for(let t=0;t<60;t++){const q=cardHH1(p,a,b,addH,addOH);const P=PAIR[q.pair];
+ const nb=q.addH?q.b-q.x:q.b+q.x,na=q.addH?q.a+q.x:q.a-q.x;const ex=-Math.log10(solveH(nb/1000,(na+nb)/1000,P.Ka,0.1));
+ if(na>0&&nb>0&&Math.abs(ex-HH(P.pKa,nb,na))<=0.01)return q;if(live&&t>8)return null}return null}
+function cardHH1(p,a,b,addH,addOH){p=p||pick(PAIRS.filter(x=>!x.body));if(a==null){a=rnd(20,90)/10;b=rnd(20,90)/10}
+ a=r2(a);b=r2(b);const pk=pKa2(p);let kind='hh',x=0,prompt,why,na=a,nb=b;
+ if(addH==null&&addOH==null&&RNG()<.6){if(RNG()<.5){addH=Number((rnd(2,Math.max(2,Math.floor(b*10)-5))/10).toFixed(1))}else{addOH=Number((rnd(2,Math.max(2,Math.floor(a*10)-5))/10).toFixed(1))}}
+ if(addH){x=addH;nb=b-x;na=a+x;kind='hhAdd'}else if(addOH){x=addOH;nb=b+x;na=a-x;kind='hhAdd'}
+ const ph=HH(pk,nb,na);
+ const head=`The beaker holds <b>${mm(a)} mmol ${p.acid}</b> and <b>${mm(b)} mmol ${p.base}</b> (pKa ${pk.toFixed(2)}).`;
+ if(kind==='hh'){prompt=`🧪 <b>Lab check</b>: ${head} What is the pH? Round to 2 decimal places.`;why=`pH = pKa + log(mol base / mol acid)<br>pH = ${pk.toFixed(2)} + log(${mm(b)} / ${mm(a)}) = <b>${ph.toFixed(2)}</b><br>Both are in the same beaker, so the volume cancels and mmol work in the ratio.`}
+ else if(addH){prompt=`🧪 <b>Lab check</b>: ${head} Then <b>${x.toFixed(2)} mmol H₃O⁺</b> leak in. What is the pH now? Round to 2 decimal places.`;why=`First the reaction: ${EQ.base(p)}<br>${p.base}: ${mm(b)} − ${x.toFixed(2)} = ${mm(nb)} mmol; ${p.acid}: ${mm(a)} + ${x.toFixed(2)} = ${mm(na)} mmol<br>pH = ${pk.toFixed(2)} + log(${mm(nb)} / ${mm(na)}) = <b>${ph.toFixed(2)}</b>`}
+ else{prompt=`🧪 <b>Lab check</b>: ${head} Then <b>${x.toFixed(2)} mmol OH⁻</b> leak in. What is the pH now? Round to 2 decimal places.`;why=`First the reaction: ${EQ.acid(p)}<br>${p.acid}: ${mm(a)} − ${x.toFixed(2)} = ${mm(na)} mmol; ${p.base}: ${mm(b)} + ${x.toFixed(2)} = ${mm(nb)} mmol<br>pH = ${pk.toFixed(2)} + log(${mm(nb)} / ${mm(na)}) = <b>${ph.toFixed(2)}</b>`}
+ return {kind,type:'num',topic:kind==='hh'?'Henderson–Hasselbalch':'Adding acid or base to a buffer',pair:p.id,prompt,num:ph,dp:2,tol:0.011,a,b,x,addH:!!addH,
+  hint:kind==='hh'?`pH = pKa + log([base]/[acid]). Use the mmol of each: the volume cancels.`:`Do the reaction first (mmol before → after), then pH = pKa + log(base/acid).`,why,method:'acid.buffer',video:kind==='hh'?'buffer':'bufAdd'}}
+function cardCap(){const p=pick(PAIRS.filter(x=>!x.body)),sa=RNG()<.5;const sets=shuf([[1,1],[4,4],[2,6],[6,2]]),T=sa?'H₃O⁺':'OH⁻';
+ const score=s=>sa?s[1]:s[0],best=sets.slice().sort((x,y)=>score(y)-score(x))[0];const txt=s=>`${s[0]}.0 mmol ${p.acid} + ${s[1]}.0 mmol ${p.base}`;
+ return mc({kind:'cap',topic:'Buffer capacity',prompt:`Which buffer can soak up the most <b>${T}</b> before it fails?`,answer:txt(best),
+  wrong:sets.filter(s=>s!==best).map(s=>[txt(s),`Only ${score(s)}.0 mmol of ${sa?p.base:p.acid} is there to catch ${T}${sa?` (${EQ.base(p)})`:` (${EQ.acid(p)})`}. ${score(best)}.0 mmol beats it.`]),
+  hint:`${T} is caught by the ${sa?'conjugate base, '+p.base:'weak acid, '+p.acid}. More of that part = more capacity for ${T}.`,
+  why:`${sa?p.base:p.acid} is the part that catches ${T}, and this buffer has the most of it: ${score(best)}.0 mmol. Capacity depends on the <b>amount</b> of each part, not just the ratio.`,method:'acid.buffer',video:'bufCap'})}
+/* 🔮 predict the beaker's pH after the next wave, if nothing is caught (towerless levels) */
+function waveWords(s,def){const n=waveCount(s),w=[];if(n.H)w.push(`${n.H} H₃O⁺`);if(n.W)w.push(`${n.W} CH₃COOH (¼ each)`);if(n.O)w.push(`${n.O} OH⁻`);if(n.X)w.push(`a boss of ${def.boss} OH⁻`);return w.join(' and ')}
+function cardPredict(B,s,def){const n=waveCount(s),net=waveNet(s,def),after=phAfter(B,net),now=beakerPH(B);
+ if(B.type==='hh'&&B.pair&&!n.W&&!n.X&&(!n.H||!n.O)){const mmolU=B.u*1000,q=cardHH(PAIR[B.pair],B.ha*mmolU,B.a*mmolU,n.H?n.H*mmolU:null,n.O?n.O*mmolU:null);
+  if(q){q.kind='predict';q.prompt=q.prompt.replace('🧪 <b>Lab check</b>: ','🔮 <b>Predict</b>: ').replace(/Then <b>([0-9.]+) mmol (H₃O⁺|OH⁻)<\/b> leak in\. What is the pH now\?/,(_,x,ion)=>`The next wave drops ${waveWords(s,def)} = <b>${x} mmol ${ion}</b>, and nothing catches them. What will the pH be after the wave?`).replace(/ Round to 2 decimal places\.$/,'');q.after=after;return q}}
+ const water=beakerPH(waterTwin(B,net)),opp=phAfter(B,-net),f=x=>x.toFixed(2),ans=f(after),seen=new Set([ans]),wrong=[];
+ const add=(x,r)=>{const t=f(x);if(!seen.has(t)&&wrong.length<3){seen.add(t);wrong.push([`pH ${t}`,r])}};
+ add(water,`That’s what <b>plain water</b> would read. A buffer swaps ${net<0?'A⁻ → HA':'HA → A⁻'} with each drop, so the pH moves much less.`);
+ add(opp,`Wrong direction: ${net<0?'H₃O⁺ is an acid, so the pH goes <b>down</b>':'OH⁻ is a base, so the pH goes <b>up</b>'}.`);
+ add(now,`The pH does move a little: the ratio of base to acid changes with every drop.`);
+ add(after+(net<0?-0.6:0.6),`Too big a change for a buffer this full. Only ${Math.abs(net).toFixed(2).replace(/\.00$/,'')} units shift the ratio.`);
+ const q=mc({kind:'predict',topic:'Predicting a buffer’s pH',prompt:`🔮 <b>Predict</b>: the beaker reads pH ${f(now)}. The next wave drops ${waveWords(s,def)} into it, and nothing catches them. What will it read after the wave?`,answer:`pH ${ans}`,wrong,
+  hint:`A buffer’s pH changes only a little: ${net<0?'H₃O⁺ turns A⁻ into HA, so the pH drops':'OH⁻ turns HA into A⁻, so the pH rises'}, but far less than plain water.`,
+  why:`${net<0?'Each H₃O⁺ turns one A⁻ into HA':'Each OH⁻ turns one HA into A⁻'}, so the ratio shifts a little and the pH goes from ${f(now)} to <b>${ans}</b>. Plain water would have gone to ${f(water)}.`,method:'acid.buffer',video:'bufAdd'});q.after=after;return q}
+
+/* which cards each level can ask: 'pick' (tower kind decides), 'ph' (3A Lab check), 'hh' (1B Lab check) */
+function cardFor(kind,course,ctx){ctx=ctx||{};
+ if(kind==='acid')return cardAcid(course);if(kind==='base')return cardBase(course);if(kind==='pair')return cardPair(course);
+ if(kind==='sa'||kind==='sb')return cardStrong(kind);if(kind==='neut')return cardNeut();
+ if(kind==='ph')return ctx.live&&RNG()<.4?cardPH('live',ctx.live):RNG()<.15?cardNeut():cardPH();
+ if(kind==='hh'){const b=ctx.beaker;const r=RNG();if(b&&b.pair&&r<.5&&b.ha*b.u>1e-4&&b.a*b.u>1e-4){const q=cardHH(PAIR[b.pair],b.ha*b.u*1000,b.a*b.u*1000);if(q)return q}if(r<.65)return cardRatio();if(r<.8)return cardCap();return cardHH()}
+ if(kind==='pka')return cardPKa(ctx.target);if(kind==='ratio')return cardRatio(ctx.pair,ctx.target);if(kind==='cap')return cardCap();
+ return cardAcid(course)}
+
+/* ---------------- the board: glass tubing from the top-left down to the beaker ---------------- */
+const BW=360,BH=560;
+const PATH=[[-24,62],[300,62],[300,170],[60,170],[60,282],[300,282],[300,392],[180,392],[180,452]];
+const SEG=[];let PLEN=0;for(let i=1;i<PATH.length;i++){const [x0,y0]=PATH[i-1],[x1,y1]=PATH[i],l=Math.hypot(x1-x0,y1-y0);SEG.push([x0,y0,x1,y1,PLEN,l]);PLEN+=l}
+function posAt(d){for(const [x0,y0,x1,y1,s,l] of SEG){if(d<=s+l){const t=(d-s)/l;return [x0+(x1-x0)*t,y0+(y1-y0)*t]}}const [x,y]=PATH[PATH.length-1];return [x,y]}
+const PADS=[[180,116],[96,116],[264,116],[180,226],[96,226],[264,226],[180,336],[96,336],[268,452]];
+const RANGE=78,RATE=0.42,CAP={acid:5,base:5,pair:6};
+/* how much of the tube each pad can reach (used for hints and by the check bot) */
+const PAD_COVER=PADS.map(([px,py])=>{let n=0;for(let d=0;d<PLEN;d+=4){const [x,y]=posAt(d);if(Math.hypot(x-px,y-py)<=RANGE)n++}return n});
+
+/* ---------------- levels ----------------
+   waves: 'O6' = six OH⁻, 'H4O4' = mixed, 'S' = spectator Na⁺/Cl⁻ (harmless). builds: towers at the start; perWave: +builds after each wave.
+   kinds: towers allowed. card: 'pick' (the tower’s own question), 'ph' or 'hh' (a Lab check earns the tower).
+   beaker: {type:'water'} (3A) | {type:'buf',pair,ha,a} (3A, units) | {type:'hh',pair,target,total} (1B: the student picks and sets it).
+   u = mol per creature, V = L. band = pH range that must hold. gate = Lab check before these waves (by number). star3 = most leaks for ★★★. */
+const W3={type:'water',u:1e-8,V:0.1};
+const LEVELS={
+ '3A':{
+  learn:[
+   {id:'l-acid',t:'Acid towers catch OH⁻',waves:['O5'],builds:1,perWave:0,kinds:['acid'],speed:40,intro:'OH⁻ makes the beaker basic. A <b>weak acid</b> hands its H⁺ to OH⁻: HA + OH⁻ → A⁻ + H₂O. Tap a glowing pad and answer to build an 🟠 acid tower.',method:'acid.strong',video:'strength'},
+   {id:'l-base',t:'Base towers catch H₃O⁺',waves:['H5'],builds:1,perWave:0,kinds:['base'],speed:40,intro:'H₃O⁺ makes the beaker acidic. The <b>conjugate base</b> of a weak acid grabs it: A⁻ + H₃O⁺ → HA + H₂O. Not every anion can: Cl⁻ from HCl is too weak.',method:'acid.conj',video:'conj'},
+   {id:'l-blast',t:'Strong is a blast',waves:['O6'],builds:0,perWave:0,kinds:[],blasts:1,blastN:6,speed:36,intro:'A strong acid is all H₃O⁺. A 💥 blast of 6 H₃O⁺ cancels up to 6 OH⁻ on the tube. Wait until all 6 OH⁻ are out, then blast. Too early, and the extra H₃O⁺ falls into the beaker: you overshoot.',method:'acid.reactions',video:'stoich'},
+   {id:'l-weak',t:'Weak acids barely bite',waves:['W8','H3W6'],builds:1,perWave:1,kinds:['base'],intro:'The pale creatures are <b>CH₃COOH</b>, a weak acid. Only a small part of it ionizes, so each one moves the pH far less than an H₃O⁺ from a strong acid. In this game one counts as <b>¼ of an H₃O⁺</b>. Watch the beaker as they fall in.',method:'acid.strong',video:'strength'},
+   {id:'l-pair',t:'Buffer towers catch both',waves:['H3O3','O3H3'],builds:1,perWave:1,kinds:['pair'],intro:'A buffer is a weak acid <b>with its own conjugate base</b>. The pair differs by one H⁺. A 🟣 buffer tower catches H₃O⁺ and OH⁻.',method:'acid.buffer',video:'buffer'},
+   {id:'l-cap',t:'Buffer capacity',waves:['H6','H6'],builds:1,perWave:1,kinds:['base','pair'],refill:true,intro:'A tower holds only so much. When its base side is used up, H₃O⁺ gets past: that’s <b>buffer capacity</b>. Tap a used-up tower to refill it, or build another.',method:'acid.buffer',video:'bufCap'},
+   {id:'l-beaker',t:'A buffer in the beaker',predict:true,waves:['H8','O8'],builds:0,perWave:0,kinds:[],beaker:{type:'buf',pair:'phos',ha:60,a:60,u:1e-8,V:0.1},band:[6.6,7.8],star3:99,intro:'This beaker already holds a phosphate buffer. No towers. Before each wave, 🔮 <b>predict</b> the pH, then watch the beaker. Plain water would have failed after about 9 H₃O⁺.',method:'acid.buffer',video:'bufAdd'},
+   {id:'l-lab',t:'Lab checks: pH',waves:['O4H4','H6O2'],builds:1,perWave:1,kinds:['acid','base','pair'],card:'ph',gate:[2],intro:'Now the towers cost a 🧪 <b>Lab check</b>: a pH calculation. pH = −log[H₃O⁺], and the pH gets as many <b>decimal places</b> as the concentration has sig figs.',method:'acid.pH',video:'log'}],
+  siege:[
+   {id:'drip',t:'First Drip',waves:['O6','H6'],builds:2,kinds:['acid','base']},
+   {id:'both',t:'Both Sides',waves:['H6O2','O7H2'],builds:2,kinds:['acid','base','pair']},
+   {id:'spect',t:'Spectators',waves:['H6S3','O7S3','H8O2S3'],builds:1,kinds:['acid','base','pair'],tip:'Gray Na⁺ and Cl⁻ are spectators: they don’t change the pH, so towers ignore them.',band:[6.2,7.8]},
+   {id:'blast1',t:'Blast Wisely',waves:['O12','H9O2'],builds:1,kinds:['acid','base','pair'],blasts:1,blastN:6,band:[6.2,7.8]},
+   {id:'lab1',t:'Lab Bench',waves:['H7O2','O8H2'],builds:1,kinds:['acid','base','pair'],card:'ph',gate:[1,2],band:[6.2,7.8]},
+   {id:'rush',t:'Rush Hour',waves:['H8O2W2','O10H2','H10O3W4'],builds:1,kinds:['acid','base','pair'],speed:50,gap:.7,band:[6.3,7.7]},
+   {id:'cap2',t:'Running Dry',waves:['H8','H10','H8O3'],builds:2,kinds:['base','pair'],refill:true,band:[6.3,7.7]},
+   {id:'lab2',t:'Inverse Log',waves:['O10H2','H11O3','O12H3'],builds:1,kinds:['acid','base','pair'],card:'ph',gate:[2,3],blasts:1,blastN:6,band:[6.3,7.7]},
+   {id:'pbuf',t:'Phosphate Beaker',waves:['H12O2','H14O3','O14H3'],builds:1,kinds:['acid','base','pair'],beaker:{type:'buf',pair:'phos',ha:40,a:40,u:1e-8,V:0.1},band:[6.6,7.8]},
+   {id:'storm',t:'Proton Storm',waves:['H13O3','O14H3','H16O4'],builds:2,kinds:['acid','base','pair'],speed:52,gap:.6,blasts:1,blastN:8,band:[6.5,7.5]},
+   {id:'lab3',t:'Night Shift',waves:['H12O3S4','O13H3S4','H15O4S3'],builds:2,kinds:['acid','base','pair'],card:'ph',gate:[1,2,3],speed:50,band:[6.5,7.5]},
+   {id:'final',t:'The Long Hold',tip:'The last wave ends with a 💀 <b>boss</b>: one blob of 10 OH⁻, like a drop of NaOH. Every catch by an acid side chips off one OH⁻. Get your acid sides full before it comes.',waves:['H12O3','O14H3','H16O4','O12H4','H4X'],boss:10,builds:3,kinds:['acid','base','pair'],speed:54,gap:.55,blasts:2,blastN:8,refill:true,band:[6.5,7.5]}]},
+ '1B':{
+  learn:[
+   {id:'b-pka',t:'Pick a pKa near the target',waves:['H4O4'],builds:1,perWave:0,kinds:['pair'],beaker:{type:'hh',target:4.90,total:8},intro:'Your beaker must hold one pH. A buffer works best when its <b>pKa</b> is within 1 of that pH. First pick the pair, then set its ratio.',video:'bufCap'},
+   {id:'b-ratio',t:'Set the ratio',waves:['H5O5'],builds:1,perWave:0,kinds:['pair'],beaker:{type:'hh',target:7.50,total:10},intro:'<b>Henderson–Hasselbalch</b>: pH = pKa + log([A⁻]/[HA]). Above the pKa you need more base than acid; below it, more acid.',video:'buffer'},
+   {id:'b-shift',t:'Leaks shift the ratio',waves:['H6','O6'],builds:1,perWave:1,kinds:['pair'],card:'hh',gate:[2],beaker:{type:'hh',target:3.80,total:10},intro:'Each H₃O⁺ that leaks in turns some A⁻ into HA (A⁻ + H₃O⁺ → HA + H₂O). Do the reaction in mmol first, then use Henderson–Hasselbalch.',video:'bufAdd'},
+   {id:'b-predict',t:'Predict, then watch',predict:true,waves:['H6','O9'],builds:0,perWave:0,kinds:[],star3:99,beaker:{type:'hh',target:4.70,total:10},band:.5,intro:'No towers. Before each wave, 🔮 <b>predict</b> the pH with Henderson–Hasselbalch, then watch every drop land. Reaction first (mmol), then the ratio.',video:'bufAdd'},
+   {id:'b-cap',t:'Small buffer, small capacity',waves:['H6','H6'],builds:2,perWave:1,kinds:['acid','base','pair'],beaker:{type:'hh',target:9.30,total:3},band:.3,intro:'Same ratio, less buffer: a 3 mmol buffer fails sooner than a 10 mmol one. Capacity depends on the <b>amounts</b>, not just the ratio.',video:'bufCap'},
+   {id:'b-blood',t:'The blood buffer',waves:['H4','O3'],builds:2,perWave:1,kinds:['acid','base','pair'],beaker:{type:'hh',pair:'blood',ha:60,a:1200,u:2e-5,V:0.1},band:[7.35,7.45],intro:'Blood is a giant buffer: H₂CO₃ / HCO₃⁻ with about <b>20 times</b> more HCO₃⁻. pKa 6.10 + log(20) = 7.40. The band is tight: 7.35 to 7.45.',video:'bufBlood'}],
+  siege:[
+   {id:'formic',t:'Ant Hill (pH 3.90)',waves:['H8O2','O9H2'],builds:2,kinds:['acid','base','pair'],beaker:{type:'hh',target:3.90,total:10}},
+   {id:'vinegar',t:'Vinegar Works (pH 4.60)',waves:['H9O2','O10H2'],builds:1,kinds:['acid','base','pair'],card:'hh',gate:[2],beaker:{type:'hh',target:4.60,total:6}},
+   {id:'cells',t:'Inside the Cell (pH 7.10)',waves:['H10O2','O11H3'],builds:1,kinds:['acid','base','pair'],card:'hh',gate:[1,2],beaker:{type:'hh',target:7.10,total:6}},
+   {id:'pool',t:'Pool Deck (pH 7.60)',waves:['O11H2','O13H3'],builds:1,kinds:['acid','base','pair'],beaker:{type:'hh',target:7.60,total:6},blasts:1,blastN:6},
+   {id:'cleaner',t:'Window Cleaner (pH 9.00)',waves:['H11O2','H12O3','O13H3'],builds:2,kinds:['acid','base','pair'],card:'hh',gate:[2,3],beaker:{type:'hh',target:9.00,total:5}},
+   {id:'soda',t:'Washing Soda (pH 10.50)',waves:['H12O3','O13H3','H15O3'],builds:1,kinds:['acid','base','pair'],beaker:{type:'hh',target:10.50,total:5},speed:50},
+   {id:'lowcap',t:'Thin Buffer',waves:['H9O2','O10H2','H11O3'],builds:2,kinds:['acid','base','pair'],card:'hh',gate:[2,3],beaker:{type:'hh',target:5.10,total:3},band:.3,refill:true},
+   {id:'blood2',t:'Code Blue (blood)',waves:['H9O2','O8H2','H12O3'],builds:2,kinds:['acid','base','pair'],beaker:{type:'hh',pair:'blood',ha:60,a:1200,u:2e-5,V:0.1},band:[7.35,7.45],blasts:1,blastN:6},
+   {id:'storm1b',t:'Equivalence Storm',waves:['H14O3','O15H3','H17O4'],builds:2,kinds:['acid','base','pair'],card:'hh',gate:[1,2,3],beaker:{type:'hh',target:6.50,total:5},speed:52,gap:.6,blasts:1,blastN:8},
+   {id:'final1b',t:'Master Buffer',tip:'The last wave ends with a 💀 <b>boss</b>: one blob of 10 OH⁻, like a drop of NaOH. Every catch by an acid side chips off one OH⁻. Get your acid sides full before it comes.',waves:['H13O3','O15H3','H17O4','O13H4','H4X'],boss:10,builds:2,kinds:['acid','base','pair'],card:'hh',gate:[2,4],beaker:{type:'hh',target:8.80,total:5},speed:54,gap:.55,blasts:2,blastN:8,refill:true}]}};
+/* defaults */
+for(const c of ['3A','1B'])for(const g of ['learn','siege'])LEVELS[c][g].forEach(l=>{Object.assign(l,Object.assign({perWave:1,speed:44,gap:.9,blasts:0,blastN:6,card:'pick',gate:[],star3:2,refill:false},Object.assign({},l)));
+ if(!l.beaker)l.beaker=W3;if(!l.band)l.band=l.beaker.type==='water'?[6.0,8.0]:l.beaker.type==='buf'?[6.6,7.8]:0.25;l.course=c;l.learn=g==='learn'});
+const ENDLESS={'3A':{id:'endless',t:'Endless Siege',endless:true,boss:8,kinds:['acid','base','pair'],builds:2,perWave:1,card:'mix',beaker:W3,band:[6.0,8.0],blasts:1,blastN:6,refill:true,gap:.8,speed:44,gate:[],star3:0},
+ '1B':{id:'endless',t:'Endless Siege',endless:true,boss:8,kinds:['acid','base','pair'],builds:2,perWave:1,card:'mix',beaker:{type:'hh',target:null,total:10},band:.25,blasts:1,blastN:6,refill:true,gap:.8,speed:44,gate:[],star3:0}};
+ENDLESS['3A'].course='3A';ENDLESS['1B'].course='1B';
+/* endless waves lean one way (a balanced wave just flips a buffer back and forth), and grow */
+/* from wave 3 weak acids join; every 5th wave ends with a titration boss */
+function endlessWave(n){const big=5+2*n,small=1+Math.floor(n/2),w=n>=3?`W${Math.floor(n/2)}`:'';return (n%2?`H${big}O${small}`:`O${big}H${small}`)+w+(n%5===0?'X':'')}
+
+/* ---------------- the beaker ----------------
+   ha, a: weak acid and conjugate base (in creature units); xs: extra strong acid (+) or strong base (−) that no buffer took.
+   pH comes from the full charge balance (the same solver as Proton Swap!'s Buffer Lab):
+   h + pos/V − CT/V · Ka/(Ka + h) − Kw/h = 0, with pos = a − xs (net spectator charge) and CT = ha + a. */
+function solveH(pos,CT,Ka,V){const f=h=>h+pos/V-(CT>0?CT/V*Ka/(Ka+h):0)-KW/h;let lo=-15.5,hi=1.5;
+ for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(10**m)>0)hi=m;else lo=m}return 10**((lo+hi)/2)}
+function beakerPH(B){const Ka=B.pair?PAIR[B.pair].Ka:1;return -Math.log10(solveH((B.a-B.xs)*B.u,(B.ha+B.a)*B.u,Ka,B.V))}
+function beakerH(B){return 10**-beakerPH(B)}
+/* make a 1B beaker from the pair and ratio: total mmol split so base/acid = ratio; u = 0.10 mmol per creature */
+function hhBeaker(pid,ratio,total){const u=1e-4,mm=total||10,acid=mm/(1+ratio),base=mm-acid;return {type:'hh',pair:pid,ha:acid/0.1,a:base/0.1,xs:0,u,V:0.1}}
+function newBeaker(def){const b=def.beaker;if(b.type==='water')return {type:'water',pair:null,ha:0,a:0,xs:0,u:b.u,V:b.V};
+ if(b.type==='buf'||(b.type==='hh'&&b.pair&&b.ha!=null))return {type:b.type,pair:b.pair,ha:b.ha,a:b.a,xs:0,u:b.u,V:b.V};return null}
+/* n units of H₃O⁺ (k 'H') or OH⁻ (k 'O') fall in; n may be a fraction (a weak acid). First they cancel leftover strong base/acid,
+   then the buffer part that catches them, then whatever is left stays as extra strong acid/base. */
+function leak(B,k,n){let r=n==null?1:n;if(k==='H'){if(B.xs<0){const t=Math.min(r,-B.xs);B.xs+=t;r-=t}if(r>0&&B.a>0){const t=Math.min(r,B.a);B.a-=t;B.ha+=t;r-=t}if(r>0)B.xs+=r}
+ else{if(B.xs>0){const t=Math.min(r,B.xs);B.xs-=t;r-=t}if(r>0&&B.ha>0){const t=Math.min(r,B.ha);B.ha-=t;B.a+=t;r-=t}if(r>0)B.xs-=r}}
+const cloneB=B=>Object.assign({},B);
+/* the beaker's whole curve: pH after net k units of OH⁻ (k > 0) or H₃O⁺ (k < 0) more than now. Used for the live pH curve and predictions. */
+function phAfter(B,k){const c=cloneB(B);if(k>0)leak(c,'O',k);else if(k<0)leak(c,'H',-k);return beakerPH(c)}
+function phCurve(B,lo,hi,stepK){const out=[];stepK=stepK||1;for(let k=lo;k<=hi+1e-9;k+=stepK)out.push([k,phAfter(B,k)]);return out}
+/* plain water with the same units and volume (the "no buffer" ghost) */
+function waterTwin(B,net){return {type:'water',pair:null,ha:0,a:0,xs:-(net||0),u:B.u,V:B.V}}
+function bandOf(def,B){if(Array.isArray(def.band))return def.band;const t=B&&B.target!=null?B.target:def.beaker.target;return [r2(t-def.band),r2(t+def.band)]}
+
+/* ---------------- the siege (pure simulation; the page draws it) ---------------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const WEAK=0.25;
+function waveCount(s){const n={H:0,O:0,S:0,W:0,X:0};s.replace(/([HOSWX])(\d*)/g,(_,k,d)=>{n[k]+=d?+d:1;return ''});return n}
+function parseWave(s,seed){const n=waveCount(s),list=[],r=mulberry(seed);
+ const ks=['H','O','S','W'],left=Object.assign({},n),tot=n.H+n.O+n.S+n.W;for(let i=0;i<tot;i++){let x=r()*(left.H+left.O+left.S+left.W),k='W';for(const q of ks){if(x<left[q]){k=q;break}x-=left[q]}left[k]--;list.push(k==='S'?(r()<.5?'Na':'Cl'):k)}
+ for(let i=0;i<n.X;i++)list.push('X');return list}
+/* net units a wave adds if nothing is caught: + = OH⁻ (base), − = H₃O⁺ (acid) */
+function waveNet(s,def){const n=waveCount(s);return n.O+n.X*((def&&def.boss)||0)-n.H-n.W*WEAK}
+function newGame(def,seed){seed=seed||1;const G={def,seed,t:0,wave:0,nWaves:def.endless?Infinity:def.waves.length,spawn:[],spawnT:0,cr:[],towers:{},builds:def.builds,blasts:def.blasts,
+ B:newBeaker(def),net:0,leaks:0,leakH:0,leakO:0,caught:0,score:0,state:'prep',uid:0,minPH:99,maxPH:-1,wrong:0,shown:0};if(G.B)G.band=bandOf(def,G.B);return G}
+function setBeaker(G,pid,ratio){const b=G.def.beaker;G.B=hhBeaker(pid,ratio,b.total);G.B.target=b.target!=null?b.target:G.target;G.band=bandOf(G.def,G.B)}
+function waveText(G,i){return G.def.endless?endlessWave(i+1):G.def.waves[i]}
+function startWave(G){const s=waveText(G,G.wave);G.spawn=parseWave(s,G.seed*31+G.wave);G.spawnT=0;G.state='wave';G.waveStr=s;G.speed=G.def.endless?Math.min(62,G.def.speed+G.wave*2):G.def.speed;G.gap=G.def.endless?Math.max(.45,G.def.gap-G.wave*.03):G.def.gap}
+function placeTower(G,pad,kind,pid,big){const cap=CAP[kind]*(big?2:1);G.towers[pad]={kind,pair:pid,cap,ha:kind==='acid'?cap:kind==='pair'?cap/2:0,a:kind==='base'?cap:kind==='pair'?cap/2:0,cd:0,fx:0};return G.towers[pad]}
+function refill(G,pad){const T=G.towers[pad];if(!T)return;T.ha=T.kind==='acid'?T.cap:T.kind==='pair'?T.cap/2:0;T.a=T.kind==='base'?T.cap:T.kind==='pair'?T.cap/2:0}
+/* blast: k 'sa' (cancels OH⁻) or 'sb' (cancels H₃O⁺). Returns {n, hit, left, kind}. Extra goes into the beaker. */
+function blast(G,k){const n=G.def.blastN,want=k==='sa'?['O','X']:['H'],list=G.cr.filter(c=>want.includes(c.k)&&!c.dead).sort((a,b)=>b.d-a.d),hits=[];let used=0;
+ for(const c of list){if(used>=n)break;if(c.k==='X'){const t=Math.min(c.n,n-used);c.n-=t;used+=t;if(c.n<=0){c.dead=1;c.by='blast'}hits.push(c)}else{c.dead=1;c.by='blast';used++;hits.push(c)}}
+ const left=n-used;if(left>0){leak(G.B,k==='sa'?'H':'O',left);G.net+=k==='sa'?-left:left;if(k==='sa')G.leakH+=left;else G.leakO+=left}G.blasts--;return {n,hit:used,left,kind:k,hits}}
+function phNow(G){return G.B?beakerPH(G.B):7}
+function inBand(G,ph){const [lo,hi]=G.band;return ph>=lo-1e-9&&ph<=hi+1e-9}
+/* one tick. Returns a list of events for the page to draw: spawn, catch (tower can't: dry), leak, wave, win, fail */
+function step(G,dt){const ev=[];if(G.state!=='wave')return ev;G.t+=dt;
+ if(G.spawn.length){G.spawnT-=dt;if(G.spawnT<=0){const k=G.spawn.shift();G.cr.push({id:++G.uid,k,d:0,dead:0,wob:(G.uid*37)%100/100,n:k==='X'?G.def.boss:1});G.spawnT=G.gap;ev.push({k:'spawn'})}}
+ for(const c of G.cr){if(c.dead)continue;c.d+=G.speed*dt*(c.k==='Na'||c.k==='Cl'?.8:c.k==='W'?.7:c.k==='X'?.5:1);
+  if(c.d>=PLEN){c.dead=1;if(c.k==='H'||c.k==='O'||c.k==='W'||c.k==='X'){const acid=c.k==='H'||c.k==='W',amt=c.k==='W'?WEAK:c.n;leak(G.B,acid?'H':'O',amt);G.net+=acid?-amt:amt;
+    G.leaks+=c.k==='X'?c.n:1;if(c.k==='H'||c.k==='W')G.leakH++;else G.leakO+=c.k==='X'?c.n:1;const ph=phNow(G);ev.push({k:'leak',c,ph})}else ev.push({k:'spect',c})}}
+ for(const pad in G.towers){const T=G.towers[pad];T.cd-=dt;if(T.cd>0)continue;const [px,py]=PADS[pad];let best=null,dry=null;
+  for(const c of G.cr){if(c.dead||c.k==='Na'||c.k==='Cl')continue;const [x,y]=posAt(c.d);if(Math.hypot(x-px,y-py)>RANGE)continue;
+   const base=c.k==='O'||c.k==='X',can=base?T.ha>=1:T.a>=1;if(!can){if(!dry)dry=c;continue}if(!best||c.d>best.d)best=c}
+  if(best){const base=best.k==='O'||best.k==='X';if(best.k==='X'){best.n--;if(best.n<=0){best.dead=1;best.by=pad}}else{best.dead=1;best.by=pad}
+   if(base){T.ha--;T.a++}else{T.a--;T.ha++}T.cd=RATE;G.caught++;G.score+=best.k==='X'?15:10;ev.push({k:'catch',pad:+pad,c:best,T})}
+  else if(dry&&!T.dryNote){T.dryNote=1;ev.push({k:'dry',pad:+pad,c:dry,T})}}
+ G.cr=G.cr.filter(c=>!c.dead||false);
+ const ph=phNow(G);G.minPH=Math.min(G.minPH,ph);G.maxPH=Math.max(G.maxPH,ph);
+ if(!inBand(G,ph)){G.state='fail';ev.push({k:'fail',ph});return ev}
+ if(!G.spawn.length&&!G.cr.length){G.wave++;G.score+=50;for(const p in G.towers)G.towers[p].dryNote=0;
+  if(G.wave>=G.nWaves){G.state='win';ev.push({k:'win'})}else{G.state='prep';G.builds+=G.def.perWave;ev.push({k:'wave',n:G.wave})}}
+ return ev}
+function stars(G){if(G.state!=='win')return 0;return 1+(G.wrong<=1&&!G.shown?1:0)+(G.leaks<=G.def.star3?1:0)}
+/*CORE-END*/
+
+/* ---------- painted art (assets/*.webp from ART-BRIEF.md); a missing picture just disappears ---------- */
+/* HAVE lists the pictures in assets/ so missing ones are never requested (no 404s); add a name when its picture arrives */
+const HAVE=new Set(['logo','bea','hydro','twins','mode-school','mode-siege','mode-endless']);
+const ART=(n,cls,alt)=>HAVE.has(n)?`<img src="assets/${n}.webp" class="${cls||''}" alt="${alt||''}" onerror="this.remove()">`:'';
+const POR={'l-pair':'twins','b-ratio':'twins'};
+const SCENE={'l-acid':'cut-start','b-pka':'cut-start','l-cap':'cut-capacity','b-cap':'cut-capacity','lowcap':'cut-capacity','b-blood':'cut-blood','blood2':'cut-blood'};
+
+/* ============================== GAME SETTINGS ============================== */
+const GAME_ID='buffertower',GAME_NAME='Buffer Tower Defense',GAME_ICON='🛡️',GAME_KEY='itsdrdan-buffertower';
+const COURSES=['3A','1B'];                     /* 3A default; the 1B track lives on the Study Hub only */
+const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+const MODES=[{id:'learn',title:'Buffer School',short:'Short lessons, one idea each',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
+ {id:'siege',title:'Siege Levels',short:'Levels with goals and 3 stars',icon:'🏰',mb:'#f1eafb',ma:'#9a7fcf',group:'Practice'},
+ {id:'endless',title:'Endless Siege',short:'Waves get harder, no hints',icon:'♾️',mb:'#fde8ec',ma:'#d97a8f',group:'Test yourself'},
+ {id:'check',title:'Skill Check',short:'10 questions, one try each',icon:'📝',mb:'#fff3dc',ma:'#d9a441',group:'Test yourself'}];
+const GROUPS=['Learn','Practice','Test yourself'];
+/* Dr. Dan's videos (same timestamps as Proton Swap!) */
+const VIDEO_FOR={strength:['tGqiUbBxqec',185,'Strong vs. weak: how many ions form'],ph:['M5gCzKjb0kA',240,'pH, pOH, H⁺ and OH⁻'],inv:['M5gCzKjb0kA',660,'From pH back to [H⁺]'],
+ log:['AAOXGkcrUMg',225,'Log sig figs: count decimal places'],conj:['T8Uxtqoi1-8',300,'Finding conjugate acid–base pairs'],stoich:['tbcxL9K3KBU',0,'Practice: neutralization, pH and pOH'],
+ buffer:['-UrwKIGAj08',20,'Buffers resist changes in pH'],bufAdd:['-UrwKIGAj08',150,'What a buffer does with added acid'],bufBlood:['-UrwKIGAj08',190,'The blood buffer'],bufCap:['-UrwKIGAj08',800,'Buffer capacity']};
+const KIND={acid:{name:'Acid tower',icon:'A',col:'#f29a44',dark:'#c96f1c',short:'Weak acid · catches OH⁻'},base:{name:'Base tower',icon:'B',col:'#2f9e94',dark:'#1f6f68',short:'Conjugate base · catches H₃O⁺'},
+ pair:{name:'Buffer tower',icon:'⇄',col:'#8b6bd0',dark:'#5d43a0',short:'Weak acid + its conjugate base · catches both'}};
+const TOUR_STEPS=[['#coursePick','Pick your class. CHEM 1B adds Henderson–Hasselbalch and buffer capacity.'],
+ ['#modes','Go in order: Buffer School, then Siege Levels. To test yourself: Endless Siege, or a 10-question Skill Check where your mistakes come back later.'],
+ ['#lvRow','Levels. Stars show your best: win, few wrong picks, few leaks.'],
+ ['#stage','H₃O⁺ (red) and OH⁻ (blue) flow down the tube into the beaker. Tap a pad to build a tower: answer its card to earn it.'],
+ ['#meter','The beaker’s pH. Keep it inside the band or the level is lost.'],
+ ['#curveBox','The pH curve: the purple line is how this beaker’s pH changes as acid or base gets in; the dashed line is plain water. The red dot is where you are now.'],
+ ['#actRow','Start each wave here. 💡 Hint shows where to build. 💥 Blast is a strong acid or base: powerful, but extra overshoots.'],
+ ['.sidecol','The reaction log shows every catch as an equation.'],['#refPanel','Reference: towers, strong acids and bases, the pH math and Dr. Dan’s method cards.'],['#journey','Your XP, level and badges.']];
+
+/* ================================ ENGINE ================================ */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,params=new URLSearchParams(location.search);
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};ui.lv=ui.lv||{};
+const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,def:null,G:null,paused:false,fast:false,
+ ov:null,card:null,fx:{beams:[],parts:[],floats:[],shake:0,ripple:0},sel:null,hintPad:null,last:0,t0:Date.now(),logN:{},played:0};
+const parseNum=t=>window.ChemParse?ChemParse.parseValue(t):Number(String(t).replace(/,/g,'')),
+ dpCount=raw=>{const t=String(raw).replace(/\s+/g,'').replace(/[eE].*$/,'');const m=t.match(/\.(\d*)/);return m?m[1].length:0},
+ sfCount=s=>window.ChemParse?ChemParse.sfCount(s):String(s).replace(/[^0-9]/g,'').replace(/^0+/,'').length,
+ fmt=(x,s)=>window.ChemParse?ChemParse.fmt(x,s):Number(x.toPrecision(s)).toString();
+function toast(t){const e=$('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=String(t).replace(/<[^>]+>/g,''),30)}
+const MD=s=>window.ddMath&&s?window.ddMath.ts(s):s;   /* OpenStax-style math (italic variables) for worked answers; display only */
+/* ---------- sound (made in code; ?mute=1 silences it through embed.js) ---------- */
+let AC=null,SND=ui.snd!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function sfx(k){if(!SND)return;try{if(k==='catch')tone(660+Math.random()*120,.07,'triangle',.035);else if(k==='leak')tone(140,.25,'sawtooth',.03);
+ else if(k==='build')[0,7,12].forEach((s,i)=>tone(392*Math.pow(2,s/12),.16,'triangle',.05,i*.06));else if(k==='bad')tone(170,.2,'square',.025);
+ else if(k==='ding'){tone(880,.15,'sine',.06);tone(1320,.22,'sine',.05,.08)}else if(k==='blast'){tone(90,.5,'sawtooth',.05);tone(60,.6,'sine',.06,.05)}
+ else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09));else if(k==='fail')[0,-3,-7].forEach((s,i)=>tone(330*Math.pow(2,s/12),.3,'triangle',.05,i*.14))}catch(e){}}
+/* ---------- journey ---------- */
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,best:0,streak:0,cards:0,lab:0,towers:0,pairs:0,catches:0,clean:0,exact:0,levels:{},learn:{},endless:{},badges:{},rev:{},check:{}});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const lvKey=(c,id)=>c+':'+id,lvList=(c,g)=>LEVELS[c][g];
+const BADGES=[['first','🌱 First Answer','Answer a card',j=>j.correct>=1],['ten','🔟 Ten Right','10 cards on your own',j=>j.correct>=10],['fifty','🏅 Fifty Right','50 cards on your own',j=>j.correct>=50],
+ ['s5','🔥 Hot Streak','5 right in a row',j=>j.best>=5],['tower','🏗️ First Tower','Build a tower',j=>j.towers>=1],['pairs','🟣 Pair Pro','Build 10 buffer towers',j=>j.pairs>=10],
+ ['catch','🧲 Proton Catcher','100 catches',j=>j.catches>=100],['lab','🧪 Lab Rat','10 Lab checks right first try',j=>j.lab>=10],['exact','🎯 Exactly Neutral','A blast with nothing left over',j=>j.exact>=1],
+ ['clean','🛡️ Not One Drop','Win a level with no leaks',j=>j.clean>=1],['school','🎓 Graduate','Finish Buffer School (either class)',j=>COURSES.some(c=>lvList(c,'learn').every(l=>j.learn[lvKey(c,l.id)]))],
+ ['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.levels).some(s=>s>=3)],['all','🏰 Siege Master','Clear every Siege Level in one class',j=>COURSES.some(c=>lvList(c,'siege').every(l=>j.levels[lvKey(c,l.id)]))],
+ ['blood','🩸 Blood Bank','Win a blood-buffer level',j=>['1B:b-blood','1B:blood2'].some(k=>j.levels[k]||j.learn[k])],['w5','♾️ Wave 5','Reach wave 5 in Endless',j=>Object.values(j.endless).some(w=>w>=5)],['w10','🌊 Wave 10','Reach wave 10 in Endless',j=>Object.values(j.endless).some(w=>w>=10)]];
+function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('badge-'+id)}<div class="bt"><b>${t}</b>${d}</div></div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
+function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
+/* ---------- stats (track.js): one ddTrack per card ---------- */
+function track(o){try{if(window.ddTrack)ddTrack(Object.assign({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,sec:Math.round((Date.now()-S.t0)/1000)},o))}catch(e){}S.t0=Date.now()}
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let SC=1,DPR=1;
+function fit(){const r=$('stage').getBoundingClientRect();if(!r.width)return;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);SC=r.width/BW;BG=null}
+/* ================= 3-D LOOK =================
+   A 3/4 view like a classic tower-defense board: a grass field with a stone channel sunk into it, stone build plates,
+   rocks, bushes and crystals, and a stone plaza for the beaker. All of that never changes, so it is drawn once per size
+   onto a hidden canvas (BG). Every frame adds what moves: the flowing liquid, the portal, towers on pedestals,
+   creatures with shadows, glowing shots, the glass beaker and a soft vignette. Depth: things lower on the board are drawn later. */
+let BG=null,VIG=null;
+const segD=(x,y)=>{let m=1e9;for(const [x0,y0,x1,y1] of SEG){const dx=x1-x0,dy=y1-y0,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/l2));m=Math.min(m,Math.hypot(x-x0-dx*t,y-y0-dy*t))}return m};
+const PROPS=(()=>{const r=mulberry(11),out=[];for(let i=0;i<900&&out.length<40;i++){const x=6+r()*348,y=6+r()*408,k=r(),s=.7+r()*.6;
+ if(segD(x,y)<30||PADS.some(([px,py])=>Math.hypot(px-x,py-y)<32)||out.some(o=>Math.hypot(o.x-x,o.y-y)<20)||(x<34&&y>30&&y<96))continue;
+ out.push({x,y,s,k:k<.38?'rock':k<.72?'bush':k<.86?'crystal':'flower',h:r()})}return out.sort((a,b)=>a.y-b.y)})();
+const ell=(c,x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,7)};
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return '#'+[n>>16,n>>8&255,n&255].map(v=>m(v).toString(16).padStart(2,'0')).join('')};
+function bgLayer(){if(BG&&BG.width===cv.width&&BG.height===cv.height)return BG;BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const b=BG.getContext('2d');b.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ /* grass field with soft patches */
+ let g=b.createLinearGradient(0,0,0,BH);g.addColorStop(0,'#8fd174');g.addColorStop(.75,'#6fbd5f');g.addColorStop(1,'#5aa851');b.fillStyle=g;b.fillRect(0,0,BW,BH);
+ const r=mulberry(5);for(let i=0;i<140;i++){const x=r()*BW,y=r()*BH,s=6+r()*26;b.fillStyle=r()<.5?'rgba(255,255,210,.10)':'rgba(30,90,30,.10)';ell(b,x,y,s,s*.6);b.fill()}
+ b.strokeStyle='rgba(40,110,40,.35)';b.lineWidth=1;b.lineCap='round';for(let i=0;i<260;i++){const x=r()*BW,y=r()*BH;b.beginPath();b.moveTo(x,y);b.lineTo(x-1.5,y-4);b.moveTo(x+2,y);b.lineTo(x+3,y-3.5);b.stroke()}
+ /* stone plaza for the beaker and the gauge */
+ b.save();b.shadowColor='rgba(20,50,20,.45)';b.shadowBlur=10;b.shadowOffsetY=4;b.fillStyle='#bdb19a';b.beginPath();b.roundRect?b.roundRect(8,414,344,140,26):b.rect(8,414,344,140);b.fill();b.restore();
+ g=b.createLinearGradient(0,414,0,554);g.addColorStop(0,'#e3d9c2');g.addColorStop(1,'#cbbfa5');b.fillStyle=g;b.beginPath();b.roundRect?b.roundRect(10,414,340,136,24):b.rect(10,414,340,136);b.fill();
+ b.save();b.beginPath();b.roundRect?b.roundRect(10,414,340,136,24):b.rect(10,414,340,136);b.clip();b.strokeStyle='rgba(120,100,70,.28)';b.lineWidth=1;
+  for(let y=414,row=0;y<560;y+=17,row++){b.beginPath();b.moveTo(0,y);b.lineTo(BW,y);b.stroke();for(let x=(row%2)*14;x<BW;x+=28){b.beginPath();b.moveTo(x,y);b.lineTo(x,y+17);b.stroke()}}b.restore();
+ /* the channel, seen from above and a little south: a soft ground shadow, the outer stone wall face on the near side,
+    a beveled rim with mortar seams, then the cut itself: the far inner wall shows above the waterline, with a wet dark
+    line where the water meets it, and the water is deeper blue at the edges and bright in the middle */
+ const CP=PATH.slice(0,-1).concat([[180,424]]),tp=(dx,dy,c)=>{c=c||b;c.beginPath();CP.forEach(([x,y],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy))};b.lineJoin='round';b.lineCap='butt';
+ b.save();b.shadowColor='rgba(15,40,15,.55)';b.shadowBlur=14;b.shadowOffsetY=8;tp(0,2);b.strokeStyle='#6b5f4b';b.lineWidth=42;b.stroke();b.restore();
+ tp(0,6);b.strokeStyle='#6f624e';b.lineWidth=42;b.stroke();tp(0,3.5);b.strokeStyle='#8a7b63';b.lineWidth=42;b.stroke();
+ tp(0,-1);b.strokeStyle='#f3ead2';b.lineWidth=40;b.stroke();tp(0,.4);b.strokeStyle='#d8cba8';b.lineWidth=39.4;b.stroke();
+ tp(0,0);b.setLineDash([1.4,9]);b.strokeStyle='rgba(110,90,60,.5)';b.lineWidth=39;b.stroke();b.setLineDash([]);
+ tp(0,1.2);b.strokeStyle='rgba(255,250,235,.75)';b.lineWidth=31;b.stroke();
+ {const T=document.createElement('canvas');T.width=BG.width;T.height=BG.height;const t=T.getContext('2d');t.setTransform(DPR*SC,0,0,DPR*SC,0,0);t.lineJoin='round';t.lineCap='butt';
+  const st=(dy,w,col,dash)=>{tp(0,dy,t);t.strokeStyle=col;t.lineWidth=w;if(dash)t.setLineDash(dash);t.stroke();t.setLineDash([])};
+  st(0,29,'#5b4e3d');t.globalCompositeOperation='source-atop';
+  st(-3,29,'rgba(255,235,190,.22)');st(0,29,'rgba(35,25,15,.35)',[1,7]);
+  st(5.2,29,'rgba(8,18,30,.55)');st(6.6,29,'#1d5a8c');st(7.2,22,'#2f7cb8');st(7.6,14,'#3f95cf');st(8,5,'rgba(170,228,255,.5)');
+  b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(T,0,0);b.restore()}
+ /* a stone spout lip where the channel pours into the beaker */
+ {const sx=180,sy=424;b.fillStyle='#6f624e';ell(b,sx,sy+3,21,6.5);b.fill();b.fillStyle='#d8cba8';ell(b,sx,sy,21,6);b.fill();b.fillStyle='#1d5a8c';ell(b,sx,sy+1.5,13.5,3.6);b.fill();b.fillStyle='rgba(170,228,255,.5)';ell(b,sx,sy+1.5,5,1.4);b.fill();b.lineCap='round'}
+ /* stone build plates */
+ PADS.forEach(([px,py])=>{b.save();b.shadowColor='rgba(15,40,15,.45)';b.shadowBlur=7;b.shadowOffsetY=4;b.fillStyle='#7b7266';ell(b,px,py+5,21,13);b.fill();b.restore();
+  b.fillStyle='#8e8576';b.fillRect(px-21,py,42,5);ell(b,px,py+5,21,13);b.fill();
+  g=b.createLinearGradient(px,py-13,px,py+13);g.addColorStop(0,'#d9d2c3');g.addColorStop(1,'#a89f8e');b.fillStyle=g;ell(b,px,py,21,13);b.fill();
+  b.strokeStyle='rgba(90,80,65,.5)';b.lineWidth=1;ell(b,px,py,15,9);b.stroke();for(let a=0;a<6;a++){const t=a/6*6.283+.3;b.beginPath();b.moveTo(px+Math.cos(t)*15,py+Math.sin(t)*9);b.lineTo(px+Math.cos(t)*21,py+Math.sin(t)*13);b.stroke()}});
+ /* props, back to front */
+ for(const p of PROPS){const {x,y,s}=p;b.fillStyle='rgba(20,60,20,.28)';ell(b,x+2,y+3,9*s,3.5*s);b.fill();
+  if(p.k==='rock'){g=b.createLinearGradient(x-8*s,y-9*s,x+6*s,y+2);g.addColorStop(0,'#d7d4cc');g.addColorStop(1,'#8d8a82');b.fillStyle=g;b.beginPath();b.moveTo(x-9*s,y+2);b.lineTo(x-6*s,y-7*s);b.lineTo(x+1*s,y-10*s);b.lineTo(x+8*s,y-4*s);b.lineTo(x+9*s,y+2);b.closePath();b.fill();b.strokeStyle='rgba(70,65,55,.5)';b.lineWidth=.8;b.stroke()}
+  else if(p.k==='bush'){[[-5,-4,7],[4,-5,7],[0,-9,7],[-1,-3,8]].forEach(([dx,dy,rr0])=>{g=b.createRadialGradient(x+dx*s-2,y+dy*s-3,1,x+dx*s,y+dy*s,rr0*s);g.addColorStop(0,'#9bdc72');g.addColorStop(1,'#3f8f3a');b.fillStyle=g;b.beginPath();b.arc(x+dx*s,y+dy*s,rr0*s,0,7);b.fill()});
+   if(p.h>.6){b.fillStyle='#ff6b6b';[[-4,-7],[3,-9],[1,-3]].forEach(([dx,dy])=>{b.beginPath();b.arc(x+dx*s,y+dy*s,1.3,0,7);b.fill()})}}
+  else if(p.k==='crystal'){const col=p.h<.5?['#c9b6ff','#7c5ad6']:['#a8f0e4','#2fa6a0'];[[-4,0,4,13],[2,1,5,17],[6,2,3.5,10]].forEach(([dx,dy,w,h])=>{g=b.createLinearGradient(x+dx*s-w,y,x+dx*s+w,y);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);b.fillStyle=g;b.beginPath();b.moveTo(x+(dx-w)*s,y+dy);b.lineTo(x+dx*s,y+dy-h*s);b.lineTo(x+(dx+w)*s,y+dy);b.closePath();b.fill();b.strokeStyle='rgba(255,255,255,.55)';b.lineWidth=.7;b.beginPath();b.moveTo(x+dx*s,y+dy-h*s);b.lineTo(x+dx*s,y+dy);b.stroke()})}
+  else{b.strokeStyle='#3f8f3a';b.lineWidth=1;b.beginPath();b.moveTo(x,y);b.lineTo(x,y-6*s);b.stroke();b.fillStyle=p.h<.5?'#ffd23f':'#f9a8d4';for(let a=0;a<5;a++){b.beginPath();b.arc(x+Math.cos(a*1.26)*2.4*s,y-6*s+Math.sin(a*1.26)*2.4*s,1.8*s,0,7);b.fill()}b.fillStyle='#fff';b.beginPath();b.arc(x,y-6*s,1.2*s,0,7);b.fill()}}
+ /* the entry cave */
+ b.fillStyle='#5b5145';b.beginPath();b.roundRect?b.roundRect(-14,32,38,58,16):b.rect(-14,32,38,58);b.fill();g=b.createLinearGradient(0,32,0,90);g.addColorStop(0,'#9a8c78');g.addColorStop(1,'#6e6252');b.fillStyle=g;b.beginPath();b.roundRect?b.roundRect(-14,30,36,56,15):b.rect(-14,30,36,56);b.fill();
+ b.fillStyle='#1b1328';b.beginPath();b.roundRect?b.roundRect(-10,44,26,36,11):b.rect(-10,44,26,36);b.fill();
+ VIG=document.createElement('canvas');VIG.width=cv.width;VIG.height=cv.height;const v=VIG.getContext('2d');v.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ g=v.createRadialGradient(BW/2,BH*.45,BH*.35,BW/2,BH*.5,BH*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,25,20,.38)');v.fillStyle=g;v.fillRect(0,0,BW,BH);
+ g=v.createLinearGradient(0,0,0,90);g.addColorStop(0,'rgba(255,250,220,.22)');g.addColorStop(1,'rgba(255,250,220,0)');v.fillStyle=g;v.fillRect(0,0,BW,90);
+ return BG}
+new (window.ResizeObserver||function(){this.observe=()=>{}})(()=>{fit();draw()}).observe($('stage'));addEventListener('resize',()=>{fit();draw()});
+/* universal indicator colors (Proton Swap!'s pH Lab) */
+function universal(pH){const C=[[0,'#d93b3b'],[2,'#ee6a3a'],[4,'#f4a53b'],[5.5,'#f0d43c'],[7,'#5db85a'],[8.5,'#2fa6a0'],[10,'#3b6fd0'],[12,'#5b45b0'],[14,'#7a2f9a']];
+ let i=0;while(i<C.length-2&&pH>C[i+1][0])i++;const [a,ca]=C[i],[b,cb]=C[i+1],t=Math.max(0,Math.min(1,(pH-a)/(b-a)));
+ const mix=(x,y)=>Math.round(parseInt(x,16)+(parseInt(y,16)-parseInt(x,16))*t).toString(16).padStart(2,'0');
+ return '#'+mix(ca.slice(1,3),cb.slice(1,3))+mix(ca.slice(3,5),cb.slice(3,5))+mix(ca.slice(5,7),cb.slice(5,7))}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function flowPath(){cx.beginPath();PATH.slice(0,-1).concat([[180,415]]).forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y))}
+function tubePath(){cx.beginPath();PATH.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y))}
+function draw(){const G=S.G;if(!cv.width)return;const now=performance.now()/1000;cx.setTransform(1,0,0,1,0,0);cx.drawImage(bgLayer(),0,0);cx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ const shake=S.fx.shake>0?Math.sin(now*60)*S.fx.shake*2.5:0;cx.save();cx.translate(shake,0);
+ /* flowing liquid in the channel */
+ cx.lineJoin='round';cx.lineCap='round';cx.save();cx.translate(0,7.4);flowPath();cx.strokeStyle='rgba(200,240,255,.55)';cx.lineWidth=2.2;cx.setLineDash([4,18]);cx.lineDashOffset=-now*26;cx.stroke();
+ flowPath();cx.strokeStyle='rgba(120,200,255,.35)';cx.lineWidth=5;cx.setLineDash([10,30]);cx.lineDashOffset=-now*18;cx.stroke();cx.setLineDash([]);cx.restore();
+ /* the swirling portal in the cave */
+ {const g=cx.createRadialGradient(3,62,1,3,62,16);const p=.6+.4*Math.sin(now*3);g.addColorStop(0,`rgba(214,170,255,${.9*p})`);g.addColorStop(.5,'rgba(130,80,220,.45)');g.addColorStop(1,'rgba(40,20,80,0)');cx.fillStyle=g;cx.beginPath();cx.arc(3,62,16,0,7);cx.fill();
+  if(!RM){cx.strokeStyle='rgba(230,210,255,.7)';cx.lineWidth=1.2;for(let i=0;i<3;i++){cx.beginPath();cx.arc(3,62,5+i*3.5,now*(2+i)+i*2,now*(2+i)+i*2+2.2);cx.stroke()}}}
+ const ph=G?phNow(G):7,band=G&&G.band?G.band:[6,8];
+ drawBeaker(ph,now);drawGauge(ph,band);
+ if(!G){cx.restore();cx.setTransform(1,0,0,1,0,0);cx.drawImage(VIG,0,0);return}
+ /* range of the chosen tower or the hint pad */
+ const showR=S.sel!=null?S.sel:S.hintPad;if(showR!=null){const [px,py]=PADS[showR],pu=1+.03*Math.sin(now*4);cx.fillStyle='rgba(139,107,208,.16)';cx.strokeStyle='rgba(120,90,200,.85)';cx.lineWidth=2;cx.setLineDash([6,5]);cx.lineDashOffset=-now*12;ell(cx,px,py,RANGE*pu,RANGE*pu);cx.fill();cx.stroke();cx.setLineDash([])}
+ /* empty plates that can be built on glow and show a floating + */
+ PADS.forEach(([px,py],i)=>{if(G.towers[i])return;const can=G.builds>0&&S.def.kinds.length&&G.state!=='win'&&G.state!=='fail';if(!can)return;const glow=S.hintPad===i||S.def.learn,a=glow?.55+.45*Math.sin(now*5):.35;
+  cx.strokeStyle=glow?`rgba(255,205,60,${a})`:`rgba(255,255,255,${a})`;cx.lineWidth=glow?3:2;ell(cx,px,py,19,11.5);cx.stroke();
+  const fy=py-10+Math.sin(now*3+i)*2;cx.fillStyle='rgba(30,40,50,.18)';ell(cx,px,py+1,6,2.5);cx.fill();cx.fillStyle=glow?'#ffcf3f':'#ffffff';cx.strokeStyle='rgba(60,70,80,.55)';cx.lineWidth=1;cx.beginPath();cx.arc(px,fy,7,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#4f6476';cx.font='900 12px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText('+',px,fy+4.2)});
+ /* towers and creatures, back to front */
+ const items=[];for(const p in G.towers)items.push([PADS[p][1]+6,()=>drawTower(+p,G.towers[p],now)]);
+ for(const c of G.cr){if(c.dead)continue;const [x,y]=posAt(c.d);items.push([y,()=>drawCreature(c,x,y,now)])}
+ items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+ /* glowing shots, sparks, rings, floating words */
+ const dt=1/60;cx.save();cx.globalCompositeOperation='lighter';
+ S.fx.shots=(S.fx.shots||[]).filter(s=>{s.t+=dt;if(s.t>=s.dur){if(!s.hit){s.hit=1;pop(s.x1,s.y1,s.col,7);(S.fx.rings=S.fx.rings||[]).push({x:s.x1,y:s.y1,t:0,col:s.col})}return false}return true});
+ for(const s of S.fx.shots){const k=s.t/s.dur,arc=Math.sin(k*Math.PI)*14,x=s.x0+(s.x1-s.x0)*k,y=s.y0+(s.y1-s.y0)*k-arc,k2=Math.max(0,k-.25),tx=s.x0+(s.x1-s.x0)*k2,ty=s.y0+(s.y1-s.y0)*k2-Math.sin(k2*Math.PI)*14;
+  const tg=cx.createLinearGradient(tx,ty,x,y);tg.addColorStop(0,'rgba(255,255,255,0)');tg.addColorStop(1,s.col);cx.strokeStyle=tg;cx.lineWidth=3.5;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(x,y);cx.stroke();
+  const g=cx.createRadialGradient(x,y,0,x,y,8);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,s.col);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,8,0,7);cx.fill()}
+ S.fx.rings=(S.fx.rings||[]).filter(r=>(r.t+=dt)<.35);for(const r of S.fx.rings){cx.globalAlpha=1-r.t/.35;cx.strokeStyle=r.col;cx.lineWidth=2.5;ell(cx,r.x,r.y,4+r.t*50,(4+r.t*50)*.6);cx.stroke()}cx.globalAlpha=1;
+ S.fx.parts=S.fx.parts.filter(p=>(p.t-=dt)>0);for(const p of S.fx.parts){p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=1;cx.globalAlpha=Math.min(1,p.t*2);cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;cx.restore();
+ S.fx.floats=S.fx.floats.filter(f=>(f.t-=dt)>0);for(const f of S.fx.floats){cx.globalAlpha=Math.min(1,f.t*1.5);cx.font='900 11px Inter,system-ui,sans-serif';cx.textAlign='center';const fy=f.y-(1-f.t)*24;cx.lineWidth=3;cx.strokeStyle='rgba(255,255,255,.85)';cx.strokeText(f.s,f.x,fy);cx.fillStyle=f.col||'#22313b';cx.fillText(f.s,f.x,fy)}cx.globalAlpha=1;
+ S.fx.beams=[];
+ if(S.fx.shake>0)S.fx.shake=Math.max(0,S.fx.shake-1/30);if(S.fx.ripple>0)S.fx.ripple=Math.max(0,S.fx.ripple-1/50);
+ cx.restore();cx.setTransform(1,0,0,1,0,0);cx.drawImage(VIG,0,0);cx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ /* wave banner: a ribbon that slides in, holds, and fades */
+ const bn=S.fx.banner;if(bn&&(bn.t-=dt)>0){const k=bn.t>1.35?(1.6-bn.t)/.25:bn.t<.35?bn.t/.35:1,y=150,w=220*Math.min(1,k*1.2);cx.globalAlpha=Math.min(1,k);
+  cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=8;cx.shadowOffsetY=3;const g=cx.createLinearGradient(0,y-22,0,y+22);g.addColorStop(0,'#5b47c9');g.addColorStop(1,'#3a2a96');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(BW/2-w/2-14,y-20);cx.lineTo(BW/2+w/2+14,y-20);cx.lineTo(BW/2+w/2,y);cx.lineTo(BW/2+w/2+14,y+20);cx.lineTo(BW/2-w/2-14,y+20);cx.lineTo(BW/2-w/2,y);cx.closePath();cx.fill();cx.restore();
+  cx.strokeStyle='#f7c948';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.font='900 21px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText(bn.s,BW/2,y+(bn.sub?2:7));
+  if(bn.sub){cx.font='800 10px Inter,system-ui,sans-serif';cx.fillStyle='#ffe28a';cx.fillText(bn.sub,BW/2,y+15)}cx.globalAlpha=1}
+ if(S.paused&&!S.ov&&G.state==='wave'){cx.fillStyle='#1d243077';cx.fillRect(0,0,BW,BH);cx.fillStyle='#fff';cx.font='900 26px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText('Paused',BW/2,BH/2)}}
+/* a thick glass beaker on the plaza: colored light pools on the stone, a back wall and rim behind the liquid, a liquid
+   cylinder that is darker at its edges and toward the bottom, a lit surface with rings, the channel pouring in from the
+   back, then the front glass: two outlines for the wall thickness, a rolled rim, highlight streaks and graduation marks */
+function drawBeaker(ph,now){const bx=122,by=440,bw=116,bh=100,cxm=bx+bw/2,col=universal(ph),rx=bw/2,ry=10,ri=rx-3.5,ryi=ry-1.2,bot=by+bh-12,wob=RM?0:Math.sin(now*3)*(.6+S.fx.ripple*3),liq=by+28+wob;
+ const body=(r,yy)=>{const e=ry*r/rx;cx.beginPath();cx.moveTo(cxm-r,yy);cx.lineTo(cxm-r,bot);cx.ellipse(cxm,bot,r,e,0,Math.PI,0,true);cx.lineTo(cxm+r,yy)};
+ let g=cx.createRadialGradient(cxm+6,bot+9,4,cxm+6,bot+9,rx+16);g.addColorStop(0,'rgba(25,30,25,.45)');g.addColorStop(1,'rgba(25,30,25,0)');cx.fillStyle=g;ell(cx,cxm+6,bot+9,rx+16,15);cx.fill();
+ cx.save();cx.globalCompositeOperation='lighter';g=cx.createRadialGradient(cxm-4,bot+12,2,cxm-4,bot+12,rx);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');cx.fillStyle=g;ell(cx,cxm-4,bot+12,rx+4,12);cx.fill();cx.restore();
+ body(rx,by);cx.closePath();g=cx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'rgba(205,222,238,.5)');g.addColorStop(.45,'rgba(245,250,255,.28)');g.addColorStop(1,'rgba(150,172,192,.55)');cx.fillStyle=g;cx.fill();
+ cx.strokeStyle='rgba(95,115,135,.7)';cx.lineWidth=3.5;cx.beginPath();cx.ellipse(cxm,by,rx-1.5,ry,0,Math.PI,Math.PI*2);cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;cx.beginPath();cx.ellipse(cxm,by+1.5,ri,ryi,0,Math.PI*1.05,Math.PI*1.95);cx.stroke();
+ /* the stream from the channel */
+ const sg=cx.createLinearGradient(cxm-7,0,cxm+7,0);sg.addColorStop(0,'rgba(40,110,170,.75)');sg.addColorStop(.4,'rgba(130,200,245,.85)');sg.addColorStop(1,'rgba(30,90,150,.75)');cx.fillStyle=sg;cx.fillRect(cxm-7,by-15,14,liq-by+15);
+ if(!RM){cx.strokeStyle='rgba(230,248,255,.7)';cx.lineWidth=1.3;cx.setLineDash([3,7]);cx.lineDashOffset=-now*60;for(const dx of [-3.5,0,3]){cx.beginPath();cx.moveTo(cxm+dx,by-15);cx.lineTo(cxm+dx,liq);cx.stroke()}cx.setLineDash([])}
+ /* liquid body */
+ cx.save();body(ri,liq);cx.ellipse(cxm,liq,ri,ryi,0,0,Math.PI);cx.closePath();cx.clip();
+ g=cx.createLinearGradient(cxm-ri,0,cxm+ri,0);g.addColorStop(0,shade(col,-.4));g.addColorStop(.28,shade(col,.18));g.addColorStop(.6,col);g.addColorStop(1,shade(col,-.5));cx.fillStyle=g;cx.globalAlpha=.94;cx.fillRect(cxm-rx,liq-ry,bw,bh);cx.globalAlpha=1;
+ g=cx.createLinearGradient(0,liq,0,bot+ry);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,10,20,.28)');cx.fillStyle=g;cx.fillRect(cxm-rx,liq-ry,bw,bh);
+ g=cx.createLinearGradient(cxm-ri*.62,0,cxm-ri*.3,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(cxm-ri,liq,ri,bh);
+ if(!RM){cx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<9;i++){const span=bot-liq-4,t=(now*(12+i*3)+i*23)%span,x=cxm-ri+10+((i*29)%(2*ri-20))+Math.sin(now*2+i)*2;cx.beginPath();cx.arc(x,bot-t,1+(i%3)*.6,0,7);cx.fill()}}
+ cx.restore();
+ /* lit surface with rings spreading from the stream */
+ g=cx.createRadialGradient(cxm-ri*.35,liq-2,2,cxm,liq,ri);g.addColorStop(0,shade(col,.55));g.addColorStop(1,shade(col,.12));cx.fillStyle=g;ell(cx,cxm,liq,ri,ryi);cx.fill();
+ cx.save();ell(cx,cxm,liq,ri,ryi);cx.clip();const rings=RM?1:3;for(let k=0;k<rings;k++){const t=RM?.5:((now*.7+k/rings)%1),r0=8+t*(ri-8);cx.strokeStyle=`rgba(255,255,255,${(1-t)*(.35+S.fx.ripple*.5)})`;cx.lineWidth=1.2;ell(cx,cxm,liq,r0,r0*ryi/ri);cx.stroke()}
+ cx.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<5;k++){const a=k*1.26+now*2;cx.beginPath();cx.arc(cxm+Math.cos(a)*6,liq+Math.sin(a)*2,1.4,0,7);cx.fill()}cx.restore();
+ cx.strokeStyle=shade(col,.7);cx.lineWidth=1.1;ell(cx,cxm,liq,ri,ryi);cx.stroke();
+ /* front glass */
+ body(rx,by);cx.strokeStyle='#5f7486';cx.lineWidth=2.4;cx.stroke();body(ri,by+2);cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=1;cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2.2;cx.beginPath();cx.ellipse(cxm,bot+1.5,rx-2.5,ry-1,0,Math.PI*.15,Math.PI*.85);cx.stroke();
+ g=cx.createLinearGradient(bx+3,0,bx+24,0);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(bx+5,by+8,16,bh-26);
+ cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(bx+bw-12,by+12,3,bh-34);
+ cx.strokeStyle='rgba(80,100,120,.55)';cx.lineWidth=1;for(let i=1;i<4;i++){const y=bot-i*17;cx.beginPath();cx.ellipse(cxm,y,rx-1,ry,0,Math.PI*.2,Math.PI*.36);cx.stroke()}
+ g=cx.createLinearGradient(0,by-ry,0,by+ry);g.addColorStop(0,'#eef5fb');g.addColorStop(1,'#93a8ba');cx.strokeStyle=g;cx.lineWidth=4.5;cx.beginPath();cx.ellipse(cxm,by,rx-1.5,ry,0,0,Math.PI);cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=1.1;cx.beginPath();cx.ellipse(cxm,by-.8,rx-2,ry-.6,0,Math.PI*.15,Math.PI*.6);cx.stroke();
+ cx.save();cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=5;cx.shadowOffsetY=2;cx.fillStyle='rgba(255,255,255,.93)';rr(cxm-36,by+52,72,28,10);cx.fill();cx.restore();
+ cx.fillStyle='#22313b';cx.textAlign='center';cx.font='900 19px Inter,system-ui,sans-serif';cx.fillText('pH '+ph.toFixed(2),cxm,by+72)}
+/* the pH gauge: a beveled column zoomed around the band */
+function drawGauge(ph,band){const w=Math.max(1.2,(band[1]-band[0])),g0=band[0]-w,g1=band[1]+w,gx=28,gy=430,gh=110,Y=p=>gy+gh-(Math.max(g0,Math.min(g1,p))-g0)/(g1-g0)*gh;
+ cx.save();cx.shadowColor='rgba(40,30,20,.35)';cx.shadowBlur=5;cx.shadowOffsetY=3;cx.fillStyle='#7a6e5c';rr(gx-6,gy-16,28,gh+24,9);cx.fill();cx.restore();cx.fillStyle='#9c8f78';rr(gx-5,gy-15,26,gh+21,8);cx.fill();
+ for(let i=0;i<gh;i+=2){cx.fillStyle=universal(g0+(gh-i)/gh*(g1-g0));cx.fillRect(gx,gy+i,16,2)}
+ const lg=cx.createLinearGradient(gx,0,gx+16,0);lg.addColorStop(0,'rgba(255,255,255,.45)');lg.addColorStop(.4,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.25)');cx.fillStyle=lg;cx.fillRect(gx,gy,16,gh);
+ cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.strokeRect(gx-1,Y(band[1]),18,Y(band[0])-Y(band[1]));cx.strokeStyle='#22313b';cx.lineWidth=1.5;cx.strokeRect(gx-2,Y(band[1])-1,20,Y(band[0])-Y(band[1])+2);
+ cx.font='800 9.5px Inter,system-ui,sans-serif';cx.textAlign='left';[[band[1]],[band[0]]].forEach(([v])=>{const t=v.toFixed(2),ty=Y(v)+3;cx.lineWidth=3;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText(t,gx+24,ty);cx.fillStyle='#22313b';cx.fillText(t,gx+24,ty)});
+ const ny=Y(ph),out=ph<band[0]||ph>band[1];cx.fillStyle=out?'#d9443a':'#22313b';cx.beginPath();cx.moveTo(gx-3,ny);cx.lineTo(gx-11,ny-6);cx.lineTo(gx-11,ny+6);cx.fill();
+ cx.fillStyle='#fff';cx.font='900 9px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText('pH',gx+8,gy-5)}
+/* a stone drum seen from above-left: lit side band, darker right side, lighter top */
+function cyl(x,yT,rx,ry,h,side,top,edge){const g=cx.createLinearGradient(x-rx,0,x+rx,0);g.addColorStop(0,shade(side,.12));g.addColorStop(.3,shade(side,.32));g.addColorStop(.75,shade(side,-.18));g.addColorStop(1,shade(side,-.42));
+ cx.fillStyle=g;cx.beginPath();cx.moveTo(x-rx,yT);cx.lineTo(x-rx,yT+h);cx.ellipse(x,yT+h,rx,ry,0,Math.PI,0,true);cx.lineTo(x+rx,yT);cx.closePath();cx.fill();
+ const t=cx.createLinearGradient(x-rx,yT-ry,x+rx*.6,yT+ry);t.addColorStop(0,shade(top,.3));t.addColorStop(1,shade(top,-.12));cx.fillStyle=t;ell(cx,x,yT,rx,ry);cx.fill();
+ cx.strokeStyle=edge||'rgba(255,255,255,.55)';cx.lineWidth=.9;cx.beginPath();cx.ellipse(x,yT,rx-.5,ry-.4,0,Math.PI*.95,Math.PI*1.9);cx.stroke()}
+/* a shaded sphere: key light top-left, shade at the bottom-right, blue bounce light from the water, a sharp highlight */
+function sph(x,y,r,hi,mid,lo){let g=cx.createRadialGradient(x-r*.35,y-r*.42,r*.05,x-r*.1,y-r*.1,r*1.08);g.addColorStop(0,hi);g.addColorStop(.5,mid);g.addColorStop(1,lo);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+ g=cx.createRadialGradient(x-r*.25,y-r*.3,r*.55,x,y,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,20,40,.3)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+ cx.strokeStyle='rgba(170,225,255,.6)';cx.lineWidth=Math.max(1,r*.13);cx.beginPath();cx.arc(x,y,r-cx.lineWidth/2,Math.PI*.18,Math.PI*.78);cx.stroke();
+ cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(x-r*.32,y-r*.4,r*.42,r*.26,-.6,0,7);cx.fill();
+ cx.fillStyle='rgba(255,255,255,.95)';cx.beginPath();cx.ellipse(x-r*.38,y-r*.48,r*.16,r*.1,-.6,0,7);cx.fill()}
+/* a tower: a two-tier stone pedestal (the top tier wears the tower's color), a glass flask with real volume (back wall, liquid
+   with a curved surface, bubbles, front glass highlights), and a capped nozzle that turns to its last target */
+function drawTower(i,T,now){const [px,py]=PADS[i],K=KIND[T.kind];cx.save();if(T.fx>0){cx.translate(px,py);const s=1+T.fx*.1;cx.scale(s,s);cx.translate(-px,-py)}
+ let g=cx.createRadialGradient(px+4,py+9,2,px+4,py+9,24);g.addColorStop(0,'rgba(15,30,15,.45)');g.addColorStop(1,'rgba(15,30,15,0)');cx.fillStyle=g;ell(cx,px+4,py+9,26,11);cx.fill();
+ cyl(px,py,18,7,6,'#a59c8b','#d8d0bf');
+ cx.strokeStyle='rgba(60,50,40,.35)';cx.lineWidth=.8;for(const a of [.45,1.15,1.95,2.65]){const sx=px+18*Math.cos(a),sy=py+7*Math.sin(a);cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(sx,sy+6);cx.stroke()}
+ cyl(px,py-4,14,5.4,4,shade(K.col,-.1),'#e6dfd0','rgba(255,255,255,.7)');
+ const tot=T.cap,fa=T.ha/tot,fb=T.a/tot;cx.lineCap='round';cx.strokeStyle='rgba(60,50,40,.35)';cx.lineWidth=3.6;ell(cx,px,py-4,11,4.1);cx.stroke();cx.lineWidth=2.6;
+ if(fa>0){cx.strokeStyle='#f29a44';cx.beginPath();cx.ellipse(px,py-4,11,4.1,0,Math.PI*.5,Math.PI*.5+fa*Math.PI*2);cx.stroke()}
+ if(fb>0){cx.strokeStyle='#2fb3a5';cx.beginPath();cx.ellipse(px,py-4,11,4.1,0,Math.PI*.5+fa*Math.PI*2,Math.PI*.5+(fa+fb)*Math.PI*2);cx.stroke()}cx.lineCap='butt';
+ const top=py-38,nk=top+11,bot=py-8,W=14,nw=4.5,wAt=y=>y<nk?nw:nw+(W-nw)*(y-nk)/(bot-nk);
+ const fl=()=>{cx.beginPath();cx.moveTo(px-nw,top);cx.lineTo(px-nw,nk);cx.lineTo(px-W,bot);cx.ellipse(px,bot,W,4.4,0,Math.PI,0,true);cx.lineTo(px+nw,nk);cx.lineTo(px+nw,top);cx.closePath()};
+ fl();g=cx.createLinearGradient(px-W,0,px+W,0);g.addColorStop(0,'rgba(200,220,235,.55)');g.addColorStop(.5,'rgba(240,248,255,.35)');g.addColorStop(1,'rgba(150,175,195,.6)');cx.fillStyle=g;cx.fill();
+ cx.save();fl();cx.clip();cx.strokeStyle='rgba(90,110,130,.35)';cx.lineWidth=1;cx.beginPath();cx.ellipse(px,bot,W-1.5,3.8,0,Math.PI,0);cx.stroke();
+ const span=bot+4-(nk+2),lv1=bot+4-span*fa,lv2=bot+4-span*(fa+fb);
+ const liq=(y0,y1,col)=>{if(y1-y0<.3)return;const lg=cx.createLinearGradient(px-W,0,px+W,0);lg.addColorStop(0,shade(col,-.28));lg.addColorStop(.32,shade(col,.22));lg.addColorStop(.7,col);lg.addColorStop(1,shade(col,-.45));cx.fillStyle=lg;cx.fillRect(px-W-1,y0,2*W+2,y1-y0+.5)};
+ liq(lv1,bot+6,'#f29a44');liq(lv2,lv1,'#2fb3a5');
+ if(fa>0&&fb>0){const w=wAt(lv1);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=.8;cx.beginPath();cx.ellipse(px,lv1,w-.5,w*.3,0,0,Math.PI);cx.stroke()}
+ if(fa+fb>.02){const w=wAt(lv2),sc=fb>0?'#2fb3a5':'#f29a44';cx.fillStyle=shade(sc,.4);ell(cx,px,lv2,w-.4,Math.max(.8,w*.3));cx.fill();cx.strokeStyle=shade(sc,.65);cx.lineWidth=.7;cx.stroke();
+  if(!RM)for(let b=0;b<3;b++){const t=((now*.6+b*.37+i*.11)%1),by=bot+2-t*(bot+2-lv2),bx=px-6+b*6+Math.sin(now*3+b)*1.2;if(by>lv2+2){cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.arc(bx,by,.9+b*.3,0,7);cx.fill()}}}
+ cx.restore();
+ cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(px-nw+1.6,top+3);cx.lineTo(px-nw+1.6,nk+1);cx.lineTo(px-W+4,bot-2);cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(px+W-4.5,bot-4);cx.lineTo(px+W-6.5,bot-9);cx.stroke();cx.lineCap='butt';
+ fl();cx.strokeStyle=shade(K.dark,-.1);cx.lineWidth=1.8;cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.2;ell(cx,px,top,nw+1,1.6);cx.stroke();
+ const ang=T.aim!=null?T.aim:-Math.PI/2;cx.save();cx.translate(px,top-5);cx.rotate(ang+Math.PI/2);g=cx.createLinearGradient(-2.6,0,2.6,0);g.addColorStop(0,shade(K.col,.3));g.addColorStop(1,shade(K.col,-.45));cx.fillStyle=g;cx.fillRect(-2.6,-10,5.2,9);cx.fillStyle=shade(K.col,-.55);ell(cx,0,-10,2.6,1.2);cx.fill();cx.restore();
+ cyl(px,top-6,7,2.6,6,K.col,shade(K.col,.2),'rgba(255,255,255,.75)');
+ if(T.fx>.5){cx.save();cx.globalCompositeOperation='lighter';const fg=cx.createRadialGradient(px,top-8,0,px,top-8,13);fg.addColorStop(0,'rgba(255,255,255,.9)');fg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=fg;cx.beginPath();cx.arc(px,top-8,13,0,7);cx.fill();cx.restore()}
+ const lab=T.pair&&PAIR[T.pair]?(T.kind==='base'?PAIR[T.pair].base:T.kind==='acid'?PAIR[T.pair].acid:'⇄ '+PAIR[T.pair].acid):K.icon;cx.font='800 9px Inter,system-ui,sans-serif';cx.textAlign='center';
+ const tw=cx.measureText(lab).width+10;cx.fillStyle='rgba(255,255,255,.94)';rr(px-tw/2,py+11,tw,13,6);cx.fill();cx.strokeStyle=K.col;cx.lineWidth=1.2;cx.stroke();cx.fillStyle=K.dark;cx.fillText(lab,px,py+21);
+ if((T.kind!=='base'&&T.ha<1)||(T.kind!=='acid'&&T.a<1)){const t=T.ha<1?'no HA':'no A⁻';cx.font='900 10px Inter,system-ui,sans-serif';cx.lineWidth=3;cx.strokeStyle='#fff';cx.strokeText(t,px,top-14);cx.fillStyle='#d9443a';cx.fillText(t,px,top-14)}
+ cx.restore()}
+/* creatures hover over the liquid: they bob, squash a little, cast a shadow that shrinks as they rise, and look where they are going */
+function drawCreature(c,x,y0,now){const ph=now*6+c.wob*6,lift=RM?0:Math.sin(ph),h=7+lift*2,y=y0-h,sq=RM?1:1+Math.cos(ph)*.05;
+ const [nx,ny]=posAt(c.d+4),dl=Math.hypot(nx-x,ny-y0)||1,lx=(nx-x)/dl,ly=(ny-y0)/dl;
+ const sh=r=>{const k=1-lift*.12,g=cx.createRadialGradient(x+2,y0+3,0,x+2,y0+3,r*k);g.addColorStop(0,'rgba(5,25,50,.45)');g.addColorStop(1,'rgba(5,25,50,0)');cx.fillStyle=g;ell(cx,x+2,y0+3,r*k,r*.4*k);cx.fill()};
+ const body=(r,a,b,c2,fn)=>{cx.save();cx.translate(x,y+r);cx.scale(1/sq,sq);cx.translate(-x,-y-r);sph(x,y,r,a,b,c2);if(fn)fn(r);cx.restore()};
+ const eyes=(r,mouth)=>{const ex=r*.33,ey=y-r*.1,er=r*.24;for(const s of [-1,1]){const g=cx.createRadialGradient(x+s*ex-er*.3,ey-er*.4,0,x+s*ex,ey,er);g.addColorStop(0,'#fff');g.addColorStop(1,'#d6dde6');cx.fillStyle=g;cx.beginPath();cx.arc(x+s*ex,ey,er,0,7);cx.fill();
+   cx.fillStyle='#1d2430';cx.beginPath();cx.arc(x+s*ex+lx*er*.45,ey+ly*er*.45,er*.5,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+s*ex+lx*er*.45-er*.2,ey+ly*er*.45-er*.22,er*.18,0,7);cx.fill()}
+  if(mouth){cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=r*.17;cx.lineCap='round';cx.beginPath();cx.moveTo(x-r*.27,y+r*.45);cx.lineTo(x+r*.27,y+r*.45);if(mouth==='+'){cx.moveTo(x,y+r*.18);cx.lineTo(x,y+r*.72)}cx.stroke();cx.lineCap='butt'}};
+ const tag=(t,r,col,stroke)=>{cx.font=`900 ${Math.round(r*.78)}px Inter,system-ui,sans-serif`;cx.textAlign='center';if(stroke){cx.lineWidth=3;cx.strokeStyle=stroke;cx.strokeText(t,x,y+r*.3)}cx.fillStyle=col;cx.fillText(t,x,y+r*.3)};
+ if(c.k==='Na'||c.k==='Cl'){sh(10);body(8.5,'#ffffff','#c3cbd3','#7d8791',r=>tag(c.k==='Na'?'Na⁺':'Cl⁻',r*.9,'#3e4a55'));return}
+ if(c.k==='W'){sh(12);cx.save();cx.globalAlpha=.6;body(10.5,'#fff6ea','#f2c08e','#c47f3e');cx.restore();
+  sph(x,y+1,5,'#ffd6a8','#e98d3a','#a8561a');cx.fillStyle='rgba(255,255,255,.7)';cx.beginPath();cx.arc(x,y,10.5,Math.PI*1.1,Math.PI*1.45);cx.lineWidth=1.2;cx.strokeStyle='rgba(255,255,255,.8)';cx.stroke();
+  cx.font='900 6.5px Inter,system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=2.4;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText('HA',x,y-6);cx.fillStyle='#7a400c';cx.fillText('HA',x,y-6);return}
+ if(c.k==='X'){const R=12+Math.min(10,c.n*1.1);sh(R*1.2);const ring=(front)=>{cx.strokeStyle=front?'rgba(160,205,255,.95)':'rgba(90,140,210,.6)';cx.lineWidth=2.4;cx.beginPath();cx.ellipse(x,y+1,R*1.55,R*.42,-.18,front?0:Math.PI,front?Math.PI:Math.PI*2);cx.stroke()};
+  const minis=[];if(!RM)for(let i=0;i<4;i++){const a=now*2.2+i*1.571;minis.push([Math.sin(a),x+Math.cos(a)*R*1.55,y+1+Math.sin(a)*R*.42-Math.cos(a)*R*.28])}
+  ring(false);minis.filter(m=>m[0]<0).forEach(m=>sph(m[1],m[2],2.8,'#d4e8ff','#4f8fe0','#1f4f94'));
+  body(R,'#cfe4ff','#2f6fc7','#0f2f63',r=>{eyes(r);cx.strokeStyle='#0d2550';cx.lineWidth=r*.1;cx.lineCap='round';cx.beginPath();cx.moveTo(x-r*.5,y-r*.42);cx.lineTo(x-r*.15,y-r*.3);cx.moveTo(x+r*.5,y-r*.42);cx.lineTo(x+r*.15,y-r*.3);cx.stroke();cx.lineCap='butt'});
+  ring(true);minis.filter(m=>m[0]>=0).forEach(m=>sph(m[1],m[2],2.8,'#d4e8ff','#4f8fe0','#1f4f94'));
+  cx.font='900 10px Inter,system-ui,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(10,30,70,.85)';cx.strokeText(c.n+' OH⁻',x,y+R*.75);cx.fillStyle='#fff';cx.fillText(c.n+' OH⁻',x,y+R*.75);return}
+ const H=c.k==='H';sh(13);body(11,H?'#ffd0c8':'#d6e8ff',H?'#e0483f':'#3b7fd9',H?'#7d1d18':'#173f7c',r=>eyes(r,H?'+':'-'))}
+function pop(x,y,col,n){if(RM)return;for(let i=0;i<(n||8);i++){const a=Math.random()*6.28,v=30+Math.random()*60;S.fx.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,r:1.5+Math.random()*2,col,t:.5+Math.random()*.3})}}
+
+/* ---------- loop ---------- */
+function loop(ts){requestAnimationFrame(loop);if(document.hidden){S.last=ts;return}const G=S.G;let dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;
+ if(G&&G.state==='wave'&&!S.paused&&!S.ov&&!document.hidden){let t=dt*(S.fast?2:1);while(t>0){const h=Math.min(.025,t);t-=h;onEvents(step(G,h));if(G.state!=='wave')break}hudLive()}
+ for(const p in (G&&G.towers)||{})if(G.towers[p].fx>0)G.towers[p].fx=Math.max(0,G.towers[p].fx-dt*4);
+ draw()}
+function onEvents(ev){const G=S.G;for(const e of ev){
+ if(e.k==='catch'){const [px,py]=PADS[e.pad],[x,y]=posAt(e.c.d),p=PAIR[e.T.pair]||PAIR.acetic,H=e.c.k==='H'||e.c.k==='W';(S.fx.shots=S.fx.shots||[]).push({x0:px,y0:py-40,x1:x,y1:y-3,t:0,dur:.16,col:H?'#45e0cf':'#ffab55'});e.T.aim=Math.atan2(y-(py-36),x-px);e.T.fx=1;
+  S.fx.floats.push({x,y:y-10,s:H?'A⁻ → HA':'HA → A⁻',t:.8,col:H?'#1f6f68':'#c96f1c'});sfx('catch');J.catches++;
+  const key=e.pad+e.c.k;if(!S.logN[key]){S.logN[key]=1;if(e.c.k==='W')log(`🔵 ${p.base} caught a weak acid: ${p.base} + CH₃COOH → ${p.acid} + CH₃COO⁻`);else if(e.c.k==='X')log(`🟠 ${p.acid} chipped the boss: ${p.acid} + OH⁻ → ${p.base} + H₂O (${e.c.n} OH⁻ left in it)`);else log(H?`🔵 ${p.base} caught H₃O⁺: ${p.base} + H₃O⁺ → ${p.acid} + H₂O`:`🟠 ${p.acid} caught OH⁻: ${p.acid} + OH⁻ → ${p.base} + H₂O`)}}
+ else if(e.k==='leak'){S.fx.shake=1;S.fx.ripple=1;sfx('leak');const H=e.c.k==='H'||e.c.k==='W';drawCurve();
+  log(`${e.c.k==='W'?'🟤 A weak acid (¼ H₃O⁺)':e.c.k==='X'?`💀 The boss (${e.c.n} OH⁻)`:H?'🔴 H₃O⁺':'🔵 OH⁻'} fell into the beaker: pH ${e.ph.toFixed(2)}${G.B.type==='water'?'':G.B.a<1&&H?' (the beaker’s base part is used up)':G.B.ha<1&&!H?' (the beaker’s acid part is used up)':''}`,'bad');sr(`Leak. pH ${e.ph.toFixed(2)}`)}
+ else if(e.k==='dry'){const T=e.T,p=PAIR[T.pair]||PAIR.acetic,H=e.c.k==='H'||e.c.k==='W';log(`⚠️ A tower ran out of ${H?p.base:p.acid}, so it can’t catch ${H?'H₃O⁺':'OH⁻'}: <b>buffer capacity</b>. ${S.def.refill?'Tap it to refill, or build another.':'Build another tower.'}`,'warn')}
+ else if(e.k==='wave'){S.logN={};predictNote();sfx('ding');toast(`🌊 Wave ${e.n} cleared!${S.def.perWave?` +${S.def.perWave} build`:''}`);xp(5);saveJ();renderJ();prepUI()}
+ else if(e.k==='win'){predictNote();win()}else if(e.k==='fail')fail(e.ph)}}
+function hudLive(){const G=S.G;if(!G)return;$('hScore').textContent=G.score;meter()}
+function meter(msg){const G=S.G;if(!G)return;const ph=phNow(G),b=G.band||[6,8],edge=Math.min(ph-b[0],b[1]-ph)/(b[1]-b[0]);
+ const m=$('meter');m.className='meter '+(edge<0?'bad':edge<.18?'warn':'');
+ if(msg!=null)S.mmsg=msg;m.innerHTML=`<span class="ph">pH ${ph.toFixed(2)}</span><span class="msg">${S.mmsg||''}</span><span class="tg">band<br><b>${b[0].toFixed(2)}–${b[1].toFixed(2)}</b></span>`}
+function log(h,k){const L=$('log');if(L.querySelector('.empty'))L.innerHTML='';const li=document.createElement('li');li.className=k||'';li.innerHTML=h;L.prepend(li);while(L.children.length>40)L.lastChild.remove()}
+
+/* ---------- levels ---------- */
+function defsNow(){return S.mode==='check'?[Object.assign({},ENDLESS[S.course],{id:'check',t:'Skill Check',check:true,blasts:0})]:S.mode==='endless'?[ENDLESS[S.course]]:lvList(S.course,S.mode==='learn'?'learn':'siege')}
+function buildLv(){const ds=defsNow();if(S.mode==='endless'||S.mode==='check'){$('lvRow').innerHTML='';$('lvRow').hidden=true;return}$('lvRow').hidden=false;
+ $('lvRow').innerHTML=ds.map((d,i)=>{const k=lvKey(S.course,d.id),st=S.mode==='learn'?(J.learn[k]?'✓':''):'★'.repeat(J.levels[k]||0);
+  return `<button type="button" class="lv ${i===S.lv?'on':''}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(d.t)}" aria-label="Level ${i+1}: ${esc(d.t)}${st?', '+(S.mode==='learn'?'done':st.length+' stars'):''}">${i+1}<small>${st||'·'}</small></button>`}).join('');
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.i;ui.lv[S.course+S.mode]=S.lv;saveUI();buildLv();loadLevel()})}
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">${(mi=>HAVE.has(mi)?`<span class="ic art"><img src="assets/${mi}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span>`:`<span class="ic">${m.icon}</span>`)('mode-'+(m.id==='learn'?'school':m.id))}<b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}${m.id==='check'&&dueKinds().length?` · 🔁 ${dueKinds().length} to review`:''}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();S.lv=ui.lv[S.course+S.mode]||0;buildModes();buildLv();loadLevel();goTop()})}
+function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();S.lv=ui.lv[S.course+S.mode]||0;buildCourses();buildLv();buildRef();loadLevel()})}
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+function goalTxt(){const d=S.def,G=S.G,b=G&&G.band;const keep=b?`keep pH ${b[0].toFixed(2)}–${b[1].toFixed(2)}`:'keep the pH in its band';
+ return d.endless?`♾️ Last as many waves as you can · ${keep}`:`🎯 Hold ${d.waves.length} wave${d.waves.length>1?'s':''} · ${keep}`}
+function loadLevel(){const ds=defsNow();if(S.lv>=ds.length)S.lv=0;const d=ds[S.lv];S.def=d;S.G=newGame(d,(Date.now()%1e6)+1);S.sel=null;S.hintPad=null;S.logN={};S.paused=false;S.mmsg='';
+ $('modeTitle').innerHTML=`${esc(MODES.find(m=>m.id===S.mode).title)}<small>${S.mode==='endless'||S.mode==='check'?'CHEM '+S.course:`Level ${S.lv+1}: ${esc(d.t)}`}</small>`;
+ $('log').innerHTML='<li class="empty">Catches and leaks show up here.</li>';$('sideTip').innerHTML=d.tip||'';
+ buildPads();video(d.video||(S.course==='1B'?'buffer':'strength'));hud();meter(d.learn?'':'Tap a pad to build.');document.body.classList.toggle('checkmode',!!d.check);S.curveKey='';drawCurve();if(d.check)return checkIntro();intro()}
+function hud(){const G=S.G,d=S.def;$('hScore').textContent=G.score;$('hBuilds').textContent=G.builds;$('hWave').textContent=d.endless?String(G.wave+1):`${Math.min(G.wave+1,G.nWaves)}/${G.nWaves}`;$('goal').innerHTML=goalTxt();
+ const mb=$('mainBtn');mb.disabled=G.state==='win'||G.state==='fail'||!!S.ov;mb.textContent=G.state==='wave'?(S.paused?'▶ Resume':'⏸ Pause'):(G.wave?`▶ Wave ${G.wave+1}`:'▶ Start wave 1');
+ $('blastBtn').hidden=!d.blasts;$('blastBtn').textContent=`💥 Blast ×${G.blasts}`;$('blastBtn').disabled=G.blasts<1||G.state!=='wave';$('playHint').disabled=d.endless||G.state==='win'||G.state==='fail';
+ document.querySelectorAll('.pad').forEach((p,i)=>{const T=G.towers[i];p.setAttribute('aria-label',T?`${KIND[T.kind].name} on pad ${i+1}: ${Math.floor(T.ha)} weak acid, ${Math.floor(T.a)} base left`:`Pad ${i+1}: empty${G.builds>0&&d.kinds.length?', tap to build':''}`)})}
+function buildPads(){$('pads').innerHTML=PADS.map(([x,y],i)=>`<button type="button" class="pad" data-p="${i}" style="left:${x/BW*100}%;top:${y/BH*100}%"></button>`).join('');
+ $('pads').querySelectorAll('.pad').forEach(b=>b.onclick=()=>padTap(+b.dataset.p))}
+
+/* ---------- overlays (cards pause the game) ---------- */
+function ovShow(h,kind){S.ov=kind||'box';$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');$('stage').classList.add('ovopen');$('mainBtn').disabled=true;
+ if(window.ddView)setTimeout(()=>{try{ddView.reveal($('ovBox'),{block:'nearest',keep:$('stage')})}catch(e){}},30);
+ setTimeout(()=>{const f=$('ovBox').querySelector('.num,.dd-btn,.nopt,.kind');if(f&&!('ontouchstart' in window))f.focus({preventScroll:true})},60)}
+function ovHide(){S.ov=null;$('ov').classList.add('hidden');$('stage').classList.remove('ovopen');$('ovBox').innerHTML='';S.card=null;hud()}
+const methodH=id=>window.ddMethod&&id&&ddMethod.has(id)?ddMethod.html(id):'';
+function intro(){const d=S.def,G=S.G;
+ const setup=d.beaker.type==='hh'&&d.beaker.ha==null;const body=d.intro||(d.endless?(S.course==='1B'?'Choose a buffer for a random target pH, set its ratio, then hold off wave after wave. No hints here.':'Plain water, no buffer. Hold off wave after wave. No hints here.'):d.tip||'Build towers, start the wave, keep the pH in the band.');
+ ovShow(`${SCENE[d.id]?ART(SCENE[d.id],'scene'):d.learn?ART(POR[d.id]||'bea','por'):''}<p class="ovk">${d.learn?'Lesson':d.endless?'Test yourself':'Level'} ${d.endless?'':S.lv+1}</p><h3 id="ovT">${esc(d.t)}</h3><p>${MD(body)}</p>
+  ${d.beaker.type==='water'?'<p class="tip">The beaker holds plain water (no buffer). Each creature that falls in is 1.0 × 10⁻⁸ mol in 100 mL.</p>':d.beaker.type==='buf'?`<p class="tip">The beaker holds a ${esc(PAIR[d.beaker.pair].name)} buffer.</p>`:''}
+  <div class="ovgoal">${setup?'First set up the beaker. Then: ':''}${goalTxt()}</div>${d.learn&&d.method?methodH(d.method):''}
+  <button type="button" class="dd-btn" id="goBtn">${setup?'Set up the beaker →':'Let’s go ▶'}</button>`,'intro');
+ $('goBtn').onclick=()=>{ovHide();if(setup)setupBeaker();else prepUI()}}
+/* 1B: pick the pair for the target, then the ratio (Henderson–Hasselbalch) */
+function setupBeaker(){const d=S.def,G=S.G;let T=d.beaker.target;if(T==null){const p=pick(PAIRS.filter(x=>!x.body));T=Math.round((p.pKa+rnd(-30,30)/100)*100)/100}G.target=T;
+ askCard(cardPKa(T),{title:'Set up the beaker: 1 of 2',noHint:d.endless,go:'Next: set the ratio →',done:q=>{const pid=q.pair;askCard(cardRatio(pid,T),{title:'Set up the beaker: 2 of 2',noHint:d.endless,go:'Fill the beaker →',done:q2=>{
+  setBeaker(G,pid,q2.num);log(`🧪 Beaker set: ${PAIR[pid].acid} / ${PAIR[pid].base}, ratio ${q2.num.toPrecision(2)} → pH ${phNow(G).toFixed(2)}`);hud();meter('');prepUI()}})}})}
+function prepUI(){hud();drawCurve();meter(S.G.wave===0?(S.def.kinds.length&&S.G.builds?'Tap a glowing pad to build.':'Tap ▶ Start wave.'):'Wave cleared. Build or refill, then start the next wave.')}
+
+/* ---------- cards ---------- */
+function askCard(q,o){o=o||{};S.card={q,o,missed:false,assisted:false,sel:null,done:false};const d=S.def;
+ if(q.type==='mc'){/* keep the shuffled order the card made */}
+ const body=q.type==='mc'?`<div class="nopts" role="group" aria-label="Choices">${q.options.map((x,i)=>`<button type="button" class="nopt" data-k="${esc(x)}">${x}</button>`).join('')}</div>`
+  :`<div class="numrow"><input id="numIn" class="num" inputmode="${q.dp!=null?'decimal':'text'}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">${q.dp!=null?`Round to <b>${q.dp} decimal place${q.dp>1?'s':''}</b>.`:q.sf?`Give <b>${q.sf} significant figures</b>. Scientific notation: type 3.2E-5.`:''}</p>`;
+ ovShow(`<p class="ovk">${esc(o.title||'Earn it')}</p><p class="prompt" id="ovT">${MD(q.prompt)}</p>${body}
+  <div class="cardbtns"><button type="button" class="dd-btn" id="cCheck">Check</button>${o.noHint?'':`<button type="button" class="dd-btn-soft ${q.type==='mc'?'hintmc':'dd-hint'}" id="cHint">💡 Hint</button>`}${o.stakes?'':'<button type="button" class="dd-btn-soft dd-show" id="cShow">👀 Show</button>'}</div>
+  <div class="nfb" id="nfb" role="status" aria-live="polite"></div>${o.cancel?'<button type="button" class="dd-btn-quiet" id="cCancel" style="margin-top:8px">✕ Not now</button>':''}`,'card');
+ $('ovBox').querySelectorAll('.nopt').forEach(b=>b.onclick=()=>{if(S.card.done)return;$('ovBox').querySelectorAll('.nopt').forEach(x=>x.classList.toggle('sel',x===b));S.card.sel=b.dataset.k;cardCheck()});
+ $('cCheck').onclick=cardCheck;if($('cHint'))$('cHint').onclick=()=>{$('nfb').innerHTML=`<div class="hintx">💡 ${MD(q.hint)}${VIDEO_FOR[q.video]?` <button class="linkbtn" onclick="openVideo('${q.video}')">🎥 Watch Dr. Dan</button>`:''}</div>`};
+ if($('cShow'))$('cShow').onclick=()=>cardDone(true);if($('cCancel'))$('cCancel').onclick=()=>{ovHide();if(o.cancel)o.cancel()};
+ const ni=$('numIn');if(ni)ni.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cardCheck()}});
+ if(q.type==='mc')$('cCheck').hidden=true;  /* a choice checks itself: one tap */
+ /* typed cards: calc.v1.js adds its Calculator button next to the .dd-hint button by itself */
+}
+function cardMiss(slip,msg){const c=S.card;if(!c.missed){c.missed=true;S.G.wrong++;track({topic:c.q.topic,correct:false,slip});revMiss(c.q)}J.streak=0;sfx('bad');$('nfb').innerHTML=`<div class="bad">${msg}</div>`;
+ if(c.o.stakes){/* Endless (Test yourself): a wrong first try loses this build; the reason still shows */c.done=true;$('ovBox').querySelectorAll('.nopt').forEach(b=>{b.disabled=true;if(b.dataset.k===c.q.answer)b.classList.add('right')});if($('numIn'))$('numIn').disabled=true;['cCheck','cHint','cShow','cCancel'].forEach(id=>{if($(id))$(id).hidden=true});$('ovBox').querySelectorAll('.dd-calc-btn').forEach(b=>b.hidden=true);
+  $('nfb').innerHTML=`<div class="bad">${msg.replace(/ Try another\.$/,'')}<br><b>${c.o.lostTxt||'Test mode: this build is lost.'}</b> Right answer: <b>${c.q.type==='mc'?c.q.answer:c.q.dp!=null?c.q.num.toFixed(c.q.dp):esc(fmt(c.q.num,c.q.sf))}</b>.</div>${methodH(c.q.method)}<button type="button" class="dd-btn" id="cGo">${esc(c.o.lostGo||'Back to the siege →')}</button>`;$('cGo').onclick=()=>{const o=c.o;ovHide();if(o.lost)o.lost()};return}
+ if(window.ddView)try{ddView.reveal($('nfb'),{block:'nearest',keep:$('ovBox')})}catch(e){}}
+function cardCheck(){const c=S.card;if(!c||c.done)return;const q=c.q;
+ if(q.type==='mc'){if(!c.sel)return;if(c.sel!==q.answer){const b=$('ovBox').querySelector(`.nopt[data-k="${CSS.escape(c.sel)}"]`);if(b){b.classList.add('wrong');b.disabled=true}
+   return cardMiss(q.kind,'🔎 '+MD(q.whyNot[c.sel]||'Not quite.')+' Try another.')}return cardDone(false)}
+ const raw=$('numIn').value,v=parseNum(raw);if(!Number.isFinite(v))return $('nfb').innerHTML=`<div class="bad">${window.ChemParse?ChemParse.notNumberMsg(raw,'4.74 or 3.2E-5'):'Type a number, like 4.74 or 3.2E-5.'}</div>`;
+ const okVal=q.dp!=null?Math.abs(v-q.num)<=q.tol:(Math.abs(v-q.num)<=Math.abs(q.num)*q.tol||Math.abs(v-Number(q.num.toPrecision(q.sf)))<=Math.abs(q.num)*1e-9);
+ if(!okVal){let extra='';if(q.kind==='ph'&&q.topic==='pH from [OH⁻]'&&Math.abs(v-(14-q.num))<=q.tol*2)extra=' That’s the <b>pOH</b>. Now pH = 14.00 − pOH.';
+  else if(q.kind==='ph'&&Math.abs(v+q.num)<=q.tol*2)extra=' Watch the sign: pH = <b>−</b>log[H₃O⁺], so it comes out positive.';
+  else if(q.kind==='ratio'&&Math.abs(v-1/q.num)<=Math.abs(1/q.num)*q.tol)extra=' That’s [acid]/[base], upside down. The log term is [base]/[acid].';
+  else if((q.kind==='hh'||q.kind==='hhAdd')&&q.pair&&Math.abs(v-(2*pKa2(PAIR[q.pair])-q.num))<=0.02)extra=' The log term is upside down: use log(base / acid).';
+  else if(q.kind==='hhAdd'&&Math.abs(v-HH(pKa2(PAIR[q.pair]),q.b,q.a))<=0.011)extra=' That’s the pH <b>before</b> the leak. Do the reaction first, then Henderson–Hasselbalch.';
+  return cardMiss(q.kind==='ph'?'calc':q.kind,'🔎 Not quite.'+extra+' '+MD(q.hint))}
+ if(q.dp!=null&&dpCount(raw)!==q.dp){if(!c.missed){c.missed=true;track({topic:q.topic,correct:false,slip:'decimals'})}return $('nfb').innerHTML=`<div class="bad">✏️ Your math is right! Now round to <b>${q.dp} decimal place${q.dp>1?'s':''}</b>.${q.kind==='ph'?' For pH, the decimal places match the sig figs in the concentration.':''}</div>`}
+ if(q.sf&&sfCount(raw)!==q.sf){if(!c.missed){c.missed=true;track({topic:q.topic,correct:false,slip:'sigfigs'})}return $('nfb').innerHTML=`<div class="bad">✏️ Your math is right! Now give <b>${q.sf} sig figs</b> (like ${esc(fmt(q.num,q.sf))}).</div>`}
+ cardDone(false)}
+function cardDone(shown){const c=S.card;if(!c||c.done)return;c.done=true;const q=c.q;if(shown){c.assisted=true;S.G.shown++}
+ if(!c.missed)track({topic:q.topic,correct:!shown,slip:shown?'shown':''});
+ const first=!shown&&!c.missed;if(first){J.correct++;J.streak++;J.best=Math.max(J.best,J.streak);if(q.kind==='ph'||q.kind==='hh'||q.kind==='hhAdd')J.lab++;xp(10+Math.min(J.streak,5)*2)}else if(shown){J.streak=0;xp(2)}else xp(4);
+ J.cards++;saveJ();renderJ();badgeCheck();
+ $('ovBox').querySelectorAll('.nopt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});if($('numIn'))$('numIn').disabled=true;
+ ['cCheck','cHint','cShow','cCancel'].forEach(id=>{if($(id))$(id).hidden=true});$('ovBox').querySelectorAll('.dd-calc-btn').forEach(b=>b.hidden=true);sfx(shown?'bad':'ding');
+ const ans=q.type==='num'?`Answer: <b>${q.dp!=null?q.num.toFixed(q.dp):esc(fmt(q.num,q.sf))}${q.unit?' '+q.unit:''}</b><br>`:'';
+ $('nfb').innerHTML=`<div class="good">${shown?'👀 ':first?'✅ Right! ':'✅ Got it. '}${ans}${MD(q.why)}${shown?'<br><small>Shown: no XP for this one.</small>':''}</div>${methodH(q.method)}<button type="button" class="dd-btn" id="cGo">${esc(c.o.go||'Back to the siege →')}</button>`;
+ $('cGo').onclick=()=>{const o=c.o;ovHide();if(o.done)o.done(q,first)};$('cGo').focus({preventScroll:true});
+ if(window.ddView)try{ddView.reveal($('cGo'),{block:'nearest',keep:$('ovBox')})}catch(e){}}
+function cardKind(kind){const d=S.def;if(d.card==='pick')return kind;if(d.card==='mix')return RNG()<.5?kind:(S.course==='1B'?'hh':'ph');return d.card}
+function liveCtx(){const G=S.G;return {live:G.B&&G.B.type==='water'?beakerH(G.B):null,beaker:G.B,target:G.target}}
+
+/* ---------- building ---------- */
+function padTap(i){const G=S.G,d=S.def;if(S.ov||G.state==='win'||G.state==='fail')return;const T=G.towers[i];S.hintPad=null;
+ if(T){S.sel=i;const p=PAIR[T.pair]||PAIR.acetic,K=KIND[T.kind];const can=d.refill&&G.builds>0;
+  ovShow(`<p class="ovk">Pad ${i+1}</p><h3 id="ovT">${K.name}: ${T.kind==='base'?p.base:T.kind==='acid'?p.acid:p.acid+' / '+p.base}</h3>
+   <p>🟠 Weak acid (${p.acid}) left: <b>${Math.floor(T.ha)}</b> · catches OH⁻<br>🟢 Conjugate base (${p.base}) left: <b>${Math.floor(T.a)}</b> · catches H₃O⁺</p>
+   <p class="tip">${EQ.acid(p)}<br>${EQ.base(p)}</p>${d.refill?'':'<p class="tip">Refills are not on in this level.</p>'}
+   ${can?'<button type="button" class="dd-btn" id="rfBtn">🔄 Refill it (answer a card)</button>':d.refill?'<p class="tip">No builds left to refill with. You get more after each wave.</p>':''}<div class="row2"><button type="button" class="dd-btn-quiet" id="xBtn">✕ Close</button></div>`,'tower');
+  $('xBtn').onclick=()=>{S.sel=null;ovHide()};if($('rfBtn'))$('rfBtn').onclick=()=>{askCard(cardFor(cardKind(T.kind),S.course,liveCtx()),{title:'Refill: earn it',noHint:d.endless,stakes:d.endless,lost:()=>{G.builds--;S.sel=null;log('❌ Build lost (Test mode: wrong first try).','bad');hud()},cancel:()=>{S.sel=null},done:()=>{refill(G,i);G.builds--;S.sel=null;sfx('build');log(`🔄 Refilled the ${K.name.toLowerCase()} on pad ${i+1}.`);hud()}})};return}
+ if(!d.kinds.length)return toast('No towers in this lesson: just watch the beaker.');
+ if(G.builds<1)return toast('No builds left. You get more after each wave.');
+ let go=k=>askCard(cardFor(cardKind(k),S.course,liveCtx()),{title:`${KIND[k].name}: earn it`,noHint:d.endless,stakes:d.endless,lost:()=>{G.builds--;log('❌ Build lost (Test mode: wrong first try).','bad');hud()},cancel:()=>{},done:q=>{
+  const pid=q.pair&&PAIR[q.pair]?q.pair:G.B&&G.B.pair?(PAIR[G.B.pair].body?'carbonic':G.B.pair):'acetic';
+  const big=!!S.big&&k==='pair'&&G.builds>=2;S.big=false;placeTower(G,i,k,pid,big);G.builds-=big?2:1;if(big)log('🟣 Double buffer tower: twice the capacity.');J.towers++;if(k==='pair')J.pairs++;saveJ();badgeCheck();sfx('build');pop(PADS[i][0],PADS[i][1],KIND[k].col,14);
+  const p=PAIR[pid];log(`🏗️ ${KIND[k].name} on pad ${i+1}: ${k==='acid'?p.acid:k==='base'?p.base:p.acid+' / '+p.base}`);hud();meter(G.state==='wave'?'':G.builds?'Build again, or ▶ Start the wave.':'Ready: ▶ Start the wave.')}});
+ const go0=go;go=k=>{if(S.course==='1B'&&k==='pair'&&G.builds>=2){ovShow(`<p class="ovk">Buffer tower · ${G.builds} builds left</p><h3 id="ovT">How much buffer?</h3><p>Both have the same ratio. More buffer = more <b>capacity</b>, but it costs more.</p>
+  <div class="sizes"><button type="button" class="kind" data-s="1" style="--kc:#8b6bd0"><i>6</i><b>Regular</b><small>3 HA + 3 A⁻ · 1 build</small></button><button type="button" class="kind" data-s="2" style="--kc:#5a3fa8"><i>12</i><b>Double</b><small>6 HA + 6 A⁻ · 2 builds</small></button></div>
+  <div class="row2"><button type="button" class="dd-btn-quiet" id="xBtn">✕ Not now</button></div>`,'kinds');$('xBtn').onclick=ovHide;$('ovBox').querySelectorAll('.sizes .kind').forEach(b=>b.onclick=()=>{S.big=b.dataset.s==='2';go0(k)});return}S.big=false;go0(k)};
+ if(d.kinds.length===1)return go(d.kinds[0]);
+ ovShow(`<p class="ovk">Pad ${i+1} · ${G.builds} build${G.builds>1?'s':''} left</p><h3 id="ovT">Which tower?</h3><div class="kinds">${d.kinds.map(k=>`<button type="button" class="kind" data-k="${k}" style="--kc:${KIND[k].col}"><i>${KIND[k].icon}</i><b>${KIND[k].name}</b><small>${KIND[k].short}</small></button>`).join('')}</div>
+  <div class="row2"><button type="button" class="dd-btn-quiet" id="xBtn">✕ Not now</button></div>`,'kinds');
+ $('xBtn').onclick=ovHide;$('ovBox').querySelectorAll('.kind').forEach(b=>b.onclick=()=>go(b.dataset.k))}
+
+/* ---------- waves, blasts, hints ---------- */
+function mainTap(){const G=S.G,d=S.def;if(S.ov)return;if(G.state==='wave'){S.paused=!S.paused;hud();return}if(G.state!=='prep')return;
+ if(d.beaker.type==='hh'&&!G.B)return setupBeaker();
+ const n=G.wave+1;if((d.gate||[]).includes(n)||(d.endless&&n>1&&n%3===0)){askCard(cardFor(S.course==='1B'?'hh':'ph',S.course,liveCtx()),{title:`🧪 Lab check before wave ${n}`,noHint:d.endless,go:`▶ Start wave ${n}`,done:(q,first)=>{if(first){G.builds++;toast('🧪 Lab check right: +1 build!')}go()}});return}
+ if(d.predict&&G.predFor!==G.wave){G.predFor=G.wave;const q=cardPredict(G.B,waveText(G,G.wave),d);askCard(q,{title:`🔮 Predict before wave ${n}`,go:`▶ Watch wave ${n}`,done:(q2,first)=>{G.pred={after:q2.after,said:q2.type==='num'?q2.num:q2.after,first};go()}});return}
+ go();function go(){startWave(G);S.paused=false;S.hintPad=null;meter('');hud();sfx('ding');S.fx.banner={s:d.endless?`Wave ${G.wave+1}`:`Wave ${G.wave+1} of ${G.nWaves}`,sub:/X/.test(G.waveStr)?'💀 Boss wave':'',t:1.6};if(/X/.test(G.waveStr)){const m=`💀 Boss wave! A blob of ${d.boss} OH⁻ comes last, like a drop of NaOH. Each catch by an acid side chips off one OH⁻. If it reaches the beaker, all that is left falls in at once.`;log(m,'warn');toast(m)}if(window.ddView&&matchMedia('(max-width:700px)').matches)try{ddView.reveal($('stage'),{block:'nearest'})}catch(e){}}}
+function blastTap(){const G=S.G,d=S.def;if(S.ov||G.state!=='wave'||G.blasts<1)return;
+ ovShow(`<p class="ovk">💥 ${G.blasts} blast${G.blasts>1?'s':''} left · each one is ${d.blastN} units</p><h3 id="ovT">Which blast?</h3>
+  <div class="kinds"><button type="button" class="kind" data-k="sa" style="--kc:#e5544b"><i>H⁺</i><b>Strong acid blast</b><small>${d.blastN} H₃O⁺ · cancels OH⁻ on the tube</small></button><button type="button" class="kind" data-k="sb" style="--kc:#3d7fd6"><i>OH</i><b>Strong base blast</b><small>${d.blastN} OH⁻ · cancels H₃O⁺ on the tube</small></button></div>
+  <p class="tip">On the tube now: ${G.cr.filter(c=>c.k==='H').length} H₃O⁺, ${G.cr.filter(c=>c.k==='O'||c.k==='X').reduce((s,c)=>s+c.n,0)} OH⁻. Extra blast falls into the beaker.</p><div class="row2"><button type="button" class="dd-btn-quiet" id="xBtn">✕ Not now</button></div>`,'kinds');
+ $('xBtn').onclick=ovHide;$('ovBox').querySelectorAll('.kind').forEach(b=>b.onclick=()=>{const k=b.dataset.k;askCard(cardStrong(k),{title:'Blast: earn it',noHint:d.endless,go:'💥 Fire!',cancel:()=>{},done:()=>{
+  const r=blast(G,k),A=k==='sa'?'H₃O⁺':'OH⁻',C=k==='sa'?'OH⁻':'H₃O⁺';sfx('blast');S.fx.shake=1;r.hits.forEach(c=>{const [x,y]=posAt(c.d);pop(x,y,k==='sa'?'#e5544b':'#3d7fd6',10)});
+  if(r.left===0){J.exact++;saveJ();badgeCheck()}
+  const msg=`💥 ${r.n} ${A} met ${r.hit} ${C}: ${r.hit} pair${r.hit===1?'':'s'} cancel (H₃O⁺ + OH⁻ → 2 H₂O). ${r.left?`<b>${r.left} ${A} left over</b> fell into the beaker: pH ${phNow(G).toFixed(2)}.`:'Nothing left over: a perfect neutralization!'}`;log(msg,r.left?'warn':'');toast(msg);hud();meter('')}})})}
+function playHint(){const G=S.G,d=S.def;if(S.ov||d.endless)return;
+ if(G.state==='prep'&&!G.B&&d.beaker.type==='hh')return meter('First set up the beaker: tap ▶.');
+ const next=parseWave(d.endless?'H4O4':(d.waves[G.wave]||d.waves[d.waves.length-1]),1).reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{});
+ next.H=(next.H||0)+(next.W||0);next.O=(next.O||0)+(next.X||0)*(d.boss||0);
+ let hH=0,hO=0;for(const p in G.towers){hH+=G.towers[p].a;hO+=G.towers[p].ha}const nH=(next.H||0)-hH,nO=(next.O||0)-hO;
+ const free=PADS.map((_,i)=>i).filter(i=>!G.towers[i]).sort((a,b)=>PAD_COVER[b]-PAD_COVER[a]);
+ const dry=Object.keys(G.towers).find(p=>(nH>0&&G.towers[p].a<1&&G.towers[p].kind!=='acid')||(nO>0&&G.towers[p].ha<1&&G.towers[p].kind!=='base'));
+ let m;if(!d.kinds.length)m='No towers here: watch how much the beaker’s own buffer can take.';
+ else if(G.builds<1)m=nH>0||nO>0?`This wave has ${next.H||0} H₃O⁺ and ${next.O||0} OH⁻. Your towers can catch ${Math.floor(hH)} H₃O⁺ and ${Math.floor(hO)} OH⁻. ${d.blasts&&G.blasts?'Save the 💥 blast for a crowd.':'Clear this wave to earn a build.'}`:'Your towers can handle this wave. ▶ Start it!';
+ else if(d.refill&&dry!=null){S.hintPad=+dry;m=`The tower on pad ${+dry+1} is used up on one side. Tap it to refill.`}
+ else{S.hintPad=free[0];const k=d.kinds.includes('pair')&&nH>0&&nO>0?'pair':nO>nH&&d.kinds.includes('acid')?'acid':d.kinds.includes('base')&&nH>0?'base':d.kinds.includes('acid')?'acid':d.kinds[0];
+  m=`Next wave: ${next.H||0} H₃O⁺, ${next.O||0} OH⁻. Try a ${KIND[k].name.toLowerCase()} on the glowing pad: it reaches two lanes of the tube.`}
+ meter('💡 '+m);sr(m)}
+
+/* ---------- 📈 the live pH curve (x: OH⁻ in minus H₃O⁺ in, like a titration with base) ---------- */
+const cvC=$('curve'),cvX=cvC.getContext('2d');
+function drawCurve(){const G=S.G;if(!G||!cvC)return;const B=G.B,key=B?[B.ha,B.a,B.xs,G.net,G.band,cvC.clientWidth].join():'none';if(key===S.curveKey)return;S.curveKey=key;
+ const W=cvC.clientWidth||300,Hh=cvC.clientHeight||130,dpr=Math.min(2,window.devicePixelRatio||1);cvC.width=Math.round(W*dpr);cvC.height=Math.round(Hh*dpr);const c=cvX;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,Hh);
+ cvC.style.display=B?'':'none';$('curveBox').querySelector('.cvl').style.display=B?'':'none';
+ if(!B){$('curveTxt').textContent='Set up the beaker to see its curve.';return}
+ const room=k=>{let n=0;const b=cloneB(B);while(n<400){leak(b,k,1);if(!inBand(G,beakerPH(b)))break;n++}return n},rH=room('H'),rO=room('O');
+ const net=G.net,lo=Math.floor(Math.min(-12,net-rH-5)),hi=Math.ceil(Math.max(12,net+rO+5)),R=(hi-lo)/2,L=30,T=6,PW=W-L-6,PH=Hh-T-20;
+ const start=phCurve(B,lo-net,hi-net,R/40).map(([k,p])=>[k+net,p]),water=B.type==='water'?null:phCurve(waterTwin(B,net),lo-net,hi-net,R/40).map(([k,p])=>[k+net,p]);
+ const all=start.map(p=>p[1]).concat(G.band);let y0=Math.max(0,Math.floor(Math.min(...all))-1),y1=Math.min(14,Math.ceil(Math.max(...all))+1);if(y1-y0<4){y0=Math.max(0,y0-1);y1=Math.min(14,y1+1)}
+ const X=k=>L+(k-lo)/(hi-lo)*PW,Y=p=>T+PH-(Math.max(y0,Math.min(y1,p))-y0)/(y1-y0)*PH;
+ c.fillStyle='#5db85a2e';c.fillRect(L,Y(G.band[1]),PW,Y(G.band[0])-Y(G.band[1]));
+ c.strokeStyle='#e6ecf2';c.lineWidth=1;c.fillStyle='#6b7884';c.font='700 10px Inter,system-ui,sans-serif';c.textAlign='right';
+ const st=y1-y0>6?2:1;for(let p=Math.ceil(y0);p<=y1;p+=st){c.beginPath();c.moveTo(L,Y(p));c.lineTo(L+PW,Y(p));c.stroke();c.fillText(p,L-4,Y(p)+3)}
+ c.strokeStyle='#b8c3cd';c.beginPath();c.moveTo(X(0),T);c.lineTo(X(0),T+PH);c.stroke();
+ c.textAlign='center';c.fillText('← H₃O⁺ added',L+PW*.22,Hh-5);c.fillText('OH⁻ added →',L+PW*.78,Hh-5);if(X(0)>L+PW*.36&&X(0)<L+PW*.64)c.fillText('start',X(0),Hh-5);
+ const line=(pts,col,w,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();pts.forEach(([k,p],i)=>i?c.lineTo(X(k),Y(p)):c.moveTo(X(k),Y(p)));c.stroke();c.setLineDash([])};
+ if(water)line(water,'#9aa6b1',1.6,[4,3]);line(start,'#6a4fc4',2.6);
+ const ph=phNow(G),out=!inBand(G,ph);c.fillStyle=out?'#d9443a':'#d9443a';c.beginPath();c.arc(X(net),Y(ph),4.5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();
+ $('cvWater').hidden=!water;
+ $('curveTxt').textContent=`Room left: ${rH} H₃O⁺ · ${rO} OH⁻`;
+ cvC.setAttribute('aria-label',`pH curve. Now pH ${ph.toFixed(2)}. The beaker can take ${rH} more H₃O⁺ or ${rO} more OH⁻ before leaving the band.`)}
+new (window.ResizeObserver||function(){this.observe=()=>{}})(()=>{S.curveKey='';drawCurve()}).observe($('curveBox'));
+/* 🔮 after a predicted wave: what you said vs what the beaker reads */
+function predictNote(){const G=S.G,P=G&&G.pred;if(!P)return;G.pred=null;const ph=phNow(G),ok=Math.abs(P.said-ph)<=0.015;
+ const m=`🔮 Predicted pH ${P.said.toFixed(2)} · the beaker reads <b>${ph.toFixed(2)}</b>${ok?' ✅':''}${ok&&Math.abs(P.said-ph)>0.004?' (Henderson–Hasselbalch is a very close estimate)':''}${P.first?'':' (you needed help on that one)'}`;log(m,ok?'':'warn');toast(m)}
+/* level results for the class report: which levels are too hard */
+function trackLevel(won,st){const G=S.G,d=S.def;if(d.check)return;track({topic:`Level: ${d.endless?'Endless Siege':d.t}`,correct:won,slip:won?'':'fail',level:lvKey(S.course,d.id),leaks:G.leaks,stars:st,wave:G.wave+1})}
+
+/* ---------- 📝 Skill Check + mistakes that come back (1 day, then 3 days) ---------- */
+const REV_KINDS=['acid','base','pair','sa','sb','neut','ph','hh','pka','ratio','cap'],DAY=864e5;
+const revKey=q=>{const k=q.kind==='hhAdd'?'hh':q.kind;return REV_KINDS.includes(k)?k:null};
+const REV_NAME={acid:'Weak acids',base:'Conjugate bases',pair:'Buffer pairs',sa:'Strong acids',sb:'Strong bases',neut:'Neutralization',ph:'pH math',hh:'Henderson–Hasselbalch',pka:'Choosing a buffer (pKa)',ratio:'Buffer ratio',cap:'Buffer capacity'};
+function revMiss(q){const k=revKey(q);if(!k)return;J.rev=J.rev||{};J.rev[k]={due:Date.now()+DAY,step:0,c:S.course};saveJ()}
+function dueKinds(){const r=J.rev||{},now=Date.now();return Object.keys(r).filter(k=>r[k].due<=now&&(!r[k].c||r[k].c===S.course))}
+function revRight(k){const r=J.rev||{};if(!r[k]||r[k].due>Date.now())return;if(r[k].step>=1)delete r[k];else r[k]={due:Date.now()+3*DAY,step:1,c:r[k].c};saveJ()}
+const CHECK_POOL={'3A':['acid','base','pair','sa','sb','neut','ph','ph','ph','pair','base','acid'],'1B':['pka','ratio','hh','hh','cap','pair','hh','ratio','ph','base','pka','cap']};
+function checkIntro(){const due=dueKinds(),best=(J.check||{})[S.course];
+ ovShow(`<p class="ovk">Test yourself · CHEM ${S.course}</p><h3 id="ovT">📝 Skill Check</h3><p>10 questions, <b>one try each</b>, no hints. Like a quiz: see what you really know.</p>
+  ${due.length?`<p class="tip">🔁 <b>${due.length} mistake${due.length>1?'s':''} came back</b> for review: ${due.map(k=>REV_NAME[k]).join(', ')}. Get one right now and it returns once more in 3 days; right again and it’s done.</p>`:'<p class="tip">Anything you miss (here or in the game) comes back in a day, then in 3 days.</p>'}
+  ${best!=null?`<p class="tip">Your best: ${best}/10</p>`:''}<button type="button" class="dd-btn" id="goBtn">Start ▶</button>`,'intro');$('goBtn').onclick=()=>{ovHide();checkStart()}}
+function checkStart(){const due=dueKinds().slice(0,4),pool=shuf(CHECK_POOL[S.course]),list=due.slice();for(const k of pool){if(list.length>=10)break;list.push(k)}while(list.length<10)list.push(pick(pool));
+ S.chk={list:shuf(list),i:0,score:0,miss:[]};checkNext()}
+function checkNext(){const C=S.chk;if(C.i>=C.list.length)return checkEnd();const k=C.list[C.i];let q=null;for(let t=0;t<20&&!q;t++)q=cardFor(k,S.course,{});
+ q=Object.assign({},q,{prompt:q.prompt.replace(/^(🧪 <b>Lab check<\/b>: |Build an? [^:]+: )/,'').replace(/^./,c=>c.toUpperCase())});
+ askCard(q,{title:`📝 Skill Check · ${C.i+1} of 10`,noHint:true,stakes:true,lostTxt:'One try per question.',lostGo:C.i<9?'Next question →':'See my score →',go:C.i<9?'Next question →':'See my score →',
+  lost:()=>{C.miss.push(q.topic);C.i++;checkNext()},done:(q2,first)=>{if(first){C.score++;revRight(k)}else C.miss.push(q.topic);C.i++;checkNext()}})}
+function checkEnd(){const C=S.chk;J.check=J.check||{};J.check[S.course]=Math.max(J.check[S.course]||0,C.score);xp(C.score*5);saveJ();renderJ();badgeCheck();buildModes();
+ track({topic:'Skill Check',correct:C.score>=8,slip:C.score>=8?'':'below 8',score:C.score});if(C.score>=8){sfx('win');if(window.ddParty)ddParty.big();confetti()}
+ const miss=[...new Set(C.miss)];
+ ovShow(`<p class="ovk">Skill Check · CHEM ${S.course}</p><h3 id="ovT">${C.score>=9?'Excellent!':C.score>=7?'Nice work':'Keep practicing'}</h3><div class="chkres">${C.score}/10</div>
+  ${miss.length?`<p><b>To review:</b> ${miss.map(esc).join(' · ')}</p><p class="tip">🔁 These come back in your next Skill Check tomorrow.</p>`:'<p>No misses. 🎉</p>'}
+  <button type="button" class="dd-btn" id="goBtn">↻ New Skill Check</button><div class="row2"><button type="button" class="dd-btn-quiet" id="toSiege">🏰 Back to the siege</button></div>`,'end');
+ $('goBtn').onclick=()=>{ovHide();checkStart()};$('toSiege').onclick=()=>{S.mode='siege';ui.mode='siege';S.lv=ui.lv[S.course+'siege']||0;saveUI();buildModes();buildLv();loadLevel()}}
+
+/* ---------- win and lose ---------- */
+function win(){const G=S.G,d=S.def,st=d.endless?0:stars(G),k=lvKey(S.course,d.id);sfx('win');trackLevel(true,st);if(window.ddParty)ddParty.big();confetti();
+ if(d.learn)J.learn[k]=1;else if(!d.endless)J.levels[k]=Math.max(J.levels[k]||0,st);if(!G.leaks&&!d.endless)J.clean++;xp(d.learn?20:30+st*10);saveJ();badgeCheck();buildLv();
+ const ds=defsNow(),nextI=S.lv+1<ds.length?S.lv+1:null;
+ ovShow(`${nextI==null&&!d.endless?ART('cut-win','scene'):ART('bea','por')}<p class="ovk">${d.learn?'Lesson done':'Level cleared'}</p><h3 id="ovT">${esc(d.t)}</h3>${d.learn?'':`<div class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`}
+  <p>🧲 ${G.caught} caught · 💧 ${G.leaks} leaked · pH stayed ${G.minPH.toFixed(2)}–${G.maxPH.toFixed(2)}</p>
+  ${d.learn?'':`<p class="tip">★ win · ★ no more than 1 wrong pick (and no 👀 Show) · ★ ${d.star3} or fewer leaks</p>`}${winLesson(d)}
+  ${nextI!=null?`<button type="button" class="dd-btn" id="nxBtn">Next: ${esc(ds[nextI].t)} →</button>`:d.learn?`<button type="button" class="dd-btn" id="toSiege">On to Siege Levels →</button>`:''}<div class="row2"><button type="button" class="dd-btn-quiet" id="rpBtn">↻ Play again</button></div>`,'end');
+ if($('nxBtn'))$('nxBtn').onclick=()=>{S.lv=nextI;ui.lv[S.course+S.mode]=S.lv;saveUI();buildLv();loadLevel()};
+ if($('toSiege'))$('toSiege').onclick=()=>{S.mode='siege';ui.mode='siege';S.lv=ui.lv[S.course+'siege']||0;saveUI();buildModes();buildLv();loadLevel()};$('rpBtn').onclick=loadLevel}
+function winLesson(d){const L={'l-acid':'Weak acid + OH⁻ → conjugate base + water. The tower filled up with A⁻ as it worked.','l-base':'Conjugate base + H₃O⁺ → weak acid + water. Cl⁻ could never do that: its acid, HCl, is strong.',
+ 'l-blast':'Equal amounts of strong acid and strong base cancel. Extra of either one changes the pH a lot.','l-pair':'One tower held both halves of a conjugate pair, so it caught both kinds.',
+ 'l-cap':'Buffers have a limit. Once one part is used up, the other kind gets through.','l-beaker':'The buffer swapped A⁻ ⇄ HA with each drop, so the pH barely moved. Water alone would have failed.',
+ 'b-blood':'Your blood holds about 20 HCO₃⁻ for every H₂CO₃, so it handles added acid better than added base. Lungs (CO₂) and kidneys help keep it at 7.35–7.45.'};return L[d.id]?`<p class="tip">💡 ${L[d.id]}</p>`:''}
+function fail(ph){const G=S.G,d=S.def,B=G.B,low=ph<G.band[0];sfx('fail');trackLevel(false,0);drawCurve();S.fx.shake=1.5;
+ if(d.endless){const k=S.course;J.endless[k]=Math.max(J.endless[k]||0,G.wave+1);xp(G.wave*5);saveJ();badgeCheck()}
+ let why=low?`Too many H₃O⁺ got in (${G.leakH} H₃O⁺ vs ${G.leakO} OH⁻).`:`Too many OH⁻ got in (${G.leakO} OH⁻ vs ${G.leakH} H₃O⁺).`;
+ if(B.type==='water')why+=' Plain water has no buffer, so every drop moves the pH. Catch them on the tube.';
+ else if(low&&B.a<1)why+=` The beaker’s ${PAIR[B.pair].base} is used up, so nothing is left to catch H₃O⁺.`;else if(!low&&B.ha<1)why+=` The beaker’s ${PAIR[B.pair].acid} is used up, so nothing is left to catch OH⁻.`;
+ else why+=` The leaks pushed the ratio ${PAIR[B.pair].base} : ${PAIR[B.pair].acid} to ${(B.a/B.ha).toFixed(2)}, too far from where it started.`;
+ ovShow(`${ART(low?'hydro':'oxy','por')}<p class="ovk">${d.endless?'Game over':'The beaker failed'}</p><h3 id="ovT">pH went ${low?'below '+G.band[0].toFixed(2)+': too acidic':'above '+G.band[1].toFixed(2)+': too basic'}</h3>${d.endless?`<p>You reached <b>wave ${G.wave+1}</b>. Best: wave ${J.endless[S.course]}.</p>`:''}<p>${why}</p>
+  <p class="tip">The band was ${G.band[0].toFixed(2)}–${G.band[1].toFixed(2)}. 💡 Hint shows where a tower reaches two lanes of the tube.</p><button type="button" class="dd-btn" id="rpBtn">↻ Try again</button>`,'end');$('rpBtn').onclick=loadLevel}
+
+/* ---------- reference ---------- */
+function buildRef(){const pairs=PAIRS.filter(p=>S.course==='1B'||p.lvl==='3A');
+ $('refBody').innerHTML=`<div class="refcard"><b>Towers</b><div>🟠 <b>Weak acid</b> catches OH⁻: HA + OH⁻ → A⁻ + H₂O<br>🔵 <b>Conjugate base</b> catches H₃O⁺: A⁻ + H₃O⁺ → HA + H₂O<br>🟣 <b>Buffer</b> = a weak acid + its own conjugate base (one H⁺ apart)</div></div>
+ <div class="refcard"><b>Strong acids and bases (Green Sheet)</b><div>Acids: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄<br>Bases: LiOH, NaOH, KOH, Ca(OH)₂, Sr(OH)₂, Ba(OH)₂<br>Their partners (Cl⁻, NO₃⁻ …) don’t catch H⁺: no buffer.</div></div>
+ <div class="refcard"><b>pH math</b><div>pH = −log[H₃O⁺] · pOH = −log[OH⁻] · pH + pOH = 14.00<br>[H₃O⁺] = 10<sup>−pH</sup><br>Decimal places in the pH = sig figs in the concentration.</div></div>
+ ${S.course==='1B'?`<div class="refcard"><b>Henderson–Hasselbalch</b><div>pH = pKa + log([A⁻]/[HA]) · pKa = −log K<sub>a</sub><br>Best within pKa ± 1. Added H₃O⁺: A⁻ down, HA up (by the same mmol). Added OH⁻: the reverse.</div></div>`:''}
+ <div class="refcard"><b>Weak acid pairs</b><table class="pktab">${pairs.map(p=>`<tr><td>${p.acid} / ${p.base}</td><td>${S.course==='1B'?`K<sub>a</sub> ${kaTxt(p)} · pKa ${pKa2(p).toFixed(2)}`:p.real}</td></tr>`).join('')}</table><div class="tip">K<sub>a</sub>: OpenStax <i>Chemistry 2e</i>, Appendices H and I; blood at 37 °C.</div></div>
+ <div class="refcard"><b>The beaker</b><div>3A: 100 mL of water; each creature is 1.0 × 10⁻⁸ mol. 1B: each creature is 0.10 mmol. The pH comes from the full charge balance.</div></div>
+ <div id="refMethods"></div>`;setTimeout(()=>{const m=$('refMethods');if(m&&window.ddMethod)m.innerHTML=['acid.strong','acid.conj','acid.buffer','acid.pH'].map(methodH).join('')},400)}
+/* ---------- video ---------- */
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(k){const v=VIDEO_FOR[k];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;S.vid=k;
+ $('vidCard').innerHTML=v?`<small>🎯 Matched to this level</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:'<small>📺 Course playlist</small>';
+ $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(k){if(k)video(k);$('videoPanel').open=true;$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
+
+/* ---------- wiring ---------- */
+$('mainBtn').onclick=mainTap;$('blastBtn').onclick=blastTap;$('playHint').onclick=playHint;
+$('speedBtn').onclick=()=>{S.fast=!S.fast;$('speedBtn').setAttribute('aria-pressed',S.fast)};
+$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';if(SND)ac()};
+document.addEventListener('pointerdown',()=>ac(),{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.G&&S.G.state==='wave'){S.paused=true;hud()}});
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();buildLv()}}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+ if(S.ov==='card'&&/^[1-4]$/.test(e.key)){const b=$('ovBox').querySelectorAll('.nopt')[e.key-1];if(b&&!b.disabled)b.click()}
+ else if(!S.ov&&e.key===' '&&e.target===document.body){e.preventDefault();mainTap()}});
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true}
+/* deep links: ?course=3A|1B&mode=learn|siege|endless&level=N */
+{const c=params.get('course'),m=params.get('mode'),l=+params.get('level');if(COURSES.includes(c))S.course=c;if(MODES.some(x=>x.id===m))S.mode=m;
+ S.lv=l>0?l-1:(ui.lv[S.course+S.mode]||0)}
+buildModes();buildCourses();buildLv();buildRef();renderJ();fit();loadLevel();requestAnimationFrame(loop);
+if(window.ddTour)ddTour.init({id:'buffertower',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+/* 📺 Present to class (present.js): ?present or Shift+P sends the tower and blast cards to the Final Boss Class Game */
+function cgpMake(n){const out=[],seen=new Set(),ks=S.course==='1B'?['pair','pka','cap','base','acid','sa','sb']:['acid','base','pair','sa','sb','neut'];
+ for(let k=0;k<n*20&&out.length<n;k++){const q=cardFor(ks[k%ks.length],S.course);if(!q||q.type!=='mc'||seen.has(q.prompt+q.answer))continue;seen.add(q.prompt+q.answer);const w3=q.options.filter(o=>o!==q.answer).slice(0,3);
+  out.push({t:q.topic,q:q.prompt,c:[q.answer,...w3],x:['',...w3.map(o=>q.whyNot[o]||'')],h:q.hint,w:q.why})}return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'#practice'})});
+</script>
+</body></html>
