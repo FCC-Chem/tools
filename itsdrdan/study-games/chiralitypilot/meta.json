@@ -31,9 +31,11 @@
     "racemic mixtures",
     "anomers",
     "alpha and beta",
-    "Haworth"
+    "Haworth",
+    "R/S configuration",
+    "Newman projections"
   ],
-  "version": "1.14",
+  "version": "1.16",
   "status": "working",
   "provides": [
     {
@@ -70,6 +72,11 @@
       "what": "Paper drawings from 3-D: Fischer projections (fischerData, fischerSVG), Haworth projections of ring sugars (haworthData, haworthSVG), screen-reader text for any wedge-and-dash drawing (paperDesc), group labels centered on the bonded atom (atomText), and a 3-D → paper flatten animation (flattenPlay)",
       "where": "chiralitypilot/index.html (CORE block; flattenPlay after it)",
       "use": "Load the CORE block as tools/check.js does; fischerData/haworthData return rows or ring positions you can redraw or check (check.js sections 15–16 rebuild them as 3-D and recompute R/S)"
+    },
+    {
+      "what": "R/S on drawings: Newman projections from 3-D (newmanPick, newmanData, newmanSVG with carbon numbers, newmanVariant for the mirror image or one carbon flipped; staggered, any back-carbon turn), R/S read back from a Fischer row (fischerRowRS) or a Newman drawing (newmanAs3D), the classroom wedge-and-dash rule as code (paperRule), drawings that put group 4 on the wedge or the dash (rqLayout: the same molecule seen from behind), and carbon numbers for (2R,3S) names (rsLocs, rsName); cvViews says which of Newman, Fischer and wedge-and-dash can show every chiral carbon of a molecule",
+      "where": "chiralitypilot/index.html (CORE block)",
+      "use": "Load the CORE block as tools/check.js does; check.js section 17 proves each drawing keeps R/S and that the stated rule (flip when group 4 points toward you) gives the right letter"
     }
   ],
   "logo": "assets/logo.webp"
