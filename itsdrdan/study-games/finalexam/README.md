@@ -83,7 +83,7 @@ Example: https://itsdrdan.github.io/finalexam/?course=3A&mode=topic&topic=measur
 
 </details>
 
-<details><summary><b>CHEM 3B (Organic & biochem)</b>: 1,214 questions</summary>
+<details><summary><b>CHEM 3B (Organic & biochem)</b>: 1,263 questions</summary>
 
 `exam=mid` (Organic Midterm) uses structure through amines; `exam=final` (Biochem Final) uses carbs through metabolism.
 
@@ -95,7 +95,7 @@ Example: https://itsdrdan.github.io/finalexam/?course=3A&mode=topic&topic=measur
 | `properties` | IMFs, Polarity & Acid–Base | 67 |
 | `aromatic` | Aromatic Compounds | 109 |
 | `alcohols` | Alcohols, Phenols, Thiols & Ethers | 63 |
-| `carbonyls` | Aldehydes & Ketones | 49 |
+| `carbonyls` | Aldehydes & Ketones | 98 |
 | `chirality` | Chirality | 62 |
 | `acids_esters` | Carboxylic Acids & Esters | 57 |
 | `amines` | Amines & Amides | 52 |
@@ -326,7 +326,7 @@ On the setup screen, **How do students answer?** offers ✍️ Whiteboards (no p
 
 ## What's in it
 
-- 5,854 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
+- 5,903 original multiple-choice questions written in the style of standardized chemistry finals. Not affiliated with or endorsed by any exam publisher.
 - Works on phones over slow connections: only the selected course downloads, and courses a student has opened work offline afterward.
 - Every question has a hint and a step-by-step explanation, and every wrong answer explains why it's wrong.
 - Modes: Boss Battle (timed practice final, Practice or Exam Day style), Topic Training, Weak Spots, Quick 10, Blitz, a Daily 5, and the Class Game (teams on whiteboards, run from the projector).
