@@ -134,6 +134,7 @@ mark{background:#ffe08a;border-radius:4px;padding:0 2px;color:inherit}
 .ex-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 
 /* report */
+#replaySection[hidden]{display:none}.rp-note{margin-top:8px;font-size:.92rem}.tag.rp{background:#fff4d6;color:#7a5200}
 .report-score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.report-score b{font-size:2.2rem;color:var(--accent-d);font-family:var(--font-display)}
 .report-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.report-list li{padding:8px 12px;border-radius:12px;background:var(--rose);border:1px solid var(--rose-line)}.report-list li.ok{background:var(--mint);border-color:var(--mint-line)}
 .quiz-bar{height:8px;border-radius:9px;background:#eceef5;overflow:hidden;margin:-2px 0 12px}.quiz-bar span{display:block;height:100%;background:linear-gradient(90deg,#72c9a8,#7884ea)}
@@ -293,7 +294,8 @@ body.bench-on #play{display:none}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
-<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/replay.v1.js" onerror="var s=document.createElement('script');s.src='../games/brand/replay.v1.js';document.head.appendChild(s)"></script><!-- shared replay: mistakes come back, skill bars, no-repeat, day streak (never edited; a change is a new version) --><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
@@ -351,6 +353,11 @@ body.bench-on #play{display:none}
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
+
+ <section class="panel section" id="replaySection" aria-labelledby="replayTitle" hidden>
+  <div class="section-head"><h2 id="replayTitle">🎯 Your skills &amp; mistakes</h2></div>
+  <div id="replayPanel"></div>
+ </section>
 
  <section class="panel section" aria-labelledby="progressTitle">
   <div class="section-head"><h2 id="progressTitle">Progress &amp; achievements</h2><span id="achCount"></span></div>
@@ -670,9 +677,9 @@ function mcSlug(t) { return String(t).replace(/<[^>]+>/g, '').toLowerCase().repl
 function qver(q) { let h = 2166136261 >>> 0; const t = String(q.stem) + '|' + q.choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
 function genExactMC() {
   const exact = chance(0.5);
-  const txt = exact ? pick(EXACT_ITEMS)[0] : pick(MEASURED_ITEMS);
+  const txt = exact ? rpPick(EXACT_ITEMS, x => 'ex:' + x[0])[0] : rpPick(MEASURED_ITEMS, x => 'me:' + x);
   return {
-    topic: 'exact', tag: 'Exact or measured', kind: 'choice', eq: txt, video: 'sf_exact',
+    topic: 'exact', tag: 'Exact or measured', kind: 'choice', eq: txt, video: 'sf_exact', rid: (exact ? 'ex:' : 'me:') + txt,
     prompt: 'Is this number <b>exact</b> or <b>measured</b>?',
     choices: shuffle([{ html: 'Exact: infinite sig figs', ok: exact, why: exact ? '' : 'It was read from an instrument, so it has uncertainty.' }, { html: 'Measured: limited sig figs', ok: !exact, why: exact ? 'It was counted or defined. No instrument, no uncertainty.' : '' }]),
     mc: { item: 'exact.' + mcSlug(txt), stem: 'Is this number <b>exact</b> or <b>measured</b>?|' + txt, choices: ['Exact: infinite sig figs', 'Measured: limited sig figs'], key: exact ? 0 : 1 },
@@ -1472,19 +1479,19 @@ const EQUIP = [
 ];
 const eqSVG = e => `<svg class="art equip" viewBox="0 0 200 220" role="img" aria-label="A piece of lab equipment">${e[4]}</svg>`;
 function genEquipment(o = {}) {
-  const e = pick(EQUIP), byPurpose = o.mode ? o.mode === 'use' : chance(0.4);
+  const e = rpPick(EQUIP, x => 'eq:' + x[1]), byPurpose = o.mode ? o.mode === 'use' : chance(0.4);
   const same = shuffle(EQUIP.filter(x => x !== e && x[3] === e[3])), other = shuffle(EQUIP.filter(x => x !== e && x[3] !== e[3]));
   const dis = [...same.slice(0, 2), ...other].slice(0, 3);
   const opts = shuffle([e, ...dis]);
   const cap = s => s[0].toUpperCase() + s.slice(1);
   if (!byPurpose) return {
-    topic: 'equipment', tag: 'Name it', kind: 'choice', eq: '', art: eqSVG(e), video: 'sf_intro',
+    topic: 'equipment', tag: 'Name it', kind: 'choice', eq: '', art: eqSVG(e), video: 'sf_intro', rid: 'eq:' + e[1],
     prompt: 'What is this piece of lab equipment called?',
     choices: opts.map(x => ({ html: x[1], ok: x === e, why: `A ${x[1].toLowerCase()} ${x[2]}.` })),
     answer: e[1], hint: `It ${e[2]}.`, solution: `This is a <b>${e[1].toLowerCase()}</b>. It ${e[2]}.`, flags: { lab: 1 }
   };
   return {
-    topic: 'equipment', tag: 'What is it for?', kind: 'choice', eq: '', art: '', video: 'sf_intro',
+    topic: 'equipment', tag: 'What is it for?', kind: 'choice', eq: '', art: '', video: 'sf_intro', rid: 'eq:' + e[1],
     prompt: `Which piece of equipment <b>${e[2]}</b>?`,
     choices: opts.map(x => ({ html: `<span class="eq-choice">${eqSVG(x)}<span>${x[1]}</span></span>`, ok: x === e, why: `The ${x[1].toLowerCase()} ${x[2]}.` })), grid: true,
     answer: e[1], hint: `Look for the one used to ${e[3] === 'measure' ? 'measure' : e[3] === 'support' ? 'hold things up' : e[3] === 'heat' ? 'heat' : e[3] === 'move' ? 'move or transfer things' : 'hold things'}.`,
@@ -1716,11 +1723,12 @@ function renderStats() {
   $('streak').textContent = P.streak; $('sStreak').textContent = P.streak; $('sBest').textContent = P.best;
   $('sCorrect').textContent = P.correct; $('sTried').textContent = P.tried;
   $('achCount').textContent = `${ACH.filter(a => P.ach[a[0]]).length} of ${ACH.length} unlocked`;
+  renderReplay();
   $('achGrid').innerHTML = ACH.map(a => `<div class="badge${P.ach[a[0]] ? ' got' : ''}">${artImg(a[3], a[4])}<b>${a[1]}</b><small>${a[2]}</small></div>`).join('');
 }
 function setCourse(c) {
   state.course = c; loadCourse(c);
-  state.sel = new Set((P.sel || []).filter(t => TOPICS[t])); state.quiz = null;
+  state.sel = new Set((P.sel || []).filter(t => TOPICS[t])); state.quiz = null; state.review = null;
   document.querySelectorAll('#course button').forEach(b => b.classList.toggle('active', b.dataset.course === c));
   $('eyebrow').textContent = EYEBROW[c];
   try { const u = new URL(location.href); u.searchParams.set('course', c); history.replaceState(null, '', u); } catch (e) {}
@@ -1743,7 +1751,7 @@ function toggleCat(id) {
 }
 function toggleTopic(t) { state.sel.has(t) ? state.sel.delete(t) : state.sel.add(t); afterSelect(); }
 function afterSelect() {
-  state.quiz = null; save(); renderChooser();
+  state.quiz = null; state.review = null; save(); renderChooser();
   if (state.sel.size) newQuestion(); else showEmpty();
 }
 function showEmpty() { state.q = null; $('emptyBox').hidden = false; $('playArea').hidden = true; $('reportBox').hidden = true; $('playTitle').textContent = 'Practice'; $('skipBtn').hidden = true; }
@@ -1760,18 +1768,24 @@ let lastTopic = null;
 function makeQuestion() {
   const course = state.course;
   if (state.quiz) return generate(state.quiz.plan[state.quiz.i], { course });
+  /* 🔁 Review serves only due mistakes; plain practice mixes in a due one from the chosen topics every 4th question */
+  if (state.review) return rpDueQ(x => !state.review.skip.has(x.key));
+  if ((state.sinceRp = (state.sinceRp || 0) + 1) >= 4) { const d = rpDueQ(x => state.sel.has(x.skill)); if (d) { state.sinceRp = 0; return d; } }
   let pool = [...state.sel]; if (pool.length > 1 && lastTopic) pool = pool.filter(t => t !== lastTopic || chance(0.35));
   const t = weightedTopic(pool.length ? pool : [...state.sel]); lastTopic = t;
   return generate(t, { course });
 }
 function newQuestion(focus) {
   const q = makeQuestion();
+  if (!q) { showReviewReport(); return; }
+  if (q.rid && rp()) rp().seen(q.rid);
   state.q = q; state.tries = 0; state.helped = false; state.done = false; state.logged = false; state.tapSel = new Set(); state.mcPick = null;
   $('emptyBox').hidden = true; $('reportBox').hidden = true; $('playArea').hidden = false; $('skipBtn').hidden = false;
   const T = TOPICS[q.topic];
-  $('playTitle').textContent = state.quiz ? 'Skill Check Prep' : state.sel.size > 1 ? 'Mixed practice' : T.label;
+  $('playTitle').textContent = state.quiz ? 'Skill Check Prep' : state.review ? '🔁 Review my mistakes' : state.sel.size > 1 ? 'Mixed practice' : T.label;
   $('topicTag').textContent = T.label; $('subTag').textContent = q.tag || ''; $('subTag').hidden = !q.tag || q.tag === T.label;
-  $('quizTag').hidden = !state.quiz; $('quizBar').hidden = !state.quiz;
+  $('quizTag').hidden = !state.quiz && !q.fromKey; $('quizTag').classList.toggle('rp', !state.quiz && !!q.fromKey); $('quizBar').hidden = !state.quiz;
+  if (!state.quiz && q.fromKey) $('quizTag').textContent = q.checkup ? '🔁 One-week check-up' : '🔁 Back for another try';
   if (state.quiz) { $('quizTag').textContent = `Question ${state.quiz.i + 1} of ${state.quiz.plan.length}`; $('quizBar').firstElementChild.style.width = (state.quiz.i / state.quiz.plan.length * 100) + '%'; }
   const eq = $('equation'); eq.innerHTML = q.kind === 'tap' ? '' : (q.eq || '');
   eq.classList.toggle('text', /[a-z]{3,}/i.test(String(q.eq).replace(/<[^>]+>|mL|mol|atm|cm|mm|kg|mg|µL|°C/g, '')) && !/table/.test(q.eq));
@@ -1858,9 +1872,57 @@ function itemInfo(q, ok, slip) {
   if (q.mc) { const r = { item: q.mc.item, key: q.mc.key, ver: qver(q.mc) }; if (typeof state.mcPick === 'number' && state.mcPick >= 0) r.pick = state.mcPick; return r; }
   return { item: q.topic + '.' + mcSlug(q.tag || 'other'), key: 0, ver: 'out1', pick: ok ? 0 : slip === 'gave-up' ? 3 : SF_FORMAT_SLIPS.has(slip) ? 2 : 1 };
 }
+/* ---------- 🔁 Replay (shared games/brand/replay.v1.js, ddReplay): a missed question comes back in 🔁 Review after 18 hours,
+   then 3 days (2 right answers fix it, then one 7-day check-up); 🎯 skill bars from the last 10 first tries per topic; no-repeat
+   memory for picked items (equipment, exact numbers); "✅ You can now" at the end of Skill Check Prep and Review; a day streak.
+   A mistake is saved as its question kind (topic|tag) and comes back as a new question of that kind (new numbers, same trap).
+   Each class keeps its own record (localStorage ddReplay.sigfig.3A / .1A). The game still works if the file never loads. ---------- */
+const CAN = { count: 'count the sig figs in a measured number', tap: 'spot which digits are significant', exact: 'tell exact numbers from measured ones', round: 'round a number to a set number of sig figs', decimal: 'round to a set number of decimal places', sci: 'write numbers in scientific notation with the right sig figs', muldiv: 'use the fewest-sig-figs rule for × and ÷', addsub: 'use the fewest-decimal-places rule for + and −', multi: 'carry sig figs through a multi-step problem', glass: 'read glassware with one estimated digit', digital: 'record digital readings with every digit shown', precision: 'tell accuracy from precision', equipment: 'name the lab equipment and what it is for', labprac: 'answer lab practical questions' };
+const SLIP_WORDS = { leading: 'counted the zeros in front', trailing: 'mixed up the zeros at the end', interior: 'skipped zeros between digits', exponent: 'counted the ×10 part', truncate: 'chopped digits instead of rounding', placeholder: 'dropped place-holding zeros', 'dp-vs-sf': 'rounded to decimal places instead of sig figs', 'sf-vs-dp': 'rounded to sig figs instead of decimal places', 'early-round': 'rounded too early', 'no-estimate': 'left off the estimated digit', 'extra-digits': 'kept too many digits', 'dropped-zero': 'dropped a zero that counts', 'wrong-rule': 'used the other math rule', 'buret-direction': 'read the buret the wrong way', 'exp-sign': 'flipped the sign of the power of 10', calculator: 'copied every calculator digit', exact: 'mixed up exact and measured numbers' };
+const RPS = {};
+function rp() { if (!window.ddReplay) return null; const c = state.course; return RPS[c] || (RPS[c] = ddReplay.create({ id: 'sigfig', scope: c, skills: t => ({ label: TOPICS[t] ? TOPICS[t].label : t, can: CAN[t] || '' }), slips: SLIP_WORDS, onChange: () => { if (c === state.course) renderReplay(); } })); }
+const rpKey = q => q.fromKey || q.topic + '|' + (q.tag || '');
+const rpPick = (list, idOf) => { const R = rp(); return R ? R.pick(list, idOf) : pick(list); };
+/* first try only; returns a short note for the feedback box (it is already a polite live region) */
+function rpAnswer(q, ok, slip) {
+  const R = rp(); if (!R || !q || q.rpDone) return ''; q.rpDone = 1;
+  const r = R.answer(rpKey(q), ok, { skill: q.topic, slip: ok ? '' : slip });
+  if (r.saved) return '<div class="rp-note">📌 Saved: a question like this comes back tomorrow in 🔁 Review.</div>';
+  if (r.fixed) return '<div class="rp-note">🔁 ' + (r.checkup ? 'Check-up passed: this one is fixed for good.' : 'Fixed! You got this kind right twice. One last check-up in a week.') + '</div>';
+  if (r.step) return '<div class="rp-note">🔁 Right! It comes back once more in 3 days.</div>';
+  return '';
+}
+/* a saved kind → a new question of that kind */
+function rpBuild(item) {
+  const i = item.key.indexOf('|'), t = item.key.slice(0, i), tag = item.key.slice(i + 1); if (!GENERATORS[t]) return null;
+  let q = null; for (let k = 0; k < 40; k++) { q = generate(t, { course: state.course }); if ((q.tag || '') === tag) break; }
+  return q;
+}
+function rpDueQ(filter) {
+  const R = rp(); if (!R) return null;
+  for (let n = 0; n < 5; n++) { const it = R.nextDue(filter); if (!it) return null; const q = rpBuild(it); if (q) { q.fromKey = it.key; q.checkup = it.checkup; return q; } R.forget(it.key); }
+  return null;
+}
+function renderReplay() {
+  const el = $('replayPanel'), R = rp(); if (!el) return; $('replaySection').hidden = !R; if (!R) return;
+  R.panel(el, { skills: Object.keys(TOPICS).filter(t => R.skill(t).n), onReview: startReview });
+}
+function startReview() {
+  const R = rp(); if (!R || !R.dueCount()) return; if (BENCH.on) exitBench();
+  state.quiz = null; state.review = { skip: new Set() }; R.roundStart('review'); newQuestion(true); renderChooser(); scrollToPlay();
+}
+function showReviewReport() {
+  const R = rp(), r = R ? R.roundResult() : null; state.review = null; state.q = null;
+  $('playArea').hidden = true; const box = $('reportBox'); box.hidden = false; $('skipBtn').hidden = true; $('playTitle').textContent = '🔁 Review done';
+  box.innerHTML = `<span class="ex-label">🔁 Review results</span>${r && r.n ? `<div class="report-score"><b>${r.ok} / ${r.n}</b><span>right on the first try</span></div>` : ''}${R ? R.summaryHTML() : ''}<div class="ex-actions">${state.sel.size ? `<button type="button" class="btn primary dd-btn" id="backPractice">Back to practice ${ico('arrow')}</button>` : '<p>Pick a tile above to keep practicing.</p>'}</div>`;
+  if ($('backPractice')) $('backPractice').onclick = () => { newQuestion(true); scrollToQuestion(); };
+  renderChooser(); renderReplay(); setMood(r && r.n && r.ok === r.n ? 'victory' : 'correct');
+}
+addEventListener('ddreplay-ready', () => renderReplay());
 function bumpTopic(t, ok) { const s = P.topic[t] || (P.topic[t] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
 function grade(ok, slip, note) {
   const q = state.q, first = state.tries === 0; state.tries++;
+  const rpNote = first ? rpAnswer(q, ok, slip) : '';
   if (first) { ddLog(ok, slip); P.tried++; bumpTopic(q.topic, ok); if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok }); }
   if (ok) {
     state.done = true;
@@ -1869,7 +1931,7 @@ function grade(ok, slip, note) {
     P.xp += xp; P.correct++; if (!state.helped && first) P.noHelp++;
     if (q.flags) { if (q.flags.tricky) P.tricky++; if (q.flags.exact) P.exactRight++; if (q.flags.carry) P.carry++; if (q.flags.rule === 'sf') P.ruleSf = 1; if (q.flags.rule === 'dp') P.ruleDp = 1; }
     setMood(first && (P.streak === 5 || P.streak === 10 || P.streak % 25 === 0) ? 'victory' : 'correct');
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great detective work!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${mD(q.solution)}${methodCard(q)}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Great detective work!'])}</b> <span class="xp-pop">+${xp} XP</span>${note ? ' ' + note : ''}<div class="sol">${mD(q.solution)}${methodCard(q)}</div>${rpNote}`);
     finishQuestion();
   } else {
     if (first) P.streak = 0;
@@ -1877,7 +1939,7 @@ function grade(ok, slip, note) {
     let msg = `<b>Not quite.</b> ${note || 'Check the rule and try again.'}`;
     if (state.quiz) { msg += `<div class="sol">${mD(`Answer: <b>${q.answer}</b>. ${q.solution}`)}${methodCard(q)}</div>`; state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
-    setFeedback('bad', msg);
+    setFeedback('bad', msg + rpNote);
   }
   save(); renderStats(); checkAch();
 }
@@ -1911,9 +1973,9 @@ function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedb
 function showSolution() {
   const q = state.q; if (!q) return;
   if (!state.done) {
-    if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false }); }
+    let rpNote = ''; if (!state.logged) { rpNote = rpAnswer(q, false, 'gave-up'); ddLog(false, 'gave-up'); P.tried++; bumpTopic(q.topic, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok: false }); }
     state.done = true; state.helped = true; save(); renderStats();
-    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${mD(q.solution)}${methodCard(q)}</div>`); finishQuestion();
+    setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${mD(q.solution)}${methodCard(q)}</div>${rpNote}`); finishQuestion();
   }
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
@@ -1928,6 +1990,7 @@ function scrollToQuestion() {
   }
 }
 function next() {
+  if (state.review && !(rp() && rp().nextDue(x => !state.review.skip.has(x.key)))) { showReviewReport(); scrollToQuestion(); return; }
   if (state.quiz) { state.quiz.i++; if (state.quiz.i >= state.quiz.plan.length) { showReport(); scrollToQuestion(); return; } }
   newQuestion(true); scrollToQuestion();
 }
@@ -1958,7 +2021,7 @@ function guideChoose(i, k) {
 /* ---------- Skill Check Prep ---------- */
 function startQuiz() {
   const plan = shuffle(SKILL_PLAN); if (state.course === '1A') plan[plan.indexOf('round')] = pick(['sci', 'multi', 'round']);
-  state.quiz = { plan, i: 0, results: [] }; state.guideOn = false;
+  state.quiz = { plan, i: 0, results: [] }; state.review = null; state.guideOn = false; if (rp()) rp().roundStart('check');
   newQuestion(true); renderChooser();
 }
 function showReport() {
@@ -1968,6 +2031,7 @@ function showReport() {
   $('playArea').hidden = true; const box = $('reportBox'); box.hidden = false; $('skipBtn').hidden = true;
   box.innerHTML = `<span class="ex-label">Skill Check Prep results</span><div class="report-score"><b>${score} / ${z.results.length}</b><span>${score >= 9 ? 'Excellent, you are ready!' : score >= 7 ? 'Solid. Polish the topics below.' : 'Good practice. Work on the topics below.'}</span></div>
    <ul class="report-list">${z.results.map((r, i) => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? '✓' : '✗'} ${i + 1}. ${TOPICS[r.topic].label}${r.tag && r.tag !== TOPICS[r.topic].label ? ' · ' + r.tag : ''}</li>`).join('')}</ul>
+   ${rp() ? rp().summaryHTML() : ''}
    ${missed.length ? `<p><b>Study plan:</b> practice these topics next.</p><div class="ex-actions"><button type="button" class="btn primary" id="practiceMissed">Practice my missed topics ${ico('arrow')}</button></div>` : '<p>No misses. Take another one to keep your streak going!</p>'}
    <div class="ex-actions"><button type="button" class="btn" id="quizAgain">Take another Skill Check Prep</button></div>`;
   state.quiz = null; renderChooser();
@@ -2069,7 +2133,7 @@ function bind() {
   });
   $('skillCard').onclick = () => { startQuiz(); scrollToPlay(); };
   $('checkBtn').onclick = check; $('nextBtn').onclick = next;
-  $('skipBtn').onclick = () => { if (state.quiz && !state.done) return showSolution(); if (state.quiz) return next(); newQuestion(true); scrollToQuestion(); };
+  $('skipBtn').onclick = () => { if (state.review) { if (state.q && state.q.fromKey) state.review.skip.add(state.q.fromKey); return next(); } if (state.quiz && !state.done) return showSolution(); if (state.quiz) return next(); newQuestion(true); scrollToQuestion(); };
   $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); state.done ? next() : check(); } });
   $('answer').addEventListener('focus', () => { if (!state.done && $('sleuth').dataset.mood === 'idle') setMood('thinking'); });
   $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; setMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = `<b>Hint:</b> ${state.q.hint}`; };
@@ -2080,7 +2144,7 @@ function bind() {
   $('rulesDialog').addEventListener('click', e => { if (e.target === $('rulesDialog')) $('rulesDialog').close(); });
   $('videoBtn').onclick = () => { const d = $('videoSection'); d.open = true; const pl = $('player'); if (pl.src !== pl.dataset.src) pl.src = pl.dataset.src; try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
   $('videoSection').addEventListener('toggle', () => { const pl = $('player'); if ($('videoSection').open && pl.src !== pl.dataset.src) pl.src = pl.dataset.src; });
-  let armed = 0; $('resetBtn').onclick = () => { const b = $('resetBtn'); if (!armed) { armed = 1; b.classList.add('armed'); b.textContent = 'Tap again to erase this course’s progress'; setTimeout(() => { armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; }, 4000); return; } P = fresh(); state.sel.clear(); save(); armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; renderStats(); renderChooser(); showEmpty(); };
+  let armed = 0; $('resetBtn').onclick = () => { const b = $('resetBtn'); if (!armed) { armed = 1; b.classList.add('armed'); b.textContent = 'Tap again to erase this course’s progress'; setTimeout(() => { armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; }, 4000); return; } P = fresh(); state.sel.clear(); if (rp()) rp().reset(); save(); armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; renderStats(); renderChooser(); showEmpty(); };
 }
 function init() {
   let c = null; try { c = (new URLSearchParams(location.search).get('course') || '').toUpperCase().replace('CHEM', '').trim(); } catch (e) {}
@@ -2107,6 +2171,7 @@ function init() {
     /* only the help buttons this question has (no Step by step or Video on some) */
     ['#play .actions', () => 'Stuck? <b>Hint</b> gives a clue.' + (shown('guideBtn') ? ' <b>Step by step</b> walks you through it.' : '') + ' <b>Show answer</b> shows it. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class.' + (shown('videoBtn') ? ' <b>Video</b> opens a lesson.' : '') + ' After you check, <b>Next question →</b> shows up right under the explanation.'],
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
+    ['#replaySection', '🎯 <b>Your skills &amp; mistakes</b>: a bar for each topic from your last 10 first tries. A question you miss comes back the next day in <b>🔁 Review</b>, then in 3 days; get it right twice to fix it. 📅 Play every day to keep your day streak.'],
     ['section[aria-labelledby="progressTitle"]', 'Your XP, rank, and achievements. Each class keeps its own. Saved on this device.']];
   const shown = id => { const b = $(id); return !!b && !b.hidden; };
   if (window.ddTour) ddTour.init({ id: 'sigfig', button: '#tourSlot', isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].xp || PALL[k].tried)), auto: () => !dtopic && !dmode, steps: () => TOUR.filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }).map(([q, t]) => [q, typeof t === 'function' ? t() : t]) });

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* Inside a frame (textbook Explore It box): scroll only this game, never the page around it. A scroll made while the frame is still off screen is redone when it comes into view. */(function(){if(window.self===window.top)return;var E=Element.prototype,used=0,pend=null;function go(el,a){var r=el.getBoundingClientRect(),h=innerHeight,b='start',m='auto';if(a===false)b='end';else if(a&&typeof a==='object'){b=a.block||'start';m=a.behavior||'auto';}var d=b==='center'?r.top-(h-r.height)/2:b==='end'?r.bottom-h:b==='nearest'?(r.top<0?r.top:(r.bottom>h?r.bottom-h:0)):r.top,t=Math.max(0,scrollY+d);try{window.scrollTo({top:t,behavior:m});}catch(e){window.scrollTo(0,t);}}E.scrollIntoView=function(a){if(!used)pend=[this,a];go(this,a);};if(E.scrollIntoViewIfNeeded)E.scrollIntoViewIfNeeded=function(){this.scrollIntoView({block:'nearest'});};var F=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){F.call(this,Object.assign({},o||{},{preventScroll:true}));if(!(o&&o.preventScroll))this.scrollIntoView({block:'nearest'});};['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,function(){used=1;pend=null;},{capture:true,passive:true});});if(window.IntersectionObserver)new IntersectionObserver(function(es,io){if(!es[0].isIntersecting)return;io.disconnect();if(pend&&!used){var p=pend;setTimeout(function(){if(!used)go(p[0],p[1]);},60);}}).observe(document.documentElement);})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>/* Inside a frame (textbook Explore It box): scroll only this game, never the page around it. A scroll made while the frame is still off screen is redone when it comes into view. */(function(){if(window.self===window.top)return;var E=Element.prototype,used=0,pend=null;function go(el,a){var r=el.getBoundingClientRect(),h=innerHeight,b='start',m='auto';if(a===false)b='end';else if(a&&typeof a==='object'){b=a.block||'start';m=a.behavior||'auto';}var d=b==='center'?r.top-(h-r.height)/2:b==='end'?r.bottom-h:b==='nearest'?(r.top<0?r.top:(r.bottom>h?r.bottom-h:0)):r.top,t=Math.max(0,scrollY+d);try{window.scrollTo({top:t,behavior:m});}catch(e){window.scrollTo(0,t);}}E.scrollIntoView=function(a){if(!used)pend=[this,a];go(this,a);};if(E.scrollIntoViewIfNeeded)E.scrollIntoViewIfNeeded=function(){this.scrollIntoView({block:'nearest'});};var F=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){F.call(this,Object.assign({},o||{},{preventScroll:true}));if(!(o&&o.preventScroll))this.scrollIntoView({block:'nearest'});};['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,function(){used=1;pend=null;},{capture:true,passive:true});});if(window.IntersectionObserver)new IntersectionObserver(function(es,io){if(!es[0].isIntersecting)return;io.disconnect();if(pend&&!used){var p=pend;setTimeout(function(){if(!used)go(p[0],p[1]);},60);}}).observe(document.documentElement);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Proton Swap! • ItsDrDan • CHEM 3A</title>
+<meta property="og:title" content="Proton Swap! • ItsDrDan • CHEM 3A">
+<meta property="og:description" content="Acids, bases, pH, conjugate pairs, titrations and buffers for CHEM 3A: a study game by ItsDrDan.">
+<meta property="og:image" content="https://itsdrdan.github.io/games/assets/games/acidbase.webp">
+<meta property="og:image:width" content="256"><meta property="og:image:height" content="256">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Acids, bases, pH, conjugate pairs, titrations and buffers for CHEM 3A: a study game by ItsDrDan.">
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
@@ -166,6 +171,10 @@ select.chip{padding-right:8px;max-width:100%}
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (Dr. Dan's class steps) -->
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+</style>
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Final Boss! Final Exam Review • ItsDrDan • CHEM 3A • 3B • 1A • 1B • 28A • 28B</title>
 <meta name="description" content="Practice for your standardized multiple-choice chemistry final: timed Boss Battles, topic training, weak-spot review and Quick 10 for CHEM 3A, 3B, 1A, 1B, 28A and 28B.">
 <style>
@@ -205,7 +205,7 @@ html.dd-embedded body{min-height:0}
 html.dd-autosize .toast{position:absolute;bottom:auto}
 html.dd-autosize .confetti{position:absolute;animation-name:fallE}@keyframes fallE{to{transform:translateY(calc(var(--ddVh,6.8px)*105)) rotate(720deg)}}
 /* ---------- practice calculator ---------- */
-.calc-dock{position:fixed;right:16px;bottom:16px;z-index:70;width:340px;max-height:calc(100vh - var(--topbar,72px) - 28px);overflow:auto;border-radius:24px;box-shadow:0 18px 50px #11152b55}
+.calc-dock{position:fixed;right:16px;bottom:16px;z-index:70;width:340px;max-height:calc(100vh - var(--topbar,72px) - 28px);max-height:calc(100dvh - var(--topbar,72px) - 28px);overflow:auto;border-radius:24px;box-shadow:0 18px 50px #11152b55}
 .dock-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#24282f;color:#e8ebf2;padding:8px 10px 0 16px;border-radius:24px 24px 0 0}
 .dock-head b{font-size:.9rem}.dock-head button{border:0;background:#3a3f49;color:#fff;border-radius:10px;width:40px;height:40px;font-size:1rem}
 .calc{background:linear-gradient(180deg,#24282f,#1a1d22);padding:10px 14px 14px;color:#e8ebf2;font-family:inherit}
@@ -268,6 +268,23 @@ body.classonly .dd-steps,body.classonly .dd-help,body.examday .dd-steps,body.exa
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+.calc-dock{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:640px){.calc-dock{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}}
+.modal{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#cg,#cgRep,.cgjoin{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#cg{padding-bottom:env(safe-area-inset-bottom)}
+#cgRemAsks{bottom:calc(24px + env(safe-area-inset-bottom))}
+/* phone turned sideways (short screen): calculator uses the full height, Class Game bars take less room, join box scrolls */
+@media (orientation:landscape) and (max-height:500px){
+.calc-dock{bottom:calc(8px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-bottom))}
+.calc-dock .lcd{min-height:84px}.calc-dock .scr{max-height:96px}
+#cg .top{font-size:.8em;padding:.3em .6em}#cg .body{padding:.4em 1.2em .6em}#cg .bar{padding:.3em 1em .45em}
+.cgjoin{overflow:auto;padding-top:8px;padding-bottom:8px}
+}
+</style>
 </head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
@@ -1736,6 +1753,8 @@ function fbReading(){const f=$('fb');if(!f)return;const r=f.getBoundingClientRec
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){fitSoon();return}}).observe(document.body,{childList:true,subtree:true}); /* new elements only: clock text ticking 10x a second must not re-fit every drawing */addEventListener('resize',fitSoon);document.addEventListener('toggle',fitSoon,true);addEventListener('scroll',()=>requestAnimationFrame(fbReading),{passive:true});
 /* After Next / Check keep the question on screen, also inside Canvas (embed.js ddView: there the game is a tall frame, so top<0 tests never fire) */
 function toQ(t){t=t||$('practice');if(window.ddView)ddView.toQuestion(t);else if(t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}
+/* after a Start button far down the card (a phone turned sideways), bring the card's top back on screen; nothing moves if it is already showing */
+function toCardTop(){const p=$('practice');if(p&&p.getBoundingClientRect().top<0)toQ(p)}
 function keepFb(){if(window.ddView&&$('fb').textContent.trim())ddView.reveal($('fb'),{keep:$('qArea').querySelector('.options')||$('qArea')})} /* feedback in view; the answer choices stay on screen */
 function fbNext(){$('newBtn').click();toQ()}
 function check(){if(state.done)return;const q=state.q;if(state.sel==null)return fb('bad','Choose an answer first.');
@@ -1840,12 +1859,12 @@ function bossSetup(last){const cfg=C(),h=Math.round(cfg.n/2),hm=Math.round(cfg.m
  $('qArea').querySelectorAll('.stylebtn').forEach(b=>b.onclick=()=>{boss.strict=b.dataset.s==='1';LS.set('-strict',boss.strict);bossSetup(last)});dsWire(()=>bossSetup(last));
  $('qArea').querySelectorAll('.lenbtn:not(.exbtn):not(.stylebtn)').forEach(b=>b.onclick=()=>{boss.len=b.dataset.l;LS.set('-len',boss.len);bossSetup(last)});
  $('qArea').querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>{boss.exam[state.course]=b.dataset.e;LS.set('-examsel',boss.exam);bossStart()});
- $('bossGo').onclick=()=>{const ex=buildExam(boss.len);ex.strict=boss.strict;ex.learn=!boss.strict;ex.chk={};ex.hint={};LS.set(EK(),ex);J.modes.boss=1;saveJ();bossRun(ex)};
+ $('bossGo').onclick=()=>{const ex=buildExam(boss.len);ex.strict=boss.strict;ex.learn=!boss.strict;ex.chk={};ex.hint={};LS.set(EK(),ex);J.modes.boss=1;saveJ();bossRun(ex);toCardTop()};
  if(last)$('lastRes').onclick=()=>bossResult(last)}
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function examDirections(ex){const cfg=COURSES[ex.course],one=ex.course[0]==='1';practiceChrome(false);document.body.classList.add('examday');
  $('qArea').innerHTML=`<div class="booklet"><h3>📝 Exam Day directions</h3><ul><li>This exam has <b>${ex.qids.length} multiple-choice questions</b>. You have <b>${Math.round(ex.dur/60)} minutes</b>${ex.x>1?` (♿ DSPS extended time, ${ex.x}×)`:''}. The clock starts when you press Begin.</li><li>Pick the <b>one best answer</b> for each question. Tap the choice or fill in its bubble on the answer sheet.</li><li>Your score is the <b>number you get right</b>, so answer every question. A blank is always wrong.</li><li>Allowed: a non-programmable calculator, scratch paper and the data sheet (periodic table${one?' plus constants':''}). No notes, hints or videos.</li><li>You get a warning with 5 minutes left. Results and explanations appear after you submit.</li><li>🔒 <b>Exam Day locks the game.</b> Other modes, the course picker, hints and videos stay hidden until you <b>🏁 Submit</b> or press <b>✖ Quit battle</b> at the bottom of the page.</li></ul></div><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="btn coral" id="eBegin" style="font-size:19px">✏️ Begin exam</button><button class="btn plain" id="eBack">◀ Back</button></div>`;
- $('eBegin').onclick=()=>{ex.begun=true;LS.set(EK(),ex);bossRun(ex)};$('eBack').onclick=()=>{LS.del(EK());document.body.classList.remove('examday');bossSetup(null)}}
+ $('eBegin').onclick=()=>{ex.begun=true;LS.set(EK(),ex);bossRun(ex);toCardTop()};$('eBack').onclick=()=>{LS.del(EK());document.body.classList.remove('examday');bossSetup(null)}}
 function bossRun(ex){boss.ex=ex;boss.confirm=0;clearInterval(boss.tick);if(ex.strict&&!ex.begun)return examDirections(ex);document.body.classList.toggle('examday',!!ex.strict);let lastT=Date.now();
  boss.tick=setInterval(()=>{const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(document.visibilityState!=='visible'||dt>5)return;if(ex.learn&&ex.chk&&ex.chk[ex.qids[ex.i]]){const t=$('timer');if(t&&!t.classList.contains('paused')){t.classList.add('paused');t.textContent='⏸ '+fmt(ex.dur-ex.used)}return} /* Practice style: the clock stops while the student reads a checked answer's explanation */ex.used+=dt;{const cq=ex.qids[ex.i];ex.tq=ex.tq||{};ex.tq[cq]=(ex.tq[cq]||0)+dt}if(Math.round(ex.used)%5===0)LS.set(EK(),ex);
   const left=ex.dur-ex.used,t=$('timer');if(t){t.classList.remove('paused');t.textContent='⏱ '+fmt(left);t.classList.toggle('low',left<300)}if(left<300&&!ex.warned){ex.warned=1;LS.set(EK(),ex);toast('⏰ 5 minutes left!')}paceTxt();if(left<=0){toast("⏰ Time's up! Scoring your battle…");bossSubmit(true)}},1000);
@@ -1923,7 +1942,7 @@ function blitzSetup(){clearInterval(blitz.tick);blitz.g=null;const c=state.cours
  <div class="btnrow" style="grid-template-columns:1fr"><button class="btn coral" id="blitzGo" style="font-size:19px">💥 Start Blitz</button></div>`;
  $('qArea').querySelectorAll('.bsec').forEach(b=>b.onclick=()=>{blitz.sec=+b.dataset.t;LS.set('-bsec',blitz.sec);blitzSetup()});
  $('qArea').querySelectorAll('.bex').forEach(b=>b.onclick=()=>{setExam(b.dataset.e);blitzSetup()});dsWire(blitzSetup);
- $('blitzGo').onclick=()=>{blitz.g={x:dsX(),lives:3,score:0,streak:0,bestStreak:0,n:0,right:0,res:[],deck:newFirst(examPool(state.course)).map(q=>q.id).reverse()};J.modes.blitz=1;saveJ();blitzNext()}}
+ $('blitzGo').onclick=()=>{blitz.g={x:dsX(),lives:3,score:0,streak:0,bestStreak:0,n:0,right:0,res:[],deck:newFirst(examPool(state.course)).map(q=>q.id).reverse()};J.modes.blitz=1;saveJ();blitzNext();toCardTop()}}
 function blitzNext(){const g=blitz.g;if(!g.deck.length)g.deck=newFirst(examPool(state.course)).map(q=>q.id).reverse();
  g.q=BYID[g.deck.pop()];state.t0=Date.now();g.order=shuf([0,1,2,3]);g.left=bms(g);g.locked=false;blitzRender();
  clearInterval(blitz.tick);let last=Date.now();
@@ -2516,7 +2535,7 @@ function cgAward(){const g=cg.g,wag=cgIsWager();g.hist.push(JSON.stringify({team
  g.rep[g.rep.length-1].rk=g.teams.map(t=>1+g.teams.filter(u=>u.score>t.score).length);
  {const before=g.bdg||{};g.bdg=cgBadgeCalc(g,false);g.bNew=cgBadgeDiff(before,g.bdg)}
  g.phase='board';cgSave();if(hits)cgSfx.ding();if(g.hitNow)setTimeout(cgSfx.hit,500);cgDrawBoard(true)}
-function cgBossHTML(){const g=cg.g;if(!g.opts.boss)return '';const f=g.boss/g.bossMax;return `<div class="bossrow"><div class="fbInst" id="cgBoss" data-face="${g.boss<=0?'ko':f<=.3?'low':'n'}">${fbSVG('C',(g.date>>3)%VESSELS.length)}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:900"><span>👾 The Final Boss</span><span>${g.boss<=0?'K.O.! 🏆':`HP ${g.boss} / ${g.bossMax}`}</span></div><div class="bhp"><div class="bhpf" id="cgBhp" style="width:${(Math.min(1,(g.boss+(g.hitNow||0))/g.bossMax)*100).toFixed(1)}%"></div></div><div class="cgnote" style="text-align:left">Every right board hits the Boss${g.hitNow?` • <b>−${g.hitNow} this round</b>`:''}</div></div></div>`}
+function cgBossHTML(){const g=cg.g;if(!g.opts.boss)return '';const f=g.boss/g.bossMax;return `<div class="bossrow"><div class="fbInst" id="cgBoss" data-face="${g.boss<=0?'ko':f<=.3?'low':'n'}">${fbSVG('C',((g.date>>3)%VESSELS.length+VESSELS.length)%VESSELS.length)}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:900"><span>👾 The Final Boss</span><span>${g.boss<=0?'K.O.! 🏆':`HP ${g.boss} / ${g.bossMax}`}</span></div><div class="bhp"><div class="bhpf" id="cgBhp" style="width:${(Math.min(1,(g.boss+(g.hitNow||0))/g.bossMax)*100).toFixed(1)}%"></div></div><div class="cgnote" style="text-align:left">Every right board hits the Boss${g.hitNow?` • <b>−${g.hitNow} this round</b>`:''}</div></div></div>`}
 function cgBossAnim(){const g=cg.g,b=$('cgBhp'),m=$('cgBoss');if(!b)return;const hp=m&&m.querySelector('.fbHp');const f=Math.max(0,g.boss/g.bossMax);if(hp)hp.setAttribute('width',(63*f).toFixed(1));
  requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=(f*100).toFixed(1)+'%'}));if(g.hitNow&&m&&g.boss>0){m.dataset.face='hit';const d=m.querySelector('.fbDmg');if(d)d.textContent='-'+g.hitNow;m.classList.add('fb-dmg','fb-hit');setTimeout(()=>{m.classList.remove('fb-dmg','fb-hit');m.dataset.face=f<=.3?'low':'n'},900)}}
 function cgRanked(){return cg.g.teams.map((t,i)=>({t,i})).sort((a,b)=>b.t.score-a.t.score||a.i-b.i)}
@@ -2735,7 +2754,7 @@ function cgDrawLobby(soft){const g=cg.g;if(!g||!g.net||g.phase!=='lobby'||$('cg'
    Think music rotates through CG_SONGS, one song per question (the 🎵 button names it). It stops by itself on pause,
    boards up, time's up or leaving the question, and speeds up in the last 10 s. One setting (🎵) covers both; 🔊 mutes everything. */
 const CG_SONGS=[{name:'Lab Night',spb:.3},{name:'Soft Focus',spb:.34},{name:'Bubbles',spb:.26},{name:'Countdown',spb:.28}];
-const cgSongNow=()=>{const g=cg.g;return g?((g.i||0)+((g.date||0)>>10))%CG_SONGS.length:0};
+const cgSongNow=()=>{const g=cg.g,n=CG_SONGS.length;return g?(((g.i||0)+((g.date||0)>>10))%n+n)%n:0}; /* +n)%n: Date.now()>>10 is negative for weeks at a time, and a negative index crashed the question screen */
 const cgMusic={on:false,kind:null,t:null,step:0,next:0,
  thinkOK(){const g=cg.g;return !!g&&g.phase==='q'&&!g.paused&&g.left>0&&!$('cg').classList.contains('hidden')},
  start(kind){kind=kind||'lobby';if(this.on&&this.kind===kind)return;if(this.on)this.stop();if(cg.muted||LS.get('-cgmusic',true)===false)return;if(kind==='think'&&!this.thinkOK())return;try{cgAC=cgAC||new (window.AudioContext||window.webkitAudioContext)();if(cgAC.state==='suspended')cgAC.resume()}catch(e){return}

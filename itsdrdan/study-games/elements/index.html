@@ -1,6 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Symbol Safari • Element Symbols • ItsDrDan</title>
+<meta property="og:title" content="Symbol Safari • Element Symbols • ItsDrDan">
+<meta property="og:description" content="Element names and symbols practice for CHEM 3A and CHEM 1A: name to symbol, symbol to name, tricky Latin symbols, groups, periods, families, metals and nonmetals, and common ions on a clickable periodic table.">
+<meta property="og:image" content="https://itsdrdan.github.io/games/assets/games/elements.webp">
+<meta property="og:image:width" content="144"><meta property="og:image:height" content="144">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Element names and symbols practice for CHEM 3A and CHEM 1A: name to symbol, symbol to name, tricky Latin symbols, groups, periods, families, metals and nonmetals, and common ions on a clickable periodic table.">
 <link rel="icon" type="image/webp" href="https://itsdrdan.github.io/games/assets/games/elements.webp">
 <style>
@@ -190,10 +195,10 @@ details.section>summary small{display:block;font-family:var(--font);font-weight:
 .video-list{display:grid;gap:8px;align-content:start}.lesson-card{display:flex;gap:11px;text-align:left;align-items:start;border:1px solid var(--line);background:#fafbff;border-radius:12px;padding:9px;width:100%}
 .lesson-card img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;flex:none;background:#e6e8f2}.lesson-card b{display:block;font-size:.9rem;line-height:1.3}.lesson-card small{display:block;color:var(--muted);font-size:.76rem}.lesson-card.active{border-color:var(--accent);background:var(--accent-soft)}
 .chapter-links{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.92rem}.chapter-links a{color:var(--accent-d);font-weight:750}
-dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(860px,calc(100vw - 16px));max-height:90vh}dialog::backdrop{background:#15182b80}
+dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(860px,calc(100vw - 16px));max-height:90vh;max-height:90dvh}dialog::backdrop{background:#15182b80}
 .modal-head{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head strong{font-family:var(--font-display);font-weight:600;font-size:1.15rem}
 .close-btn{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:1.2rem}
-.modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px)}
+.modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px)}
 .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rule{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfbfe}.rule h3{margin:0 0 4px;font-size:1rem}.rule p{margin:3px 0;font-size:.95rem}.rule.wide{grid-column:1/-1}
 table.data{border-collapse:collapse;font-size:.95rem;width:100%;background:#fff}table.data th,table.data td{border:1px solid var(--line2);padding:5px 8px;text-align:left}table.data th{background:#f4f5fb;font-weight:800}
 
@@ -280,6 +285,13 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.topbar{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin-left:calc(-1*env(safe-area-inset-left));margin-right:calc(-1*env(safe-area-inset-right))}
+.toasts{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+/* phone turned sideways (short screen): keep bars from eating the height */
+@media (orientation:landscape) and (max-height:500px){.topbar{position:static}}
+</style>
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
