@@ -1,0 +1,85 @@
+{
+  "title": "Buffer Tower Defense: Acids, Bases & Buffers — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 3A, plus a CHEM 1B track (Study Hub only)",
+  "chapters": {
+    "CHEM 3A": "Chapter 12 (acids and bases: strong vs weak, pH and pOH, neutralization, what a buffer is)",
+    "CHEM 1B": "Buffers: Henderson–Hasselbalch and buffer capacity (OpenStax Chemistry 2e 14.6)"
+  },
+  "description": "Arcade tower-defense game on acids, bases, pH and buffers, phone first. H₃O⁺ and OH⁻ creatures roll down a glass tube into a beaker; the beaker's pH must stay in a band. Tap a pad to build a tower, and earn it by answering a card: 🟠 acid towers (a weak acid) catch OH⁻ (HA + OH⁻ → A⁻ + H₂O), 🟢 base towers (its conjugate base) catch H₃O⁺, 🟣 buffer towers (a weak acid with its own conjugate base) catch both. Every catch flips one slot HA ⇄ A⁻, so a tower runs dry: that is buffer capacity, and a refill card fixes it. 💥 Blasts are a strong acid or base: a one-shot that cancels creatures mole for mole, and anything left over goes into the beaker. The beaker pH comes from the full charge balance (exact, not the 5% shortcut), so leaks move plain water fast and a buffered beaker slowly. Every wrong pick explains itself (strong-acid list, two bases, not a conjugate pair, spectator ions, pOH vs pH, sign slips, upside-down ratio, decimal places for pH sig figs) and shows Dr. Dan's class method card. 🧪 Lab checks between waves need a pH calculation (pH from [H₃O⁺], [H₃O⁺] from pH, pOH, strong-acid pH); in CHEM 1B they are Henderson–Hasselbalch questions, and each 1B level starts by setting up the beaker: pick a pair with pKa within 1 of the target pH, then type the ratio [A⁻]/[HA] = 10^(pH − pKa). A live 📈 pH curve beside the beaker shows the whole curve against acid or base added, plain water dashed. Weak-acid creatures count as ¼ of an H₃O⁺; a titration boss (10 OH⁻ in one blob) ends the last levels. 🔮 Predict-then-watch lessons. Modes: Buffer School (Learn: 8 CHEM 3A lessons, 6 CHEM 1B lessons), Siege Levels (Practice: 12 CHEM 3A and 10 CHEM 1B levels with goals and 3 stars; vinegar, formic acid, phosphate, carbonate, ammonia, blood at pH 7.35–7.45), Endless Siege and a 10-question 📝 Skill Check (Test yourself; missed topics come back a day later, then 3 days later). Ka values from OpenStax Chemistry 2e Appendices H and I; HH answers are only used where HH agrees with the exact solver within 0.01. XP, 16 badges, matched ItsDrDan videos from Proton Swap!, shared calculator, Present to class. v2.0: 🏆 opt-in class board (daily and weekly), 📽️ projector class siege (?project), 🎨 real indicators in the beaker with indicator cards, 🌧️ rain (dilution) with dilution cards, 👁️ color-safe towers, NH₃ weak-base creatures, 🎯 a CHEM 1B Titration Run (find equivalence, pKa at half-way, name the acid), 🧪 making-a-buffer cards (3A: pick the salt; 1B: grams from HH and molar mass), and a next-wave strip. v2.1: Titration Runs end with pH at equivalence and the indicator; weak base + HCl and H₃PO₄ (two jumps) runs; ⚖️ ICE-table and equivalence-point pH cards; 📐 Build to spec levels (pick pair, ratio and mmol; ★ for the leanest that holds); 🧪 Buffer Lab free play; 🧑‍🏫 misconception coach (3 of the same mix-up brings a mini-lesson); 📋 class report for the projector siege; vet.html checklist. Deep links: ?course=3A|1B, ?mode=learn|lab|siege|endless|daily|check, ?try=<card kind>, &level=N, ?mute=1, ?project, ?net=local (class board kept in the browser, for tests).",
+  "tags": [
+    "arcade",
+    "tower defense",
+    "CHEM 3A",
+    "CHEM 1B",
+    "chemistry",
+    "acids and bases",
+    "strong vs weak acids",
+    "conjugate acid-base pairs",
+    "pH",
+    "pOH",
+    "neutralization",
+    "buffers",
+    "buffer capacity",
+    "Henderson-Hasselbalch",
+    "pKa",
+    "blood buffer",
+    "canvas game",
+    "indicators",
+    "titration",
+    "dilution",
+    "class board",
+    "ICE table",
+    "polyprotic acids",
+    "equivalence point"
+  ],
+  "version": "2.3.2",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Buffer and pH card makers with a real reason behind every wrong choice: weak acid / conjugate base pickers, conjugate-pair checker (isConjPair: differ by exactly one H⁺), strong vs weak, neutralization products, pH/pOH/[H₃O⁺] number cards with the decimal-places rule, pKa-near-target picker, HH ratio and HH pH cards (only kept when HH matches the exact charge-balance answer within 0.01), buffer capacity cards; 11 buffer pairs with OpenStax Ka values",
+      "where": "index.html (between CORE-START and CORE-END: PAIRS, PAIR, isConjPair, SUBST, cardAcid, cardBase, cardPair, cardStrong, cardNeut, cardPH, cardPKa, cardRatio, cardHH, cardCap, cardFor)",
+      "use": "Copy the CORE block for any acid-base, pH or buffer question; tools/check.js shows how to load it in Node and re-solves 3,000 of each card"
+    },
+    {
+      "what": "Exact beaker pH from a full charge balance (solveH, from Proton Swap!) wrapped as a beaker you add H₃O⁺ or OH⁻ to (newBeaker, leak, beakerPH, bandOf), with a buffer whose acid and base amounts shift on each addition; phAfter/phCurve give the whole titration-style curve from any beaker state, waterTwin the plain-water comparison, and leak takes fractions (weak acids)",
+      "where": "index.html (CORE block: solveH, newBeaker, leak, beakerPH, hhBeaker, bandOf, phAfter, phCurve, waterTwin, cardPredict)",
+      "use": "Any sim that adds strong acid or base to water or a buffer and needs the true pH, not the HH shortcut"
+    },
+    {
+      "what": "Canvas tower-defense engine, pure and testable: a path with pads, waves parsed from strings like 'H12O3S4', towers with range/rate and a limited slot store, one-shot blasts with overshoot, seeded RNG, events (spawn, catch, dry, leak, wave, win, fail), 3-star scoring; the canvas only draws it. tools/check.js has a strong and a weak bot that play every level over 20 seeds",
+      "where": "index.html (CORE block: PATH, PADS, LEVELS, parseWave, newGame, startWave, placeTower, refill, blast, step, stars; draw() and the loop outside it)",
+      "use": "Swap the creatures and tower rules to make another defend-the-beaker game (redox, precipitation, gas laws)"
+    },
+    {
+      "what": "Spaced review for generated cards: a missed card kind comes back in a 10-question Skill Check after 1 day, then 3 days (revMiss, dueKinds, revRight); and a Playwright smoke test that plays every level at phone and desktop size",
+      "where": "tools/src/2-ui.js (Skill Check section), tools/check-smoke.js",
+      "use": "Copy the review section into any game whose questions are made by kind; copy check-smoke.js for a canvas game with overlay cards"
+    },
+    {
+      "what": "Acid-base indicator table (7 indicators with OpenStax ranges and colors) with indColor(pH) for a smooth real color and cardInd(T) (which indicator changes at pH T, wrong ones with reasons); dilution cards for buffers and strong acids/bases (cardDil, cardDilStrong); make-a-buffer cards (cardBench: 3A pick the salt, 1B grams via HH and molarMass); and a titration run (titrSetup: unknown weak acid, equivalence, pKa at half-way) checked over 200 seeds",
+      "where": "index.html (CORE block: INDICATORS, IND, cardInd, cardDil, cardDilStrong, AM, molarMass, BENCH, benchOf, cardBench, titrSetup; indColor, titrFound, drawTitrCurve in the UI part)",
+      "use": "Indicator, dilution, buffer-prep or titration questions in any acid-base game or lab; molarMass(formula) works for any formula with the elements in AM"
+    },
+    {
+      "what": "CHEM 1B equilibrium and titration pieces: cardICE (pH of a weak acid or base from an ICE table, 5% check, quadratic fallback, pOH and strong-acid slips flagged), cardEqPt (pH at the equivalence point, textbook volumes or from a run), cardIndTitr (indicator for an equivalence pH, early/late reasons), polyH/dipPH (exact polyprotic charge balance, H₃PO₄), titrSetup/titrBeaker for weak acid, weak base and H₃PO₄ runs; plus MISCON/misTag, a tagger that sorts wrong-answer reasons into 16 named mix-ups with a 30-second lesson each",
+      "where": "index.html (CORE block: cardICE, cardEqPt, cardIndTitr, polyH, dipPH, H3PO4_KA, titrSetup, titrBeaker, titrMax, specHolds, specMin, MISCON, misTag); coach() and projReport() in tools/src/2-ui.js",
+      "use": "Weak acid/base, titration-curve or indicator questions in any 1B game or lab; misTag + a lesson table for a misconception coach in any game whose wrong answers carry reasons"
+    },
+    {
+      "what": "Blood-gas (ABG) cases and an exam converter: ABG_CASES (8 patients: COPD, opioid overdose, panic attack, altitude, DKA, diarrhea, vomiting, antacids) with abgMake (whole-number PaCO₂/HCO₃⁻ whose blood Henderson–Hasselbalch pH, 6.10 + log(HCO₃⁻/(0.0301·PaCO₂)), is clearly abnormal the right way), card makers for pH, acidosis/alkalosis, the disorder (with compensation reasons), the Le Chatelier shift and compensation; toMC turns any typed number card into four choices whose wrong answers are the usual slips; setCards gives the same seeded 10-card set to everyone; Na₂CO₃ + HCl and glycine titration runs (polyH with any Ka list)",
+      "where": "buffertower/tools/src/1-core.js (ABG_CASES, abgMake, abgSteps, toMC, finalCard, SETS, setCards, POLY)",
+      "use": "Copy the CORE block, or load index.html's core the way tools/check.js does; ?try=abg shows a card"
+    },
+    {
+      "what": "Class Battle: a projector siege where each card goes to students' phones (join code + QR, A–D answers, 60% of the class right to build), with a reveal that shows the class's choices and the reason for the most-picked wrong answer. Reuses the Final Boss Class Game link (finalexam/assets/cgnet.js) and its Firebase rules; ?net=local tests it in one browser",
+      "where": "tools/src/2-ui.js (Class Battle section: btHost, btAsk, btReveal, btPhone; askCard hands cards to btAsk while a battle is live)",
+      "use": "Any game that asks multiple-choice cards can send them to phones this way: wrap its card function, publish {phase:'q',ik,q} to games/<code>/pub and read games/<code>/ans/<ik>"
+    },
+    {
+      "what": "Buffer 'Why?' concept cards (12, each wrong reason names the mix-up), 5 real-world buffer cases (ocean, pool, pickles, PBS, fish tank) with 3A and 1B cards and a pair/band that breaks after 8–12 leaks, titration sketch grading (skTruth/skGrade with reasons), and a particle zoom of a buffer catching H₃O⁺/OH⁻",
+      "where": "tools/src/1-core.js (WHY, cardWhy, FIELD_CASES, fieldLevels, skTruth, skGrade); tools/src/2-ui.js (zoomOpen, colorName, ownParse)",
+      "use": "Reuse the Why?/field cards in any acid-base game; reuse the particle zoom for any 'what is in the beaker' view"
+    }
+  ]
+}
