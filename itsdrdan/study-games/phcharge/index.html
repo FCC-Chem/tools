@@ -412,7 +412,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <div class="wrap">
  <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Proton Patrol logo"><div><p class="eyebrow">CHEM 3B · Acids, Bases and Charge (Sections 4.10, 6.4, 7.3 and 10.2)</p><h1>Proton Patrol</h1><p class="lede">Track every H⁺: which groups give it up, which grab it, and what charge a molecule, amino acid or drug carries in your body.</p></div></section>
  <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick one or more tiles</span></li><li><i>2</i><span>Tap your answer</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
- <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>Tap one or more tiles. Each tile opens its topics; turn each one on or off.</li><li>Tap an answer, or tap the right part of a picture. It is checked right away.</li><li><b>Amino Acids &amp; pI</b> has the <b>pH Dial lab</b>: turn the pH and watch each group gain or lose H⁺. Commit to a guess first; wrong guesses cost nothing there.</li><li><b>💡 Hint</b> gives a clue. <b>Step by step</b> walks you through it. <b>👀 Show answer</b> shows it, but earns less XP.</li><li><b>Cheat sheet</b> (top right) has the pH and charge rules in one place.</li><li><b>Skip ↻</b> gives you a different question.</li><li>Ready? <b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.</li></ul></details></div>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>Tap one or more tiles. Each tile opens its topics; turn each one on or off.</li><li>Tap an answer, or tap the right part of a picture. It is checked right away.</li><li><b>Amino Acids &amp; pI</b> has the <b>pH Dial lab</b>: turn the pH and watch each group gain or lose H⁺. Commit to a guess first; wrong guesses cost nothing there.</li><li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows it, but earns less XP.</li><li><b>Cheat sheet</b> (top right) has the pH and charge rules in one place.</li><li><b>Skip ↻</b> gives you a different question.</li><li>Ready? <b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.</li></ul></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="dd-group" id="pickTitle"><i>1</i>Practice <small>· pick one or more</small></h2>
   <div class="cats five" id="cats"></div>
@@ -852,16 +852,18 @@ function genPI() {
     hint: 'Below pI → positive. Above pI → negative. At pI → zero.' });
 }
 // which drawing is right? conditions per side-chain type (no specific pH values, per the course rule)
+/* Tyr –OH and Cys –SH also lose H⁺ in strong base (net −2), but the drawings keep them, so these two are not asked about strong base. */
+const SIDE_OH_SH = ['tyrosine', 'cysteine'];
 function genAAForm() {
   const name = aaBag(); const t = AA[name][1]; const charged = t === 'acidic' || t === 'basic';
   const conds = charged ? [['zwit', 'at physiological pH (7.4)'], ['acid', 'in a strongly acidic solution (well below its pI)'], ['base', 'in a strongly basic solution (well above its pI)']].concat(t === 'acidic' ? [['pi', 'at a pH equal to its pI']] : [])
-    : [['zwit', 'at physiological pH (7.4)'], ['zwit', 'at a pH equal to its pI'], ['acid', 'in a strongly acidic solution (well below its pI)'], ['base', 'in a strongly basic solution (well above its pI)']];
+    : [['zwit', 'at physiological pH (7.4)'], ['zwit', 'at a pH equal to its pI'], ['acid', 'in a strongly acidic solution (well below its pI)']].concat(SIDE_OH_SH.includes(name) ? [] : [['base', 'in a strongly basic solution (well above its pI)']]);
   const [key, cond] = pick(conds);
   const pool = t === 'acidic' ? (key === 'pi' ? ['pi', 'zwit', 'acid', 'base'] : ['zwit', 'acid', 'base', chance(0.5) ? 'pi' : 'unch']) : ['zwit', 'acid', 'base', 'unch'];
   const L = ['A', 'B', 'C', 'D']; const order = shuffle(pool);
   const html = tt => `<b class="optletter">${tt}</b>${aaPic(name, order[L.indexOf(tt)], '', true)}`;
   const lt = k => L[order.indexOf(k)];
-  const desc = { unch: 'no charges at all: this form is never the main form in water', zwit: 'the form at pH 7.4' + (charged ? '' : ' and at the pI (the zwitterion)'), acid: 'every group protonated: the form in strong acid (below the pI)', base: 'every group deprotonated: the form in strong base (above the pI)', pi: 'backbone zwitterion with the side-chain –COOH still protonated: the form at the pI' };
+  const desc = { unch: 'no charges at all: this form is never the main form in water', zwit: 'the form at pH 7.4' + (charged ? '' : ' and at the pI (the zwitterion)'), acid: 'every group protonated: the form in strong acid (below the pI)', base: SIDE_OH_SH.includes(name) ? 'both backbone groups deprotonated (–NH₂ and –COO⁻): a high-pH form, not the one asked for' : 'every group deprotonated: the form in strong base (above the pI)', pi: 'backbone zwitterion with the side-chain –COOH still protonated: the form at the pI' };
   const why = k => `${desc[k]} (net ${sgn(formCharge(name, k))}).`;
   return mcq({ topic: 'aaform', tag: name + ' · ' + key, icode: key + '-' + t, prompt: `Which drawing shows <b>${name}</b> ${cond}?`, right: lt(key), html, grid: true,
     wrongs: pool.filter(k => k !== key).map(k => [lt(k), `${lt(k)} shows ${why(k)}`, 'aaform:' + k + '-for-' + key]), keep: L,
@@ -873,7 +875,7 @@ function genPeptide() {
   const n = rint(2, 3) + (chance(0.25) ? 1 : 0); let res;
   do { res = Array.from({ length: n }, () => (chance(0.55) ? pick(CHG_AA) : pick(PEP))); } while (new Set(res).size < Math.min(2, n));
   const q = res.reduce((s, r) => s + aaCharge(r), 0); const right = sgn(q);
-  const opts = ['−2', '−1', '0', '+1', '+2'].concat(q > 2 ? ['+3'] : q < -2 ? ['−3'] : []);
+  const lo = Math.min(-2, q), hi = Math.max(2, q), opts = []; for (let k = lo; k <= hi; k++) opts.push(sgn(k)); /* in order, wide enough for ±4 */
   const code = res.map(r => AA[r][0]).join('–');
   const parts = res.filter(r => aaCharge(r)).map(r => `${AA[r][0]} ${aaCharge(r) > 0 ? '+1' : '−1'}`);
   const pic = form => `<div class="molbox pep">${PP.chainSVG(res.map(r => AA[r][0]), { form, tags: true, label: `Peptide ${code}${form === 'unch' ? ' drawn with no charges' : ' at pH 7.4'}` })}</div>`;
@@ -959,7 +961,7 @@ function dialSpec(name,target,other){const stops=dialStops(name);target=target||
    solution:`${other[0].toUpperCase()+other.slice(1)} (${AA[other][1]}): ${dialGroups(other,target).map(g=>g[0]+' ('+sgnTxt(g[1])+')').join('; ')}. Net charge <b>${sgnTxt(qo)}</b>.`}};}
 /*DIAL-LOGIC-END*/
 const DIAL_RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function genDial(){const names=Object.keys(AA).concat(CHG_AA,CHG_AA),name=names[Math.floor(Math.random()*names.length)],s=dialSpec(name);
+function genDial(){const names=Object.keys(AA).filter(n=>!SIDE_OH_SH.includes(n)).concat(CHG_AA,CHG_AA),name=names[Math.floor(Math.random()*names.length)],s=dialSpec(name);
  return {kind:'lab',dial:s,stage:'predict',pos:s.stops.indexOf('zwit'),icode:'lab-'+s.target+'-'+AA[name][1],tag:name+' · '+{acid:'strong acid',pi:'at the pI',base:'strong base'}[s.target],art:'',prompt:'',exTried:[],hint:'At pH 7.4 the backbone is a zwitterion (+1 and −1 cancel), so start from the side chain. Strong acid adds H⁺ to every –COO⁻; strong base removes H⁺ from every –NH₃⁺.',
   answer:s.apply.answer,solution:`Turning ${name} to ${DIAL_LC[s.target]} gives a net charge of ${sgnTxt(s.q1)}. ${s.explain.right} ${s.apply.solution}`};}
 function dialLane(q){const pct=50-q*18;return `<div class="dial-lane" role="img" aria-label="Electrophoresis: net charge ${sgnTxt(q)}, ${q>0?'moves toward the negative electrode':q<0?'moves toward the positive electrode':'stays at the start'}"><span class="pole neg">− electrode</span><span class="track"><i class="start"></i><b class="spot ${q>0?'pos':q<0?'negc':'zero'}" style="left:${pct}%">${sgnTxt(q)}</b></span><span class="pole pos">+ electrode</span></div>`;}
@@ -1205,7 +1207,7 @@ function ddItem(q) {
 }
 function ddLog(ok, slip) {
   try {
-    if (state.logged || !window.ddTrack) return; state.logged = true;
+    if (state.logged) return; state.logged = true; if (!window.ddTrack) return; /* mark it logged even without track.js, so Show answer after a wrong try is not counted twice */
     const q = state.q;
     window.ddTrack({ game: 'phcharge', course: '3B', mode: state.quiz ? 'Skill Check Prep' : 'Practice', topic: TOPICS[q.topic].label + (q.tag ? ' · ' + q.tag : ''), correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), ...(() => { try { return { item: ddItem(q), pick: ok ? 0 : slip === 'gave-up' ? 3 : 1, key: 0, ver: 'out1' }; } catch (e) { return {}; } })() });
   } catch (e) {}

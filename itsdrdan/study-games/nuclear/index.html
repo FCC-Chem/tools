@@ -279,6 +279,13 @@ const FUSION=[
 const term=([c,A,Z,p])=>({coef:c,x:p?PART[p]:N(A,Z)});
 /* rough centre of the band of stability (N ≈ Z for light nuclei, ≈1.5 Z for heavy) */
 const bandN=Z=>Z+0.0064*Z*Z;
+/* Lightest and heaviest stable mass number for Z = 1..83 (Tc and Pm have none; their midpoints sit between the β⁺ and β⁻ sides).
+   Used for the Decay Lab status line, so it matches the real nuclides instead of the rough drawn band. */
+const STAB_RANGE=('1-2 3-4 6-7 9-9 10-11 12-13 14-15 16-18 19-19 20-22 23-23 24-26 27-27 28-30 31-31 32-36 35-37 36-40 39-41 40-48 45-45 46-50 50-51 50-54 55-55 54-58 59-59 58-64 63-65 64-70 69-71 70-76 75-75 74-82 79-81 78-86 85-87 84-88 89-89 90-96 93-93 92-100 '+
+ '97.5-97.5 96-104 103-103 102-110 107-109 106-116 113-115 112-124 121-123 120-130 127-127 124-136 133-133 130-138 138-139 136-142 141-141 142-150 146.5-146.5 144-154 151-153 152-160 159-159 156-164 165-165 162-170 169-169 168-176 175-176 174-180 180-181 180-186 185-187 184-192 191-193 190-198 197-197 196-204 203-205 204-208 209-209').split(' ').map(r=>r.split('-').map(Number));
+const STABLE_SET=new Set(['1,1','2,1','3,2','4,2','12,6','13,6','14,7','15,7','16,8','17,8','18,8','19,9','59,27','58,28','60,28','127,53','131,54','125,52','99,44','206,82','207,82','208,82','209,83']);
+function bandStatus(A,Z){if(STABLE_SET.has(A+','+Z))return 'Stable: inside the band of stability';const r=STAB_RANGE[Z-1];if(!r)return null;
+ return A>r[1]?'Above the band: too many neutrons':A<r[0]?'Below the band: too few neutrons':'In the band of stability'}
 
 /* ============================== LAB SHELL (shared) ============================== */
 const LW=600,LH=320;
@@ -335,7 +342,7 @@ const Decay=(()=>{
  function chainTxt(){let x=s.start;const parts=[nshort(x)];s.hist.forEach(m=>{x=decayOf(x,m).prod;parts.push(`<span class="ch">${DSYM[m]}</span> ${nshort(x)}`)});return 'Chain: '+parts.join(' ')}
  function paint(){if(!el.eq)return;const c=s.cur,Nn=c.A-c.Z,band=bandN(c.Z);
   setTxt(el.name,nname(c));setTxt(el.p,String(c.Z));setTxt(el.n,String(Nn));setTxt(el.np,c.Z?(Nn/c.Z).toFixed(2):'—');
-  setTxt(el.st,c.m?'Excited (m): extra energy in the nucleus':c.Z===82&&c.A>=206&&c.A<=208&&!c.m?'Stable: the end of a natural decay series':c.Z>83?'Too big (Z > 83): alpha decay likely':Nn>band+0.6?'Above the band: too many neutrons':Nn<band-0.6?'Below the band: too few neutrons':'Near the band of stability');
+  setTxt(el.st,c.m?'Excited (m): extra energy in the nucleus':c.Z===82&&c.A>=206&&c.A<=208&&!c.m?'Stable: the end of a natural decay series':c.Z>83?'Too big (Z > 83): alpha decay likely':bandStatus(c.A,c.Z)||(Nn>band+0.6?'Above the band: too many neutrons':Nn<band-0.6?'Below the band: too few neutrons':'Near the band of stability'));
   if(s.last){const e=s.last.eq;
    el.eq.innerHTML=`<div class="eqbig">${eqHTML(e.L,e.R)}</div><div class="sums"><span>Top (mass numbers): ${e.L.map(q=>q.x.A).join(' + ')} = ${e.R.map(q=>q.x.A).join(' + ')} ✔</span><span>Bottom (atomic numbers): ${e.L.map(q=>q.x.Z).join(' + ').replace(/-/g,'−')} = ${e.R.map(q=>q.x.Z).join(' + ').replace(/-/g,'−')} ✔</span></div>`+(s.hist.length>1?`<div class="chain">${chainTxt()}</div>`:'')}
   else el.eq.innerHTML=`<div class="eqbig">${nucHTML(c)}</div><p class="cap" style="text-align:center">Tap a decay button above. The nuclear equation appears here.</p>`;
@@ -676,7 +683,7 @@ const DLQ=[
   hint:'Watch the proton and neutron counts before and after you tap.',video:'beta',topic:'types'})}},
  {for:BETA_SYS,f:sys=>{const p=dlP(sys),r0=((p.A-p.Z)/p.Z).toFixed(2),r1=((p.A-p.Z-1)/(p.Z+1)).toFixed(2);return mc({prompt:`The neutron-to-proton ratio of ${nname(p)} is ${r0}: too many neutrons. Tap β⁻. What happens to the ratio?`,lab:{kind:'decay',sys},task:{say:'Tap <b>β⁻ Beta</b> and watch the ratio and the dot on the band chart.'+RETRY,ok:s=>s.hist.join()==='beta'},
   choices:[['It goes down, toward the band of stability',true,`${r0} → ${r1}: one neutron became a proton, so there are fewer neutrons per proton. That is why neutron-rich nuclei undergo beta decay.`],['It goes up, away from the band',false,'One neutron turned into a proton, so neutrons went down and protons went up: the ratio drops.'],
-   ['It stays the same',false,'Only gamma emission leaves the numbers unchanged. Beta decay turns a neutron into a proton.'],['It becomes exactly 1.00',false,`It moves toward the band, but one beta decay only changes it to ${r1}.`]],
+   ['It stays the same',false,'Only gamma emission leaves the numbers unchanged. Beta decay turns a neutron into a proton.'],r1==='1.00'?['It drops below 1.00',false,`One beta decay takes it from ${r0} to exactly ${r1}, not below. Seven neutrons and seven protons: the new nucleus is stable.`]:['It becomes exactly 1.00',false,`It moves toward the band, but one beta decay only changes it to ${r1}.`]],
   hint:'Ratio = neutrons ÷ protons. Beta decay: neutrons − 1, protons + 1.',video:'band',topic:'types'})}},
  {for:['f18'],f:sys=>{const p=dlP(sys),d=decayOf(p,'positron').prod;return mc({prompt:'Fluorine-18 (used in PET scans) has too few neutrons. Tap β⁺. Which nucleus forms?',lab:{kind:'decay',sys},task:{say:'Tap <b>β⁺ Positron</b> once.'+RETRY,ok:s=>s.hist.join()==='positron'},
   choices:[[nucS(d),true,'A proton became a neutron and a positron (⁰₊₁e) left: mass stays 18, atomic number 9 − 1 = 8, oxygen-18.'],[nucS(N(18,10)),false,'Neon-18 would need the atomic number to go up (that is beta decay). A positron takes +1 away.'],
@@ -708,13 +715,16 @@ function balWords(m){const mode=m||pick(['alpha','alpha','beta','beta','positron
 function bombQ(){const b=pick(BOMB),L=b.L.map(term),R=b.R.map(term);const r1=R.filter(t=>t.coef===1),l1=L.filter(t=>t.coef===1);pick(Math.random()<0.7&&r1.length?r1:l1.length?l1:r1).blank=1;
  return nucQ({prompt:'Bombardment (transmutation): a nucleus is hit by a particle and changes into a new element. Fill in the missing term.',L,R,hint:NUC_HINT+' "Bombarded with" puts the particle on the left side. A coefficient counts more than once (2 ¹₀n = 2 on top).',why:`Top: ${L.map(t=>(t.coef>1?t.coef+'×':'')+t.x.A).join(' + ')} = ${R.map(t=>(t.coef>1?t.coef+'×':'')+t.x.A).join(' + ')}. Bottom: ${L.map(t=>(t.coef>1?t.coef+'×':'')+t.x.Z).join(' + ')} = ${R.map(t=>(t.coef>1?t.coef+'×':'')+t.x.Z).join(' + ')}. ${b.note}`,video:L.length+R.length>3||b.R.some(r=>r[0]>1)?'bomb2':'bomb',topic:'bomb'})}
 function dtypeQ(){const mode=pick(TYPES),p=pickDecay(mode),e=decayEq(p,mode);return typeQ(mode,{prompt:'What kind of nuclear reaction is this?',html:eqHTML(e.L,e.R)})}
-function multiQ(){const seqs=[['alpha','beta'],['beta','alpha'],['alpha','alpha'],['alpha','beta','beta'],['alpha','alpha','beta']],seq=pick(seqs),p=pickDecay('alpha');let x=p;seq.forEach(m=>{x=decayOf(x,m).prod});
- const name=s=>s.map(m=>({alpha:'an alpha particle',beta:'a beta particle'}[m])).join(', then ');const opts=[[nucS(x),true,`Mass: ${p.A}${seq.map(m=>m==='alpha'?' − 4':' − 0').join('')} = ${x.A}. Atomic number: ${p.Z}${seq.map(m=>m==='alpha'?' − 2':' + 1').join('')} = ${x.Z}, ${ENAME[x.Z]}.`]];
+/* Real natural decay series (U-238, U-235, Th-232; β⁻ branch at Bi), so every step in a multi-step question really happens. */
+const REAL_CHAINS=[[N(238,92),'abbaaaaabbabba'],[N(235,92),'ababaaaabab'],[N(232,90),'abbaaaabba']];
+function multiQ(){const [p0,code]=pick(REAL_CHAINS),L=pick([2,2,3]),i=Math.floor(Math.random()*(code.length-L+1)),seq=[...code.slice(i,i+L)].map(c=>c==='a'?'alpha':'beta');
+ let p=p0;for(let k=0;k<i;k++)p=decayOf(p,code[k]==='a'?'alpha':'beta').prod;let x=p;seq.forEach(m=>{x=decayOf(x,m).prod});
+ const name=s=>{const g=[];s.forEach(m=>{const l=g[g.length-1];if(l&&l[0]===m)l[1]++;else g.push([m,1])});return g.map(([m,n])=>(n===1?(m==='alpha'?'an alpha particle':'a beta particle'):`${['','','two','three'][n]} ${m} particles`)).join(', then ')};const opts=[[nucS(x),true,`Mass: ${p.A}${seq.map(m=>m==='alpha'?' − 4':' − 0').join('')} = ${x.A}. Atomic number: ${p.Z}${seq.map(m=>m==='alpha'?' − 2':' + 1').join('')} = ${x.Z}, ${ENAME[x.Z]}.`]];
  const seen=new Set([x.A+','+x.Z]);const add=(A,Z,why)=>{if(Z<1||seen.has(A+','+Z))return;seen.add(A+','+Z);opts.push([nucS(N(A,Z)),false,why])};
  const na=seq.filter(m=>m==='alpha').length,nb=seq.length-na;
  add(p.A-4*na,p.Z-2*na-nb,'Beta decay raises the atomic number by 1 (a neutron becomes a proton); it does not lower it.');add(p.A-4*na-nb,p.Z-2*na+nb,'A beta particle has mass number 0, so beta decay does not change the mass number.');
  add(p.A-4*na,p.Z-2*na,'You left out the beta decay. Each beta adds 1 to the atomic number.');add(p.A-2*na,p.Z-4*na+nb,'Alpha lowers the mass by 4 and the atomic number by 2, not the other way around.');add(p.A-4*(na+1),p.Z-2*(na+1)+nb,'Count the alpha decays again.');
- return mc({prompt:`${cap(nname(p))} gives off ${name(seq)}. Which nucleus is left at the end?`,choices:opts.slice(0,4),hint:'Do one step at a time. Alpha: A − 4, Z − 2. Beta: A same, Z + 1.',video:'multi',topic:'balance'})}
+ return mc({prompt:`${cap(nname(p))} decays in steps (each new nucleus decays again): ${name(seq)}. Which nucleus is left at the end?`,choices:opts.slice(0,4),hint:'Do one step at a time. Alpha: A − 4, Z − 2. Beta: A same, Z + 1.',video:'multi',topic:'balance'})}
 /* ============================== 🛡️ SHIELD LAB QUESTIONS ============================== */
 const SLQ=[
  ()=>mc({prompt:'Alpha particles are big and slow. Watch the counter at 2 cm, then slide it out to 10 cm or more. What happens to the count?',lab:{kind:'shield',o:{rad:'alpha',sh:'none',d:2}},task:{say:'With α and No shield, slide the counter from 2 cm out past 8 cm.',ok:s=>s.rad==='alpha'&&s.sh==='none'&&s.d>=8&&s.dSeen.some(d=>d<=4)},
@@ -1124,7 +1134,9 @@ function slip(code){if(!code||!SLIPS[code])return '';const q=state.q||{};if(!q.f
  return `<div class="fixnudge">🔧 That is ${n} times for: <b>${SLIPS[code][0]}</b>. <br><button type="button" class="btn hint" data-fix="${code}">Practice this (5 questions)</button></div>`}
 function renderFix(){const el=$('fixList');if(!el)return;const top=Object.entries(J.slips||{}).filter(([k,v])=>v>0&&SLIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  el.innerHTML=`<b>🔧 Fix my mistakes</b>${top.length?top.map(([k,v])=>`<div>${SLIPS[k][0]} <span style="color:#5c6a75">(${v}×)</span><br><button type="button" class="btn hint" data-fix="${k}">Practice this</button></div>`).join(''):'<div style="color:#5c6a75">Slips you repeat (like a beta particle written as +1) show up here with a practice set.</div>'}`}
-function startFix(code){state.fix={code,left:5,n:0};if(state.mode==='quiz'){state.mode='balance';ui.mode=state.mode;saveUI();buildModes()}next();$('practice').scrollIntoView({behavior:'smooth',block:'start'})}
+/* scroll only through ddView (embed.js; also moves the Canvas page). Plain scrolling only if embed.js did not load. */
+function goTo(el,center){if(!el)return;if(window.ddView)(center?ddView.reveal(el,{block:'center'}):ddView.toQuestion(el));else el.scrollIntoView({behavior:'smooth',block:center?'center':'start'})}
+function startFix(code){state.fix={code,left:5,n:0};if(state.mode==='quiz'){state.mode='balance';ui.mode=state.mode;saveUI();buildModes()}next();goTo($('practice'))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fix]');if(b)startFix(b.dataset.fix)});
 function award(assisted){const before=Math.floor(J.xp/100);if(assisted)J.xp+=2;else{J.xp+=10+Math.min(state.streak,5)*2;J.correct++;J.best=Math.max(J.best,state.streak);J.modes[state.mode]=(J.modes[state.mode]||0)+1}
  earn();if(Math.floor(J.xp/100)>before)toast('Level up!');try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}renderJ()}
@@ -1168,7 +1180,7 @@ function startQuiz(kind){clearInterval(startQuiz.tk);state.quiz={kind,plan:(kind
 function quizPick(){stopLabs();clearInterval(startQuiz.tk);state.quiz=null;state.q={};state.done=true;
  $('practice').classList.add('quizdone','quizpick');$('modeTitle').textContent='Skill Check: choose one';fb('','');$('hintBox').className='hintbox';
  $('qArea').innerHTML=`<div class="qpick"><button type="button" class="pickcard" data-kind="practice"><b>🎯 Practice run</b><span>${QUIZ_PLAN.length} questions, one per topic. 💡 Hints, 🪜 Step Map and retries are on. Your score counts first tries.</span></button><button type="button" class="pickcard" data-kind="exam"><b>📝 Exam rehearsal</b><span>${EXAM_PLAN.length} questions in test format: one try each, no hints, a running clock. You see every answer and explanation at the end.</span></button></div>`;
- $('qArea').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{startQuiz(b.dataset.kind);next();$('practice').scrollIntoView({behavior:'smooth',block:'start'});$('modeTitle').focus({preventScroll:true})});
+ $('qArea').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{startQuiz(b.dataset.kind);next();goTo($('practice'));$('modeTitle').focus({preventScroll:true})});
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);video();stats()}
 function chainParts(q){const a=[];for(let p=q;p;p=p.prev)a.unshift({prompt:p.prompt,ans:ansText(p),why:p.why,yours:p.yours||''});return a}
 function yours(q){if(q.type==='num'){const i=$('numIn');return i&&i.value.trim()?esc(i.value.trim())+(q.unit?' '+q.unit:''):''}
@@ -1186,7 +1198,7 @@ function quizSummary(){const Q=state.quiz,n=Q.res.filter(r=>r.ok).length,tot=Q.r
   <h3 style="margin:14px 0 4px">Your study plan</h3>${plan?`<div class="plan">${plan}</div>`:'<p>Nothing to review: every topic was right. Try another Skill Check to be sure!</p>'}${review}
   <button type="button" class="btn check" id="againBtn" style="margin-top:14px">${X?'📝 Another exam rehearsal':'🎯 Another practice run'}</button> <button type="button" class="btn hint" id="otherBtn" style="margin-top:10px">${X?'🎯 Try a practice run':'📝 Try an exam rehearsal'}</button></div>`;
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);fb('','');$('newBtn').textContent='New Skill Check ↻';$('practice').classList.add('quizdone');$('practice').classList.remove('quizmode');$('modeTitle').textContent=(X?'Exam rehearsal':'Practice run')+' results';
- $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=TOPICS[b.dataset.go][1];ui.mode=state.mode;saveUI();buildModes();next();$('practice').scrollIntoView({behavior:'smooth'})});
+ $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=TOPICS[b.dataset.go][1];ui.mode=state.mode;saveUI();buildModes();next();goTo($('practice'))});
  $('qArea').querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>{state.q={video:TOPICS[b.dataset.vid][2]};video();openVideo()});
  $('againBtn').onclick=()=>{startQuiz(Q.kind);next();$('modeTitle').focus()};$('otherBtn').onclick=()=>{startQuiz(X?'practice':'exam');next();$('modeTitle').focus()};$('againBtn').focus({preventScroll:true})}
 function next(){clearTimeout(taskPoll.t);
@@ -1289,8 +1301,11 @@ function checkNum(q){const raw=$('numIn').value.trim();if(!raw)return fb('bad','
 const ALIAS={alpha:['he','α','alpha','a'],beta:['e','β','β-','β⁻','e-','e⁻','b','beta'],positron:['e','β','β+','β⁺','e+','e⁺','positron'],gamma:['γ','g','y','gamma'],neutron:['n'],proton:['h','p']};
 function readZ(s){s=String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'');if(/^[+-]?\d+$/.test(s))return +s;let m=s.match(/^(\d+)([+-])$/);if(m)return m[2]==='-'?-m[1]:+m[1];return NaN}
 function symOK(typed,x){const t=typed.trim();if(!t)return false;if(x.part)return ALIAS[x.part].includes(t.toLowerCase());return t.toLowerCase()===x.s.toLowerCase()}
-function nucErrors(q){const blocks=[...$('nucBox').querySelectorAll('.blank')];const errs=[];const all=[...q.L,...q.R];const side=t=>q.L.includes(t)?'L':'R';
- const val=q.blanks.map((t,i)=>{const b=blocks[i];return {t,b,A:b.querySelector('.bA').value.trim(),Z:b.querySelector('.bZ').value.trim(),S:b.querySelector('.bS').value.trim()}});
+/* Two blanks on the same side (e.g. "fill in both products"): the student may write them in either order, so grade both orders and keep the better one. */
+function nucErrors(q){const e1=nucErrs1(q,q.blanks);if(!e1.length||e1[0][0]==='empty'||q.blanks.length!==2)return e1;
+ const [a,b]=q.blanks;if(q.L.includes(a)!==q.L.includes(b))return e1;const e2=nucErrs1(q,[b,a]);if(e2.length<e1.length){q.blanks=[b,a];return e2}return e1}
+function nucErrs1(q,blanks){const blocks=[...$('nucBox').querySelectorAll('.blank')];const errs=[];const all=[...q.L,...q.R];const side=t=>q.L.includes(t)?'L':'R';
+ const val=blanks.map((t,i)=>{const b=blocks[i];return {t,b,A:b.querySelector('.bA').value.trim(),Z:b.querySelector('.bZ').value.trim(),S:b.querySelector('.bS').value.trim()}});
  if(val.some(v=>v.A===''||v.Z===''||v.S===''))return [['empty','Fill in all three parts of every yellow box: the top number, the bottom number and the symbol.']];
  const tot=(s,k)=>all.filter(t=>side(t)===s).reduce((a,t)=>{const v=val.find(v=>v.t===t);const n=v?(k==='A'?parseInt(v.A,10):readZ(v.Z)):t.x[k];return a+(t.coef||1)*n},0);
  for(const v of val){const a=parseInt(v.A,10),z=readZ(v.Z);if(!/^\d+$/.test(v.A))errs.push([v.b,'The top number is a mass number: a whole number like 4 or 234.']);else if(!isFinite(z))errs.push([v.b,'The bottom number is an atomic number: a whole number like 90, or −1 for a beta particle (tap −).'])}
@@ -1325,7 +1340,7 @@ const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const v=VIDEO_FOR[state.q?.video];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/${FALLBACK_VIDEO}?rel=0`;
  $('vidCard').innerHTML=v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:'<small>📺 Introduction to nuclear chemistry</small>';
  $('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
-function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;$('videoPanel').scrollIntoView({behavior:'smooth',block:'center'})}
+function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;goTo($('videoPanel'),1)}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 $('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${MF.ts(d)}</div></div>`).join('');
 /* Check shows the feedback without pushing the question off the top (ddView: embed.js, also inside Canvas) */

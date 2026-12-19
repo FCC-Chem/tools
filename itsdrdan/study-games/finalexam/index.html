@@ -535,7 +535,7 @@ const CONSTANTS=['R = 8.314 J·mol⁻¹·K⁻¹','R = 0.08206 L·atm·mol⁻¹·
 const PT=[[1,"H","1.008"],[2,"He","4.003"],[3,"Li","6.941"],[4,"Be","9.012"],[5,"B","10.81"],[6,"C","12.01"],[7,"N","14.01"],[8,"O","16.00"],[9,"F","19.00"],[10,"Ne","20.18"],[11,"Na","22.99"],[12,"Mg","24.31"],[13,"Al","26.98"],[14,"Si","28.09"],[15,"P","30.97"],[16,"S","32.06"],[17,"Cl","35.45"],[18,"Ar","39.95"],[19,"K","39.10"],[20,"Ca","40.08"],[21,"Sc","44.96"],[22,"Ti","47.88"],[23,"V","50.94"],[24,"Cr","52.00"],[25,"Mn","54.94"],[26,"Fe","55.85"],[27,"Co","58.93"],[28,"Ni","58.69"],[29,"Cu","63.55"],[30,"Zn","65.39"],[31,"Ga","69.72"],[32,"Ge","72.61"],[33,"As","74.92"],[34,"Se","78.96"],[35,"Br","79.90"],[36,"Kr","83.80"],[37,"Rb","85.47"],[38,"Sr","87.62"],[39,"Y","88.91"],[40,"Zr","91.22"],[41,"Nb","92.91"],[42,"Mo","95.94"],[43,"Tc",""],[44,"Ru","101.1"],[45,"Rh","102.9"],[46,"Pd","106.4"],[47,"Ag","107.9"],[48,"Cd","112.4"],[49,"In","114.8"],[50,"Sn","118.7"],[51,"Sb","121.8"],[52,"Te","127.6"],[53,"I","126.9"],[54,"Xe","131.3"],[55,"Cs","132.9"],[56,"Ba","137.3"],[57,"La","138.9"],[58,"Ce","140.1"],[59,"Pr","140.9"],[60,"Nd","144.2"],[61,"Pm",""],[62,"Sm","150.4"],[63,"Eu","152.0"],[64,"Gd","157.3"],[65,"Tb","158.9"],[66,"Dy","162.5"],[67,"Ho","164.9"],[68,"Er","167.3"],[69,"Tm","168.9"],[70,"Yb","173.0"],[71,"Lu","175.0"],[72,"Hf","178.5"],[73,"Ta","180.9"],[74,"W","183.8"],[75,"Re","186.2"],[76,"Os","190.2"],[77,"Ir","192.2"],[78,"Pt","195.1"],[79,"Au","197.0"],[80,"Hg","200.6"],[81,"Tl","204.4"],[82,"Pb","207.2"],[83,"Bi","209.0"],[84,"Po",""],[85,"At",""],[86,"Rn",""],[87,"Fr",""],[88,"Ra",""],[89,"Ac",""],[90,"Th","232.0"],[91,"Pa","231.0"],[92,"U","238.0"],[93,"Np",""],[94,"Pu",""],[95,"Am",""],[96,"Cm",""],[97,"Bk",""],[98,"Cf",""],[99,"Es",""],[100,"Fm",""],[101,"Md",""],[102,"No",""],[103,"Lr",""],[104,"Rf",""],[105,"Db",""],[106,"Sg",""],[107,"Bh",""],[108,"Hs",""],[109,"Mt",""],[110,"Ds",""],[111,"Rg",""],[112,"Cn",""],[113,"Nh",""],[114,"Fl",""],[115,"Mc",""],[116,"Lv",""],[117,"Ts",""],[118,"Og",""]];
 const BANK={},BANK_DATA={},BYID_T={};
 /* question banks: data/bank-<course>.json, one file per course; BANK_V holds each file's version stamp (written by tools/bankio.js) */
-const BANK_V={"3A":"d373cfa88f","3B":"c0735972a4","1A":"2ca70a7fc6","1B":"1d1cd62f20","28A":"440309b17c","28B":"c7a9c7b953"};
+const BANK_V={"3A":"1a162b22bc","3B":"c0735972a4","1A":"2ca70a7fc6","1B":"1d1cd62f20","28A":"440309b17c","28B":"c7a9c7b953"};
 /* copies of this page that carry only index.html (the FCC-Chem/tools catalog copies index.html, meta.json and assets/) have no data/ folder: BANK_LIVE is the fallback */
 const BANK_LIVE='https://itsdrdan.github.io/finalexam/';
 const BANK_JSON={},bankURL=(c,live)=>(live?BANK_LIVE:'')+'data/bank-'+c+'.json?v='+(BANK_V[c]||'0');
@@ -851,7 +851,7 @@ const saveUI=()=>LS.set('-ui',ui);
 /* learning order (button standard 2026-12-08): Practice before Test yourself; Class Game stays off the students' page */
 const MODE_GROUPS=[['Practice',['topic','weak','quick']],['Test yourself',['boss','blitz']]];
 function buildModes(){$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button class="mode ${m.id===state.mode?'on':''}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}</b><small>${m.short}</small></button>`).join('')).join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();start();if(innerWidth<1000)toQ($('practice'))})}
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();buildModes();start();const pr=$('practice');if(innerWidth<1000||(pr&&pr.getBoundingClientRect().top>innerHeight*.45))toQ(pr)})}
 function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
 /* why each wrong choice is wrong: q.x is parallel to q.c (x[0] is the right answer, left blank) */
 function whyHTML(q,mine){return whyList(q,mine)+reportHTML(q)}
@@ -1773,7 +1773,7 @@ function quickEnd(){const Q=state.quick;practiceChrome(false);$('statRow').class
   `<div class="btnrow" style="grid-template-columns:1fr 1fr">${Q.set?`<button class="btn coral" onclick="state.setReq=state.quick.set;state.quick=null;start()">🔁 Try this set again</button>`:`<button class="btn coral" onclick="state.quick=null;start()">⚡ New Quick 10</button>`}<button class="btn plain" onclick="goMode('weak')">🩹 Fix my misses</button></div>`;
  $('newBtn').onclick=()=>{$('newBtn').onclick=newBtn;start()}}
 function newBtn(){if(state.mode==='quick'){const Q=state.quick;if(!state.done){Q.res.push([state.q.id,false]);Q.i++;if(Q.daily)dailyFinish(false)}if(Q.i>=Q.list.length){quickEnd();return toQ()}}next();toQ()}
-function goMode(m){state.mode=m;ui.mode=m;saveUI();buildModes();start();$('practice').scrollIntoView({behavior:'smooth',block:'start'})}
+function goMode(m){state.mode=m;ui.mode=m;saveUI();buildModes();start();toQ($('practice'))}
 /* ---------- boss battle (timed mock final) ---------- */
 const boss={tick:null,strict:LS.get('-strict',false),len:LS.get('-len','full'),confirm:0,view:'missed',exam:LS.get('-examsel',{})||{}};
 const MQ700=matchMedia('(max-width:700px)');MQ700.onchange=()=>{if($('qJump'))$('qJump').open=jumpOpen()};
@@ -2200,7 +2200,7 @@ body.cgProj.classonly .cgset{font-size:1.35em}body.cgProj.classonly .hero{paddin
 @media(max-width:560px){.qdata:has(>.qd:nth-child(5)){grid-template-columns:auto auto}}
 /* projector: the teacher's tool buttons (remote, music, sound, projector, exit) stay small so the top bar keeps one row */
 body.cgProj #cg .top>.tb{font-size:.62em;min-height:40px;padding:.3em .6em}body.cgProj #cg .top{gap:.45em}body.cgProj #cg .top>.pill{font-size:.85em}
-@media(max-width:480px){.qdata{font-size:.86em}.qk,.qv{padding:.15em .45em}}
+@media(max-width:480px){.qdata{font-size:.86em;max-width:100%}.qk,.qv{padding:.15em .45em}.qk{min-width:6.5em}.qv,.qv *{white-space:normal!important}}
 #cg .opts{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
 #cg .opt{display:flex;gap:.6em;align-items:center;background:#fff;border:3px solid #dfe7ee;border-radius:18px;padding:.5em .8em;font-size:1.2em;font-weight:700;min-height:2.6em;transition:opacity .3s,transform .3s,border-color .3s}
 #cg .opt .L{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
@@ -2224,6 +2224,9 @@ body.cgProj #cg .top>.tb{font-size:.62em;min-height:40px;padding:.3em .6em}body.
 #cg .tile.on{background:var(--tc);color:#fff}#cg .tile.on .n{background:#fff;color:var(--tc)}
 #cg .tile.steal{background:#fff0d9;border-style:dashed}
 #cg .tile.steal.on{background:#e8973a;border-color:#e8973a}
+/* reveal: the team row stays pinned at the bottom of the question area (just above Everyone / Award points), so the teacher never has to scroll to mark teams; wrong choices shrink */
+@media(min-height:560px){#cg .body.rev>.tiles{position:sticky;bottom:-1em;z-index:2;margin:.5em -.4em -1em;padding:.5em .4em .7em;background:#f7f5fc;border-radius:16px 16px 0 0;box-shadow:0 -10px 14px -10px #0003}}
+#cg .body.rev .opt.dim{min-height:0;padding:.12em .7em;font-size:.9em}
 #cg .cgnote{color:#5d6d79;font-size:.8em;text-align:center;margin-top:.4em}
 #cg .board{display:flex;flex-direction:column;gap:.4em;max-width:1100px;width:100%;margin:0 auto}
 #cg .brow{display:grid;grid-template-columns:2.2em minmax(6em,12em) 1fr 4.6em 5.5em;align-items:center;gap:.6em;font-weight:900}

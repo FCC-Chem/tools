@@ -299,7 +299,7 @@ const RAD={Li:['Li⁺',76,1],Na:['Na⁺',102,1],K:['K⁺',138,1],Rb:['Rb⁺',152
  F:['F⁻',133,-1],Cl:['Cl⁻',181,-1],Br:['Br⁻',196,-1],I:['I⁻',220,-1],O:['O²⁻',140,-2],S:['S²⁻',184,-2]};
 const holeFor=x=>x<0.414?'tetrahedral':x<0.732?'octahedral':'cubic';
 const CNOF={tetrahedral:4,octahedral:6,cubic:8};
-const MM={Li:6.941,Na:22.99,K:39.10,Rb:85.47,Cs:132.9,Mg:24.31,Ca:40.08,Sr:87.62,Ba:137.3,F:19.00,Cl:35.45,Br:79.90,I:126.9,O:16.00,S:32.06};
+const MM={Li:6.941,Na:22.99,K:39.10,Rb:85.47,Cs:132.91,Mg:24.31,Ca:40.08,Sr:87.62,Ba:137.33,F:19.00,Cl:35.45,Br:79.90,I:126.904,O:16.00,S:32.06};
 
 /* ---------- X-rays ---------- */
 const XR=[['Cu Kα',154.1],['Mo Kα',71.07],['Co Kα',179.0],['Cr Kα',229.0]];
@@ -493,7 +493,7 @@ GEN.math=function(){const k=wpick({edge:1,radius:1,dens:1.4,rdens:1,which:1,cell
  if(k==='rdens'){const d=s3(densOf(C.n,M,C.aOf(r))),a=aFromDens(C.n,M,d),rr=C.rOf(a);
   return {sec:'10.6',topic:'Radius from density',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${MS(M)} g/mol) has a ${C.name} unit cell and a density of ${F(d)} g/cm³. What is its atomic radius?`,answer:rr,sf:3,tol:0.012,unit:'pm',
    hint:`① mass of one cell = ${C.n} × ${FR(I('M'),I('N')+'<sub>A</sub>')} ② ${I('V')} = mass ÷ density ③ ${I('a')} = ∛${I('V')} (convert cm to pm) ④ ${C.aTxt}, solve for ${I('r')}.`,
-   why:`${EQ(`mass = ${FR(`${C.n} × ${M}`,'6.022 × 10²³')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('V')} = ${FR(F(C.n*M/NA)+' g',F(d)+' g/cm³')} = ${F(C.n*M/NA/d)} cm³`)}${EQ(`${I('a')} = ∛${I('V')} = ${F(a*1e-10)} cm = ${F(a)} pm`)}${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
+   why:`${EQ(`mass = ${FR(`${C.n} × ${MS(M)}`,'6.022 × 10²³')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('V')} = ${FR(F(C.n*M/NA)+' g',F(d)+' g/cm³')} = ${F(C.n*M/NA/d)} cm³`)}${EQ(`${I('a')} = ∛${I('V')} = ${F(a*1e-10)} cm = ${F(a)} pm`)}${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
    traps:[[a,'🔎 That is the edge length a. One more step: use '+C.aTxt+' to get r.'],...CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].rOf(aFromDens(CELLS[c].n,M,d)),`🔎 That treats it as ${CELLS[c].name}. This metal is ${C.name}: ${C.n} atom${C.n>1?'s':''} per cell and ${C.aTxt}.`])]}}
  if(k==='which'){const a=s3(C.aOf(r)),d=s3(densOf(C.n,M,a)),Mc=d*NA*Math.pow(a*1e-10,3)/C.n;
   const pool=shuf(METALS.filter(x=>x!==m&&Math.abs(x[4]-M)/M>0.12));const opts=[m];
@@ -507,7 +507,7 @@ GEN.math=function(){const k=wpick({edge:1,radius:1,dens:1.4,rdens:1,which:1,cell
  if(k==='cell'){const a=s3(C.aOf(r)),d=s3(densOf(C.n,M,a)),n=d*NA*Math.pow(a*1e-10,3)/M;const wn={};CELLKEYS.forEach(c=>{if(c!==m[2])wn[CELLS[c].name]=`${CELLS[c].name[0].toUpperCase()+CELLS[c].name.slice(1)} would need ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell. Work out how many atoms this cell holds.`});
   return mcq({sec:'10.6',topic:'Atoms per cell from density',prompt:`${mName(m)[0].toUpperCase()+mName(m).slice(1)}, ${MS(M)} g/mol, has a cubic unit cell with an edge length of ${F(a)} pm. Its density is ${F(d)} g/cm³. Which cubic cell does it have?`,options:CELLKEYS.map(c=>CELLS[c].name),answer:C.name,
    hint:`Find atoms per cell:${EQ(`atoms per cell = ${FR(`${I('d')} × ${I('a')}³ × ${I('N')}<sub>A</sub>`,I('M'))}`)}1 → simple cubic, 2 → BCC, 4 → FCC.`,
-   why:`${EQ(`atoms per cell = ${FR(`${F(d)} × (${F(a*1e-10)})³ × 6.022 × 10²³`,String(M))} = ${n.toFixed(2)} ≈ ${C.n}`)}${C.n} atom${C.n>1?'s':''} per cell → <b>${C.name}</b>.`,whyNot:wn,keepOrder:1})}
+   why:`${EQ(`atoms per cell = ${FR(`${F(d)} × (${F(a*1e-10)})³ × 6.022 × 10²³`,MS(M))} = ${n.toFixed(2)} ≈ ${C.n}`)}${C.n} atom${C.n>1?'s':''} per cell → <b>${C.name}</b>.`,whyNot:wn,keepOrder:1})}
  /* mass: mass of one unit cell */
  const mass=C.n*M/NA;return {sec:'10.6',topic:'Mass of a unit cell',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${MS(M)} g/mol) has a ${C.name} unit cell. What is the mass of one unit cell, in grams?`,answer:mass,sf:3,tol:0.006,unit:'g',
   hint:`How many atoms are in one ${C.name} cell? Each atom has a mass of ${FR(I('M'),I('N')+'<sub>A</sub>')}.`,why:`A ${C.name} cell holds ${C.n} atom${C.n>1?'s':''}.${EQ(`mass = ${FR(`${C.n} × ${MS(M)} g/mol`,'6.022 × 10²³ /mol')} = <b>${F(mass)} g</b>`)}`,
@@ -539,7 +539,7 @@ GEN.ionic=function(){const k=wpick({formula:3,cn:1,name:1,holesN:1,holesF:1.3,fr
  if(k==='name'){const F4=pick(FOUR);const wn={};FOUR.forEach(f=>{if(f!==F4)wn[f[1]]=`${f[1][0].toUpperCase()+f[1].slice(1)}: ${f[2].replace(/<\/?b>/g,'')}`});
   return mcq({sec:'10.6',video:'lattice',topic:'Name the ionic structure',prompt:'Which structure is described?',html:F4[2],options:FOUR.map(f=>f[1]),answer:F4[1],hint:'Which ions form the lattice, and which holes (and how many) do the other ions fill?',why:`That is the <b>${F4[1]}</b> structure. Coordination: ${F4[3]} : ${F4[4]}.`,whyNot:wn})}
  if(k==='holesN'){const n=pick([1,2,3,4,6,8,10,12,20]),oct=Math.random()<.5,ans=oct?n:2*n;
-  return {sec:'10.6',topic:'Counting holes',type:'num',prompt:`A crystal has ${n} anions in a closest-packed array. How many <b>${oct?'octahedral':'tetrahedral'}</b> holes does it have?`,answer:ans,abs:0.01,unit:'holes',
+  return {sec:'10.6',topic:'Counting holes',type:'num',prompt:`A crystal has ${n} anion${n>1?'s':''} in a closest-packed array. How many <b>${oct?'octahedral':'tetrahedral'}</b> holes does it have?`,answer:ans,abs:0.01,unit:'holes',
    hint:'In closest packing there is 1 octahedral hole and 2 tetrahedral holes for every atom (or ion) in the array.',why:`${oct?'One octahedral hole per anion':'Two tetrahedral holes per anion'}: ${n} × ${oct?1:2} = <b>${ans}</b>.`,
    traps:[[oct?2*n:n,`🔎 That is the number of ${oct?'tetrahedral':'octahedral'} holes. Closest packing has ${oct?'1 octahedral':'2 tetrahedral'} hole${oct?'':'s'} per atom.`]]}}
  if(k==='holesF'){const h=pick(HOLES),cpa=catPerAn(h),rat=ratioOf([Math.round(cpa*6),6]),ans=fml([[h.ca,rat[0]],[h.aa,rat[1]]]);

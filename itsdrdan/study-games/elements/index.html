@@ -600,7 +600,10 @@ function checkName(raw, el) {
     return { ok: false, slip: 'other', note: `${o.name} is ${oSym}. <b>${S}</b> is a different element.` };
   }
   const d = editDist(t, lname(el));
-  if (d <= 1 && t.length >= 4) return { ok: true, note: `Watch the spelling: <b>${el.name}</b>.` };
+  // Ion names (chloride, chlorite, chlorate) and silicone are not element names: never pass them as typos
+  if (/(ide|ite|ate)$/.test(t) && d <= 3) return { ok: false, slip: 'ion-name', note: `${esc(t[0].toUpperCase() + t.slice(1))} names an ion, not the element. The element is <b>${lname(el)}</b>.` };
+  if (t === 'silicone' && S === 'Si') return { ok: false, slip: 'spelling', note: 'Silicone is a rubbery material made from silicon. The element is <b>silicon</b>.' };
+  if (d <= 1 && t.length >= 4 && lname(el).length >= 4) return { ok: true, note: `Watch the spelling: <b>${el.name}</b>.` };
   if (d <= 3) return { ok: false, slip: 'spelling', note: 'Close! Check the spelling.' };
   return { ok: false, slip: 'other', note: '' };
 }
@@ -1062,7 +1065,7 @@ function bumpMissed(q, ok) {
   if (ok) { if (P.missed[s]) { P.missed[s] = Math.max(0, P.missed[s] - 1); if (!P.missed[s]) delete P.missed[s]; } P.known[s] = 1; }
   else P.missed[s] = (P.missed[s] || 0) + 1;
 }
-const SLIP_LABEL = { capitalization: 'Capitalization', 'latin-symbol': 'Latin symbol', 'look-alike': 'Look-alike', 'family-mixup': 'Family mix-up', 'group-period-swap': 'Group/period swap', 'ion-sign': 'Sign of the charge', 'ion-charge': 'Size of the charge', 'metal-type': 'Metal vs nonmetal', spelling: 'Spelling', 'name-not-symbol': 'Name, not symbol', 'symbol-not-name': 'Symbol, not name' };
+const SLIP_LABEL = { capitalization: 'Capitalization', 'latin-symbol': 'Latin symbol', 'look-alike': 'Look-alike', 'family-mixup': 'Family mix-up', 'group-period-swap': 'Group/period swap', 'ion-sign': 'Sign of the charge', 'ion-charge': 'Size of the charge', 'metal-type': 'Metal vs nonmetal', spelling: 'Spelling', 'name-not-symbol': 'Name, not symbol', 'symbol-not-name': 'Symbol, not name', 'ion-name': 'Ion name, not element' };
 function grade(ok, slip, note) {
   const q = state.q, first = state.tries === 0; state.tries++;
   if (first) { ddLog(ok, slip); P.tried++; bumpTopic(q.topic, ok); bumpMissed(q, ok); if (state.quiz) state.quiz.results.push({ topic: q.topic, tag: q.tag, ok, el: q.el ? q.el.symbol : '', slip: ok ? '' : slip }); }

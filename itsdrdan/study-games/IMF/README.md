@@ -335,7 +335,7 @@ Added by the game:
 | H-Bond Hero | 6 "Who can hydrogen bond?" right | all |
 | Ion Hugger | 5 right in Like dissolves like or Ion–dipole | all |
 | Boiling Point Boss | 10 boiling point battles won | all |
-| Vapor Escape | 5 vapor pressure questions right | 1A |
+| Vapor Escape | 5 vapor pressure questions right | 3A, 1A |
 | Surface Skater | 5 surface tension and viscosity questions right | 3A, 1A |
 | Phase Shifter | 8 Phase Changes questions right | 3A, 1A |
 | Critical Thinker | 6 phase diagram questions right | 3A, 1A |

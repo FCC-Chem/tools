@@ -1120,7 +1120,7 @@ function genNames() {
         if (c === f.c && d !== f.db.length) return { ok: false, slip: 'count-cc', note: 'Carbons are right. Count the C=C double bonds again.' };
         return { ok: false, slip: 'count-c', note: 'Count the carbons again: every corner and line end is a carbon, plus the COOH carbon.' }; },
       hint: 'Every corner and end of the zig-zag is a carbon, and the COOH carbon counts. Then count the double bonds.',
-      solution: `<b>${a}</b>: ${f.c} carbons (${f.n}) and ${plural(f.db.length, 'C=C')}.<div class="sol-art">${faSVG(f, { num: true, zoom: 1 })}</div>`,
+      solution: `<b>${a}</b>: ${f.c} carbons (${f.n}) and ${plural(f.db.length, 'C=C bond')}.<div class="sol-art">${faSVG(f, { num: true, zoom: 1 })}</div>`,
       steps: [{ ask: 'Does the COOH carbon count as a carbon in the chain?', choices: [{ html: 'Yes', ok: true }, { html: 'No', ok: false, why: 'It does. C1 is the carboxyl carbon.' }], why: 'Yes, it is C1.' }, { ask: 'Count all the carbons, then the C=C bonds, and type them as carbons:double bonds.', final: true }], flags: {} };
   }
   if (k === 'name') {
@@ -1146,7 +1146,7 @@ const TAGPOOL = ['palmitic', 'stearic', 'oleic', 'linoleic', 'linolenic', 'myris
 const mixTag = () => { const same = chance(0.3), a = pick(TAGPOOL); return same ? [a, a, a] : [pick(TAGPOOL), pick(TAGPOOL), pick(TAGPOOL)]; };
 const countList = chains => { const m = {}; chains.forEach(f => m[f.n] = (m[f.n] || 0) + 1); return Object.entries(m).map(([n, c]) => `${c} ${n}`).join(' + '); };
 const saltList = (chains, M) => { const m = {}; chains.forEach(f => { const s = saltName(f, M); m[s] = (m[s] || 0) + 1; }); return Object.entries(m).map(([n, c]) => `${c} ${n}`).join(' + '); };
-const WAX = () => ({ acid: pick([16, 16, 18, 14, 26]), alc: pick([26, 28, 30, 32]) });
+const WAX = () => { let acid, alc; do { acid = pick([16, 16, 18, 14, 26]); alc = pick([26, 28, 30, 32]); } while (acid === alc); return { acid, alc }; };  /* equal chains would make the 'reversed' wrong choice the same pair as the answer */
 const acidOfC = c => ({ 12: 'lauric acid', 14: 'myristic acid', 16: 'palmitic acid', 18: 'stearic acid', 26: 'cerotic acid' }[c]);
 
 const bdBag = bag(['water', 'wax', 'type', 'tagpick', 'glycerol', 'waxmp', 'oilfat', 'oilfat', 'isomer', 'isomer']);
@@ -1586,9 +1586,9 @@ function genSaturFixed() {
     const target = pick(opts), pool = shuffle(FAS.filter(f => f.c <= 20));
     const right = pool.find(f => satClass(f) === target), wrong = shuffle(pool.filter(f => satClass(f) !== target)).slice(0, 3);
     return mcq({ topic: 'satur', tag: 'Pick the formula', prompt: `Which fatty acid is <b>${target.toLowerCase()}</b>?`, right: cf(right),
-      wrong: wrong.map(f => ({ html: cf(f), why: `This one has ${plural(f.db.length, 'C=C')}: ${satClass(f).toLowerCase()}.`, slip: 'count-cc' })),
+      wrong: wrong.map(f => ({ html: cf(f), why: `This one has ${plural(f.db.length, 'C=C bond')}: ${satClass(f).toLowerCase()}.`, slip: 'count-cc' })),
       hint: 'Count the “CH=CH” groups in each formula. None = saturated, one = mono, two or more = poly.',
-      solution: `<b>${cf(right)}</b> (${right.n}, ${sh(right)}) has ${plural(right.db.length, 'C=C')}, so it is ${target.toLowerCase()}.`, flags: {} });
+      solution: `<b>${cf(right)}</b> (${right.n}, ${sh(right)}) has ${plural(right.db.length, 'C=C bond')}, so it is ${target.toLowerCase()}.`, flags: {} });
   }
   const f = pick(FAS.filter(x => x.c <= 20)), a = satClass(f);
   const q = mcq({ topic: 'satur', tag: k === 'draw' ? 'Line structure' : 'Condensed formula', eq: k === 'draw' ? '' : `<div class="formula">${cf(f)}</div>`, art: k === 'draw' ? faSVG(f) : '',

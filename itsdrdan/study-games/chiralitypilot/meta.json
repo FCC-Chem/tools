@@ -35,7 +35,7 @@
     "R/S configuration",
     "Newman projections"
   ],
-  "version": "1.24.1",
+  "version": "1.24.2",
   "status": "working",
   "provides": [
     {

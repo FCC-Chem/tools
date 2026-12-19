@@ -280,13 +280,16 @@ table.data{border-collapse:collapse;font-size:.95rem;background:#fff;width:100%}
  .actions .btn{white-space:nowrap}
  .orbwrap{flex-direction:column;gap:8px}.oarrow{transform:rotate(90deg)}
  main.panel{padding:14px}.stem{padding:12px}.ask{font-size:1.06rem}
- .actions{grid-template-columns:1fr 1fr 1fr}.actions .btn{font-size:.92rem;padding:10px 6px}
+ .actions{grid-template-columns:1fr 1fr 1fr}.actions .btn{font-size:.92rem;padding:10px 6px}   /* 1fr (not minmax(0,1fr)): "Show answer" is nowrap, so its column grows instead of the text running over the button edges (360-430 px phones) */
  .stat-row{grid-template-columns:1fr 1fr}.stat.rank{grid-column:1/-1}
  .lesson-layout,.rule-grid{grid-template-columns:1fr}.next-row .btn.primary{width:100%}
  .orow .olab{min-width:70px;font-size:.85rem}.obox{width:42px;height:42px}
  .choices{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:359px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}} /* 320 px phones: Video wraps to its own row instead of being cut off */
+/* the Calculator beside Hint shows only on questions with a number box (most topics here have no math); the quiet one after Tour stays */
+#play:not(:has(.fields input[inputmode="decimal"])) .actions .dd-calc-btn{display:none}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v1.js"></script><!-- shared number reading (never edited; a change is a new version) -->
@@ -547,6 +550,9 @@ svg.cg-svg{width:100%;max-width:560px;height:auto}
 .wrap>.chooser,.wrap>#chooserSec{grid-column:1;grid-row:4/-1;margin-top:0}
 .wrap>:has(~.chooser),.wrap>:has(~#chooserSec){grid-column:1/-1}
 .wrap:has(>#focusBar:not([hidden]))>#chooserSec{grid-row:5/-1}
+/* once a student is working (focus bar showing, topic picker hidden) the empty left column goes away and the card uses the full width */
+.wrap:has(>#focusBar:not([hidden])){grid-template-columns:minmax(0,1fr);max-width:1180px}
+.wrap:has(>#focusBar:not([hidden]))>*{grid-column:1/-1}
 .wrap>.foot,.wrap>footer,.wrap>.dd-privacy{grid-column:1/-1}
 .wrap>main,.wrap>#play{margin-top:0}
 .chooser .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -772,7 +778,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 </div>
 
 <dialog id="sheetDialog" aria-labelledby="sheetTitle"><div class="modal-head"><strong id="sheetTitle">Sticky Sheet</strong><button type="button" class="close-btn" id="closeSheet" aria-label="Close the Sticky Sheet">✕</button></div>
- <div class="modal-body" id="sheetBody"></div></dialog>
+ <div class="modal-body" id="sheetBody" tabindex="0" role="region" aria-label="Sticky Sheet contents"></div></dialog>
 
 <script>
 /*LOGIC-START*/
@@ -1129,7 +1135,7 @@ function genShape() {
   add(eg, `${cap(eg)} is the <b>electron geometry</b> (${g} groups, counting lone pairs). The shape names only where the <b>atoms</b> are. With ${lpTxt(c.e)} on ${c.el}, which shape do the atoms make?`, 'egeom-vs-shape');
   for (let e2 = 0; e2 <= 3; e2++) if (e2 !== c.e && c.b + e2 <= maxG) add(SHAPE_OF[c.b + ',' + e2], e2 < c.e ? `That shape has ${lpTxt(e2)} on the center. Look at the drawing again: ${c.el} has ${lpTxt(c.e)}. Lone pairs count as electron groups even though the shape name ignores them.` : `That shape needs ${lpTxt(e2)} on the center, but ${c.el} has ${lpTxt(c.e)}.`, 'lonepair-count');
   ['bent', 'trigonal planar', 'tetrahedral', 'trigonal pyramidal'].forEach(n => add(n, `${cap(n)} does not fit: ${ce} has ${c.b} atoms bonded to it and ${lpTxt(c.e)}, so ${g} electron groups.`, 'lonepair-count'));
-  const shapePart = choicePart(`The drawing is flat. What is the real 3D <b>shape</b> of ${nm(m)}?`, shapeOpts, { solution: `${c.b} bonded atoms + ${lpTxt(c.e)} on ${c.el} = ${g} electron groups: ${eg} electron geometry, <b>${shape}</b> shape.`, hint: `Count the electron groups on ${ce}: each bonded atom is one group (a double bond still counts once), and each lone pair is one group. Then name the shape from where the atoms are.` });
+  const shapePart = choicePart(`The drawing is flat. What is the real 3D <b>shape</b> of ${nm(m)}?`, shapeOpts, { solution: `${c.b} bonded atoms + ${lpTxt(c.e)} on ${c.el} = ${g} electron groups: ${eg} electron geometry, <b>${shape}</b>${/shaped$/.test(shape) ? '' : ' shape'}.`, hint: `Count the electron groups on ${ce}: each bonded atom is one group (a double bond still counts once), and each lone pair is one group. Then name the shape from where the atoms are.` });
   // step 2: polar or nonpolar, and the reason
   const W = {
     cancel: c.e > 0 ? m.pw : `${c.el} has no lone pairs and every atom around it is ${c.outer[0]}. ${m.pw}`,
@@ -1137,10 +1143,10 @@ function genShape() {
     unequal: `The atoms around ${c.el} are not all the same (${outerTxt}), so their pulls are unequal and cannot cancel. ${m.pw}`
   };
   const polarOpts = [
-    opt('Nonpolar: identical bonds spread evenly, so the dipoles cancel', kind === 'cancel', kind === 'cancel' ? W.cancel : kind === 'lopsided' ? `In a ${shape} shape the lone pair${c.e > 1 ? 's' : ''} on ${c.el} push${c.e > 1 ? '' : 'es'} the atoms to one side, so the dipoles cannot cancel.` : `The atoms around ${c.el} are not all the same (${outerTxt}), so the pulls are unequal.`, 'polarity'),
-    opt(`Polar: lone pairs on ${c.el} make it lopsided`, kind === 'lopsided', kind === 'lopsided' ? W.lopsided : c.e > 0 ? `${c.el} has ${lpTxt(c.e)}, but in a ${shape} shape they ${lpSpread}, so the molecule stays symmetric. Lone pairs do not always make a molecule polar.` : `${c.el} has no lone pairs.${kind === 'unequal' ? ' It is polar for a different reason.' : ''}`, c.e > 0 ? 'lonepair-always-polar' : kind === 'cancel' ? 'polar-bonds-polar-molecule' : 'polarity'),
+    opt('Nonpolar: identical bonds spread evenly, so the dipoles cancel', kind === 'cancel', kind === 'cancel' ? W.cancel : kind === 'lopsided' ? `In ${/^[aeiou]/i.test(shape) ? 'an' : 'a'} ${shape.replace(/-shaped$/, '')} shape the lone pair${c.e > 1 ? 's' : ''} on ${c.el} push${c.e > 1 ? '' : 'es'} the atoms to one side, so the dipoles cannot cancel.` : `The atoms around ${c.el} are not all the same (${outerTxt}), so the pulls are unequal.`, 'polarity'),
+    opt(`Polar: lone pairs on ${c.el} make it lopsided`, kind === 'lopsided', kind === 'lopsided' ? W.lopsided : c.e > 0 ? `${c.el} has ${lpTxt(c.e)}, but in ${/^[aeiou]/i.test(shape) ? 'an' : 'a'} ${shape.replace(/-shaped$/, '')} shape they ${lpSpread}, so the molecule stays symmetric. Lone pairs do not always make a molecule polar.` : `${c.el} has no lone pairs.${kind === 'unequal' ? ' It is polar for a different reason.' : ''}`, c.e > 0 ? 'lonepair-always-polar' : kind === 'cancel' ? 'polar-bonds-polar-molecule' : 'polarity'),
     opt('Polar: different atoms around the center pull unequally', kind === 'unequal', kind === 'unequal' ? W.unequal : c.same ? `Every atom around ${c.el} is ${c.outer[0]}.${kind === 'lopsided' ? ` What makes it polar is the lone pair${c.e > 1 ? 's' : ''} on ${c.el}.` : ''}` : `The atoms differ, but that is not what decides it here.`, kind === 'cancel' ? 'polar-bonds-polar-molecule' : 'polarity'),
-    opt('Nonpolar: its bonds are not polar', false, `Its bonds are polar: ${c.outer.every(x => x === 'H') ? `the ${c.el}–H bonds are only slightly polar, but they still count.` : `${c.el} and ${c.outer.find(x => x !== 'H')} have different electronegativities, so the ${c.el}–${c.outer.find(x => x !== 'H')} bonds are polar.`} The question is whether the shape lets the bond dipoles cancel.`, 'polarity')
+    opt('Nonpolar: its bonds are not polar', false, `Its bonds are polar: ${c.outer.every(x => x === 'H') ? `the ${c.el}–H bonds are only slightly polar, but they still count.` : `${c.el} and ${c.outer.find(x => x !== 'H')} have different electronegativities, so the ${c.el}–${c.outer.find(x => x !== 'H')} ${c.outer.filter(x => x === c.outer.find(y => y !== 'H')).length === 1 ? 'bond is' : 'bonds are'} polar.`} The question is whether the shape lets the bond dipoles cancel.`, 'polarity')
   ];
   const polarP = choicePart(`So is ${nm(m)} polar? Pick the answer <b>and</b> the reason.`, polarOpts, { keep: true, solution: W[kind], hint: 'Identical atoms spread evenly around the center cancel. Lone pairs on the center usually make it lopsided, unless they spread evenly around it (as in XeF₂ and XeF₄). Different atoms around the center pull unequally.' });
   return { topic: 'shape', tag: F(m.f), k: 'molecule', stem: figure(molCard(m)), tip: 'Two questions: what is the real 3D shape, and do the bond dipoles cancel in it?', parts: [shapePart, polarP] };
@@ -1928,7 +1934,7 @@ const PD_PRED = [
   { id: 'meniscus', for: ['1A'], sub: 'co2', at: [0, 34], run: 'tube', q: 'A sealed tube holds liquid CO₂ with CO₂ gas above it. It is warmed past 31.0 °C. What will happen to the meniscus (the line between liquid and gas)?', test: 'Press “Sealed tube” and watch the tube picture as the point reaches the critical point.', c: [
     ['It fades away: liquid and gas become one supercritical fluid', true, 'At the critical point the two phases become identical, so there is no boundary left to see.'], ['It drops to the bottom of the tube as all the liquid boils away', false, 'In a sealed tube the pressure climbs along the liquid–gas line. The liquid does not boil dry; the two phases merge.', 'triple-critical-swap'], ['Nothing changes', false, 'Above 31.0 °C and 72.9 atm, CO₂ cannot stay as separate liquid and gas.', 'more-pressure-always-liquefies']] },
   { id: 'liquefy', for: ['1A'], sub: 'co2', at: [50, 5], run: 'squeeze', q: 'CO₂ gas at 50 °C is squeezed harder and harder. Will it ever become a liquid?', test: 'Press “Squeeze”. Does the point ever enter the liquid region?', c: [
-    ['No. Above 31.1 °C it becomes a supercritical fluid instead', true, SLIP['more-pressure-always-liquefies']], ['Yes. Enough pressure liquefies any gas, at any temperature', false, SLIP['more-pressure-always-liquefies'], 'more-pressure-always-liquefies'], ['Yes, once the pressure passes 5.11 atm (the triple point)', false, '5.11 atm is the triple-point pressure, but the triple point is at −56.6 °C. At 50 °C the path never touches the liquid region.', 'triple-critical-swap']] }
+    ['No. Above 31.0 °C it becomes a supercritical fluid instead', true, SLIP['more-pressure-always-liquefies']], ['Yes. Enough pressure liquefies any gas, at any temperature', false, SLIP['more-pressure-always-liquefies'], 'more-pressure-always-liquefies'], ['Yes, once the pressure passes 5.11 atm (the triple point)', false, '5.11 atm is the triple-point pressure, but the triple point is at −56.6 °C. At 50 °C the path never touches the liquid region.', 'triple-critical-swap']] }
 ];
 
 /* ================= TILE 5: Cells & Osmosis (all courses; Π = iMRT in CHEM 1A only; CONCEPT-MAP.md §6.9) ================= */
@@ -2516,7 +2522,7 @@ const ACH = [
   ['hbond', 'H-Bond Hero', '6 “Who can hydrogen bond?” questions right', 'hbond-hero', 'water', P => tc(P, 'hbond') >= 6, ALL],
   ['ion', 'Ion Hugger', '5 right in Like dissolves like or Ion–dipole', 'ion-hugger', 'dissolve', P => tc(P, ['mixing', 'iondipole']) >= 5, ALL],
   ['boss', 'Boiling Point Boss', '10 boiling point battles won', 'boiling-point-boss', 'heat', P => tc(P, ['bppair', 'orgbp']) >= 10, ALL],
-  ['vapor', 'Vapor Escape', '5 vapor pressure questions right', 'vapor-escape', 'gases', P => tc(P, 'vapor') >= 5, ['1A']],
+  ['vapor', 'Vapor Escape', '5 vapor pressure questions right', 'vapor-escape', 'gases', P => tc(P, 'vapor') >= 5, ['3A', '1A']],
   ['skater', 'Surface Skater', '5 surface tension and viscosity questions right', 'surface-skater', 'water', P => tc(P, 'liquids') >= 5, ['3A', '1A']],
   ['fat', 'Fat Packer', '6 fatty acid questions right', 'fat-packer', 'lattice', P => tc(P, 'fats') >= 6, ['3B']],
   ['lab', 'Lab Partner', '5 correct predictions in the labs', '', 'molecule', P => tc(P, ['hblab', 'hclab', 'pdlab', 'cellab', 'cglab', 'foldlab', 'welllab', 'coinlab', 'mixlab']) >= 5, ALL],
@@ -2977,7 +2983,7 @@ function setVideoFor(key) {
 /* ---------- Sticky Sheet (reference) ---------- */
 function renderSheet() {
   const c = state.course, row = (a, b, d) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${d}</td></tr>`;
-  const tbl = (head, rows) => `<div class="tbl-scroll"><table class="sheet"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const tbl = (head, rows) => `<div class="tbl-scroll" tabindex="0" role="region" aria-label="Data table (scrolls sideways)"><table class="sheet"><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   let h = `<h3>Which forces does it have?</h3><ol class="flow"><li><b>Everything</b> has dispersion forces.</li><li><b>Polar molecule?</b> Add dipole–dipole. (Polar bonds that cancel in a symmetric shape do not count.)</li><li><b>H bonded directly to N, O or F?</b> Add hydrogen bonding.</li>${c !== '3B' ? '<li><b>An ion with a polar molecule?</b> That is ion–dipole.</li>' : ''}</ol>
    <h3>Force ladder (similar size)</h3><div class="ladder"><span>Dispersion</span><i>&lt;</i><span>Dipole–dipole</span><i>&lt;</i><span>Hydrogen bonding</span>${c !== '3B' ? '<i>&lt;</i><span>Ion–dipole</span>' : ''}</div><p class="note-small">All of these are much weaker than a covalent bond. Dispersion grows with molar mass (more electrons), so a heavy molecule can out-stick a light one.</p>
    <h3>What stronger forces do</h3>${tbl(['Property', 'Stronger forces →'], [['Boiling and melting point', 'higher'], ['Surface tension', 'higher'], ['Viscosity', 'higher'], ['Vapor pressure', '<b>lower</b>']])}`;
@@ -3826,7 +3832,7 @@ function showSimInline(sim, locked) {
 function bind() {
   $('course').addEventListener('click', e => { const b = e.target.closest('button[data-course]'); if (b && b.dataset.course !== state.course) setCourse(b.dataset.course); });
   $('modes').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) { setMode(b.dataset.mode); if (state.ch || state.sel.size) { setFocus(true); scrollToPlay(); } } });
-  $('focusChange').onclick = () => { setFocus(false); try { $('chooserSec').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} };
+  $('focusChange').onclick = () => { setFocus(false); try { if (window.ddView) ddView.toQuestion($('chooserSec')); else $('chooserSec').scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} };
   $('specials').addEventListener('click', e => { const b = e.target.closest('[data-round]'); if (b) return startRound(b.dataset.round); const ol = e.target.closest('[data-openlab]'); if (ol) { LABS.find(L => L.k === ol.dataset.openlab).open(); setFocus(true); return scrollToPlay(); } if (e.target.closest('[data-lab]')) { openLab(); scrollToPlay(); } if (e.target.closest('[data-hc]')) { openHC(); scrollToPlay(); } if (e.target.closest('[data-pd]')) { openPD(); scrollToPlay(); } if (e.target.closest('[data-cl]')) { openCL(); scrollToPlay(); } if (e.target.closest('[data-cg]')) { openCG(); scrollToPlay(); } if (e.target.closest('[data-fl]')) { openFL(); scrollToPlay(); } });
   document.addEventListener('click', e => {
     const t = e.target;
@@ -3859,7 +3865,7 @@ function bind() {
   $('sheetBtn').onclick = () => { renderSheet(); try { $('sheetDialog').showModal(); } catch (e) { $('sheetDialog').setAttribute('open', ''); } };
   $('closeSheet').onclick = () => $('sheetDialog').close();
   $('sheetDialog').addEventListener('click', e => { if (e.target === $('sheetDialog')) $('sheetDialog').close(); });
-  $('videoBtn').onclick = () => { const d = $('videoSection'); d.open = true; const pl = $('player'); if (pl.src !== pl.dataset.src) pl.src = pl.dataset.src; try { d.scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} };
+  $('videoBtn').onclick = () => { const d = $('videoSection'); d.open = true; const pl = $('player'); if (pl.src !== pl.dataset.src) pl.src = pl.dataset.src; try { if (window.ddView) ddView.reveal(d); else d.scrollIntoView({ behavior: smoothB(), block: 'start' }); } catch (e) {} };
   $('videoSection').addEventListener('toggle', () => { const pl = $('player'); if ($('videoSection').open && pl.src !== pl.dataset.src) pl.src = pl.dataset.src; });
   let armed = 0; $('resetBtn').onclick = () => { const b = $('resetBtn'); if (!armed) { armed = 1; b.classList.add('armed'); b.textContent = 'Tap again to erase this course’s progress'; setTimeout(() => { armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; }, 4000); return; } P = fresh(); reviewQ = []; shown.clear(); state.sel.clear(); state.mode = 'practice'; state.ch = null; save(); armed = 0; b.classList.remove('armed'); b.textContent = 'Reset my progress'; renderStats(); renderChooser(); showEmpty(); };
 }

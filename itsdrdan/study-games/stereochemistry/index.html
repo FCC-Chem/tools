@@ -512,7 +512,7 @@ function branchName(m, adj, j, i) { const t = m.atoms[j].t; if (t !== 'C' && t !
 function groupsAt(m, i) { const adj = adjOf(m); const g = adj[i].map(([j]) => branchName(m, adj, j, i)); for (let k = 0; k < hCount(m, adj, i); k++) g.push('H'); return g; }
 function whyNot(m, i) { const adj = adjOf(m), h = hCount(m, adj, i); if (adj[i].some(([, o]) => o === 2)) return 'it has a double bond, so it has only three groups';
   if (h >= 2) return `it has ${h} H atoms`; const gs = adj[i].map(([j]) => canon(m, adj, j, i)); if (h) gs.push('H'); const names = groupsAt(m, i);
-  for (let a = 0; a < gs.length; a++) for (let b = a + 1; b < gs.length; b++) if (gs[a] === gs[b]) return `two of its groups are the same (two ${names[a] === 'CH_3' ? 'CH_3' : names[a]} groups)`; return 'two of its groups are the same'; }
+  for (let a = 0; a < gs.length; a++) for (let b = a + 1; b < gs.length; b++) if (gs[a] === gs[b]) return `two of its groups are the same (both are ${names[a]})`; return 'two of its groups are the same'; }
 const toSpec = (m, cap, opts = {}) => ({ skel: true, a: m.atoms.map(a => [a.t, a.x, a.y, 0, 0, a.lab || '']), b: m.bonds.map(b => b.slice()), cap });
 function drawMol(m, opts = {}) { let s = window.FBX ? FBX.molSVG(toSpec(m), opts.scale || 1) : '<p>Loading the drawing…</p>';
   if (opts.alt) s = s.replace(/aria-label="[^"]*"/, `aria-label="${opts.alt.replace(/"/g, '')}"`); return `<div class="molbox">${s}${opts.cap ? `<div class="molcap">${opts.cap}</div>` : ''}</div>`; }

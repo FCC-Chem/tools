@@ -1471,12 +1471,15 @@ const EQUIP = [
   ['bunsen', 'Bunsen burner', 'heats things with a gas flame', 'heat', `<path d="M60 200 L140 200 L130 184 L70 184 Z" ${M}/><rect x="90" y="84" width="20" height="100" fill="#c9cfe0" ${EQ_S}/><rect x="86" y="150" width="28" height="14" rx="3" fill="#9fb0ff" ${EQ_S}/><path d="M100 18 Q122 48 112 72 Q106 84 100 84 Q94 84 88 72 Q78 48 100 18 Z" fill="#9fb0ff" ${EQ_S}/><path d="M100 46 Q110 62 104 74 Q100 78 96 74 Q90 62 100 46 Z" fill="#ffd36b"/><path d="M114 176 L150 166" ${EQ_S}/>`],
   ['funnel', 'Funnel', 'pours liquid into a narrow opening, or holds filter paper', 'move', `<path d="M30 40 L170 40 L108 120 L108 200 L92 200 L92 120 Z" ${G}/><ellipse cx="100" cy="40" rx="70" ry="10" fill="#f4f9ff" ${EQ_S}/>`],
   ['washbottle', 'Wash bottle', 'squirts DI water to rinse glassware', 'move', `<path d="M60 70 Q60 60 70 60 L130 60 Q140 60 140 70 L140 196 Q140 204 132 204 L68 204 Q60 204 60 196 Z" fill="#fdf7ff" ${EQ_S}/><rect x="80" y="44" width="40" height="18" rx="3" fill="#f28aa3" ${EQ_S}/><path d="M100 44 L100 18 L150 18 L168 34" fill="none" ${EQ_S} stroke-width="4"/><rect x="62" y="120" width="76" height="82" fill="${L}" opacity=".7"/>`],
-  ['tongs', 'Crucible tongs', 'pick up hot crucibles and lids', 'heat', `<path d="M40 30 Q70 90 96 112 Q120 132 150 196" fill="none" ${EQ_S} stroke-width="6"/><path d="M160 30 Q130 90 104 112 Q80 132 50 196" fill="none" ${EQ_S} stroke-width="6"/><circle cx="100" cy="114" r="7" fill="#ffd36b" ${EQ_S}/><path d="M38 30 Q30 18 46 16 M162 30 Q170 18 154 16" fill="none" ${EQ_S} stroke-width="5"/>`],
+  ['tongs', 'Crucible tongs', 'picks up hot crucibles and lids', 'heat', `<path d="M40 30 Q70 90 96 112 Q120 132 150 196" fill="none" ${EQ_S} stroke-width="6"/><path d="M160 30 Q130 90 104 112 Q80 132 50 196" fill="none" ${EQ_S} stroke-width="6"/><circle cx="100" cy="114" r="7" fill="#ffd36b" ${EQ_S}/><path d="M38 30 Q30 18 46 16 M162 30 Q170 18 154 16" fill="none" ${EQ_S} stroke-width="5"/>`],
   ['scoopula', 'Scoopula', 'scoops solid chemicals', 'move', `<path d="M30 170 L150 60" ${EQ_S} stroke-width="10"/><path d="M146 40 Q182 30 180 60 Q176 84 150 82 Q136 78 140 62 Z" fill="#dfe5ef" ${EQ_S}/><rect x="16" y="160" width="40" height="22" rx="8" transform="rotate(-42 36 171)" fill="#9fb0ff" ${EQ_S}/>`],
   ['ringstand', 'Ring stand with rings', 'supports glassware above a burner or bench', 'support', `<rect x="30" y="186" width="140" height="16" rx="4" ${M}/><rect x="60" y="14" width="10" height="174" fill="#c9cfe0" ${EQ_S}/><ellipse cx="128" cy="80" rx="40" ry="10" fill="none" ${EQ_S} stroke-width="4"/><path d="M70 80 L88 80" ${EQ_S} stroke-width="4"/><rect x="58" y="72" width="14" height="16" rx="3" fill="#9fb0ff" ${EQ_S}/>`],
   ['utilityclamp', 'Utility clamp', 'holds a flask or test tube on a ring stand', 'support', `<rect x="10" y="94" width="90" height="12" rx="5" fill="#c9cfe0" ${EQ_S}/><path d="M98 88 L120 88 Q150 60 176 70 L182 82 Q156 78 132 100 Q156 122 182 118 L176 130 Q150 140 120 112 L98 112 Z" fill="#9fb0ff" ${EQ_S}/><rect x="170" y="62" width="16" height="24" rx="6" fill="#f9a8c0" ${EQ_S}/><rect x="170" y="114" width="16" height="24" rx="6" fill="#f9a8c0" ${EQ_S}/><path d="M128 76 L128 46 M116 46 L140 46" ${EQ_S} stroke-width="5"/>`],
   ['clampholder', 'Clamp holder', 'attaches a clamp to the ring stand rod', 'support', `<rect x="66" y="66" width="68" height="68" rx="8" fill="#9fb0ff" ${EQ_S}/><circle cx="100" cy="100" r="12" fill="#fff" ${EQ_S}/><path d="M134 84 L170 84 M170 74 L170 94" ${EQ_S} stroke-width="5"/><path d="M84 66 L84 30 M74 30 L94 30" ${EQ_S} stroke-width="5"/><rect x="94" y="140" width="12" height="60" fill="#c9cfe0" ${EQ_S}/>`]
 ];
+/* grammar for equipment names: Bunsen and Erlenmeyer are names of people; tongs are "a pair of" */
+const eqName = x => x[1].toLowerCase().replace('bunsen', 'Bunsen').replace('erlenmeyer', 'Erlenmeyer');
+const eqA = x => (/tongs$/.test(x[1]) ? 'a pair of ' : /^[aeio]/i.test(x[1]) ? 'an ' : 'a ') + eqName(x);
 const eqSVG = e => `<svg class="art equip" viewBox="0 0 200 220" role="img" aria-label="A piece of lab equipment">${e[4]}</svg>`;
 function genEquipment(o = {}) {
   const e = rpPick(EQUIP, x => 'eq:' + x[1]), byPurpose = o.mode ? o.mode === 'use' : chance(0.4);
@@ -1487,15 +1490,15 @@ function genEquipment(o = {}) {
   if (!byPurpose) return {
     topic: 'equipment', tag: 'Name it', kind: 'choice', eq: '', art: eqSVG(e), video: 'sf_intro', rid: 'eq:' + e[1],
     prompt: 'What is this piece of lab equipment called?',
-    choices: opts.map(x => ({ html: x[1], ok: x === e, why: `A ${x[1].toLowerCase()} ${x[2]}.` })),
-    answer: e[1], hint: `It ${e[2]}.`, solution: `This is a <b>${e[1].toLowerCase()}</b>. It ${e[2]}.`, flags: { lab: 1 }
+    choices: opts.map(x => ({ html: x[1], ok: x === e, why: `${cap(eqA(x))} ${x[2]}.` })),
+    answer: e[1], hint: `It ${e[2]}.`, solution: `This is ${eqA(e).replace(/^(a pair of |an |a )/, '$1<b>')}</b>. It ${e[2]}.`, flags: { lab: 1 }
   };
   return {
     topic: 'equipment', tag: 'What is it for?', kind: 'choice', eq: '', art: '', video: 'sf_intro', rid: 'eq:' + e[1],
     prompt: `Which piece of equipment <b>${e[2]}</b>?`,
-    choices: opts.map(x => ({ html: `<span class="eq-choice">${eqSVG(x)}<span>${x[1]}</span></span>`, ok: x === e, why: `The ${x[1].toLowerCase()} ${x[2]}.` })), grid: true,
+    choices: opts.map(x => ({ html: `<span class="eq-choice">${eqSVG(x)}<span>${x[1]}</span></span>`, ok: x === e, why: `${cap(eqA(x))} ${x[2]}.` })), grid: true,
     answer: e[1], hint: `Look for the one used to ${e[3] === 'measure' ? 'measure' : e[3] === 'support' ? 'hold things up' : e[3] === 'heat' ? 'heat' : e[3] === 'move' ? 'move or transfer things' : 'hold things'}.`,
-    solution: `The <b>${e[1].toLowerCase()}</b> ${e[2]}.`, flags: { lab: 1 }
+    solution: `${cap(eqA(e)).replace(/^(A pair of |An |A )/, '$1<b>')}</b> ${e[2]}.`, flags: { lab: 1 }
   };
 }
 
