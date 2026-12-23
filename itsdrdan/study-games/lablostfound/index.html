@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- ============================================================================
+ LAB LOST & FOUND!  ·  ItsDrDan  ·  CHEM 3A • 1A • 3B  ·  search-and-find game about lab equipment (original design, cast and art)
+ Otti the otter runs the stockroom. Each round is one busy room and a stack of request slips: find the piece by its name, its
+ shape, its job, next to its look-alike, as part of a setup, by where waste goes, or by what is wrong at the bench.
+ Files: gear.js (equipment, clues, board builder; no DOM) · labs.js (lab sets, emergencies, chaos levels) · labs3b.js (CHEM 3B lab sets) · setups.js (bench pictures: Build It, What’s wrong here?) · art.js (every picture, as SVG text) · scenes.js (rooms + slots) · this page.
+ Modes: 🎓 Gear School + 🧪 Lab Day (one set per experiment) → 🔎 Stockroom Shift, 📅 Daily Scene, 🔧 Build It, 🦺 Lab Safety, 🌪️ Chaos Shift → 📝 Skill Check, ⏱️ Rush Hour
+        📽️ Class Hunt: teams on the projector, nothing saved
+ Shared pieces: tour.v2, replay.v1 (missed slips come back), track, present, icons, embed (ddView), party.v1, itsdrdan.css.
+ Deep links: ?course=1A|3A|3B&mode=school|labs|shift|daily|build|safety|chaos|class|check|rush&skill=name|shape|use|twin|kit|waste|haz|mix&scene=lab|stock|after|demo
+             &lab=5a · &topic=emg|haz|fault|waste (Lab Safety) · &setup=titration (Build It) · &level=1.. (Chaos Shift)
+             &lesson=1..8 · &try=<clue key> shows that clue first (vet.html) · ?mute=1 silent · ?project projector (nothing saved)
+ Version 1.4 (2026-12-22).
+============================================================================ -->
+<link rel="icon" type="image/webp" href="assets/logo.webp">
+<title>Lab Lost &amp; Found! • ItsDrDan • CHEM 3A • 1A • 3B</title>
+<meta name="description" content="A cozy search-and-find game for chemistry lab equipment: names, shapes, uses, look-alikes, setups, waste and safety. CHEM 3A, CHEM 1A and CHEM 3B.">
+<meta property="og:title" content="Lab Lost &amp; Found!"><meta property="og:image" content="https://itsdrdan.github.io/lablostfound/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Find the lab equipment hiding in a cozy, busy stockroom.">
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/replay.v1.js" onerror="var s=document.createElement('script');s.src='../games/brand/replay.v1.js';document.head.appendChild(s)"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+<style>
+:root,body{--ink:#43334e;--muted:#6c5b76;--line:#eadfe6;--line2:#d9cbd6;--card:#fffdfb;--plum:#54405f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+html{touch-action:manipulation}   /* required: stops iOS Safari zooming when a student double-taps a button */
+body{margin:0;font-family:Nunito,ui-rounded,"SF Pro Rounded",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100dvh;
+ background:radial-gradient(circle at 6% -4%,#ffe3ea 0,transparent 36%),radial-gradient(circle at 96% 3%,#dff1ff 0,transparent 36%),linear-gradient(130deg,#fff9f4,#fbf5ff 55%,#f3fbf7);background-attachment:fixed}
+button{font:inherit;color:inherit;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
+.hidden,[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.app{max-width:1480px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:0 8px 22px #54405f12;padding:16px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;border-radius:24px;border:1.5px solid var(--line);background:linear-gradient(115deg,#fff,#fff4f0 50%,#eef8ff);box-shadow:0 10px 26px #54405f14}
+.badge{display:inline-block;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:4px 0 2px;font-size:clamp(30px,4.4vw,50px);line-height:1.06;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#d95f55}.hero h1 .b{background:linear-gradient(90deg,#2f86c4,#2f9d86);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:16px}
+.logo{flex:0 0 118px;width:118px}.logo img,.logo svg{display:block;width:100%;height:auto}
+.course{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line2);background:#fff;font-weight:900}
+.pill[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0}
+.modes [data-m=labs],.modes>.dd-mgroup>button:nth-child(even):last-child{grid-column:1/-1}
+.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.mode{text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffb0,var(--mb));padding:8px 12px;display:grid;grid-template-columns:48px 1fr;column-gap:10px;align-items:center;min-height:66px;transition:transform .12s}
+.mode:hover{transform:translateY(-2px)}.mode[aria-pressed=true]{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#fff;border:2px solid var(--ma);font-size:23px;overflow:hidden}.mode .ic img{width:42px;height:42px;display:block}
+.mode b{font-size:17px;line-height:1.15}.mode small{font-size:12.5px;color:#5b4b66;font-weight:700}
+/* the play card */
+#practice{position:relative;margin-top:10px;padding-top:18px}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:7px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#ff9d8f,#ffd45e,#a9e0b4,#8fd0f5,#c7b2f0)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.toprow h2{margin:0;font-size:24px;font-weight:900;flex:1 1 auto}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.picker{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
+.chip{flex:0 0 auto;min-height:46px;border-radius:14px;border:2px solid var(--line2);background:#fff;font-weight:900;padding:3px 13px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:15px;white-space:nowrap}
+.chip small{font-size:11.5px;color:#9a6a12;letter-spacing:.5px;font-weight:800}.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}.chip[aria-pressed=true] small{color:#ffe08a}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"stage clue" "stage side";grid-template-rows:auto 1fr;gap:12px;margin-top:8px;align-items:start}
+.stagebox{grid-area:stage;position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--plum);background:#cfeefc;aspect-ratio:16/10;max-height:calc(100dvh - 40px);isolation:isolate}
+#stage{position:absolute;inset:0;overflow:hidden;cursor:grab;outline:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage.pany{touch-action:pan-y}#stage.drag{cursor:grabbing}#stage:focus-visible{box-shadow:inset 0 0 0 5px #4b57d1}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}#world svg{display:block;width:100%;height:100%}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:46px;height:46px;border-radius:14px;border:2.5px solid var(--plum);background:#fffdfbf0;font-size:22px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0}
+.stagechip{position:absolute;left:8px;top:8px;z-index:3;background:#fffdfbf0;border:2.5px solid var(--plum);border-radius:12px;padding:3px 10px;font-weight:900;font-size:14px;pointer-events:none}
+.it{cursor:pointer}.it .in{transform-box:fill-box;transform-origin:50% 100%}
+.it.no .in{animation:wig .45s}.it.yes .in{animation:hop .6s}.it.glow .in{filter:drop-shadow(0 0 7px #ffb938) drop-shadow(0 0 12px #ffb938)}
+@keyframes wig{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}@keyframes hop{35%{transform:translateY(-16px) scale(1.09,.95)}65%{transform:translateY(0) scale(.96,1.05)}}
+.nib{cursor:pointer}.nib .in{animation:peek 5s ease-in-out infinite}@keyframes peek{0%,38%,100%{transform:translateY(0)}50%,88%{transform:translateY(-9px)}}
+.pulse{fill:none;stroke:#ff8a3c;stroke-width:9;stroke-dasharray:20 14;stroke-linecap:round;animation:spin 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
+.bubble{position:absolute;z-index:4;max-width:230px;background:#fff;border:2.5px solid var(--plum);border-radius:16px;padding:8px 12px;font-weight:800;font-size:14.5px;line-height:1.3;transform:translate(-50%,-100%);pointer-events:none}
+/* the slip */
+.clue{grid-area:clue;position:relative;background:#fffaf0;border:2.5px solid var(--plum);border-radius:18px;padding:12px 14px 12px}
+.clue .k{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900;color:#7a5a2a}.clue .k span:last-child{margin-left:auto;color:var(--muted)}
+.clue p{margin:5px 0 0;font-size:21px;line-height:1.28;font-weight:800}
+.clue .shape{display:grid;place-items:center;height:118px;margin-top:6px}.clue .shape svg{height:100%;max-width:100%;filter:brightness(0) opacity(.78)}
+.side{grid-area:side;display:grid;gap:10px;min-width:0}
+.slips{display:flex;flex-wrap:wrap;gap:6px}
+.slip{position:relative;min-width:48px;min-height:48px;border-radius:12px;border:2.5px solid var(--line2);background:#fff;font-weight:900;font-size:16px;display:grid;place-items:center;padding:2px 6px}
+.slip svg{width:36px;height:38px}.slip[aria-current=true]{border-color:var(--plum);background:#fff1c9}
+.slip i{position:absolute;right:-6px;top:-7px;width:21px;height:21px;border-radius:50%;background:#2f8a5b;color:#fff;font:900 13px/21px Arial;text-align:center}.slip.shown i{background:#7d5bb0}.slip.miss i{background:#b4552a}
+.stats{display:flex;gap:7px}.stat{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 4px;border-radius:13px;line-height:1.08;background:#eef8f0}.stat b{font-size:20px;font-weight:900}.stat small{font-size:12px;font-weight:800;color:#5b4b66}
+.stat:nth-child(2){background:#fff3d8}.stat:nth-child(3){background:#f0eafb}
+.fbwrap{background:#fff;border:2.5px solid var(--plum);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 12px;align-items:start}
+.fbwrap .who{width:62px;height:62px;border-radius:16px;overflow:hidden;background:#e7f4fb}.fbwrap .who svg{width:100%;height:100%}
+.fbwrap.good{background:#effaf1;border-color:#2f8a5b}.fbwrap.bad{background:#fff4ee;border-color:#b4552a}.fbwrap.tip{background:#fff8e2;border-color:#a87a12}
+#fb{font-size:16.5px;line-height:1.42}#fb .h{display:block;font-weight:900;font-size:17.5px}#fb p{margin:4px 0 0}
+.fbwrap .dd-btn{grid-column:1/-1;margin-top:8px;width:100%}
+.stagebox .fbwrap{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;box-shadow:0 6px 20px #0003;max-height:calc(100% - 16px);overflow:auto}
+.stagebox .fbwrap .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:20px;font-weight:900}
+.side .fbwrap .x{display:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .dd-btn-quiet{grid-column:1/-1}
+.ov{position:absolute;inset:0;z-index:7;background:#54405fc9;overflow:auto;display:grid;place-items:center;padding:12px;border-radius:20px}
+body:has(.ddtour-pop) .ov{visibility:hidden}   /* the tour points at the room behind the lesson cards */
+.ov .box{background:#fffdfb;border-radius:20px;padding:16px 18px;width:min(100%,760px);text-align:center;border:3px solid var(--plum)}
+.ov h3{margin:0 0 4px;font-size:25px;font-weight:900}.stars{font-size:40px;letter-spacing:5px;line-height:1.2;color:#e0a21b}.stars i{font-style:normal;color:#d9cfe0}
+.ov .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}.newst{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.meet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;text-align:left}
+.gear{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:center;border:2px solid var(--line2);border-radius:16px;background:#fff;padding:8px 10px;text-align:left;font-size:14px;line-height:1.35}
+.gear .p{height:84px;display:grid;place-items:center}.gear .p svg{max-width:74px;height:84px}.gear b{font-size:16px;display:block}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.list button{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;text-align:left;border:2px solid var(--line2);background:#fff;border-radius:14px;padding:6px 10px;min-height:62px;font-weight:700;font-size:14.5px;line-height:1.3}.list svg{width:54px;height:54px}.list button.found{background:#effaf1;border-color:#2f8a5b}
+.time{height:12px;border-radius:9px;background:#efe6ee;overflow:hidden}.time b{display:block;height:100%;background:#d95f55}
+/* the close-up: read one tool at eye level, then decide */
+.loupe{position:absolute;inset:0;z-index:6;background:#54405fc4;display:flex;align-items:stretch;justify-content:center;padding:8px}
+.loupe .lb{background:#fffdfb;border:3px solid var(--plum);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;width:min(100%,470px);min-height:0}
+.loupe .lh{font-weight:900;font-size:17px;text-align:center}.loupe .lv{flex:1 1 0;min-height:0;display:grid;place-items:center;background:#eef6fb;border-radius:12px;overflow:hidden}.loupe .lv svg{width:100%;height:100%;display:block}
+.loupe .lr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.loupe .lr button{min-height:48px;padding-left:4px;padding-right:4px;white-space:nowrap;font-size:clamp(14px,4vw,17px)}
+.crop{display:block;width:min(100%,250px);margin:6px 0 2px;border-radius:12px;background:#eef6fb;overflow:hidden}.crop svg{display:block;width:100%;height:auto}
+.stagebox .fbwrap .dd-btn{position:sticky;bottom:0}.stagebox .crop{width:min(100%,200px)}
+.gear.how{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr)}.gear.how .p{display:flex;gap:6px;height:150px}.gear.how .p svg{height:150px;max-width:none;width:101px;background:#eef6fb;border-radius:10px}
+@media(max-width:620px){.gear.how{grid-template-columns:minmax(0,1fr)}.gear.how .p{justify-content:center}}
+@media(max-width:360px){.stagebox .fbwrap{grid-template-columns:minmax(0,1fr)}.stagebox .fbwrap .who{display:none}.stagebox .fbwrap.bad #fb,.stagebox .fbwrap.tip #fb{padding-right:34px}}
+/* new in 1.2: lab card, assembly tray, teams, chaos */
+.wear{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin:8px 0;font-weight:800}.wear span{display:inline-flex;align-items:center;gap:6px}.wear svg{height:40px;width:44px}
+.pack{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}.pack .stk{min-height:104px;border-style:solid}.pack .stk svg{height:58px}
+.tray{display:grid;gap:7px}.tray button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;text-align:left;border:2px solid var(--line2);border-bottom-width:4px;background:#fff;border-radius:14px;padding:5px 10px;min-height:54px;font-weight:800;font-size:15px;line-height:1.2}.tray svg{width:42px;height:44px}.tray .em{font-size:28px;text-align:center}.tray button.hot{border-color:#ff8a3c;background:#fff6ea}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team{display:grid;grid-template-columns:1fr 44px;border:3px solid var(--tc);border-radius:16px;overflow:hidden;background:#fff}.team button{border:0;background:none;font-weight:900;min-height:64px;padding:4px 8px;font-size:17px;line-height:1.1}.team button b{display:block;font-size:30px}.team button+button{border-left:2px solid var(--line2);font-size:22px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 12px}.opts select{min-height:46px;border-radius:14px;border:2px solid var(--line2);background:#fff;font:inherit;font-weight:800;padding:4px 10px;max-width:100%}
+#dark{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle var(--r,150px) at var(--mx,50%) var(--my,50%),transparent 55%,#1c1430d6 100%)}
+.duck{animation:waddle var(--t,20s) linear infinite}@keyframes waddle{from{transform:translateX(-90px)}to{transform:translateX(1690px)}}.duck .in{animation:bob .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes bob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.bub{animation:rise var(--t,9s) ease-in-out infinite alternate}@keyframes rise{from{transform:translateY(40px)}to{transform:translateY(-130px)}}
+body[data-mode=class] .stats,body[data-mode=class] #listBtn,body[data-mode=class] .slips,body.build #listBtn,body.build .stats,body.big #classBtn{display:none}
+body[data-mode=class] .clue p{font-size:clamp(20px,2vw,34px)}
+@media(max-width:899px){#toast{top:max(12px,env(safe-area-inset-top));bottom:auto}body.pic .zoom{display:none}}
+/* below the game */
+.below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
+.fold{padding:0}.fold>summary{cursor:pointer;list-style:none;padding:12px 18px;font-weight:900;font-size:18px;min-height:50px;display:flex;align-items:center;gap:8px}.fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:'▸';margin-left:auto}.fold[open]>summary:after{transform:rotate(90deg)}.fold>.body{padding:2px 18px 16px}
+#bookPanel{grid-column:1/-1}.fam{margin:12px 0 6px;font-size:16px;font-weight:900}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.stk{border:2.5px dashed var(--line2);border-radius:16px;background:#fff;padding:8px 6px 6px;display:grid;justify-items:center;gap:3px;font-weight:800;font-size:13px;line-height:1.15;min-height:122px;align-content:end}
+.stk svg{height:66px;max-width:92px}.stk small{font-size:12px;color:var(--muted)}.stk.m1{border:2.5px solid #c98645;background:#fff6ec}.stk.m2{border:2.5px solid #8795b0;background:#f3f6fb}.stk.m3{border:2.5px solid #d9a020;background:#fff8dc}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:900;font-size:15px}.track{height:13px;background:#efe6ee;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#8fd0f5,#ff9d8f)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.bdg{border:2px dashed var(--line2);border-radius:13px;padding:7px 10px;font-size:13px;color:#6c5b76;background:#fff}.bdg.got{border:2px solid #d9a020;background:#fff8dc;color:var(--ink)}.bdg b{display:block;font-size:14px}
+.nibs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nibs span{width:56px;height:60px;border-radius:12px;border:2px dashed var(--line2);display:grid;place-items:center;background:#fff;font-weight:900;color:#a392ae}.nibs svg{width:46px;height:52px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff8dc;border:3px solid #d9a020;border-radius:16px;padding:10px 18px;font-weight:900;pointer-events:none;transition:.3s;z-index:90;max-width:92vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+/* big view: the play card fills the screen (projector, or a phone turned sideways) */
+body.big{overflow:hidden}body.big #practice{position:fixed;inset:0;z-index:80;margin:0;border-radius:0;border:0;overflow:auto;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.big .picker,body.big .toprow h2{display:none}body.big .toprow{position:absolute;z-index:6;right:max(12px,env(safe-area-inset-right));top:12px;width:350px}body.big .tools{width:100%}body.big .tools button{flex:1}
+body.big .play{margin:0;height:calc(100dvh - 24px);padding:0}body.big .stagebox{height:calc(100dvh - 24px);aspect-ratio:auto;max-height:none}body.big .clue{margin-top:58px}
+@media(min-width:1700px){.app{max-width:1840px}.play,body.big .play{grid-template-columns:minmax(0,1fr) 430px}body.big .toprow{width:430px}.clue p{font-size:26px}#fb{font-size:19px}#fb .h{font-size:20.5px}}
+@media(max-width:899px){
+ .play{grid-template-columns:minmax(0,1fr);grid-template-areas:"clue" "stage" "side";grid-template-rows:auto;gap:8px}
+ .stagebox{aspect-ratio:auto;height:min(470px,56dvh);min-height:340px}.below{grid-template-columns:minmax(0,1fr)}
+ .clue{padding:9px 12px}.clue p{font-size:18px}.clue .shape{height:84px}
+ body.pic .stagebox{height:auto;min-height:0;aspect-ratio:16/10.4}.pack{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pack .stk{min-height:70px;font-size:12px;line-height:1.1;padding:3px}.pack .stk svg{height:34px}.pack.many{gap:5px}.pack.many .stk{min-height:54px;padding:1px 3px}.pack.many .stk svg{height:24px}.wear{margin:4px 0;gap:2px 12px}.wear svg{height:30px;width:34px}.tray{grid-template-columns:1fr 1fr}.tray button{font-size:13.5px;grid-template-columns:34px minmax(0,1fr);padding:4px 7px;gap:6px}.tray svg{width:34px;height:38px}#classBtn{display:none}
+ body.big .toprow{position:static;width:auto}body.big .play{height:auto}body.big .stagebox{height:calc(100dvh - 330px)}body.big .clue{margin-top:8px}
+}
+@media(max-width:700px){.app{padding-top:8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}.card{padding:10px}#practice{padding-top:14px}.hero{padding:10px 14px}.logo{flex-basis:84px}.subtitle{display:none}.modes{grid-template-columns:1fr 1fr;gap:8px}.mode[data-m=school]{grid-column:1/-1}.mode{grid-template-columns:40px 1fr;padding:6px 8px;column-gap:7px}.mode .ic{width:38px;height:38px;font-size:19px}.mode .ic img{width:35px;height:35px}.mode b{font-size:15.5px}.mode small{font-size:12px;line-height:1.2}.toprow h2{font-size:20px}.fold>.body{padding:2px 12px 14px}}
+/* a phone turned sideways: scene on the left, slip on the right */
+@media(orientation:landscape) and (max-height:520px){
+ .hero{padding:6px 14px}.logo{flex-basis:56px}.subtitle{display:none}
+ .play,body.big .play{grid-template-columns:minmax(0,1fr) minmax(230px,34%);grid-template-areas:"stage clue" "stage side";grid-template-rows:auto 1fr;gap:8px;height:auto}
+ .stagebox,body.big .stagebox{height:calc(100dvh - 20px);min-height:240px;aspect-ratio:auto;max-height:none}
+ .clue{padding:8px 10px}.clue p{font-size:16px}.clue .shape{height:66px}.acts button{font-size:15px;padding-left:6px;padding-right:6px;white-space:nowrap}.side{gap:6px}.stats{display:none}.slip{min-width:44px;min-height:44px}.slip svg{width:30px;height:32px}.tray{grid-template-columns:1fr}.tray button{min-height:46px}body.pic .stagebox{height:calc(100dvh - 20px);aspect-ratio:auto}
+ body.big #practice{padding-top:8px;padding-bottom:8px}body.big .toprow{position:static;margin-bottom:6px}body.big .clue{margin-top:0}
+ body.big .toprow{position:absolute;top:auto;bottom:8px;width:auto;left:auto}body.big .tools button:not(#bigBtn){display:none}body.big .side{padding-bottom:60px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<header class="hero"><div>
+ <span class="badge">🔬 Lab Equipment • ItsDrDan • CHEM 3A • 1A • 3B</span>
+ <h1><span class="a">Lab Lost</span> <span class="b" style="white-space:nowrap">&amp; Found!</span></h1>
+ <p class="subtitle">Help Otti the otter find the missing lab equipment in every room.</p>
+ <div class="course" id="coursePick" role="group" aria-label="Course"></div>
+</div><div class="logo" id="logo" aria-hidden="true"></div></header>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Read the <b>slip</b></span></li><li><i>2</i><span><b>Tap</b> it in the room</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>Drag to look around. Pinch or use <b>+</b> and <b>−</b> to zoom.</li>
+ <li>A wrong tap tells you what that piece is and how it’s different. Then try again.</li>
+ <li>On a <b>📏 Readings</b> slip, a tap opens a close-up. Look at as many as you like, then press <b>This is the one</b>.</li>
+ <li>Right on the first tap earns stickers in the <b>Equipment Book</b>: bronze, silver, then gold.</li>
+ <li><b>🧪 Lab Day</b> has one set for each experiment. It’s a good 5-minute warm-up before you go to lab.</li>
+ <li><b>🌪️ Chaos Shift</b> has 10 levels, and it never really ends.</li>
+ <li>Slips you miss come back tomorrow in <b>🔁 Review</b>.</li>
+ <li>Nib the mouse hides once in every room. Tap her for a new hat.</li>
+ <li>Prefer a list or a keyboard? Use <b>☰ List view</b>, or arrow keys and Enter in the room.</li></ul></details></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<main class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle"></h2><div class="tools"><button type="button" class="dd-btn-quiet" id="bigBtn" aria-pressed="false">⛶ Big view</button><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button><button type="button" class="dd-btn-quiet" id="classBtn"><img src="assets/modes/class.webp" alt="" width="24" height="24" style="vertical-align:-6px"> Class hunt</button></div></div>
+ <div class="picker" id="pick1" role="group"></div><div class="picker" id="pick2" role="group" aria-label="Room"></div>
+ <div class="play">
+  <section class="clue" id="clue" aria-live="polite"></section>
+  <div class="stagebox" id="stagebox"><div id="stage" tabindex="0" role="group" aria-roledescription="room" aria-label="The room. Use arrow keys to move between items and Enter to pick one. List view shows every item as a button."><div id="world"></div></div>
+   <span class="stagechip" id="stageChip"></span>
+   <div class="zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button></div>
+   <div class="loupe hidden" id="loupe" role="dialog" aria-labelledby="lpT"><div class="lb"><div class="lh" id="lpT"></div><div class="lv" id="lpV"></div><div class="lr"><button type="button" class="dd-btn" id="lpYes">✓ This is the one</button><button type="button" class="dd-btn-quiet" id="lpNo">Keep looking</button></div></div></div>
+  </div>
+  <div class="side" id="side">
+   <div class="tray hidden" id="tray" role="group" aria-label="What goes next?"></div><div class="teams hidden" id="teams" role="group" aria-label="Team points"></div>
+   <div class="fbwrap hidden" id="fbWrap"><div class="who" id="fbWho" aria-hidden="true"></div><div id="fb" role="status" aria-live="polite"></div><button type="button" class="x" id="fbX" aria-label="Close this note">✕</button><button type="button" class="dd-btn dd-wide" id="nextBottom">Next slip →</button></div>
+   <div class="acts" id="acts"><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="dd-btn-soft dd-show" id="showBtn">👀 Show me</button></div>
+   <div class="time hidden" id="timeBar" aria-hidden="true"><b></b></div>
+   <div class="slips" id="slips" role="group" aria-label="Your slips"></div>
+   <div class="stats"><span class="stat"><b id="sRight">0</b><small>✅ First try</small></span><span class="stat"><b id="sStreak">0</b><small>🔥 Streak</small></span><span class="stat"><b id="sHelp">0</b><small>👀 Assisted</small></span></div>
+   <button type="button" class="dd-btn-quiet" id="listBtn">☰ List view</button>
+  </div>
+ </div>
+ <div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT"><div class="box" id="ovBox" tabindex="-1"></div></div>
+ <div class="sr" id="sr" role="status" aria-live="polite"></div>
+</main>
+<div class="below">
+ <details class="card fold" id="skillPanel"><summary>🎯 Skills, streak &amp; review <span class="badge" id="dueChip" hidden></span></summary><div class="body" id="replayPanel"></div></details>
+ <details class="card fold" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip"></span></summary><div class="body"><div class="xprow"><span id="lvl"></span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt"></span></div>
+  <div class="fam">🐭 Nib’s hats <span id="nibN"></span></div><div class="nibs" id="nibs"></div><div class="badges" id="badges"></div><button type="button" class="dd-btn-quiet" id="resetBtn" style="margin-top:12px">Reset progress</button></div></details>
+ <details class="card fold" id="bookPanel"><summary>📒 Equipment Book <span class="badge" id="bookChip"></span></summary><div class="body"><p style="margin:4px 0">Every piece in the game, with its job. Tap one to see its look-alikes. 🥉 1 right on the first tap · 🥈 3 · 🥇 5 from at least two kinds of slips.</p><div id="book"></div></div></details>
+</div></div>
+<script src="gear.js?v=139"></script><script src="art.js?v=139"></script><script src="scenes.js?v=139"></script><script src="labs.js?v=139"></script>
+<script src="labs3b.js?v=139"></script><script src="setups.js?v=139"></script>
+<script>/* the FCC-Chem catalog copies only index.html and assets/: get the game's scripts from the live site there */
+if(!window.PB)['gear','art','scenes','labs','labs3b','setups'].forEach(function(f){document.write('<script src="https://itsdrdan.github.io/lablostfound/'+f+'.js?v=139"><\/script>')});</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),PBx=window.PB,ART=window.PB_ART,SC=window.PB_SCENES,LB=window.PB_LABS,SU=window.PB_SETUPS,GAME_ID='lablostfound',GAME_NAME='Lab Lost & Found!',GAME_ICON='🔬';
+const params=new URLSearchParams(location.search),PROJECT=params.has('project'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(PROJECT)(window.ddProjectQ=window.ddProjectQ||[]).push({off:true});   /* this game projects its own big view; embed.js still keeps the visit unsaved */
+const COURSES=['1A','3A','3B'],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MODES=[
+ {id:'school',g:'Learn',title:'Gear School',icon:'🎓',d:'Meet the pieces, then find them',a:'#5fa88a',b:'#ddf3e6'},
+ {id:'labs',g:'Learn',title:'Lab Day',icon:'🧪',d:'Get ready for this week’s lab',a:'#3f9d9a',b:'#d6f1ee'},
+ {id:'shift',g:'Practice',title:'Stockroom Shift',icon:'🔎',d:'9 skills in 4 rooms, for stars',a:'#5c9fd0',b:'#dceffb'},
+ {id:'daily',g:'Practice',title:'Daily Scene',icon:'📅',d:'Same 8 slips for everyone today',a:'#d99a35',b:'#fff0cc'},
+ {id:'build',g:'Practice',title:'Build It',icon:'🔧',d:'Put a setup together in order',a:'#a9744f',b:'#f6e4d3'},
+ {id:'safety',g:'Practice',title:'Lab Safety',icon:'🦺',d:'Emergencies, hazards, what’s wrong?',a:'#c98a1c',b:'#ffeec4'},
+ {id:'chaos',g:'Practice',title:'Chaos Shift',icon:'🌪️',d:'Every level gets messier',a:'#8a6fc9',b:'#e7e0fb'},
+ {id:'class',g:'',title:'Class Hunt',icon:'📽️',d:'',a:'',b:''},
+ {id:'check',g:'Test yourself',title:'Skill Check',icon:'📝',d:'12 slips, one tap each, no hints',a:'#8f76c2',b:'#ebe3fa'},
+ {id:'rush',g:'Test yourself',title:'Rush Hour',icon:'⏱️',d:'Optional 2-minute clock',a:'#d9766c',b:'#ffe3de'}];
+const SAFE=[['emg','🚨 Emergencies'],['haz','⚠️ Hazard hunt'],['fault','🧐 What’s wrong here?'],['waste','♻️ Waste']],TEAMS=[['Red','#d64550'],['Blue','#3b78c9'],['Green','#2f8a5b'],['Gold','#c78a12']];
+SC.all.bench={id:'bench',name:'Otti’s bench',icon:'🔧',parts:[],slots:[]};   /* the big pictures from setups.js */
+const SKILLS=['name','shape','use','twin','read','kit','waste','haz','mix'],MIXT={icon:'🎲',label:'Mix'},skillOf=k=>k==='mix'?MIXT:PBx.TYPES[k];
+const TIPS=['Wear goggles the whole time, even during cleanup.','Read the bottom of the meniscus at eye level.','Add acid to water, never water to acid.','Hot glass looks just like cold glass.','Long hair? Tie it back before you light a burner.','Label every beaker, even if it’s just water.','Never put extra chemical back in the bottle.','Know where the eyewash is before you need it.','A buret counts down the glass: zero is at the top.','Tell your instructor about every spill and every cut.','Wash your hands before you leave lab.','To smell something, wave the vapor toward you. Never sniff the bottle.'];
+
+/* ---------- saved progress ---------- */
+const KEY='itsdrdan-lablostfound-v1',blank=()=>({v:1,xp:0,right:0,rounds:0,best:0,course:'1A',snd:true,got:{},stars:{},hats:[],daily:{},badges:{},rush:0,lesson:{},perfect:0,labs:{},lab:{},saf:{},build:{},chaos:{}});
+let J=blank();try{J=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{if(S.mode==='class')return;try{localStorage.setItem(KEY,JSON.stringify(J))}catch(e){}};
+let R=null;function rp(){if(!R&&window.ddReplay)R=ddReplay.create({id:GAME_ID,scope:J.course,skills:PBx.TYPES,onChange:()=>renderReplay()});return R}
+addEventListener('ddreplay-ready',()=>{rp();renderReplay()});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
+const medal=id=>{const g=J.got[id];if(!g)return 0;const n=Object.values(g).reduce((a,b)=>a+b,0),k=Object.keys(g).length;return n>=5&&k>=2?3:n>=3?2:n?1:0},MED=['','🥉','🥈','🥇'];
+
+/* ---------- state ---------- */
+const S={saf:'emg',set:'titration',lv:1,mode:'school',skill:'name',scene:'lab',lesson:0,step:0,streak:0,right:0,help:0,b:null,ci:0,st:[],tries:0,hint:0,wrongs:0,found:new Set(),picked:new Set(),phase:'find',queue:[],tm:0,left:0};
+const view={s:1,x:0,y:0,min:.3,max:1.7};
+const cur=()=>S.b&&S.b.clues[S.ci];
+/* ---------- sound ---------- */
+let AC=null;function snd(k){if(!J.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const N={ok:[[660,0],[880,.09]],no:[[260,0],[220,.1]],nib:[[990,0],[1320,.07],[1560,.14]],win:[[523,0],[659,.1],[784,.2],[1047,.32]],tap:[[520,0]]}[k]||[];N.forEach(([f,t])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.22);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.25)})}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const say=t=>{$('sr').textContent='';setTimeout(()=>{$('sr').textContent=String(t).replace(/<[^>]+>/g,'')},40)};
+
+/* ---------- building rounds ---------- */
+const order=(L)=>{const r=rp();return r?r.order(L):PBx.shuf(L,Math.random)};
+function bankFor(skill){if(skill==='waste')return wasteKeys();if(skill!=='mix')return order(PBx.bank(skill,J.course));
+ const L={};['name','shape','use','twin','read','waste'].forEach(t=>L[t]=order(PBx.bank(t,J.course)));if(S.mode==='rush')L.read=[];const out=[];while(out.length<60){const pat=PBx.shuf(['use','twin','read','name','use','shape','waste','twin'],Math.random);let n=0;pat.forEach(t=>{const k=L[t].shift();if(k){out.push(k);n++}});if(!n)break}return out}
+/* waste rounds: four waste slips at most (so the last container isn’t given away), then cleanup and spills */
+function wasteKeys(){S.spill=S.spill==='bicarb'?'citricacid':'bicarb';const w=order(PBx.bank('waste',J.course)),ids=PBx.shuf([...new Set(w.map(k=>PBx.clue(k).id))],Math.random).slice(0,J.course==='3A'?2+Math.round(Math.random()):4);
+ return w.filter(k=>ids.includes(PBx.clue(k).id)).concat(order(PBx.bank('use',J.course).filter(k=>/^use\|(dustpan|tubebrush|glassbox)\|/.test(k)).concat(PBx.bank('emg',J.course).filter(k=>{const i=PBx.clue(k).id;return i===S.spill||/dustpan|glassbox/.test(i)}))))}
+/* a different room from last time */
+function nextRoom(){const L=SC.order.filter(x=>x!==S.last);return S.last=L[Math.floor(Math.random()*L.length)]}
+const oneWaste=(c,out)=>!/waste|read/.test(c.type)||!out.some(x=>x.type===c.type);
+const hazKeys=(n,first)=>PBx.hazMix(order(PBx.bank('haz',J.course)),n,SC.all[S.scene],first);
+function make(sceneId,keys,n,o){o=o||{};const scene=SC.all[sceneId],clues=PBx.pickClues(PBx.expand(keys,PBx.rng('read'+(o.seed||Math.random()))),n,scene,o.test);if(!clues.length)return null;
+ const b=PBx.board({scene,clues,course:J.course,seed:o.seed||Math.random(),fill:o.fill||Math.min(36,scene.slots.length-4),pool:o.pool});if(b)b.seed=o.seed||String(Math.random());return b}
+function startRound(){stopClock();S.right=S.help=0;const r=rp();if(r&&S.step===0)r.roundStart(S.mode);
+ let b=null,T=params.get('try');
+ if(T&&!S.tried){S.tried=1;if(T.startsWith('fault|')&&PBx.clue(T))b=faultBoard([T]);else for(const sc of [S.scene].concat(SC.order)){const same=PBx.clue(T)?[T].concat(T.split('|')[0]==='haz'||T.split('|')[0]==='kit'?[]:bankFor(T.split('|')[0])):[];b=same.length&&make(sc,same,4);if(b){S.scene=sc;break}}}
+ if(!b&&S.mode==='school'){const F=PBx.FAMS[S.lesson][0],L=PBx.ids(J.course).filter(i=>PBx.G[i].fam===F);
+  const ks=S.step===2?order(PBx.bank('read',J.course)):S.step===0?order(L.map(i=>'name|'+i)):order(PBx.bank('use',J.course).concat(F==='waste'?PBx.bank('waste',J.course):[]).filter(k=>{const c=PBx.clue(k);return PBx.G[c.id].fam===F}));
+  S.scene=S.lesson===5||S.lesson===6?'lab':SC.order[S.lesson%4];if(F==='safe')S.scene='lab';b=make(S.scene,ks,S.step===0?Math.min(8,L.length):S.step===2?4:6,{fill:20,pool:L.concat(PBx.shuf(PBx.ids(J.course),Math.random).slice(0,12))})}
+ if(!b&&S.mode==='shift'){const k=S.skill;b=k==='haz'?make(S.scene,hazKeys(4+Math.floor(Math.random()*3)),1,{fill:26}):make(S.scene,bankFor(k),k==='kit'?1:6,{test:k==='mix'?oneWaste:null,fill:k==='kit'?26:0})}
+ if(!b&&S.mode==='daily'){const d=today(),rr=PBx.rng('d'+d+J.course),day=Math.floor(Date.parse(d+'T12:00:00Z')/864e5);S.scene=SC.order[day%4];const g=t=>PBx.shuf(PBx.bank(t,J.course),rr),L={use:g('use'),twin:g('twin'),name:g('name'),shape:g('shape'),read:g('read'),waste:g('waste')},ks=[];for(let i=0;i<80;i++){const k=L[['use','twin','read','waste','name','twin','use','shape'][i%8]].shift();if(k)ks.push(k)}
+  b=make(S.scene,ks,8,{seed:'daily'+d+J.course,test:oneWaste})}
+ if(!b&&S.mode==='labs')b=labRoom();
+ if(!b&&S.mode==='safety')b=S.saf==='fault'?faultBoard(SU.pick(order(PBx.bank('fault',J.course)),6)):(S.scene=nextRoom(),S.saf==='haz'?make(S.scene,hazKeys(4+Math.floor(Math.random()*3)),1,{fill:26}):make(S.scene,bankFor(S.saf),6));
+ if(!b&&S.mode==='build'){S.scene=nextRoom();for(const sc of [S.scene].concat(SC.order)){b=make(sc,['kit|'+SU.X[S.set].kit],1,{fill:26});if(b){S.scene=sc;break}}}
+ if(!b&&S.mode==='chaos')b=chaosRoom();
+ if(!b&&S.mode==='class')b=classRoom();
+ if(!b&&(S.mode==='check'||S.mode==='rush')){S.scene=nextRoom();b=make(S.scene,bankFor('mix'),6,{test:oneWaste})}
+ if(!b&&S.mode==='review'){const due=r?r.due():[];S.scene=SC.order[Math.floor(Math.random()*4)];const hz=due.filter(d=>d.key.startsWith('haz|')).map(d=>d.key.split('|')[1]).filter(x=>PBx.HAZ[x]),fk=due.map(d=>d.key).filter(k=>k.startsWith('fault|')&&PBx.clue(k)),ks=due.filter(d=>!/^(haz|fault)\|/.test(d.key)).map(d=>{if(!PBx.clue(d.key))r.forget(d.key);return d.key}).filter(k=>PBx.clue(k)&&PBx.clue(k).ok.every(i=>PBx.inCourse(i,J.course)));
+  if(ks.length){for(const sc of [S.scene].concat(SC.order)){b=make(sc,ks,6);if(b){S.scene=sc;break}}}else if(hz.length)b=make(S.scene,hazKeys(Math.max(3,Math.min(5,hz.length)),hz),1,{fill:26});else if(fk.length)b=faultBoard(fk.slice(0,6));
+  if(!b){S.mode='shift';S.skill='mix';return startMode()}}
+ if(!b){b=make(S.scene,bankFor('use'),6)||make('lab',bankFor('name'),6)}
+ S.b=b;S.ci=0;S.st=b.clues.map(()=>({s:'',first:null,miss:0,hint:0,got:new Set()}));S.found=new Set();S.tries=0;S.hint=0;S.phase='find';S.kbd=-1;S.nibbed=false;
+ b.clues.forEach(c=>{if(r&&c.type!=='haz')r.seen(c.key)});
+ if(b.custom)S.nibbed=true;else S.scene=b.scene;S.bd=null;loupeClose();paint();placeFb();closeFb();renderClue();renderSlips();renderStats();$('ov').classList.add('hidden');renderPick();
+ if(S.mode==='rush'&&S.step===0){S.left=120;S.total=0;S.tot=0}if(S.mode==='rush')startClock();if(S.mode==='check'&&S.step===0){S.log=[]}}
+
+/* ---------- painting the room ---------- */
+/* a big bench picture: every part is an item, already in place */
+function faultBoard(keys){const clues=keys.map(k=>PBx.clue(k)),pics=keys.map(k=>{const p=k.split('|');return SU.items(p[1],p[2])});return{scene:'bench',custom:1,pics,items:pics[0],clues,free:[],seed:String(Math.random())}}
+function paintPic(){const b=S.b;$('world').innerHTML=`<svg viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${SU.bench()}${b.items.map(q=>`<g class="it" data-n="${q.n}" transform="translate(${q.x} ${q.y})"><g class="in"><g transform="translate(${-q.x} ${-q.y})">${q.svg}</g></g></g>`).join('')}<g id="fx"></g></svg>`;S.nibAt=null;$('stageChip').textContent='🔧 Otti’s bench';fitView()}
+/* chaos: clutter, ducklings and bubbles. Clutter never touches a piece, and nothing here can be tapped */
+function messHTML(b){const c=b.chaos,r=PBx.rng('mess'+b.seed),sc=SC.all[b.scene],M=ART.MESS,near=[];let h='';if(!c)return h;const bad=(x,y,w,t)=>x<w/2||x>1600-w/2||b.items.concat(near).some(q=>Math.abs(x-q.x)<(w+q.w)/2+3&&y>q.y-q.h-3&&y-t<q.y+3)||(S.nibAt&&Math.abs(x-S.nibAt.x)<60&&Math.abs(y-S.nibAt.y)<70);
+ const free=PBx.shuf(b.free.map(i=>sc.slots[i]).filter(s=>s.k!=='w'&&s.k!=='h'),r);
+ for(let i=0,t=0;i<(c.mess||0)&&t<500;t++){const k=Math.floor(r()*M.length),m=M[k],s=k<7&&free.length&&r()<.4?free.pop():null,x=s?s.x+(r()-.5)*30:40+r()*1520,y=s?s.y:k===7?70+r()*330:640+r()*340;if(bad(x,y,m[0],m[1]))continue;near.push({x,y,w:m[0],h:m[1]});i++;h+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${k===7?0:((r()-.5)*40).toFixed(0)})">${m[2]()}</g>`}
+ for(let i=0;i<(c.ducks||0);i++){const y=660+r()*320,x=RM?80+r()*1440:0;if(RM&&bad(x,y,60,44))continue;h+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="duck" style="--t:${(17+r()*14).toFixed(1)}s;animation-delay:-${(r()*30).toFixed(1)}s"><g class="in">${ART.duckling()}</g></g></g>`}
+ for(let i=0;i<(c.bub||0);i++){const x=60+r()*1480,y=180+r()*760,R=16+r()*34;h+=`<g class="bub" style="--t:${(6+r()*7).toFixed(1)}s;animation-delay:-${(r()*9).toFixed(1)}s"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${R.toFixed(0)}" fill="#ffffff38" stroke="#ffffffd0" stroke-width="4"/><path d="M${(x-R*.55).toFixed(0)},${(y-R*.2).toFixed(0)}q${(R*.1).toFixed(0)},${(-R*.4).toFixed(0)} ${(R*.45).toFixed(0)},${(-R*.45).toFixed(0)}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`}
+ return h}
+/* class hunt: squares A1 to H5, so a team can call out where it is */
+const cellOf=q=>'ABCDEFGH'[Math.max(0,Math.min(7,Math.floor(q.x/200)))]+(1+Math.max(0,Math.min(4,Math.floor((q.y-q.h/2)/200))));
+const gridHTML=()=>{let h='<g style="pointer-events:none">';for(let i=1;i<8;i++)h+=`<path d="M${i*200},0V1000" stroke="#43334e66" stroke-width="3" stroke-dasharray="10 10"/>`;for(let i=1;i<5;i++)h+=`<path d="M0,${i*200}H1600" stroke="#43334e66" stroke-width="3" stroke-dasharray="10 10"/>`;for(let c=0;c<8;c++)for(let r=0;r<5;r++)h+=`<text x="${c*200+8}" y="${r*200+32}" font-size="31" font-weight="900" font-family="Nunito,Arial,sans-serif" fill="#43334e" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${'ABCDEFGH'[c]}${r+1}</text>`;return h+'</g>'};
+function dark(on){let d=$('dark');if(!on){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='dark';$('stagebox').insertBefore(d,$('stage').nextSibling)}lightAt()}
+function lightAt(x,y){const d=$('dark');if(!d)return;const b=box();d.style.setProperty('--r',Math.round(Math.max(130,Math.min(b.w,b.h)*.42))+'px');d.style.setProperty('--mx',(x==null?b.w/2:x)+'px');d.style.setProperty('--my',(y==null?b.h/2:y)+'px')}
+
+function paint(){document.body.classList.toggle('pic',!!S.b.custom);document.body.classList.toggle('build',S.phase==='build');dark(S.b.chaos&&S.b.chaos.dark);if(S.b.custom)return paintPic();const b=S.b,noJar=b.items.some(q=>/bicarb|citricacid/.test(q.id)),sc=SC.all[b.scene],r=PBx.rng('deco'+b.seed),free=new Set(b.free),D=ART.DECO,ks=Object.keys(D);let h='';const by={},drawn=[],used={};if(noJar)ks.splice(ks.indexOf('jar3'),1);b.items.forEach(q=>by[q.slot]=q);
+ /* decoration never covers a piece that is already in the picture behind it */
+ const covers=(x,y,w,h)=>drawn.some(q=>{const ox=Math.min(x+w/2,q.x+q.w/2)-Math.max(x-w/2,q.x-q.w/2),oy=Math.min(y,q.y)-Math.max(y-h,q.y-q.h);return ox>0&&oy>0&&ox*oy>.06*q.w*q.h});
+ const nibSlots=b.free.map(i=>sc.slots[i]).filter(s=>/[bs]/.test(s.k)&&s.h>=84||s.k==='f');const ns=nibSlots.length?nibSlots[Math.floor(r()*nibSlots.length)]:null;S.nibAt=null;
+ const bg=SC.pics[b.scene],im=(k,v)=>`<image href="assets/rooms/${b.scene}${k}.webp?v=139" x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" preserveAspectRatio="none" onerror="noPics('${b.scene}')"/>`;if(bg)h+=`<rect width="1600" height="1000" fill="#e9dcc9"/>`+im('',bg.all);
+ sc.parts.forEach((p,k)=>{if(!bg||p.who)h+=p.svg;else if(bg[k])h+=im('-'+k,bg[k]);p.slots.forEach(s=>{const q=by[s.i];
+  if(q){drawn.push(q);h+=`<g class="it" data-n="${q.n}" transform="translate(${q.x} ${q.y})">${s.k==='w'?'':`<ellipse cx="0" cy="-1" rx="${q.w*.46}" ry="7" fill="#54405f2b"/>`}<g class="in">${q.tilt?`<g transform="rotate(${q.tilt} 0 ${s.k==='w'?-q.h:-q.h/2})">`:''}${ART.item(q.id,q)}${q.tilt?'</g>':''}</g></g>`;return}
+  const nibHere=ns&&s.i===ns.i,ok=ks.filter(d=>D[d][0]<=s.w&&D[d][1]<=s.h-(nibHere?16:0)&&!covers(s.x,s.k==='w'?s.y+D[d][1]:s.y,D[d][0],D[d][1])&&(s.k==='w'?/frame|notes/:s.k==='f'?/^box|crate|plant/:nibHere?/books|box|jar|plant/:/plant|cactus|books|jar|^box|model|lamp/).test(d));
+  if(!ok.length||s.k==='L'||(!nibHere&&r()<.18))return;const few=Math.min(...ok.map(d=>used[d]||0)),L=ok.filter(d=>(used[d]||0)===few),d=L[Math.floor(r()*L.length)],y=s.k==='w'?s.y+D[d][1]:s.y;
+  if(nibHere){S.nibAt={x:s.x+(d==='plant'?16:4),y:y-D[d][1]*.62,w:56,h:64};h+=`<g class="nib" transform="translate(${S.nibAt.x} ${S.nibAt.y})"><g class="in">${ART.nib({hat:nextHat()})}</g></g>`}
+  used[d]=(used[d]||0)+1;h+=`<g class="deco" transform="translate(${s.x} ${y})">${s.k==='w'?'':`<ellipse cx="0" cy="-1" rx="${D[d][0]*.46}" ry="7" fill="#54405f2b"/>`}${D[d][2]()}</g>`})});
+ $('world').innerHTML=`<svg viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${h}${messHTML(b)}${S.mode==='class'?gridHTML():''}<g id="fx"></g></svg>`;$('stageChip').textContent=S.mode==='chaos'?'🌪️ Level '+S.lv+': '+b.chaos.name:sc.icon+' '+sc.name;fitView()}
+/* a painted room that can't load (offline, moved file) falls back to the drawn room */
+function noPics(id){if(SC.pics[id]){delete SC.pics[id];if(S.b&&S.b.scene===id){const v=Object.assign({},view);paint();S.found.forEach(n=>mark(S.b.items[n],'ok'));Object.assign(view,v);apply()}}}
+const node=n=>$('world').querySelector(`.it[data-n="${n}"]`);
+const nextHat=()=>{for(let i=0;i<ART.HATS.length;i++)if(!J.hats.includes(i))return i;return Math.floor(Math.random()*ART.HATS.length)};
+function mark(q,kind){const e=node(q.n);if(!e)return;const big=S.b.custom,x=big?q.w/2-20:q.w/2-6,y=-q.h+(big?26:6),c={ok:'#2f8a5b',shown:'#7d5bb0'}[kind];e.classList.remove('glow');e.classList.add('yes');e.insertAdjacentHTML('beforeend',`<g transform="translate(${Math.min(x,big?150:46)} ${y})${big?' scale(2)':''}"><circle r="17" fill="${c}" stroke="#fff" stroke-width="4"/>${kind==='ok'?'<path d="M-7,0l5,6l9,-11" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M-9,0q9,-10 18,0q-9,10 -18,0z" fill="#fff"/><circle r="3.6" fill="'+c+'"/>'}</g>`)}
+
+/* ---------- looking around: drag, pinch, wheel, buttons ---------- */
+const box=()=>{const e=$('stage');return{w:e.clientWidth||300,h:e.clientHeight||200}};
+function apply(){const v=view,b=box(),W=1600*v.s,H=1000*v.s;v.x=W<=b.w?(b.w-W)/2:Math.min(0,Math.max(b.w-W,v.x));v.y=H<=b.h?(b.h-H)/2:Math.min(0,Math.max(b.h-H,v.y));const w=$('world');w.style.width=W+'px';w.style.height=H+'px';w.style.transform=`translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`;$('stage').classList.toggle('pany',H<=b.h+6);hideBubble();if($('dark')&&!matchMedia('(hover:hover)').matches)lightAt()}
+/* normal zoom: the room fills the frame; never so small that an average item is under 44 px */
+function fitView(keep){const b=box(),cover=Math.max(b.w/1600,b.h/1000);view.min=Math.min(b.w/1600,b.h/1000);view.s=keep?Math.max(view.min,view.s):S.b&&(S.b.custom||S.mode==='class')?view.min:Math.max(cover,.46);if(!keep){view.x=(b.w-1600*view.s)/2;view.y=(b.h-1000*view.s)*.6}apply()}
+function zoomAt(k,px,py){const b=box();px=px==null?b.w/2:px;py=py==null?b.h/2:py;const s=Math.max(view.min,Math.min(view.max,view.s*k)),wx=(px-view.x)/view.s,wy=(py-view.y)/view.s;view.s=s;view.x=px-wx*s;view.y=py-wy*s;apply()}
+function centerOn(x,y,s,up){const b=box();if(s)view.s=Math.max(view.s,s);view.x=b.w/2-x*view.s;view.y=b.h*(up||.5)-y*view.s;apply()}
+{const st=$('stage'),P=new Map();let start=null,moved=false,pin=null;
+ st.addEventListener('pointerdown',e=>{if(e.button)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false}if(P.size===2){const[a,c]=[...P.values()];pin={d:Math.hypot(a.x-c.x,a.y-c.y)};moved=true}});
+ st.addEventListener('pointermove',e=>{if($('dark')&&e.pointerType==='mouse'){const r=st.getBoundingClientRect();lightAt(e.clientX-r.left,e.clientY-r.top)}});
+ st.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+  if(P.size===2&&pin){const[a,c]=[...P.values()],d=Math.hypot(a.x-c.x,a.y-c.y),r=st.getBoundingClientRect();zoomAt(d/pin.d,(a.x+c.x)/2-r.left,(a.y+c.y)/2-r.top);pin.d=d;return}
+  if(!start||P.size>1)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)>9){moved=true;if(S.phase==='find'&&isNarrow())closeFb();try{st.setPointerCapture(e.pointerId)}catch(x){}st.classList.add('drag')}if(moved){view.x=start.vx+dx;view.y=start.vy+dy;apply()}});
+ const end=(e,ok)=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);st.classList.remove('drag');if(P.size===1){const a=[...P.values()][0];start={x:a.x,y:a.y,vx:view.x,vy:view.y};moved=true;pin=null;return}if(ok&&start&&!moved){S.tapT=Date.now();const r=st.getBoundingClientRect();tapAt((e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s)}start=null;pin=null};
+ st.addEventListener('pointerup',e=>end(e,true));st.addEventListener('pointercancel',e=>end(e,false));
+ st.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||document.body.classList.contains('big')))return;e.preventDefault();const r=st.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ $('zIn').onclick=()=>zoomAt(1.35);$('zOut').onclick=()=>zoomAt(1/1.35);
+ /* the finger that found a piece must not also press the note that just opened under it (phones send a click after the tap) */
+ $('stagebox').addEventListener('click',e=>{if(e.detail&&S.tapT&&Date.now()-S.tapT<380&&!e.target.closest('.zoom')&&($('fbWrap').contains(e.target)||$('loupe').contains(e.target))){e.stopPropagation();e.preventDefault()}},true);
+ let rt,side=innerWidth>innerHeight;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{placeFb();fitView();const now=innerWidth>innerHeight,b=$('stagebox').getBoundingClientRect();if(now!==side&&b.bottom>0&&b.top<innerHeight)toClue();side=now},160)})}
+
+/* ---------- which item did the tap mean? The box it is in, else the nearest one within a 44 px target ---------- */
+function itemAt(x,y){let best=null,bv=9e9;const pad=22/view.s;for(const q of S.b.items){const cx=q.x,cy=q.y-q.h/2,dx=Math.abs(x-cx),dy=Math.abs(y-cy),inn=dx<=q.w/2&&dy<=q.h/2,ex=Math.max(q.w/2+4,pad),ey=Math.max(q.h/2+4,pad);if(!inn&&(dx>ex||dy>ey))continue;const v=(inn?0:10)+Math.hypot(dx/(q.w/2),dy/(q.h/2));if(v<bv){bv=v;best=q}}return best}
+function tapAt(x,y){hideBubble();if($('dark'))lightAt(x*view.s+view.x,y*view.s+view.y);if(S.phase==='build'){const q=itemAt(x,y);if(q)bubble(q.x,q.y-q.h,q.name+': '+q.look+'.');return}if(S.phase==='find'&&isNarrow())closeFb();const n=S.nibAt,q=itemAt(x,y);
+ const on=q&&Math.abs(x-q.x)<=q.w/2&&y<=q.y&&y>=q.y-q.h&&!(n&&Math.abs(x-n.x)<24&&y<n.y+4&&y>n.y-54);
+ if(n&&!S.nibbed&&!on&&S.mode!=='class'&&Math.abs(x-n.x)<Math.max(26,22/view.s)&&y<n.y+4&&y>n.y-n.h-6)return tapNib();
+ if(q)return tapItem(q);
+ const w=SC.all[S.b.scene].parts.map(p=>p.who).filter(Boolean).reverse().find(w=>Math.abs(x-w.x)<w.w/2&&y<w.y&&y>w.y-w.h);
+ if(w){bubble(w.x,w.y-w.h-4,TIPS[Math.floor(Math.random()*TIPS.length)]);snd('tap');return}
+ $('fx').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#54405f88" stroke-width="4"/>`);const c=$('fx').lastElementChild;setTimeout(()=>c.remove(),260)}
+function tapNib(){S.nibbed=true;const i=nextHat(),isNew=!J.hats.includes(i);if(isNew)J.hats.push(i);J.xp+=5;save();snd('nib');bubble(S.nibAt.x,S.nibAt.y-60,'🐭 You found Nib! '+(isNew?ART.HATS[i][0]+' ('+J.hats.length+' of '+ART.HATS.length+')':'+5 XP'));badge();renderJ()}
+let bubT;function bubble(x,y,t){hideBubble();const b=document.createElement('div');b.className='bubble';b.id='bub';b.textContent=t;$('stagebox').appendChild(b);const w=box(),bw=b.offsetWidth/2+6;b.style.left=Math.max(bw,Math.min(w.w-bw,x*view.s+view.x))+'px';b.style.top=Math.max(b.offsetHeight+6,y*view.s+view.y)+'px';say(t);bubT=setTimeout(hideBubble,5200)}
+function hideBubble(){clearTimeout(bubT);const b=$('bub');if(b)b.remove()}
+
+/* ---------- answering ---------- */
+const multi=c=>c.type==='kit'||c.type==='haz',feels=()=>`<svg viewBox="-50 -128 100 100">${ART.critter('otter',{mood:S.face||'smile',strap:'#5fb98c'})}</svg>`;
+/* a filled tool opens at eye level first; looking is free, only "This is the one" counts */
+function loupe(q){const d=PBx.def(q.id),e=$('loupe'),R=d.read;closeFb();hideBubble();S.lq=q;$('lpT').textContent='🔎 '+d.plain[0].toUpperCase()+d.plain.slice(1);$('lpV').innerHTML=ART.closeUp(R.inst,R.n,{liq:q.liq});e.classList.remove('hidden');snd('tap');say('Close-up. '+PBx.level(R.R,R.n));$('lpYes').focus({preventScroll:true});
+ /* opened from a half-scrolled page: bring the slip and the two buttons on screen (iPhone toolbars cover about 70 px) */
+ const z=$('stagebox').getBoundingClientRect();if(z.top<0||z.bottom>innerHeight-(innerWidth<900?70:0))toClue()}
+function loupeClose(){S.lq=null;$('loupe').classList.add('hidden')}
+function tapItem(q,sure){if(S.phase!=='find'){if(!S.found.has(q.n)&&S.phase==='done'){closeFb();}return}
+ const c=cur(),t=S.st[S.ci],name=PBx.def(q.id).name;if(!c)return;
+ if(S.found.has(q.n)){bubble(q.x,q.y-q.h,'✓ '+name+' (found already)');return}
+ if(!sure&&c.type==='read'&&PBx.def(q.id).read)return loupe(q);
+ if(c.ok.includes(q.id)&&!(multi(c)&&t.got.has(q.id))){
+  S.found.add(q.n);mark(q,'ok');snd('ok');
+  if(multi(c)){t.got.add(q.id);t.last=q;const left=c.n-t.got.size;log(c,q.id,c.type==='haz'?'haz|'+q.id:'',!t.hint);
+   if(left>0){const d=PBx.def(q.id);fb('good',`<span class="h">✅ ${esc(d.name)}</span><p>${d.haz?d.fix:esc(d.fact)}</p><p><b>${left} more to find.</b></p>`,false);renderClue();renderSlips();return}}
+  return finish(true,q)}
+ /* wrong tap */
+ snd('no');const e=node(q.n);if(e){e.classList.remove('no');void e.getBoundingClientRect();e.classList.add('no')}
+ t.miss++;S.wrongs++;if(t.first===null&&!multi(c)){t.first=false;grade(c,false,PBx.slipOf(q.id,c))}S.streak=0;S.slip=q.id;renderStats();
+ const why=PBx.wrong(q.id,c)+crop(q.id,q.liq);
+ if(S.mode==='check'){reveal();return finish(false,q,why)}
+ if(S.mode==='rush'){fb('bad',`<span class="h">Not that one</span><p>${why}</p>`,false);return}
+ fb('bad',`<span class="h">Not quite. Look again.</span><p>${why}</p>`,false)}
+const crop=(id,liq)=>{const R=PBx.def(id).read;return R?`<span class="crop">${ART.closeUp(R.inst,R.n,{liq,mark:1,crop:1})}</span>`:''};
+function reveal(){const c=cur(),t=S.st[S.ci];S.b.items.filter(i=>c.ok.includes(i.id)&&!S.found.has(i.n)&&!(multi(c)&&t.got.has(i.id))).forEach((i,k,A)=>{if(!multi(c)&&k>0)return;if(multi(c)){if(t.got.has(i.id))return;t.got.add(i.id);if(c.type==='haz')log(c,i.id,'haz|'+i.id,false)}S.found.add(i.n);mark(i,'shown');t.last=i});return t.last}
+/* one record per slip: the first tap counts */
+const nameOf=c=>PBx.G[c.id]?PBx.G[c.id].name:c.title||c.id;
+function grade(c,ok,slip){if(S.mode==='class')return null;const r=rp(),first=ok;let res=null;if(c.type!=='haz'&&r)res=r.answer(c.key,ok,{skill:c.type,slip:slip||''});track(c,nameOf(c),ok,slip);return res}
+function log(c,id,key,ok){if(S.mode==='class')return;if(ok){const g=J.got[id]||(J.got[id]={});if(PBx.G[id])g[c.type]=(g[c.type]||0)+1;else delete J.got[id];J.xp+=4}if(key){const r=rp();if(r)r.answer(key,ok,{skill:'haz'});track(c,PBx.HAZ[id].name,ok,'','haz|'+id)}save()}
+/* item: which slip it was, so ready.html can group misses by lab. ver 'out1' marks outcomes: 0 right, 1 wrong, 3 hint or answer shown */
+const itemOf=c=>(c.type==='read'?c.key.split('|').slice(0,2).join('|'):c.type==='lab'?c.key.split('|').slice(0,3).join('|'):String(c.key||'')).slice(0,40);
+function track(c,what,ok,slip,item){if(S.mode==='class')return;try{const m=MODES.find(x=>x.id===S.mode);if(window.ddTrack)ddTrack({game:GAME_ID,course:J.course,mode:m?m.title:'Review',topic:PBx.TYPES[c.type].label+' · '+what,correct:!!ok,slip:ok?'':String(slip||'other'),item:item||itemOf(c),ver:'out1',key:0,pick:ok?0:/hint|shown/.test(slip||'')?3:1})}catch(e){}}
+function finish(ok,q,why){const c=cur(),t=S.st[S.ci];S.phase='done';let clean=ok&&!t.miss&&!t.hint;
+ if(multi(c)){clean=ok&&!t.hint&&t.miss===0;if(c.type==='kit')grade(c,ok&&!t.hint&&t.miss<2,S.slip)}else if(t.first===null){t.first=ok&&!t.hint;grade(c,t.first,ok?'hint':'shown')}
+ t.s=!ok?(S.mode==='check'?'miss':'shown'):'ok';if(!ok&&S.mode!=='check'||t.hint)S.help++;
+ if(clean){S.right++;J.right++;S.streak++;J.best=Math.max(J.best,S.streak);J.xp+=10+Math.min(10,2*(S.streak-1));if(!multi(c)&&PBx.G[c.id]){const g=J.got[c.id]||(J.got[c.id]={}),was=medal(c.id);g[c.type]=(g[c.type]||0)+1;const m=medal(c.id);if(m>was)(S.newM=S.newM||[]).push([c.id,m])}}else if(ok)J.xp+=2;
+ save();S.log&&S.log.push({c,ok:clean});
+ const d=PBx.def(q&&ok?q.id:c.ok[0]),tgt=t.last||q;
+ if(S.mode==='rush'){if(clean)S.tot++;renderStats();renderSlips();toast((ok?'✅ ':'👀 ')+d.name);setTimeout(()=>{if(S.mode==='rush'&&S.phase==='done')next()},380);return}
+ const extra=c.say?`<p>${c.say}</p>${c.type==='read'&&ok?crop(c.ok[0],q.liq):''}`:c.type==='twin'?`<p>${PBx.PAIRS[c.pair][2]}</p>`:`<p>${d.haz?d.fix:esc(d.fact)}</p>`;
+ const head=multi(c)?(ok?(c.type==='haz'?'✅ This bench is safe again!':'✅ That’s the whole setup!'):'👀 Here are the rest.'):ok?c.type==='fault'?'✅ You found it! '+esc(c.title):'✅ Yes! '+esc(d.name)+(S.mode==='class'?' in '+cellOf(q):''):c.type==='fault'?'👀 '+esc(c.title):S.mode==='check'?'It was the '+esc(PBx.low(PBx.def(c.ok[0]).name))+'.':'👀 Here it is: '+esc(PBx.def(c.ok[0]).name);
+ S.face=ok?'open':'smile';fb(ok?'good':'tip',`<span class="h">${head}</span>${!ok&&why?`<p>${why}</p>`:''}${multi(c)&&t.last&&PBx.def(t.last.id).haz&&ok?`<p>${esc(PBx.def(t.last.id).name)}. ${PBx.def(t.last.id).fix}</p>`:multi(c)&&c.type==='haz'?`<p>${c.ok.map(x=>'<b>'+esc(PBx.HAZ[x].name)+':</b> '+PBx.HAZ[x].fix).join('<br>')}</p>`:extra}`,true);
+ if(tgt&&isNarrow())centerOn(tgt.x,tgt.y-tgt.h/2,0,.24);else if(tgt&&!ok)centerOn(tgt.x,tgt.y-tgt.h/2);
+ renderStats();renderSlips();renderClue();badge();if([5,10,15,20].includes(S.streak)&&clean)toast('🔥 '+S.streak+' in a row!')}
+const nextOpen=()=>{for(let k=1;k<=S.st.length;k++){const i=(S.ci+k)%S.st.length;if(!S.st[i].s)return i}return-1};
+function next(){const i=nextOpen();if(i<0)return endRound();go(i)}
+function go(i){loupeClose();if(S.b.pics&&i!==S.ci){S.ci=i;S.b.items=S.b.pics[i];S.found=new Set();S.kbd=-1;S.phase='find';paint()}if(S.b.chaos&&S.b.chaos.swap&&S.st[S.ci].s&&i!==S.ci)reshuffle();S.ci=i;S.hint=S.st[i].hint;S.phase=S.st[i].s?'done':'find';S.slip='';$('fx').innerHTML='';$('world').querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));closeFb();renderClue();renderSlips();toClue()}
+function toClue(){if(window.ddView&&!document.body.classList.contains('big'))ddView.toQuestion($('clue'),{behavior:'auto'})}
+
+/* ---------- hints ---------- */
+function hint(){if(S.phase==='build')return buildHint();loupeClose();const c=cur(),t=S.st[S.ci];if(!c||S.phase!=='find')return;const todo=S.b.items.filter(q=>c.ok.includes(q.id)&&!S.found.has(q.n)&&!t.got.has(q.id)),q=todo[0];if(!q)return;t.hint++;
+ if(t.hint===1&&t.first===null&&!multi(c)){t.first=false;const r=rp();if(r)r.answer(c.key,false,{skill:c.type,slip:'hint'});track(c,nameOf(c),false,'hint')}S.streak=0;
+ const d=PBx.def(q.id);if(t.hint%2===1&&!(t.hint>1&&multi(c))){fb('tip',`<span class="h">💡 ${c.tip?'What to look for':'What it looks like'}</span><p>${c.tip?esc(c.tip):'Look for '+esc(d.look)+'.'}</p><p>Tap 💡 Hint again to see which part of the room it’s in.</p>`,false)}
+ else{const dx=(PBx.rng(S.b.seed+q.n)()-.5)*150,cx=Math.max(170,Math.min(1430,q.x+dx)),cy=Math.max(170,Math.min(830,q.y-q.h/2+dx*.4));$('fx').innerHTML=`<circle class="pulse" cx="${cx}" cy="${cy}" r="165"/>`;fb('tip',`<span class="h">💡 It’s inside the orange circle.</span><p>${c.tip?esc(c.tip):'Look for '+esc(d.look)+'.'}</p>`,false);centerOn(cx,cy,0,isNarrow()?.36:.5)}
+ renderStats()}
+function showMe(){if(S.phase==='build')return buildStep(nextSteps()[0].i,1);loupeClose();const c=cur();if(!c||S.phase!=='find')return;reveal();S.streak=0;finish(false)}
+
+/* ---------- the note card (Otti talking): beside the room on wide screens, over the bottom of the room on phones ---------- */
+const isNarrow=()=>$('fbWrap').parentNode===$('stagebox');
+function placeFb(){const wide=innerWidth>=900&&innerHeight>520||!!(S.b&&S.b.custom),w=$('fbWrap');if(wide&&w.parentNode!==$('side'))$('side').insertBefore(w,$('side').firstChild);if(!wide&&w.parentNode!==$('stagebox'))$('stagebox').appendChild(w)}
+function fb(k,html,nx){const w=$('fbWrap');w.className='fbwrap '+k;$('fb').innerHTML=html;$('fbWho').innerHTML=feels();S.face='';$('nextBottom').classList.toggle('hidden',!nx);$('fbX').classList.toggle('hidden',!!nx);$('nextBottom').textContent=nextOpen()<0?(S.mode==='build'&&S.phase!=='build'&&S.step===0?'Put it together →':'See your results →'):'Next slip →';$('acts').classList.toggle('hidden',!!nx||S.mode==='check'||S.mode==='rush');
+ if(window.ddView&&!document.body.classList.contains('big'))ddView.reveal(nx?$('nextBottom'):w,S.b.custom?{}:{keep:$('clue')});if(nx&&S.kbdUser)setTimeout(()=>$('nextBottom').focus({preventScroll:true}),30)}
+function closeFb(){$('fbWrap').className='fbwrap hidden';$('acts').classList.toggle('hidden',S.mode==='check'||S.mode==='rush'||S.phase==='done')}
+$('fbX').onclick=closeFb;
+$('lpYes').onclick=()=>{const q=S.lq;loupeClose();if(q)tapItem(q,true)};$('lpNo').onclick=()=>{loupeClose();$('stage').focus({preventScroll:true})};
+
+/* ---------- drawing the panels ---------- */
+function renderClue(){const c=cur();if(!c)return;const t=S.st[S.ci],T=PBx.TYPES[c.type];$('clue').innerHTML=`<div class="k"><span>${T.icon} ${c.type==='twin'?'Look-alikes':T.label}</span><span>${S.mode==='class'?'':S.b.custom?'Picture':'Slip'} ${S.ci+1} of ${S.b.clues.length}${S.mode==='check'?' · part '+(S.step+1)+' of 2':''}</span></div><p>${esc(c.text)}</p>${c.type==='shape'?`<div class="shape" role="img" aria-label="Shape: ${esc(PBx.G[c.id].look)}">${ART.icon(c.id,{liq:'#8fd0f5'})}</div>`:''}${multi(c)?`<div class="k" style="margin-top:6px"><span>Found ${t.got.size} of ${c.n}</span></div>`:''}`}
+function renderSlips(){$('slips').innerHTML=S.b.clues.length<2?'':S.b.clues.map((c,i)=>{const s=S.st[i].s,T=PBx.TYPES[c.type],nm=s?PBx.def(c.ok[0]).name:'';return `<button type="button" class="slip ${s}" data-i="${i}" ${i===S.ci?'aria-current="true"':''} aria-label="Slip ${i+1}: ${esc(s?nm+(s==='ok'?', found':s==='miss'?', missed':', shown'):T.label+', not found yet')}">${s&&!S.b.custom?ART.icon(c.ok[0]):T.icon}${s?`<i>${s==='ok'?'✓':s==='miss'?'✗':'👀'}</i>`:''}</button>`}).join('');$('slips').querySelectorAll('.slip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.st[i].s){const c=S.b.clues[i],d=PBx.def(c.ok[0]);if(i!==S.ci||S.phase!=='done'){const q=S.b.items.find(q=>c.ok.includes(q.id));if(!q){toast(c.title||d.name);return}bubble(q.x,q.y-q.h,d.name)}return}if(S.phase==='done'||i!==S.ci)go(i)})}
+function renderStats(){$('sRight').textContent=S.right;$('sStreak').textContent=S.streak;$('sHelp').textContent=S.help}
+function renderPick(){const a=$('pick1'),c=$('pick2');a.classList.toggle('hidden',!/school|shift|labs|safety|build|chaos/.test(S.mode));c.classList.toggle('hidden',S.mode!=='shift');
+ const stars=n=>n?'★'.repeat(n)+'☆'.repeat(3-n):'☆☆☆';
+ if(S.mode==='school'){a.setAttribute('aria-label','Lesson');a.innerHTML=PBx.FAMS.map((f,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===S.lesson}">${f[1]}<small>${J.lesson[f[0]]?stars(J.lesson[f[0]]):'Lesson '+(i+1)}</small></button>`).join('');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lesson=+b.dataset.i;S.step=0;meet()})}
+ if(S.mode==='shift'){a.setAttribute('aria-label','Skill');const sum=k=>SC.order.reduce((n,s)=>n+(J.stars[k+'|'+s]||0),0);a.innerHTML=SKILLS.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===S.skill}">${skillOf(k).icon} ${skillOf(k).label}<small>★ ${sum(k)}/12</small></button>`).join('');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.skill=b.dataset.k;S.step=0;startRound();toClue()});
+  c.innerHTML=SC.order.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===S.scene}">${SC.all[k].icon} ${SC.all[k].name}<small>${stars(J.stars[S.skill+'|'+k]||0)}</small></button>`).join('');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.scene=b.dataset.k;S.step=0;startRound();toClue()})}
+ const chips=(label,L,pick)=>{a.setAttribute('aria-label',label);a.innerHTML=L.map(x=>`<button type="button" class="chip" data-k="${x[0]}" aria-pressed="${x[3]}">${x[1]}<small>${x[2]}</small></button>`).join('');a.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.step=0;pick(b.dataset.k)})};
+ if(S.mode==='labs')chips('Experiment',LB.LABS[J.course].map(l=>[l.id,(l.id==='fire'?'':l.id+' · ')+l.name,stars(J.labs[J.course+'-'+l.id]||0),l.id===curLab().id]),k=>{J.lab[J.course]=k;save();labCard()});
+ if(S.mode==='safety')chips('Safety topic',SAFE.map(s=>[s[0],s[1],stars(J.saf[s[0]]||0),s[0]===S.saf]),k=>{S.saf=k;startRound();toClue()});
+ if(S.mode==='build')chips('Setup',SU.builds(J.course).map(k=>[k,SU.X[k].icon+' '+SU.X[k].name,stars(J.build[k]||0),k===S.set]),k=>{S.set=k;startRound();toClue()});
+ if(S.mode==='chaos'){const top=Math.max(10,...Object.keys(J.chaos).map(k=>+k+(+k>=10?1:0)),S.lv);chips('Level',Array.from({length:top},(_,i)=>[i+1,'Level '+(i+1),stars(J.chaos[i+1]||0),i+1===S.lv]),k=>{S.lv=+k;startRound();toClue()})}
+ [a,c].forEach(p=>{const on=p.querySelector('[aria-pressed=true]');if(on)p.scrollLeft=Math.max(0,on.offsetLeft-p.offsetLeft-40)})}
+function buildModes(){const isNew=!J.rounds,gs=['Learn','Practice','Test yourself'];$('modes').innerHTML=gs.map((g,i)=>{const L=MODES.filter(m=>m.g===g);return `<div class="dd-mgroup" style="--n:${Math.min(3,L.length)};--dd-tile:${L.length>3?215:170}px"><h3 class="dd-group"><i>${i+1}</i> ${g}</h3>${L.map(m=>`<button type="button" class="mode" data-m="${m.id}" style="--ma:${m.a};--mb:${m.b}" aria-pressed="${m.id===S.mode}"><span class="ic" aria-hidden="true"><img src="assets/modes/${m.id}.webp" alt="" width="44" height="44" onerror="this.replaceWith('${m.icon}')"></span><b>${m.title}${isNew&&m.id==='school'?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='daily'&&J.daily[today()]?'✅ Done today: '+J.daily[today()]:m.id==='rush'&&J.rush?'Best: '+J.rush:m.d}</small></button>`).join('')}</div>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;startMode();toTop()})}
+$('classBtn').onclick=()=>{S.mode='class';startMode();toTop()};
+function toTop(){if(window.ddView)ddView.toQuestion($('practice'),{behavior:'auto'})}
+function startMode(){stopClock();if(S.mode!=='class'&&S.J0){J=JSON.parse(S.J0);S.J0=null;S.cls=null;renderAll()}document.body.dataset.mode=S.mode;$('teams').classList.add('hidden');$('tray').classList.add('hidden');if(S.scene==='bench')S.scene='lab';S.step=0;S.streak=0;S.log=null;S.newM=null;buildModes();const m=MODES.find(x=>x.id===S.mode);$('modeTitle').textContent=m?m.icon+' '+m.title:'🔁 Review';renderPick();
+ if(S.mode==='labs')return labCard();if(S.mode==='class')return classSetup();
+ if(S.mode==='school'&&!params.get('try'))return meet();if(S.mode==='rush')return ovOpen(`<h3 id="ovT">⏱️ Rush Hour</h3><p>Two minutes. Find as many as you can. A wrong tap costs nothing but time, and there are no hints.</p><p>Don’t like clocks? <b>Stockroom Shift</b> has the same slips with no timer.</p>`,[['Start the clock',()=>startRound()],['No timer, please',()=>{S.mode='shift';S.skill='mix';startMode()}]]);
+ startRound()}
+/* lesson: meet the pieces first */
+function meet(){stopClock();renderPick();const F=PBx.FAMS[S.lesson],L=PBx.ids(J.course).filter(i=>PBx.G[i].fam===F[0]);S.step=0;S.scene='lab';startRound();
+ ovOpen(`<h3 id="ovT">${F[1]}</h3><p style="margin:2px 0">Lesson ${S.lesson+1}: read each card, then find them in the room.</p><div class="meet">${L.map(i=>`<div class="gear"><div class="p">${ART.icon(i)}</div><div><b>${esc(PBx.G[i].name)}</b>${esc(PBx.G[i].fact)}</div></div>`).join('')}${S.lesson===0?`<div class="gear how"><div class="p">${ART.closeUp('cyl100',326,{mark:1})}${ART.closeUp('bur',1426,{mark:1,liq:'#f7a8c4'})}</div><div><b>How to read them</b>Get your eye level with the liquid. Read the bottom of the curve (the meniscus). Then estimate one digit past the lines.<br><b style="font-size:14px">Cylinder: 32.6 mL</b>Numbers get larger going up.<br><b style="font-size:14px">Buret: 14.26 mL</b>Numbers get larger going down.</div></div>`:''}</div>`,[['Find them →',()=>{$('ov').classList.add('hidden');toClue()}]])}
+function ovOpen(html,btns){const o=$('ov');$('ovBox').innerHTML=html+`<div class="row">${btns.map((b,i)=>`<button type="button" class="${i?'dd-btn-quiet':'dd-btn'}" data-b="${i}">${b[0]}</button>`).join('')}</div>`;o.classList.remove('hidden');o.scrollTop=0;$('ovBox').querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{o.classList.add('hidden');btns[+e.dataset.b][1]()});if(S.kbdUser)$('ovBox').focus({preventScroll:true})}
+
+/* ---------- end of a room ---------- */
+function starsFor(){const c=S.b.clues[0],n=S.st.length;if(n===1&&multi(c)){const t=S.st[0];return t.s!=='ok'?1:t.miss+t.hint===0?3:t.miss+t.hint<=2?2:1}const p=S.st.filter(t=>t.s==='ok'&&t.first).length/n;return p===1?3:p>=.65?2:1}
+function endRound(){J.rounds++;const n=starsFor(),r=rp();
+ if(S.mode==='rush'){S.step++;save();return startRound()}
+ if(S.mode==='check'&&S.step===0){S.step=1;save();toast('Part 1 done. New room!');startRound();toClue();return}
+ if(S.mode==='school'&&S.step===0){S.s0=n;S.step=1;save();toast('Names done. Now find them by their jobs!');startRound();toClue();return}
+ if(S.mode==='school'&&S.step===1&&S.lesson===0){S.s0=Math.min(n,S.s0||n);S.step=2;save();toast('One more: now read them!');startRound();toClue();return}
+ if(S.mode==='build'&&S.step===0){S.s0=n;S.step=1;save();startBuild();toClue();return}
+ if(S.mode==='class')return classEnd();
+ let title='Room complete!',star=n,btn=[];
+ if(S.mode==='labs'){const l=curLab(),A=LB.LABS[J.course],k=J.course+'-'+l.id,nx=A[(A.indexOf(l)+1)%A.length];J.labs[k]=Math.max(J.labs[k]||0,n);title='Ready for '+(l.id==='fire'?'the '+l.name:'Exp '+l.id)+'!';btn=[['Next lab: '+(nx.id==='fire'?'':nx.id+' ')+nx.name+' →',()=>{J.lab[J.course]=nx.id;save();labCard();toTop()}],['Do this lab again',()=>{startRound();toClue()}]];if(l.build&&SU.X[l.build].steps)btn.unshift(['Now build it: '+SU.X[l.build].name+' →',()=>{S.mode='build';S.set=l.build;startMode();toTop()}])}
+ if(S.mode==='safety'){J.saf[S.saf]=Math.max(J.saf[S.saf]||0,n);const i=SAFE.findIndex(s=>s[0]===S.saf),nx=SAFE[(i+1)%4];title=S.saf==='fault'?'All fixed!':'Safety round done!';btn=[['Next: '+nx[1]+' →',()=>{S.saf=nx[0];startRound();toClue()}],['Do another round of this',()=>{startRound();toClue()}]]}
+ if(S.mode==='build'){const m=S.bd.miss.size,k=S.bd.x.steps.length;star=Math.min(S.s0||3,m===0?3:m/k<=.35?2:1);J.build[S.set]=Math.max(J.build[S.set]||0,star);const BL=SU.builds(J.course),i=BL.indexOf(S.set),nx=BL[(i+1)%BL.length];title=S.bd.x.name+': built!';S.phase='over';btn=[['Next setup: '+SU.X[nx].name+' →',()=>{S.set=nx;S.step=0;startRound();toClue()}],['Build it again',()=>{S.step=0;startRound();toClue()}]]}
+ if(S.mode==='chaos'){J.chaos[S.lv]=Math.max(J.chaos[S.lv]||0,n);title='You survived level '+S.lv+'!';const nx=LB.chaos(S.lv+1);btn=[['Level '+(S.lv+1)+(S.lv<10?': '+nx.name:'')+' →',()=>{S.lv++;startRound();toClue()}],['Try level '+S.lv+' again',()=>{startRound();toClue()}]]}
+ if(S.mode==='school'){const f=PBx.FAMS[S.lesson][0];star=Math.min(n,S.s0||n);J.lesson[f]=Math.max(J.lesson[f]||0,star);title='Lesson complete!';const nx=(S.lesson+1)%PBx.FAMS.length;btn=[['Next lesson: '+PBx.FAMS[nx][1]+' →',()=>{S.lesson=nx;meet();toTop()}],['Do this one again',()=>{S.step=0;meet()}]]}
+ if(S.mode==='shift'){const k=S.skill+'|'+S.scene;J.stars[k]=Math.max(J.stars[k]||0,n);const i=SC.order.indexOf(S.scene),last=i===3,nx=SC.order[(i+1)%4];btn=[[last?'Next skill: '+skillOf(SKILLS[(SKILLS.indexOf(S.skill)+1)%SKILLS.length]).label+' →':'Next room: '+SC.all[nx].name+' →',()=>{if(last)S.skill=SKILLS[(SKILLS.indexOf(S.skill)+1)%SKILLS.length];S.scene=nx;startRound();toClue()}],['Shuffle this room',()=>{startRound();toClue()}]]}
+ if(S.mode==='daily'){const sc=S.st.filter(t=>t.first).length;if(!J.daily[today()])J.daily[today()]=sc+'/'+S.st.length;Object.keys(J.daily).sort().slice(0,-40).forEach(k=>delete J.daily[k]);title='Daily Scene done!';btn=[['Keep going in Stockroom Shift →',()=>{S.mode='shift';S.skill='mix';startMode();toTop()}]]}
+ if(S.mode==='check'){const ok=S.log.filter(x=>x.ok).length,t=S.log.length;title='Skill Check: '+ok+' of '+t;star=ok/t>=.9?3:ok/t>=.7?2:1;if(ok===t)J.badges.ace=1;btn=[['New Skill Check →',()=>{startMode();toClue()}],['Back to practice',()=>{S.mode='shift';S.skill='mix';startMode();toTop()}]]}
+ if(S.mode==='review'){title='Review done!';btn=[[r&&r.dueCount()?'More to review ('+r.dueCount()+') →':'Back to the stockroom →',()=>{if(!(r&&r.dueCount()))S.mode='shift';startMode();toTop()}]]}
+ if(star===3)J.perfect++;save();badge();snd('win');buildModes();renderPick();renderJ();renderReplay();renderBook();
+ const nm=(S.newM||[]).reduce((m,x)=>(m[x[0]]=x[1],m),{}),ks=Object.keys(nm);S.newM=null;
+ ovOpen(`<h3 id="ovT">${title}</h3><div class="stars" role="img" aria-label="${star} of 3 stars">${'★'.repeat(star)}<i>${'★'.repeat(3-star)}</i></div>${star<3?'<p style="margin:0">Three stars: find every one on the first tap, with no hints.</p>':'<p style="margin:0">Every one on the first tap!</p>'}${ks.length?`<p style="margin:8px 0 0"><b>New stickers</b></p><div class="newst">${ks.map(k=>`<div class="stk m${nm[k]}">${ART.icon(k)}${esc(PBx.G[k].name)}<small>${MED[nm[k]]}</small></div>`).join('')}</div>`:''}${r?r.summaryHTML({}):''}${!S.nibbed?'<p style="margin:6px 0 0">🐭 Nib is still hiding in here…</p>':''}`,btn);
+ if(star===3){try{if(window.ddParty&&ddParty.big)ddParty.big();if(window.ddParty&&ddParty.celebrate)ddParty.celebrate()}catch(e){}}if(r)r.roundStart(S.mode);if(!document.body.classList.contains('big'))toTop()}
+/* rush clock */
+function startClock(){stopClock();$('timeBar').classList.remove('hidden');S.tm=setInterval(()=>{if(document.hidden||!$('ov').classList.contains('hidden'))return;S.left-=.25;$('timeBar').firstElementChild.style.width=Math.max(0,S.left/120*100)+'%';$('stageChip').textContent='⏱️ '+Math.ceil(S.left)+' s · '+S.tot+' found';if(S.left<=0){stopClock();const n=S.tot,rec=n>J.rush;if(rec)J.rush=n;save();snd('win');buildModes();badge();renderBook();const r=rp();S.phase='over';ovOpen(`<h3 id="ovT">Time! You found ${n}.</h3><p>${rec?'🏆 A new best!':'Your best is '+J.rush+'.'} First-tap finds count.</p>${r?r.summaryHTML({}):''}`,[['Go again',()=>{S.step=0;startRound()}],['No timer, please',()=>{S.mode='shift';S.skill='mix';startMode()}]])}},250)}
+function stopClock(){clearInterval(S.tm);S.tm=0;$('timeBar').classList.add('hidden')}
+
+/* ---------- 🧪 Lab Day: one set per experiment ---------- */
+const curLab=()=>LB.labOf(J.course,J.lab[J.course])||LB.LABS[J.course][0],labT=l=>(l.id==='fire'?'':'Exp '+l.id+': ')+l.name;
+function labRoom(){const l=curLab(),mine=l.gear.map(g=>g[0]);let best=null;const f=nextRoom();for(const sc of [f].concat(PBx.shuf(SC.order.filter(x=>x!==f),Math.random))){const b=make(sc,LB.labKeys(J.course,l.id,wordings),8,{fill:28,pool:PBx.ids(J.course).concat(mine)});if(b&&(!best||b.clues.length>best.clues.length))best=b;if(best&&best.clues.length>=7)break}
+ if(best)best.clues=PBx.shuf(best.clues,Math.random);return best}
+/* Lab Day: pieces asked longest ago come first, and each piece takes a wording it hasn’t used lately (the lab’s own wording a bit more often) */
+function wordings(L){const r=rp(),age=k=>r?r.age(k):0;return L.map(k=>({W:LB.words(J.course,k),t:Math.random()})).map(x=>Object.assign(x,{a:Math.max(...x.W.map(age))})).sort((a,b)=>a.a-b.a||a.t-b.t).map(x=>{const W=order(x.W);return !age(x.W[0])&&Math.random()<.5?x.W[0]:W[0]})}
+function labCard(){stopClock();renderPick();const l=curLab(),seen=new Set(),L=l.gear.map(g=>g[0]).filter(i=>!seen.has(i)&&seen.add(i));S.step=0;startRound();
+ ovOpen(`<h3 id="ovT">🧪 ${esc(labT(l))}</h3><p style="margin:2px 0">${esc(l.k)}</p><div class="wear">${l.ppe.length?'<b>Wear:</b>'+l.ppe.map(i=>`<span>${ART.icon(i)}${esc(PBx.low(PBx.G[i].name))}</span>`).join(''):'<b>No chemicals today.</b> Goggles are still a good idea.'}</div>${l.note?`<p style="margin:0 0 6px;font-size:15px">${esc(l.note)}</p>`:''}${l.drain?`<p style="margin:0 0 6px;font-size:15px">${esc(LB.DRAINOK)}</p>`:''}<div class="pack${(L.length>9||l.note)?' many':''}">${L.map(i=>`<div class="stk">${ART.icon(i)}${esc(PBx.G[i].name)}</div>`).join('')}</div>`,[['Find them →',()=>{$('ov').classList.add('hidden');toClue()}]])}
+
+/* ---------- 🌪️ Chaos Shift ---------- */
+function mess(b,c){const r=PBx.rng('tilt'+b.seed);b.chaos=c;if(c.tilt)b.items.forEach(q=>{if(q.lay||q.k==='h'||r()>c.tilt)return;q.tilt=q.k==='w'?(r()<.5?-9:9):q.h<130&&r()<.45?180:r()<.5?-10:10});return b}
+function chaosRoom(){const c=LB.chaos(S.lv);S.scene=SC.order[(S.lv-1)%4];let b=null;if(c.haz)b=make(S.scene,hazKeys(c.haz),1,{fill:c.fill});else{const L={},ks=[];c.types.forEach(t=>{L[t]=L[t]||order(PBx.bank(t,J.course))});for(let i=0;i<60;i++){const k=L[c.types[i%c.types.length]].shift();if(k)ks.push(k)}b=make(S.scene,ks,c.n,{fill:c.fill,test:oneWaste})}
+ if(b)mess(b,c);setTimeout(()=>{if(S.mode==='chaos')toast('🌪️ '+c.name+'. '+c.say)},60);return b}
+/* the whole room moves: same slips, new places */
+function reshuffle(){const o=S.b,done=new Set();o.clues.forEach((c,i)=>{if(S.st[i].s)done.add(c.ok[0])});const b=PBx.board({scene:SC.all[o.scene],clues:o.clues,course:J.course,seed:Math.random(),fill:o.chaos.fill});if(!b)return;b.seed=String(Math.random());S.b=mess(b,o.chaos);S.found=new Set();S.kbd=-1;paint();b.items.forEach(q=>{if(done.has(q.id)){S.found.add(q.n);mark(q,'ok')}});toast('🔀 Everything moved!')}
+
+/* ---------- 🔧 Build It: the pieces are found, now the order ---------- */
+const trayIcon=i=>i[0]==='!'?`<span class="em">${i.slice(1)}</span>`:ART.icon(i);
+function startBuild(){const x=SU.X[S.set],steps=x.steps.map((s,i)=>({i,icon:s[0],t:s[1],show:s[2],say:s[3],early:s[4],g:s[5],need:s[6]})),bad=(x.decoys||[]).map((d,i)=>({i:'d'+i,icon:d[0],t:d[1],why:d[2]}));
+ S.bd={x,steps,at:0,shown:new Set(),miss:new Set(),tray:PBx.shuf(steps.concat(bad),Math.random)};S.phase='build';S.b={scene:'bench',custom:1,items:[],free:[],seed:'b',clues:[{key:'build|'+S.set,type:'kit',id:S.set,ok:[],n:0,text:'',say:''}]};S.st=[{s:'',first:null,miss:0,hint:0,got:new Set()}];S.ci=0;S.found=new Set();S.nibbed=true;S.kbd=-1;
+ buildPaint();placeFb();closeFb();renderBuild();renderSlips()}
+function buildPaint(){const B=S.bd,has=k=>B.shown.has(k);has.build=true;S.b.items=SU.items(S.set,'',has);const v=Object.assign({},view);paint();if(B.at){Object.assign(view,v);apply()}}
+function renderBuild(){const B=S.bd,n=B.steps.length,over=B.at>=n;$('clue').innerHTML=`<div class="k"><span>🔧 ${esc(B.x.name)}</span><span>${over?'Done':'Step '+(B.at+1)+' of '+n}</span></div><p>${over?'It’s ready to use!':B.at?'What comes next?':'You have all the pieces! What goes first?'}</p>`;
+ const t=$('tray');t.classList.toggle('hidden',over);t.innerHTML=B.tray.map(s=>`<button type="button" data-i="${s.i}">${trayIcon(s.icon)}<span>${esc(s.t)}</span></button>`).join('');t.querySelectorAll('button').forEach(b=>b.onclick=()=>buildStep(b.dataset.i))}
+/* steps that can go in either order share a group; any one from the lowest group left is right. need: parts that must be there, for a step that can also go in early */
+const nextSteps=()=>{const L=S.bd.steps.filter(s=>S.bd.tray.includes(s)),g=Math.min(...L.map(s=>s.g));return L.filter(s=>s.g===g||(s.need&&s.need.every(k=>S.bd.shown.has(k))))};
+function buildStep(i,shown){const B=S.bd,s=B.tray.find(x=>String(x.i)===String(i)),now=nextSteps().includes(s)?s:null;if(!s||S.phase!=='build')return;
+ if(s!==now){snd('no');S.streak=0;B.miss.add(B.at);fb('bad',`<span class="h">Not yet. Try another one.</span><p>${s.why?esc(s.why):esc(s.early||'Something else has to come first.')}</p>`,false);return}
+ if(shown)B.miss.add(B.at);const clean=!B.miss.has(B.at);snd('ok');now.show.forEach(k=>k[0]==='-'?B.shown.delete(k.slice(1)):B.shown.add(k));B.tray=B.tray.filter(x=>x!==s);B.at++;J.xp+=clean?6:1;
+ track({type:'kit'},'Build '+B.x.name+', step '+B.at,clean,clean?'':'order','build|'+S.set+'|'+now.i);const end=B.at>=B.steps.length;if(end){B.tray=[];S.phase='done';S.st[0].s='ok'}buildPaint();renderBuild();S.face='open';
+ fb(shown?'tip':'good',`<span class="h">${end?'✅ That’s the whole setup!':shown?'👀 '+esc(s.t):'✅ '+esc(s.t)}</span><p>${esc(s.say)}</p>`,end);save()}
+function buildHint(){const B=S.bd,s=nextSteps()[0],b=[...$('tray').querySelectorAll('button')].find(x=>x.dataset.i===String(s.i));B.miss.add(B.at);S.streak=0;if(b)b.classList.add('hot');fb('tip',`<span class="h">💡 Look for the orange button.</span><p>${esc(s.say)}</p>`,false)}
+
+/* ---------- 📽️ Class Hunt: one room on the projector, teams call out the square. Nothing is saved ---------- */
+function classSetup(){S.cls=S.cls||{n:3,src:params.get('lab')?'lab':'mix',lab:curLab().id};const C=S.cls;S.step=0;if(!S.J0)S.J0=JSON.stringify(J);startRound();const pill=(k,v,t)=>`<button type="button" class="pill" data-k="${k}" data-v="${v}" aria-pressed="${String(C[k])===String(v)}">${t}</button>`;
+ ovOpen(`<h3 id="ovT"><img src="assets/modes/class.webp" alt="" width="48" height="48" style="vertical-align:-12px"> Class Hunt</h3><p style="margin:2px 0 10px">Put this on the projector. Teams race to call out the square, such as <b>C4</b>. Tap the piece they pick, then give the team a point. Nothing is saved.</p><b>Teams</b><div class="opts">${[2,3,4].map(n=>pill('n',n,n)).join('')}</div><b>Slips</b><div class="opts">${pill('src','mix','🎲 Mix')}${pill('src','safety','🦺 Safety')}${pill('src','lab','🧪 One lab')}</div><div class="opts ${C.src==='lab'?'':'hidden'}" id="clsLab"><select aria-label="Which lab">${LB.LABS[J.course].map(l=>`<option value="${l.id}" ${l.id===C.lab?'selected':''}>${esc(labT(l))}</option>`).join('')}</select></div>`,
+  [['Start the hunt →',()=>{C.score=Array(+C.n).fill(0);big(true);startRound();renderTeams()}],['Never mind',()=>{S.mode='shift';startMode();toTop()}]]);
+ $('ovBox').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{C[b.dataset.k]=b.dataset.v;$('ovBox').querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));$('clsLab').classList.toggle('hidden',C.src!=='lab')});$('clsLab').firstElementChild.onchange=e=>{C.lab=e.target.value}}
+function classRoom(){const C=S.cls,q=t=>PBx.shuf(PBx.bank(t,J.course),Math.random);S.scene=SC.order[Math.floor(Math.random()*4)];if(C.src==='lab'){const l=LB.labOf(J.course,C.lab);return l&&make(S.scene,LB.labKeys(J.course,l.id,L=>PBx.shuf(L,Math.random)),8,{fill:32,pool:PBx.ids(J.course).concat(l.gear.map(g=>g[0]))})}
+ const L=(C.src==='safety'?['emg','emg','waste']:['use','twin','emg','use','waste','twin']).map(q),ks=[];for(let i=0;i<60;i++){const k=L[i%L.length].shift();if(k&&!ks.includes(k))ks.push(k)}return make(S.scene,ks,8,{fill:36,test:C.src==='safety'?null:oneWaste})}
+function renderTeams(){const C=S.cls,t=$('teams');t.classList.remove('hidden');t.innerHTML=C.score.map((s,i)=>`<div class="team" style="--tc:${TEAMS[i][1]}"><button type="button" data-i="${i}" data-d="1" aria-label="${TEAMS[i][0]} team: ${s} points. Add a point"><span style="color:${TEAMS[i][1]}">${TEAMS[i][0]}</span><b>${s}</b></button><button type="button" data-i="${i}" data-d="-1" aria-label="Take a point from ${TEAMS[i][0]}">−</button></div>`).join('');t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;C.score[i]=Math.max(0,C.score[i]+ +b.dataset.d);snd(b.dataset.d==='1'?'ok':'tap');renderTeams()})}
+function classEnd(){const C=S.cls,m=Math.max(...C.score),w=C.score.map((s,i)=>s===m?TEAMS[i][0]:'').filter(Boolean);snd('win');S.phase='over';ovOpen(`<h3 id="ovT">${m===0?'All 8 found!':w.length>1?'It’s a tie: '+w.join(' and ')+'!':'🏆 '+w[0]+' team wins!'}</h3><p style="font-size:22px;font-weight:800">${C.score.map((s,i)=>TEAMS[i][0]+' '+s).join(' · ')}</p>`,[['New room, keep the score →',()=>{startRound();renderTeams()}],['Start over',()=>{big(false);classSetup()}],['Close',()=>{big(false);S.mode='shift';startMode();toTop()}]]);try{if(m&&window.ddParty&&ddParty.celebrate)ddParty.celebrate()}catch(e){}}
+
+/* ---------- list view (screen readers, switch control, or anyone who prefers a list) ---------- */
+function list(){loupeClose();const c=cur();if(S.phase!=='find')return;const o=$('ov');$('ovBox').innerHTML=`<h3 id="ovT">☰ Everything in this room</h3><p style="margin:2px 0"><b>${esc(c.text)}</b></p><div class="list">${S.b.items.map(q=>{const d=PBx.def(q.id),f=S.found.has(q.n);return `<button type="button" data-n="${q.n}" class="${f?'found':''}">${d.part?'<span></span>':ART.icon(q.id,{liq:q.liq})}<span>${d.part?(f?'✓ ':'')+'<b>'+esc(d.name)+'</b>: '+esc(d.look):f?'✓ '+esc(d.name):esc(d.look[0].toUpperCase()+d.look.slice(1))}</span></button>`}).join('')}</div><div class="row"><button type="button" class="dd-btn-quiet" id="lClose">Back to the room</button></div>`;
+ o.classList.remove('hidden');o.scrollTop=0;$('lClose').onclick=()=>{o.classList.add('hidden');$('listBtn').focus({preventScroll:true})};$('ovBox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{o.classList.add('hidden');const q=S.b.items[+b.dataset.n];if(!isNarrow())centerOn(q.x,q.y-q.h/2);tapItem(q)});$('ovBox').focus({preventScroll:true})}
+
+/* ---------- book, journey, badges, replay ---------- */
+function renderBook(){const I=PBx.ids(J.course),n=I.filter(i=>medal(i)).length,g=I.filter(i=>medal(i)===3).length;$('bookChip').textContent=n+'/'+I.length+' · 🥇 '+g;if(!$('bookPanel').open)return;$('book').innerHTML=PBx.FAMS.concat([['lab','🧪 Lab-day extras']]).map(f=>`<h3 class="fam">${f[1]}</h3><div class="book">${(f[0]==='lab'?LB.extras(J.course):I.filter(i=>PBx.G[i].fam===f[0])).map(i=>`<button type="button" class="stk m${medal(i)}" data-i="${i}">${ART.icon(i)}${esc(PBx.G[i].name)}<small>${MED[medal(i)]||'no sticker yet'}</small></button>`).join('')}</div>`).join('');$('book').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>gearCard(b.dataset.i))}
+function gearCard(id){const g=PBx.G[id],tw=PBx.PAIRS.filter(p=>(p[0]===id||p[1]===id)&&PBx.inCourse(p[0],J.course)&&PBx.inCourse(p[1],J.course));toTop();ovOpen(`<h3 id="ovT">${esc(g.name)} ${MED[medal(id)]}</h3><div style="height:170px;display:grid;place-items:center"><div style="height:170px">${ART.icon(id).replace('<svg','<svg style="height:170px"')}</div></div><p><b>${esc(g.fact)}</b></p>${tw.length?`<div class="meet">${tw.map(p=>{const o=p[0]===id?p[1]:p[0];return `<div class="gear"><div class="p">${ART.icon(o)}</div><div><b>vs. ${esc(PBx.low(PBx.G[o].name))}</b>${esc(p[2])}</div></div>`}).join('')}</div>`:''}`,[['Back',()=>{if(window.ddView)ddView.reveal($('bookPanel'),{block:'start'})}]])}
+$('bookPanel').addEventListener('toggle',renderBook);
+const BADGES=[['first','🔎 First find','Find one piece on the first tap',()=>J.right>=1],['f25','🧺 Full basket','25 first-tap finds',()=>J.right>=25],['f100','🏪 Stockroom pro','100 first-tap finds',()=>J.right>=100],['s5','🔥 Warm-up','5 in a row',()=>J.best>=5],['s12','🌋 On a roll','12 in a row',()=>J.best>=12],['rooms','🗺️ Every room','Earn a star in all 4 rooms',()=>SC.order.every(s=>SKILLS.some(k=>J.stars[k+'|'+s]))],['safe','🥽 Safety captain','A star in Safety in 2 rooms',()=>SC.order.filter(s=>J.stars['haz|'+s]).length>=2],['twin','👯 No more mix-ups','3 stars in Look-alikes',()=>SC.order.some(s=>J.stars['twin|'+s]===3)],['read','📏 Sharp eye','3 stars in Readings',()=>SC.order.some(s=>J.stars['read|'+s]===3)],['lab3','🧪 Lab ready','Get ready for 3 labs',()=>Object.keys(J.labs).length>=3],['ready','🦺 Safety star','A star in all 4 Lab Safety topics',()=>SAFE.every(s=>J.saf[s[0]])],['build','🔧 Builder','Build 3 setups',()=>Object.keys(J.build).length>=3],['chaos','🌪️ Chaos survivor','Finish chaos level 5',()=>Object.keys(J.chaos).some(k=>+k>=5)],['total','🌀 Chaos legend','Finish level 10',()=>Object.keys(J.chaos).some(k=>+k>=10)],['ace','📝 Perfect check','12 of 12 on a Skill Check',()=>J.badges.ace],['nib','🐭 Nib’s best friend','Find 5 of Nib’s hats',()=>J.hats.length>=5],['gold','🥇 Golden shelf','10 gold stickers',()=>Object.keys(J.got).filter(i=>medal(i)===3).length>=10],['school','🎓 Graduate','Finish all 8 lessons',()=>PBx.FAMS.every(f=>J.lesson[f[0]])]];
+function badge(){if(S.mode==='class')return;BADGES.forEach(b=>{if(!J.badges['b_'+b[0]]&&b[3]()){J.badges['b_'+b[0]]=1;save();toast('🏅 New badge: '+b[1])}});renderJ()}
+function renderJ(){const L=Math.floor(J.xp/120)+1;$('jChip').textContent='Level '+L;$('lvl').textContent='Level '+L;$('xpFill').style.width=(J.xp%120)/1.2+'%';$('xpTxt').textContent=J.xp%120+' / 120 XP';$('nibN').textContent=J.hats.length+' of '+ART.HATS.length;$('nibs').innerHTML=ART.HATS.map((h,i)=>`<span title="${J.hats.includes(i)?h[0]:'Not found yet'}">${J.hats.includes(i)?`<svg viewBox="-26 -60 52 62" role="img" aria-label="${h[0]}">${ART.nib({hat:i})}</svg>`:'?'}</span>`).join('');$('badges').innerHTML=BADGES.map(b=>`<div class="bdg ${J.badges['b_'+b[0]]?'got':''}"><b>${b[1]}</b>${b[2]}${J.badges['b_'+b[0]]?' ✓':''}</div>`).join('')}
+function renderReplay(){const r=rp();if(!r)return;r.panel($('replayPanel'),{skills:Object.keys(PBx.TYPES),onReview:()=>{S.mode='review';startMode();toTop()}});const n=r.dueCount();$('dueChip').hidden=!n;$('dueChip').textContent='🔁 '+n+' to review'}
+
+/* ---------- keyboard ---------- */
+function kmove(dx,dy){const I=S.b.items;let c=I[S.kbd];if(!c){S.kbd=0;c=I.slice().sort((a,b)=>a.x+a.y-b.x-b.y)[0];S.kbd=c.n}else{let best=null,bv=9e9;for(const q of I){if(q===c)continue;const ax=q.x-c.x,ay=(q.y-q.h/2)-(c.y-c.h/2),al=ax*dx+ay*dy,off=Math.abs(ax*dy)+Math.abs(ay*dx);if(al<=6)continue;const v=al+off*2.2;if(v<bv){bv=v;best=q}}if(!best)return;c=best;S.kbd=c.n}
+ $('fx').innerHTML=`<rect x="${c.x-c.w/2-9}" y="${c.y-c.h-9}" width="${c.w+18}" height="${c.h+18}" rx="14" fill="none" stroke="#fff" stroke-width="12"/><rect x="${c.x-c.w/2-9}" y="${c.y-c.h-9}" width="${c.w+18}" height="${c.h+18}" rx="14" fill="none" stroke="#4b57d1" stroke-width="6"/>`;const b=box(),px=c.x*view.s+view.x,py=(c.y-c.h/2)*view.s+view.y;if(px<60||px>b.w-60||py<60||py>b.h-60)centerOn(c.x,c.y-c.h/2);{const d=PBx.def(c.id);say(d.part?d.name+': '+d.look:d.look)}if($('dark'))lightAt(c.x*view.s+view.x,(c.y-c.h/2)*view.s+view.y)}
+document.addEventListener('keydown',e=>{S.kbdUser=true;if(e.ctrlKey||e.metaKey||e.altKey)return;const ov=!$('ov').classList.contains('hidden');
+ if(e.key==='Escape'&&S.lq){$('lpNo').click();return}if(S.lq){if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('lpYes')?$('lpNo'):$('lpYes')).focus()}return}
+ if(e.key==='Escape'){if(ov&&$('lClose'))$('lClose').click();else if(document.body.classList.contains('big'))big(false);return}if(ov){if(e.key==='Tab'){const F=[...$('ovBox').querySelectorAll('button')];if(!F.length)return;const a=document.activeElement;if(e.shiftKey&&(a===F[0]||a===$('ovBox'))){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&a===F[F.length-1]){e.preventDefault();F[0].focus()}}return}
+ const onStage=document.activeElement===$('stage'),A={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(onStage&&A){e.preventDefault();kmove(A[0],A[1]);return}if(onStage&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(S.phase==='done')$('nextBottom').click();else if(S.b.items[S.kbd])tapItem(S.b.items[S.kbd]);return}
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key==='+'||e.key==='=')zoomAt(1.35);if(e.key==='-')zoomAt(1/1.35);if((e.key==='h'||e.key==='H')&&S.mode!=='check'&&S.mode!=='rush')hint();if(e.key==='n'||e.key==='N'){if(S.phase==='done')next()}});
+document.addEventListener('pointerdown',()=>{S.kbdUser=false},true);
+
+/* ---------- buttons ---------- */
+$('hintBtn').onclick=hint;$('showBtn').onclick=showMe;$('listBtn').onclick=list;
+$('nextBottom').onclick=()=>{next();if(S.kbdUser)$('stage').focus({preventScroll:true})};
+function big(on){document.body.classList.toggle('big',on);$('bigBtn').setAttribute('aria-pressed',on);$('bigBtn').textContent=on?'✕ Close big view':'⛶ Big view';placeFb();fitView();if(!on)toTop()}
+$('bigBtn').onclick=()=>big(!document.body.classList.contains('big'));
+$('sndBtn').onclick=()=>{J.snd=!J.snd;save();sndUI();snd('ok')};const sndUI=()=>{$('sndBtn').setAttribute('aria-pressed',J.snd);$('sndBtn').textContent=J.snd?'🔊 Sound':'🔇 Sound'};
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to erase';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;const c=J.course;J=blank();J.course=c;save();const r=rp();if(r)r.reset();$('resetBtn').textContent='Reset progress';renderAll();startMode()}}
+/* a setup from another course: go to this course’s first one */
+function fixSet(){const B=SU.builds(J.course);if(!B.includes(S.set))S.set=B[0]}
+function buildCourse(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="pill" aria-pressed="${c===J.course}">CHEM ${c}</button>`).join('');$('coursePick').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{J.course=COURSES[i];fixSet();save();R=null;buildCourse();renderAll();startMode()})}
+function renderAll(){renderJ();renderReplay();renderBook();sndUI()}
+/* logo: Nib peeking out of a beaker (assets/logo.webp takes over when it exists) */
+const drawnLogo=()=>{$('logo').innerHTML=`<svg viewBox="-60 -118 120 122"><circle cx="0" cy="-57" r="58" fill="#e7f4fb" stroke="#54405f" stroke-width="3"/><g transform="translate(0 -44) scale(1.15)">${ART.nib({hat:4})}</g><g transform="scale(1.12)">${ART.item('beaker',{liq:'#ffb3a6'})}</g></svg>`};
+{const g=new Image();g.alt='';g.onerror=drawnLogo;g.src='assets/logo.webp';$('logo').appendChild(g)}
+
+/* ---------- deep links, tour, start ---------- */
+{const c=(params.get('course')||'').toUpperCase(),m=params.get('mode'),k=params.get('skill'),s=params.get('scene'),l=+params.get('lesson');if(COURSES.includes(c))J.course=c;if(J.rounds)S.mode='shift';if(MODES.some(x=>x.id===m))S.mode=m;if(SKILLS.includes(k)){S.skill=k;if(!m)S.mode='shift'}if(SC.all[s])S.scene=s;if(l>=1&&l<=8){S.lesson=l-1;if(!m)S.mode='school'}{const b=params.get('lab'),t=params.get('topic'),q=params.get('setup'),v=+params.get('level');if(b&&LB.labOf(J.course,b)){J.lab[J.course]=b;if(!m)S.mode='labs'}if(SAFE.some(x=>x[0]===t)){S.saf=t;if(!m)S.mode='safety'}if(SU.builds(J.course).includes(q)){S.set=q;if(!m)S.mode='build'}if(v>=1&&v<100){S.lv=v;if(!m)S.mode='chaos'}}if(params.get('try'))S.mode=params.get('try').startsWith('fault|')?'safety':'shift';if(S.mode==='safety'&&params.get('try'))S.saf='fault'}
+const TOUR_STEPS=[['#modes','<b>Start with Gear School.</b> It shows you each piece, then you find it. <b>Lab Day</b> gets you ready for this week’s experiment.<br>Then practice: <b>Stockroom Shift</b>, the <b>Daily Scene</b>, <b>Build It</b>, <b>Lab Safety</b>, and <b>Chaos Shift</b>, which gets messier every level. Test yourself last.'],['#pick1','Pick a lesson, a lab, a setup or a level here. Stars show your best round.'],['#clue','This is your <b>slip</b>. It may give a name, a shape, a job, or a <b>reading</b> such as 32.5 mL.'],['#stagebox','<b>Tap the piece</b> in the room. Drag to look around, and pinch or press + and − to zoom. A wrong tap tells you what you touched. On a reading slip, a tap opens a <b>close-up</b> first, and looking is free.'],['#side','<b>💡 Hint</b> tells you what to look for, then where. <b>👀 Show me</b> points to it. <b>☰ List view</b> turns the room into buttons.'],['.tools','<b>⛶ Big view</b> fills the screen. On a computer, <b>Class hunt</b> lets teams play on the projector. Nothing is saved there.'],['#bookPanel','The <b>Equipment Book</b> has every piece, its job and its look-alikes. First-tap finds earn stickers.'],['#skillPanel','Slips you miss come back tomorrow in <b>🔁 Review</b>. Saved on this device.']];
+fixSet();buildCourse();placeFb();renderAll();startMode();if(['lab','topic','setup','level','try'].some(k=>params.get(k))||params.get('mode')==='class')setTimeout(toTop,60);if(PROJECT)big(true);
+if(window.ddTour)ddTour.init({id:'lablostfound',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.rounds&&!J.xp,auto:()=>!params.get('mode')&&!params.get('try')&&!params.get('skill')&&!params.get('lab')&&!params.get('topic')&&!params.get('setup')&&!params.get('level')&&!PROJECT});
+addEventListener('load',()=>{placeFb();fitView();try{if(window.ddView&&ddView.inCanvas&&ddView.inCanvas())$('bigBtn').classList.add('hidden')}catch(e){}});
+/* 📺 Present to class (?present or Shift+P): "which piece would you use?" questions for the Final Boss Class Game (c[0] is right) */
+function cgpMake(n){const out=[];for(const k of PBx.shuf(PBx.bank('use',J.course),Math.random)){if(out.length>=n)break;const c=PBx.clue(k),g=PBx.G[c.id],no=new Set(c.avoid.concat(c.ok)),tw=PBx.PAIRS.filter(p=>!p.lab).filter(p=>p[0]===c.id||p[1]===c.id).map(p=>p[0]===c.id?p[1]:p[0]),fam=PBx.ids(J.course).filter(i=>PBx.G[i].fam===g.fam),w=[...new Set(tw.concat(PBx.shuf(fam,Math.random)))].filter(i=>!no.has(i)&&PBx.inCourse(i,J.course)).slice(0,3);if(w.length<3)continue;out.push({t:'Lab equipment',q:c.text.replace(/Find (it|them)\.$/,'Which piece is it?'),c:[g.name].concat(w.map(i=>PBx.G[i].name)),x:[''].concat(w.map(i=>PBx.G[i].fact)),h:'Look for '+g.look+'.',w:g.fact})}return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return J.course},make:cgpMake,hostIn:'#practice'})});
+</script>
+</body></html>
