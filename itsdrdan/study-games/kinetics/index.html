@@ -616,6 +616,9 @@ const PLOT_RX=[
 const PLOT_NAME=['[A] vs t','ln[A] vs t','1/[A] vs t'];
 const conc=(o,A0,k,t)=>o===0?A0-k*t:o===1?A0*Math.exp(-k*t):1/(1/A0+k*t);
 const halfLife=(o,A0,k)=>o===0?A0/(2*k):o===1?Math.LN2/k:1/(k*A0);
+/* Subtraction keeps the fewest DECIMAL PLACES (Dr. Dan, 2026-12-23): sig figs left in a − b when both have 3 sig figs (0 when rounding adds a digit, like 9.96 → 10.0) */
+const diffDP=(a,b)=>Math.min(...[a,b].map(x=>2-Math.floor(Math.log10(Number(x.toPrecision(3)))+1e-9)));
+function diffSF(a,b){const dp=diffDP(a,b),d=Math.abs(a-b)*(1+1e-12),r=Math.round(d*10**dp)/10**dp,D=x=>Math.floor(Math.log10(x)+1e-9);return r>0&&D(r)===D(d)?dp+1+D(r):0}
 function plotSet(order){const rx=order==null?pick(PLOT_RX):pick(PLOT_RX.filter(r=>r.o===order)),o=rx.o;
  const A0=rx.eth?pick([0.0250,0.0300,0.0350]):pick([0.100,0.200,0.250,0.400,0.500,0.800,1.00]),dt=rx.eth?1:pick(rx.u==='min'?[5,10,15,20]:[10,20,25,50,100,200]),F=0.2+Math.random()*0.2,tE=5*dt;
  const k=r3(o===0?A0*(1-F)/tE:o===1?-Math.log(F)/tE:(1/F-1)/(A0*tE));
@@ -633,11 +636,13 @@ const PLOTS=[
   return mc(A[D.o],[...A.filter((x,i)=>i!==D.o).map(x=>[x,'Look again: on that plot the points bend away from the dashed line through the first and last points.']),['All three are straight','Only one way of plotting the data gives a straight line; the other two curve.']],
    {topic:'Which plot is straight',sec:'12.4',chk:{kind:'which'},data:D,prompt:`${rxq(D.rx.eq)}Here is the same data plotted three ways. What is the order?`,html:plotTable(D)+plotsSVG(D.pts),
     hint:'The dashed line joins the first and last points. On the straight plot, every point sits on that line.',why:`The <b>${PLOT_NAME[D.o]}</b> plot is a straight line, so the reaction is <b>${ord[D.o]} order</b>: ${INT_LAW[D.o]} has the form y = mx + b.`})},
- ()=>{const D=plotSet(),p0=D.pts[0],p5=D.pts[5],fn=[c=>c,c=>Math.log(c),c=>1/c][D.o],slope=(fn(p5[1])-fn(p0[1]))/(p5[0]-p0[0]),k=D.o===2?slope:-slope;
-  return {type:'num',answer:k,tol:0.03,sf:3,unit:kUnit(D.o,D.u),topic:'k from a straight-line plot',sec:'12.4',chk:{kind:'kslope'},data:D,
-   prompt:`${rxq(D.rx.eq)}Find k from the straight plot. Use the first and last points.`,html:plotTable(D)+plotsSVG(D.pts),
-   hint:`First find which plot is straight. Then slope = Δy/Δt between the first and last points: zero order slope = −k, first order (ln[A]) slope = −k, second order (1/[A]) slope = +k.`,
-   why:`The <b>${PLOT_NAME[D.o]}</b> plot is straight (${ord[D.o]} order). Its slope from the first and last points:${ceq(`slope = ${F(`${[p5,p0].map(p=>D.o===0?fmt(p[1],3)+' M':D.o===1?`ln(${fmt(p[1],3)})`:fmt(1/p[1],3)+' M⁻¹').join(' − ')}`,`${p5[0]} ${D.u} − ${p0[0]} ${D.u}`)} = ${fmt(slope,3)} ${kUnit(D.o,D.u)}`)}${D.o===2?'For second order the slope is +k:':'For this plot the slope is −k:'}${ceq(`k = <b>${fmt(k,3)} ${kUnit(D.o,D.u)}</b>`)}`}},
+ ()=>{let D,sf;do{D=plotSet();const [a,b]=[D.pts[0][1],D.pts[5][1]].map(c=>D.o===2?1/c:c);sf=D.o===1?3:Math.min(3,diffSF(a,b))}while(sf<2);/* first order goes through ln: log rules, unchanged */
+  const p0=D.pts[0],p5=D.pts[5],fn=[c=>c,c=>Math.log(c),c=>1/c][D.o],slope=(fn(p5[1])-fn(p0[1]))/(p5[0]-p0[0]),k=D.o===2?slope:-slope;
+  const dp=diffDP(fn(p0[1]),fn(p5[1]));
+  return {type:'num',answer:k,tol:0.03,sf,...(sf<3?{abs:0.51*10**(Math.floor(Math.log10(k))-1)}:{}),unit:kUnit(D.o,D.u),topic:'k from a straight-line plot',sec:'12.4',chk:{kind:'kslope'},data:D,
+   prompt:`${rxq(D.rx.eq)}Find k from the straight plot. Use the first and last points. The times are exact.`,html:plotTable(D)+plotsSVG(D.pts),
+   hint:`First find which plot is straight. Then slope = Δy/Δt between the first and last points: zero order slope = −k, first order (ln[A]) slope = −k, second order (1/[A]) slope = +k. For [A] or 1/[A], the subtraction keeps the fewest decimal places, and that sets the sig figs.`,
+   why:`The <b>${PLOT_NAME[D.o]}</b> plot is straight (${ord[D.o]} order). Its slope from the first and last points:${ceq(`slope = ${F(`${[p5,p0].map(p=>D.o===0?fmt(p[1],3)+' M':D.o===1?`ln(${fmt(p[1],3)})`:fmt(1/p[1],3)+' M⁻¹').join(' − ')}`,`${p5[0]} ${D.u} − ${p0[0]} ${D.u}`)} = ${fmt(slope,3)} ${kUnit(D.o,D.u)}`)}${D.o===1?'':`The subtraction is good to ${dp} decimal place${dp===1?'':'s'}, which leaves ${sf} sig figs. `}${D.o===2?'For second order the slope is +k:':'For this plot the slope is −k:'}${ceq(`k = <b>${fmt(k,sf)} ${kUnit(D.o,D.u)}</b>`)}`}},
  ()=>{const D=plotSet(),t=halfLife(D.o,D.A0,D.k);
   return {type:'num',answer:t,tol:0.01,sf:3,unit:D.u,topic:'Half-life',sec:'12.4',video:D.o===1?'half':undefined,chk:{kind:'half',o:D.o,A0:D.A0,k:D.k},
    prompt:`${rxq(D.rx.eq)}This reaction is <b>${ord[D.o]} order</b> with k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}${D.o===1?'':` and [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M`}. What is its half-life?`,

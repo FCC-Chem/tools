@@ -18,6 +18,8 @@
   var eq = function (s) { return [{ type: 'eq', text: s }]; };
   var b = function (s) { return '<b>' + s + '</b>'; };
   var K = function (c) { return c + 273.15; };
+  /* kelvin as shown in worked steps: the °C reading has 1 decimal place, so the sum keeps 1 (27.0 + 273.15 = 300.2). Answers use the full value. */
+  var Ks = function (c) { return ((Math.round(c * 10) + 2732) / 10).toFixed(1); };
   /* molar masses as printed in the problem: 32.00 stays "32.00", 4.003 stays "4.003" */
   var mm = function (x) { return x.toFixed(x < 10 ? 3 : 2); };
 
@@ -157,11 +159,11 @@
     var m = val(r, 1, 50), P = val(r, 0.5, 3), Tc = Number((10 + r() * 80).toFixed(1)), n = m / G[1], V = n * R * K(Tc) / P;
     return { q: 'What volume does ' + fmt(m) + ' g of ' + sub(G[0]) + ' (' + mm(G[1]) + ' g/mol) occupy at ' + fmt(P) + ' atm and ' + Tc.toFixed(1) + ' °C? (R = 0.08206 L·atm/mol·K)',
       a: V, u: ' L',
-      wrong: [[n * R * Tc / P, 'This uses °C. Gas laws need kelvin: ' + Tc.toFixed(1) + ' + 273.15 = ' + K(Tc).toFixed(2) + ' K.'],
+      wrong: [[n * R * Tc / P, 'This uses °C. Gas laws need kelvin: ' + Tc.toFixed(1) + ' + 273.15 = ' + Ks(Tc) + ' K.'],
         [m * R * K(Tc) / P, 'This uses grams as n. Change grams to moles first.'],
         [n * 8.314 * K(Tc) / P, 'This uses R = 8.314 J/mol·K. With atm and L, use R = 0.08206 L·atm/mol·K.']],
       h: 'PV = nRT, so V = nRT ÷ P. Use moles and kelvin.',
-      w: 'n = ' + fmt(m) + ' g ÷ ' + mm(G[1]) + ' g/mol = ' + fmt(n) + ' mol; T = ' + K(Tc).toFixed(2) + ' K; V = (' + fmt(n) + ')(0.08206)(' + K(Tc).toFixed(2) + ') ÷ ' + fmt(P) + ' = ' + b(fmt(V) + ' L') + '.' };
+      w: 'n = ' + fmt(m) + ' g ÷ ' + mm(G[1]) + ' g/mol = ' + fmt(n) + ' mol; T = ' + Ks(Tc) + ' K; V = (' + fmt(n) + ')(0.08206)(' + Ks(Tc) + ') ÷ ' + fmt(P) + ' = ' + b(fmt(V) + ' L') + '.' };
   });
 
   add('1A', 'combined', 'gases', 2, function (r) {
@@ -173,7 +175,7 @@
         [V1 * (P2 / P1) * (K(T2) / K(T1)), 'The pressure ratio is flipped. Higher pressure means a smaller volume: V₂ = V₁ × (P₁ ÷ P₂) × (T₂ ÷ T₁).'],
         [V1 * (P1 / P2), 'This ignores the temperature change. Volume also scales with kelvin temperature.']],
       h: 'Combined gas law: P₁V₁/T₁ = P₂V₂/T₂, with T in kelvin.',
-      w: 'V₂ = ' + fmt(V1) + ' L × (' + fmt(P1) + ' ÷ ' + fmt(P2) + ') × (' + K(T2).toFixed(2) + ' K ÷ ' + K(T1).toFixed(2) + ' K) = ' + b(fmt(V2) + ' L') + '.' };
+      w: 'V₂ = ' + fmt(V1) + ' L × (' + fmt(P1) + ' ÷ ' + fmt(P2) + ') × (' + Ks(T2) + ' K ÷ ' + Ks(T1) + ' K) = ' + b(fmt(V2) + ' L') + '.' };
   });
 
   /* ---------- build one question ---------- */

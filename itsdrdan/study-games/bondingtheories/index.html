@@ -649,6 +649,23 @@ function lpAngles(bondAngs, n) {
   const out = []; gaps.forEach(g => { for (let j = 1; j <= g.k; j++) out.push(g.s + g.size * j / (g.k + 1)); });
   return out;
 }
+/* where a number badge (r = 10) can sit on atom i without covering lone-pair dots, bonds or other atoms: the usual upper-right spot if it is free, else the free spot nearest to it */
+function badgeSpot(S, P, angs, i) {
+  const p = P[i], dots = [], segs = S.bonds.map(b => [P[b.a], P[b.b]]);
+  S.atoms.forEach((a, j) => lpAngles(angs[j], a.lp || 0).forEach(t => { const cx = P[j].x + Math.cos(t) * 24, cy = P[j].y + Math.sin(t) * 24, ox = -Math.sin(t) * 4.2, oy = Math.cos(t) * 4.2; dots.push([cx + ox, cy + oy], [cx - ox, cy - oy]); }));
+  const room = (x, y) => {
+    let m = Math.min(...dots.map(d => Math.hypot(d[0] - x, d[1] - y) - 13.5), 99);
+    segs.forEach(([a, b]) => { const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2, t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / L2)); m = Math.min(m, Math.hypot(a.x + t * (b.x - a.x) - x, a.y + t * (b.y - a.y) - y) - 15); });
+    P.forEach((q, j) => { if (j !== i) m = Math.min(m, Math.hypot(q.x - x, q.y - y) - 21); });
+    return m;
+  };
+  const x0 = p.x + 15, y0 = p.y - 16; let best = { x: x0, y: y0, m: room(x0, y0) };
+  if (best.m >= 0) return best;
+  const spots = [];
+  [22, 26, 30, 34].forEach(r => { for (let k = 0; k <= 12; k++) for (const s of [1, -1]) { const t = -0.8176 + s * k * Math.PI / 12, x = p.x + Math.cos(t) * r, y = p.y + Math.sin(t) * r; spots.push({ x, y, m: room(x, y) }); } });
+  const free = spots.find(s => s.m >= 0);
+  return free || spots.reduce((a, s) => s.m > a.m ? s : a, best);
+}
 /* ---------- flat molecule drawing (SVG) ---------- */
 function molSvg(S, o = {}) {
   const U = o.unit || 64, P = S.atoms.map(a => ({ x: a.x * U, y: a.y * U })), angs = S.atoms.map(() => []);
@@ -675,9 +692,9 @@ function molSvg(S, o = {}) {
     const lab = `<text x="${p.x.toFixed(1)}" y="${(p.y + 7).toFixed(1)}" text-anchor="middle" class="el el-${a.el}">${a.el}</text>`;
     const num = o.nums && o.nums[i];
     if (num) {
-      const st = o.marks && o.marks[i] ? ' ' + o.marks[i] : '';
-      out += `<g class="tapatom${o.sel === i ? ' sel' : ''}" data-atom="${i}" role="button" tabindex="0" aria-label="Atom ${num}: ${a.el}"><circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="17" fill="transparent" stroke="transparent"/>${lab}<circle class="tnum${st}" cx="${(p.x + 15).toFixed(1)}" cy="${(p.y - 16).toFixed(1)}" r="10"/><text class="tnumt" x="${(p.x + 15).toFixed(1)}" y="${(p.y - 12).toFixed(1)}" text-anchor="middle">${num}</text></g>`;
-      y0 = Math.min(y0, p.y - 30); x1 = Math.max(x1, p.x + 30);
+      const st = o.marks && o.marks[i] ? ' ' + o.marks[i] : '', B = badgeSpot(S, P, angs, i);
+      out += `<g class="tapatom${o.sel === i ? ' sel' : ''}" data-atom="${i}" role="button" tabindex="0" aria-label="Atom ${num}: ${a.el}"><circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="17" fill="transparent" stroke="transparent"/>${lab}<circle class="tnum${st}" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="10"/><text class="tnumt" x="${B.x.toFixed(1)}" y="${(B.y + 4).toFixed(1)}" text-anchor="middle">${num}</text></g>`;
+      x0 = Math.min(x0, B.x - 15); x1 = Math.max(x1, B.x + 15); y0 = Math.min(y0, B.y - 14); y1 = Math.max(y1, B.y + 14);
     } else out += lab;
   });
   if (S.charge) {
@@ -735,10 +752,10 @@ function moPic(kind) {
   if (kind === 'sb') art = `<ellipse cx="160" cy="75" rx="98" ry="40" ${BL}/>`;
   if (kind === 'sa') art = `<ellipse cx="100" cy="75" rx="46" ry="38" ${BL}/><ellipse cx="220" cy="75" rx="46" ry="38" ${CO}/>` + NODE_V;
   if (kind === 'pb') art = `<ellipse cx="44" cy="75" rx="27" ry="20" ${CO}/><ellipse cx="276" cy="75" rx="27" ry="20" ${CO}/><ellipse cx="160" cy="75" rx="80" ry="34" ${BL}/>`;
-  if (kind === 'pa') art = `<ellipse cx="44" cy="75" rx="24" ry="20" ${CO}/><ellipse cx="96" cy="75" rx="30" ry="29" ${BL}/><ellipse cx="224" cy="75" rx="30" ry="29" ${CO}/><ellipse cx="276" cy="75" rx="24" ry="20" ${BL}/>` + NODE_V;
+  if (kind === 'pa') art = `<ellipse cx="62" cy="75" rx="44" ry="31" ${CO}/><ellipse cx="129" cy="75" rx="23" ry="18" ${BL}/><ellipse cx="191" cy="75" rx="23" ry="18" ${CO}/><ellipse cx="258" cy="75" rx="44" ry="31" ${BL}/>` + NODE_V; /* antibonding: small lobes between the nuclei, large lobes outside */
   if (kind === 'pib') art = `<ellipse cx="160" cy="42" rx="98" ry="27" ${BL}/><ellipse cx="160" cy="108" rx="98" ry="27" ${CO}/>`;
   if (kind === 'pia') art = `<ellipse cx="108" cy="44" rx="42" ry="26" ${BL}/><ellipse cx="212" cy="44" rx="42" ry="26" ${CO}/><ellipse cx="108" cy="106" rx="42" ry="26" ${CO}/><ellipse cx="212" cy="106" rx="42" ry="26" ${BL}/>` + NODE_V;
-  return `<svg viewBox="0 0 320 150" style="width:340px" role="img" aria-label="Molecular orbital picture; blue and coral show the two phases">${AXIS}${art}${NUC(110, 210)}</svg>`;
+  return `<svg viewBox="0 0 320 150" style="width:340px" role="img" aria-label="Molecular orbital picture; blue and coral show the two phases">${AXIS}${art}${kind === 'pb' ? NUC(75, 245) : kind === 'pa' ? NUC(106, 214) : NUC(110, 210)}</svg>`; /* 2p end-on: each nucleus is where its two lobes meet */
 }
 /* ethene π picture: σ framework flat, p lobes above and below the plane */
 function etheneSvg() {
@@ -824,9 +841,9 @@ const T1_WHAT = [
     ['When two empty orbitals overlap between the nuclei', false, 'Empty orbitals have no electrons to share, so there is nothing to hold the atoms together.', 'empty-overlap']], hint: 'Each atom brings one electron to the bond.' },
   { q: 'Valence bond theory predicts that He₂ does not form. Why?', c: [
     ['Each He 1s orbital is full, so no half-filled orbital can overlap', true, 'With no unpaired electron, a He atom has nothing to share.'],
-    ['He atoms are too small for their 1s orbitals to overlap well', false, 'Size is not the problem: H atoms are smaller and still bond. He has no half-filled orbital.'],
-    ['Helium is a gas at room temperature, so its atoms stay apart', false, 'H₂, N₂ and O₂ are gases too, and they have bonds. Look at the electrons: He’s 1s is full.'],
-    ['A He–He bond would be ionic instead of covalent', false, 'Two identical atoms can’t transfer electrons to make ions. The real reason: no half-filled orbitals.']] },
+    ['He atoms are too small for their 1s orbitals to overlap well', false, 'Size is not the problem: H atoms are also very small, and they still bond. Count the electrons in each 1s orbital.'],
+    ['Helium is a gas at room temperature, so its atoms stay apart', false, 'H₂, N₂ and O₂ are gases too, and they have bonds. Count the electrons in each He 1s orbital.'],
+    ['A He–He bond would be ionic instead of covalent', false, 'Two identical atoms can’t transfer electrons to make ions. Count the electrons in each 1s orbital.']] },
   { q: 'Where is the shared electron pair of a σ bond most concentrated?', c: [
     ['Between the two nuclei, on the line joining them', true, 'σ (sigma) bonds put the density right on the internuclear axis, between the nuclei.'],
     ['Above and below the line joining the nuclei', false, 'That describes a π bond. A σ bond has its density on the axis.', 'sigma-vs-pi'],
@@ -1110,7 +1127,7 @@ function genBondType() {
   const c = sigmaPi(S), all = c.singles + 2 * c.doubles + 3 * c.triples;
   const p1 = { kind: 'bondtype', ask: 'What is each numbered bond made of? Bonds with the same number are the same kind.', spec: S, rows, answer: rows.map((r, k) => `${k + 1} ${r.title}: ${BTYPE[r.o]}`).join(' · '), hint: 'Single = 1 σ. Double = 1 σ + 1 π. Triple = 1 σ + 2 π.', solution: 'Every bond has exactly one σ (head-on overlap). Extra bonds in a double or triple bond are π (side-by-side 2p).' };
   const p2 = numPart(`Now count every bond in the whole ${F(M.f)} molecule.`, [
-    { key: 's', label: 'σ bonds', answer: c.s, diag: v => v === all && all !== c.s ? ['sigma-pi-total', SLIP['sigma-pi-total']] : v === rows.length ? ['count-kinds', 'Count every bond, not just the numbered kinds: each number can stand for several bonds.'] : v === c.s - c.h && c.h ? ['missed-CH-bonds', SLIP['missed-CH-bonds']] : ['sigma-count', 'One σ per line between two atoms, whatever the bond order.'] },
+    { key: 's', label: 'σ bonds', answer: c.s, diag: v => v === all && all !== c.s ? ['sigma-pi-total', SLIP['sigma-pi-total']] : v === rows.length ? ['count-kinds', 'Count every bond, not just the numbered kinds: each number can stand for several bonds.'] : v === c.s - c.h && c.h ? ['missed-CH-bonds', SLIP['missed-CH-bonds']] : ['sigma-count', 'One σ per pair of joined atoms, whatever the bond order.'] },
     { key: 'p', label: 'π bonds', answer: c.p, diag: v => v === c.doubles + c.triples && c.triples ? ['pi-count', 'A triple bond has <b>two</b> π bonds.'] : ['pi-count', 'Double = 1 π, triple = 2 π, single = 0.'] }], { hint: 'Use your labels: add up the σ and π over every bond.', solution: rows.map(r => `${r.n} × ${r.title}`).join(' + ') + ` → <b>${c.s} σ</b>, <b>${c.p} π</b>.` });
   return { topic: 'bondtype', tag: F(M.f), stem: `<p class="lead">${molTitle(M)}</p>`, tip: 'Single = 1σ. Double = 1σ + 1π. Triple = 1σ + 2π.', parts: [p1, p2] };
 }
@@ -1186,7 +1203,7 @@ function sigmaPi(S) { let s = 0, p = 0, h = 0; S.bonds.forEach(b => { s++; p += 
 function genCount() {
   const M = drawBag('count', MULTI), S = multiSpec(M), c = sigmaPi(S), all = c.singles + 2 * c.doubles + 3 * c.triples;
   const p = numPart(`Count the σ and π bonds in ${F(M.f)}.`, [
-    { key: 's', label: 'σ bonds', answer: c.s, diag: v => v === all && all !== c.s ? ['sigma-pi-total', SLIP['sigma-pi-total']] : v === c.s - c.h && c.h ? ['missed-CH-bonds', SLIP['missed-CH-bonds']] : v === c.s - c.doubles - c.triples ? ['sigma-pi-total', 'Double and triple bonds each contain one σ bond too.'] : ['sigma-count', 'Every line between two atoms (single, double or triple) has exactly one σ bond. Count the connections.'] },
+    { key: 's', label: 'σ bonds', answer: c.s, diag: v => v === all && all !== c.s ? ['sigma-pi-total', SLIP['sigma-pi-total']] : v === c.s - c.h && c.h ? ['missed-CH-bonds', SLIP['missed-CH-bonds']] : v === c.s - c.doubles - c.triples ? ['sigma-pi-total', 'Double and triple bonds each contain one σ bond too.'] : ['sigma-count', 'Every bond between two atoms (single, double or triple) has exactly one σ bond. Count the connections.'] },
     { key: 'p', label: 'π bonds', answer: c.p, diag: v => v === c.doubles + c.triples && c.triples ? ['pi-count', 'A triple bond has <b>two</b> π bonds.'] : v === 2 * c.doubles + 3 * c.triples ? ['sigma-pi-total', SLIP['sigma-pi-total']] : ['pi-count', 'Double = 1 π. Triple = 2 π. Singles have none.'] }], { hint: 'Every bond has one σ. Add 1 π for each double and 2 π for each triple.', solution: `${c.singles} single${c.doubles ? `, ${c.doubles} double` : ''}${c.triples ? `, ${c.triples} triple` : ''} bond${c.s > 1 ? 's' : ''} → <b>${c.s} σ</b> (one per bond) and <b>${c.p} π</b>${c.p ? ` (${c.doubles ? c.doubles + ' × 1' : ''}${c.doubles && c.triples ? ' + ' : ''}${c.triples ? c.triples + ' × 2' : ''})` : ''}.` });
   return { topic: 'count', tag: F(M.f), stem: `<p class="lead">${molTitle(M)}</p><div class="figure">${molSvg(S, { label: 'Structure of ' + (M.name || M.f) })}</div>`, tip: (M.tip ? M.tip + ' ' : '') + 'Single = 1σ. Double = 1σ + 1π. Triple = 1σ + 2π.', parts: [p] };
 }
@@ -1202,7 +1219,7 @@ function genLabel() {
   if (kind === 'pi') add(`${orbLab(A, 'sigma')} – ${orbLab(B, 'sigma')} (π)`, SLIP['pi-from-hybrid'], 'pi-from-hybrid');
   else if (A.el !== 'H' && B.el !== 'H') add(`${A.el} 2p – ${B.el} 2p (σ)`, 'In a molecule with hybridized atoms, σ bonds use the hybrid orbitals. Side-by-side 2p overlap makes π bonds.', 'sigma-from-p');
   const wrongHyb = h => ['sp', 'sp2', 'sp3'].filter(x => x !== h);
-  [A, B].forEach((X, k) => { if (X.el === 'H') { const other = k ? A : B; add(`${orbLab(other, kind)} – H ${hybH('sp3')} (σ)`.replace(/^(.*) – (H .*)$/, k ? '$1 – $2' : '$2 – $1'), SLIP['hydrogen-hybridized'], 'hydrogen-hybridized'); } });
+  [A, B].forEach((X, k) => { if (X.el === 'H') { const other = k ? A : B; const o = orbLab(other, kind), h = `H ${hybH('sp3')}`; add(`${k ? `${o} – ${h}` : `${h} – ${o}`} (σ)`, SLIP['hydrogen-hybridized'], 'hydrogen-hybridized'); } });
   if (kind === 'sigma') { const X = A.el !== 'H' ? A : B, Y = X === A ? B : A, wh = pick(wrongHyb(X.hyb)); const lab = X === A ? `${X.el} ${hybH(wh)} – ${orbLab(Y, 'sigma')} (σ)` : `${orbLab(Y, 'sigma')} – ${X.el} ${hybH(wh)} (σ)`; add(lab, `${X.el} here has ${X.nb.length} bonded atom${X.nb.length > 1 ? 's' : ''} + ${X.lp} lone pair${X.lp === 1 ? '' : 's'} = ${X.groups} groups, so it is ${hybH(X.hyb)}, not ${hybH(wh)}.`, tagSlip(X, wh)[0]); }
   if (kind === 'pi') add(`${A.el === 'H' ? 'H 1s' : A.el + ' 2s'} – ${B.el === 'H' ? 'H 1s' : B.el + ' 2s'} (π)`, 's orbitals are round and can only overlap head-on (σ). π needs side-by-side p orbitals.', 'pi-from-s');
   while (opts.length < 4) { const X = A.el !== 'H' ? A : B, wh = pick(wrongHyb(X.hyb)); add(X === A ? `${X.el} ${hybH(wh)} – ${orbLab(B, kind === 'pi' ? 'sigma' : kind)} (σ)` : `${orbLab(A, 'sigma')} – ${X.el} ${hybH(wh)} (σ)`, kind === 'pi' ? `That is a σ (head-on) overlap, and ${X.el} is ${hybH(X.hyb)}, not ${hybH(wh)}. The question asks about a π bond: side-by-side unhybridized 2p.` : `${X.el} has ${X.groups} electron groups, so it is ${hybH(X.hyb)}.`, kind === 'pi' ? 'sigma-vs-pi' : 'hyb-mismatch'); if (opts.length < 4 && kind === 'pi') add(`${orbLab(A, 'sigma')} – ${orbLab(B, 'sigma')} (σ)`, 'That describes the σ part of this bond. The question asks about a π bond.', 'sigma-vs-pi'); }
@@ -1328,7 +1345,7 @@ function genLcao() {
     const a = x.endsWith('a'), p = x.startsWith('pi');
     if (p !== isPi) return opt(MO_PICS[x], false, isPi ? 'The density here is above and below the axis, with none on it. That is π, not σ.' : 'The density here lies on the axis. That is σ, not π.', 'sigma-vs-pi');
     if (a !== isAnti) return opt(MO_PICS[x], false, isAnti ? 'Look between the nuclei: the phase flips and there is a node. That means antibonding (*).' : 'There is no node between the nuclei; the density adds up there. That means bonding, not *.', 'lcao-phase');
-    return opt(MO_PICS[x], false, k[0] === 's' ? 'This picture is built from round s orbitals (no small back lobes), so it is a 1s MO.' : 'The small outer lobes show this came from end-on 2p orbitals, not 1s.', 'lcao-source');
+    return opt(MO_PICS[x], false, k[0] === 's' ? 'This picture is built from round s orbitals (no back lobes), so it is a 1s MO.' : isAnti ? 'Each nucleus sits between two lobes of opposite phase, so this came from end-on 2p orbitals, not 1s.' : 'The small outer lobes show this came from end-on 2p orbitals, not 1s.', 'lcao-source');
   }));
   return { topic: 'lcao', tag: 'MO pictures', stem: `<div class="figure">${moPic(k)}</div><p class="note">Blue and coral are the two phases. Dots are the nuclei; a vertical dashed line marks a node between them.</p>`, tip: 'σ: density on the axis. π: above and below. A node between the nuclei means antibonding (*).', parts: [choicePart('Which molecular orbital is shown?', opts, { hint: 'First decide σ or π (on the axis or not). Then bonding or antibonding (node between the nuclei?).', solution: `${right}.` })] };
 }
@@ -1663,7 +1680,7 @@ function genIsomer() {
 }
 /* ---------- v20: bond strength and energy concepts (modeled on OpenStax exercise 64 and Tro test-bank items; original wording) ---------- */
 const BS_GROUPS = [['C–C', 'C=C', 'C≡C'], ['C–N', 'C=N', 'C≡N'], ['C–O', 'C=O', 'C≡O'], ['N–N', 'N=N', 'N≡N'], ['O–O', 'O=O'], ['H–F', 'H–Cl', 'H–Br', 'H–I'], ['C–F', 'C–Cl', 'C–Br', 'C–I'], ['C–H', 'N–H', 'O–H'], ['C–N', 'C–O'], ['C–C', 'C–N']]; /* C–C (345) vs C–O (350) is too close to call from average values */
-const BS_WHY = g => /[=≡]/.test(g.join('')) ? 'Between the same two atoms, more shared pairs → stronger and shorter: triple > double > single.' : /^H–/.test(g[0]) ? 'Down the halogen group the atoms get bigger, the bond gets longer, and overlap gets weaker.' : /^C–[FClBrI]/.test(g[0]) ? 'Bigger halogen → longer bond → weaker bond.' : 'Look each one up in the bond energy table (shown above).';
+const BS_WHY = g => /[=≡]/.test(g.join('')) ? 'Between the same two atoms, more shared pairs → stronger and shorter: triple > double > single.' : /^H–/.test(g[0]) ? 'Down the halogen group the atoms get bigger, the bond gets longer, and overlap gets weaker.' : /^C–(F|Cl|Br|I)$/.test(g[0]) ? 'Bigger halogen → longer bond → weaker bond.' : 'Look each one up in the bond energy table (shown above).';
 const T_BECON = [
   { q: 'Breaking a covalent bond in a gas-phase molecule is always…', c: [['endothermic: energy must be put in', true, 'D is always positive. Pulling bonded atoms apart takes energy.'], ['exothermic: energy is released', false, 'Energy is released when bonds <b>form</b>, not when they break.'], ['either one, depending on the bond', false, 'Every bond takes energy to break; that is why D is always positive.'], ['neither: there is no energy change at all', false, 'Bonded atoms are lower in energy than separate atoms, so breaking takes energy.']] },
   { q: 'A reaction is most likely to be exothermic when…', c: [['weak bonds are broken and strong bonds are formed', true, 'Little energy goes in, more comes out: ΔH = ΣD(broken) − ΣD(formed) is negative.'], ['strong bonds are broken and weak bonds are formed', false, 'That takes in more energy than it releases: endothermic.'], ['the products have weaker bonds than the reactants', false, 'Weaker product bonds release less energy than it took to break the reactants: endothermic.'], ['no bonds are broken', false, 'Reactions break and form bonds; compare their strengths.']] },
@@ -1806,13 +1823,13 @@ function skelInfo(g) {
 const SKEL = ['C=CC', 'CC#C', 'CC#N', 'C=CC=C', 'C=CC#N', 'C=C=C', 'N#CC#N', 'C#CC#C', 'CC(C)=O', 'C=CC=O', 'OC=O', 'NC=O', 'C#CCO', 'CC=CC#N', 'C=CC(=C)C', 'C1=CC=CC=C1', 'C1=CCCCC1', 'CC1=CC=CC=C1'];
 function sigmaDiag(I) {
   return v => v === I.heavy + I.hX && I.hC ? ['missed-CH-bonds', SLIP['missed-CH-bonds'] + ` In a line drawing the H atoms on carbon are hidden: ${I.hC} of them here.`]
-    : v === I.heavy ? ['missed-CH-bonds', 'You counted only the lines between drawn atoms. Every H (hidden on C, or written next to N/O) adds one σ bond.']
+    : v === I.heavy ? ['missed-CH-bonds', 'You counted only the bonds between drawn atoms. Every H (hidden on C, or written next to N/O) adds one σ bond.']
       : v === I.sigma + I.pi ? ['sigma-pi-total', SLIP['sigma-pi-total']]
         : v > I.heavy && v < I.sigma && I.hC ? ['missed-CH-bonds', `Close: you are ${I.sigma - v} short. Check every carbon for hidden H: a carbon needs 4 bonds, so one with 3 drawn bonds has 1 hidden H.`]
-        : ['sigma-count', 'σ = every line between atoms (one per single, double or triple bond) + one for each H, including the hidden H on carbons.'];
+        : ['sigma-count', 'σ = one for each pair of joined atoms (a single, double or triple bond each counts once) + one for each H, including the hidden H on carbons.'];
 }
 function piDiag(I) { return v => v === I.doubles + I.triples && I.triples ? ['pi-count', 'A triple bond has <b>two</b> π bonds.'] : v === 2 * I.doubles + 3 * I.triples ? ['sigma-pi-total', SLIP['sigma-pi-total']] : ['pi-count', 'Double = 1 π. Triple = 2 π. Hidden H atoms never add π bonds.']; }
-function hiddenH(I) { return `${I.heavy} line${I.heavy > 1 ? 's' : ''} between drawn atoms${I.hX ? ` + ${I.hX} H written on N/O` : ''} + ${I.hC} hidden C–H = <b>${I.sigma} σ</b>`; }
+function hiddenH(I) { return `${I.heavy} pair${I.heavy > 1 ? 's' : ''} of joined atoms in the drawing (a double or triple bond counts once)${I.hX ? ` + ${I.hX} H written on N/O` : ''} + ${I.hC} hidden C–H = <b>${I.sigma} σ</b>`; }
 function genSkelCount() {
   const smi = drawBag('skel', SKEL), g = parseSmi(smi), pos = layoutComp(g), I = skelInfo(g);
   const p = numPart(`Count the σ and π bonds in this molecule (${F(I.formula)}).`, [{ key: 's', label: 'σ bonds', answer: I.sigma, diag: sigmaDiag(I) }, { key: 'p', label: 'π bonds', answer: I.pi, diag: piDiag(I) }], { hint: `Each C has 4 bonds; the missing ones are C–H bonds that are not drawn. The formula ${F(I.formula)} tells you how many H atoms there are.`, solution: `${hiddenH(I)}. π: ${I.doubles ? I.doubles + ' double × 1' : ''}${I.doubles && I.triples ? ' + ' : ''}${I.triples ? I.triples + ' triple × 2' : ''}${I.pi ? '' : 'none'} = <b>${I.pi} π</b>.` });
@@ -1827,7 +1844,7 @@ const BOSS = [
 function genBoss() {
   const B = drawBag('boss', BOSS), g = parseSmi(B.smi), pos = B.pos ? B.pos.map(([x, y]) => ({ x, y })) : layoutComp(g), I = skelInfo(g);
   const parts = [
-    numPart(`Count every σ and π bond in ${B.name} (${F(I.formula)}).`, [{ key: 's', label: 'σ bonds', answer: I.sigma, diag: sigmaDiag(I) }, { key: 'p', label: 'π bonds', answer: I.pi, diag: piDiag(I) }], { hint: `${F(I.formula)} has ${I.hC + I.hX} H atoms: each one is a σ bond. Then count every line between the drawn atoms.`, solution: `${hiddenH(I)}. π: ${I.doubles} double bond${I.doubles === 1 ? '' : 's'} = <b>${I.pi} π</b>.` }),
+    numPart(`Count every σ and π bond in ${B.name} (${F(I.formula)}).`, [{ key: 's', label: 'σ bonds', answer: I.sigma, diag: sigmaDiag(I) }, { key: 'p', label: 'π bonds', answer: I.pi, diag: piDiag(I) }], { hint: `${F(I.formula)} has ${I.hC + I.hX} H atoms: each one is a σ bond. Then count each pair of joined atoms in the drawing once (a double bond has only one σ).`, solution: `${hiddenH(I)}. π: ${I.doubles} double bond${I.doubles === 1 ? '' : 's'} = <b>${I.pi} π</b>.` }),
     numPart(`How many carbons in ${B.name} are sp² hybridized?`, [{ key: 'c', label: 'sp² carbons', answer: I.hyb.sp2, diag: v => v === I.nC ? ['hyb-all', `Not every carbon: the CH₃ carbon${I.hyb.sp3 > 1 ? 's have' : ' has'} 4 groups (sp³).`] : v === I.hyb.sp3 ? ['hyb-swap', 'That is the sp³ count. sp² carbons have 3 groups: one double bond + two single bonds.'] : ['hyb-count', 'A carbon with one double bond has 3 groups → sp². A carbon with only single bonds has 4 → sp³.'] }], { hint: 'Any carbon in a double bond is sp². CH₃ carbons are sp³.', solution: `${I.hyb.sp2} sp² carbons (each is in one double bond) and ${I.hyb.sp3} sp³ (the CH₃ group${I.hyb.sp3 > 1 ? 's' : ''}).` })
   ];
   return { topic: 'boss', tag: B.name, stem: `<p class="lead">Boss molecule: <b>${B.name}</b>, ${F(I.formula)}</p><div class="figure">${skelSvg(g, pos, { label: 'Line drawing of ' + B.name })}</div><p class="note">Line drawing: corners and line ends are C; H atoms on C are hidden.</p>`, tip: 'Big molecule, same rules: one σ per bond and per H; 1 π per double bond.', parts };

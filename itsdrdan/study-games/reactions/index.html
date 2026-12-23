@@ -786,18 +786,18 @@ Gas evolution|Na2S + HI|NaI + H2S|Sulfide and acid produce H₂S.
 Gas evolution|NH4NO3 + NaOH|NaNO3 + NH3 + H2O|Ammonium and strong base release NH₃.
 Gas evolution|NH4Cl + KOH|KCl + NH3 + H2O|Ammonium and strong base release NH₃.
 Gas evolution|(NH4)2SO4 + NaOH|Na2SO4 + NH3 + H2O|Two ammonium ions yield two ammonia molecules.`;
-const MORE_EXAMPLES=`Combination|Zn + S|ZnS|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Al + S|Al2S3|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Ca + Br2|CaBr2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Mg + Br2|MgBr2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Al + Br2|AlBr3|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Zn + Cl2|ZnCl2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Zn + Br2|ZnBr2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Ca + N2|Ca3N2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Mg + N2|Mg3N2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Li + Cl2|LiCl|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|Sr + Cl2|SrCl2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
-Combination|BaO + H2O|Ba(OH)2|Combine the elements or oxide and water into the stated product. Balance using the smallest whole-number coefficients.
+const MORE_EXAMPLES=`Combination|Zn + S|ZnS|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Al + S|Al2S3|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Ca + Br2|CaBr2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Mg + Br2|MgBr2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Al + Br2|AlBr3|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Zn + Cl2|ZnCl2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Zn + Br2|ZnBr2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Ca + N2|Ca3N2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Mg + N2|Mg3N2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Li + Cl2|LiCl|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|Sr + Cl2|SrCl2|Combine the two elements into one product. Use the ion charges to write a neutral formula. Balance using the smallest whole-number coefficients.
+Combination|BaO + H2O|Ba(OH)2|A metal oxide plus water forms a metal hydroxide. Balance using the smallest whole-number coefficients.
 Decomposition|BaCO3|BaO + CO2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
 Decomposition|FeCO3|FeO + CO2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
 Decomposition|MnCO3|MnO + CO2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
@@ -809,7 +809,7 @@ Decomposition|Al(OH)3|Al2O3 + H2O|Heating causes the compound to decompose. Carb
 Decomposition|LiClO3|LiCl + O2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
 Decomposition|Ca(ClO3)2|CaCl2 + O2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
 Decomposition|Ba(ClO3)2|BaCl2 + O2|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
-Decomposition|KHCO3|K2CO3 + CO2 + H2O|Heating causes the compound to decompose. Carbonates release CO₂; hydroxides release water; chlorates release O₂. Keep polyatomic groups together when useful.
+Decomposition|KHCO3|K2CO3 + CO2 + H2O|Heating causes the compound to decompose. Bicarbonate decomposes to carbonate, CO₂ and water. Keep polyatomic groups together when useful.
 Single displacement|Zn + HBr|ZnBr2 + H2|Use the activity series: the more active metal or halogen displaces the less active one. Hydrogen and the halogens are diatomic in elemental form.
 Single displacement|Mg + HCl|MgCl2 + H2|Use the activity series: the more active metal or halogen displaces the less active one. Hydrogen and the halogens are diatomic in elemental form.
 Single displacement|Mg + HBr|MgBr2 + H2|Use the activity series: the more active metal or halogen displaces the less active one. Hydrogen and the halogens are diatomic in elemental form.
@@ -850,22 +850,22 @@ Neutralization|HCl + Ba(OH)2|BaCl2 + H2O|Neutralize every acidic H with OH to fo
 Neutralization|HNO3 + Ba(OH)2|Ba(NO3)2 + H2O|Neutralize every acidic H with OH to form water. Barium sulfate, if formed, precipitates; balance molecular species before writing ions.
 Neutralization|HBr + Ca(OH)2|CaBr2 + H2O|Neutralize every acidic H with OH to form water. Barium sulfate, if formed, precipitates; balance molecular species before writing ions.
 Neutralization|H2SO4 + Ba(OH)2|BaSO4 + H2O|Neutralize every acidic H with OH to form water. Barium sulfate, if formed, precipitates; balance molecular species before writing ions.
-Gas evolution|Na2CO3 + HBr|NaBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|K2CO3 + HBr|KBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NaHCO3 + HNO3|NaNO3 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NaHCO3 + HBr|NaBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|K2CO3 + HNO3|KNO3 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|Na2SO3 + HBr|NaBr + SO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|K2SO3 + HBr|KBr + SO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|Na2S + HBr|NaBr + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|K2S + HBr|KBr + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|FeS + HBr|FeBr2 + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NH4NO3 + KOH|KNO3 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NH4Br + NaOH|NaBr + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NH4Br + KOH|KBr + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NH4Cl + Ba(OH)2|BaCl2 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|(NH4)2SO4 + Ba(OH)2|BaSO4 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
-Gas evolution|NaHCO3 + HClO4|NaClO4 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. Cancel unchanged aqueous ions.
+Gas evolution|Na2CO3 + HBr|NaBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|K2CO3 + HBr|KBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NaHCO3 + HNO3|NaNO3 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NaHCO3 + HBr|NaBr + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|K2CO3 + HNO3|KNO3 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|Na2SO3 + HBr|NaBr + SO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|K2SO3 + HBr|KBr + SO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|Na2S + HBr|NaBr + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|K2S + HBr|KBr + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|FeS + HBr|FeBr2 + H2S|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NH4NO3 + KOH|KNO3 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NH4Br + NaOH|NaBr + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NH4Br + KOH|KBr + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NH4Cl + Ba(OH)2|BaCl2 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|(NH4)2SO4 + Ba(OH)2|BaSO4 + NH3 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
+Gas evolution|NaHCO3 + HClO4|NaClO4 + CO2 + H2O|Use the gas recipe: carbonate or bicarbonate → CO₂ + H₂O; sulfite → SO₂ + H₂O; sulfide → H₂S; ammonium plus base → NH₃ + H₂O. A salt also forms: keep it in the full equation. Cancel unchanged ions only in a net ionic equation.
 Combustion|C4H6 + O2|CO2 + H2O|Complete combustion in excess oxygen produces CO₂ and H₂O. Balance C, then H, then O, including oxygen already present in the fuel; finish with whole-number coefficients.
 Combustion|C5H10 + O2|CO2 + H2O|Complete combustion in excess oxygen produces CO₂ and H₂O. Balance C, then H, then O, including oxygen already present in the fuel; finish with whole-number coefficients.
 Combustion|C5H8 + O2|CO2 + H2O|Complete combustion in excess oxygen produces CO₂ and H₂O. Balance C, then H, then O, including oxygen already present in the fuel; finish with whole-number coefficients.

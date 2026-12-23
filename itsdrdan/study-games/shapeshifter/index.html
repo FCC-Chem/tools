@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Shape Shifter! · Lewis structures, electron groups, VSEPR shapes, bond angles and polarity · CHEM 3A Ch 6 · CHEM 1A Ch 8–9
+     Original arcade design (Dr. Dan, 2026-12-16). Started from game-template.html; structure modeled on Salt Mine!.
+     Reuses (no second copies): molecule data from Lewis Structure Studio (molecules.js, made by tools/build-data.js),
+     the shared 3-D model kit (assets/kit3d.js, a listed copy), method cards (methods.v1.js), tour.v2, track, embed (ddView), party.
+     Checks: node tools/check.js recomputes every valence count, center, shape, angle, polarity and accepted structure. -->
+<title>Shape Shifter! • ItsDrDan • CHEM 3A • 1A</title>
+<meta name="description" content="Arcade game: build the Lewis structure before the atom lands, then watch it snap into its 3-D VSEPR shape. Name the electron group geometry, shape, bond angle and polarity.">
+<meta property="og:title" content="Shape Shifter! • ItsDrDan"><meta property="og:image" content="https://itsdrdan.github.io/shapeshifter/share.jpg">
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/replay.v1.js" onerror="var s=document.createElement('script');s.src='../games/brand/replay.v1.js';document.head.appendChild(s)"></script><!-- ddReplay: day streak, skill bars, no-repeat memory -->
+<script src="assets/kit3d.js"></script>
+<script src="molecules.js"></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6;--night:#12213b;--teal:#3fd0b8;--lav:#b79cf0}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;min-height:100dvh;
+ background:radial-gradient(circle at 8% -5%,#e4e0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#dff7f1 0,transparent 34%),linear-gradient(120deg,#f4f6ff,#fffaf2 50%,#f1fbf8);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e1f1;background:linear-gradient(115deg,#fff,#f2efff 55%,#eafaf6);box-shadow:0 12px 30px #2a3a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#7c5ad6}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#2fb59d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:100px;flex:0 0 100px}.logo svg,.logo img{display:block;width:100%;height:auto}
+.course{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.course button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:900;cursor:pointer}
+.course button.on{background:#263840;color:#fff;border-color:#263840}
+.modes>.dd-group,.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px;overflow:hidden}
+.mode .ic img{width:100%;height:100%;object-fit:cover}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#7c5ad6,#4a9fd6,#3fd0b8,#f7c968,#e0675a)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:25px;font-weight:900;flex:1 1 auto}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{display:inline-flex;flex-direction:column;align-items:center;min-width:70px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:21px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#efe8fb}.s2{background:#fff1d1}.s3{background:#e5f6ea}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.55;cursor:default}
+.tip{font-size:13px;color:var(--muted);margin:4px 2px}
+.hintbox{display:none;margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}.hintbox.on{display:block}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:12px 14px}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:12px 14px}
+.fb.info{border-left:7px solid #8f7ad6;background:linear-gradient(90deg,#f1ecff,#faf8ff);padding:12px 14px}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline;min-height:0}
+/* play area */
+.playwrap{margin-top:10px}
+.stage{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#28407a 0,#152747 55%,#0e1a33);border:2px solid #22355e;box-shadow:inset 0 0 40px #0008;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage svg.flat{display:block;width:100%;height:auto;max-height:min(60vh,560px);max-height:min(60dvh,560px)}
+@media(max-width:700px){.stage svg.flat{max-height:min(50vh,430px);max-height:min(50dvh,430px)}}
+.stage .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.meter{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:center;gap:8px;color:#e8f0ff;font-weight:900;font-size:14px;pointer-events:none;z-index:2}
+.meter .bar{flex:1;height:14px;border-radius:99px;background:#ffffff22;overflow:hidden;border:1px solid #ffffff33}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd0b8,#8be3ff);transition:width .2s}
+.meter.over .bar i{background:linear-gradient(90deg,#ff8a7a,#ffb199)}.meter.over b{color:#ffb4a8}
+.meter b{min-width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
+.alt{position:absolute;right:8px;top:34px;bottom:44px;width:8px;border-radius:9px;background:#ffffff18;pointer-events:none}
+.alt i{position:absolute;left:-3px;width:14px;height:14px;border-radius:50%;background:#f7c968;box-shadow:0 0 10px #f7c968}
+.formula-tag{position:absolute;left:12px;top:32px;color:#fff;font-weight:900;font-size:22px;text-shadow:0 2px 0 #0006;pointer-events:none;z-index:2}
+.formula-tag small{display:block;font-size:12px;font-weight:700;color:#bcd0f5}
+.v3{position:absolute;inset:0;display:none;cursor:grab;touch-action:pan-y}.v3.on{display:block}
+.v3 .lbl{position:absolute;left:10px;bottom:8px;right:10px;color:#dfe9ff;font-size:12.5px;font-weight:700;text-shadow:0 1px 2px #000;pointer-events:none}
+.v3 .shape-tag{position:absolute;right:10px;top:32px;background:#ffffffe8;color:#1d2b4f;border-radius:12px;padding:4px 10px;font-weight:900;font-size:14px;max-width:60%;text-align:right;pointer-events:none}
+.v3svg{position:absolute;inset:0}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:14px;border:2px solid #cdd8e6;border-bottom-width:4px;background:#fff;font-weight:900;cursor:pointer;font-size:15px}
+.tool .gl{font-size:20px;line-height:1}.tool small{font-size:11.5px;color:#5c6a75;font-weight:700}
+.tool[aria-pressed="true"]{border-color:#7c5ad6;background:#f1ecff;box-shadow:inset 0 0 0 2px #7c5ad6}
+.actrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:10px}
+.panel{margin-top:10px}
+.prompt{font-size:20px;font-weight:800;margin:10px 0 8px}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:460px}
+.keypad button{min-height:50px;border-radius:12px;border:2px solid #d3dbe6;border-bottom-width:4px;background:#fff;font-weight:900;font-size:20px;cursor:pointer}
+.numshow{display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:54px;padding:4px 16px;border-radius:14px;border:3px solid #9fb6c8;font-size:28px;font-weight:900;background:#fff;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.atomrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.achip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #dfe3ea;border-radius:999px;padding:4px 12px 4px 4px;font-weight:800}
+.ball{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;font-size:14px;border:1px solid #0003;flex:none}
+.pickrow{display:flex;gap:10px;flex-wrap:wrap}
+.pickrow button{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:6px 16px 6px 8px;border-radius:999px;border:2px solid #d3dbe6;border-bottom-width:4px;background:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.pickrow button.wrong{border-color:#d9776f;background:#fdeeed}.pickrow button .ball{width:40px;height:40px;font-size:16px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 12px;min-height:54px;font-size:16.5px;font-weight:700;cursor:pointer}
+.opt .L{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ece6ff;color:#6a4fc0;font-size:13px;font-weight:900}
+.opt.right{border-color:#4fa36a;background:#e8f7ec}.opt.right .L{background:#4fa36a;color:#fff}
+.opt.wrong{border-color:#d9776f;background:#fdeeed}.opt.wrong .L{background:#d9776f;color:#fff}
+.locklog{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.locklog li{background:#f3fbf5;border:1px solid #cfe9d6;border-radius:12px;padding:7px 10px;font-size:14.5px}
+.locklog li.miss{background:#fff8ee;border-color:#f1d9b5}
+.chipbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chipbar span{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef1f6;color:#5c6a75}
+.chipbar span.on{background:#7c5ad6;color:#fff}.chipbar span.ok{background:#4fa36a;color:#fff}
+.guide{margin-top:8px;border-radius:14px;padding:9px 12px;background:#eef6ff;border:1px solid #cfe1f5;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.guide img{width:40px;height:40px;flex:none;border-radius:50%}
+/* menus */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.scard{text-align:left;cursor:pointer;border:2px solid #d9def0;border-bottom-width:5px;border-radius:16px;background:#fff;padding:10px 12px;min-height:84px;display:flex;flex-direction:column;gap:3px}
+.scard b{font-size:16.5px}.scard small{color:#5c6a75;font-weight:600;font-size:12.5px}
+.scard .stars{font-size:17px;letter-spacing:2px;color:#e0b23a}.scard.c1a{border-color:#cbbff0;background:linear-gradient(145deg,#fff,#f6f2ff)}
+.scard .tag{align-self:flex-start;font-size:11px;font-weight:900;padding:1px 8px;border-radius:99px;background:#7c5ad6;color:#fff}
+.result{text-align:center;padding:10px 0}.result .big{font-size:44px;font-weight:900}.result .stars{font-size:40px;letter-spacing:6px;color:#e0b23a}
+.lessonbox{border:2px solid #d8cff5;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#faf8ff,#f2fbff);margin-top:10px}
+.lessonbox h3{margin:0 0 6px}
+/* side panels */
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #9d86e0;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+table.vs{border-collapse:collapse;width:100%;font-size:12.5px}table.vs th,table.vs td{border-bottom:1px solid #eee6d8;padding:3px 4px;text-align:left;vertical-align:top}table.vs th{font-size:11.5px;color:#5c6a75}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b79cf0,#3fd0b8);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #cdbbf0;background:#f7f2ff}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#f7f2ff;border:3px solid #cdbbf0;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.sound{min-height:44px;min-width:44px}
+#nextBottom{width:100%;margin-top:10px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:350px){table.vs{font-size:11.5px}table.vs th,table.vs td{padding:3px 2px}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(min-width:1001px){#view.dd-split{--dd-cols:minmax(0,1.05fr) minmax(0,1fr)}#view.dd-split>.chipbar{grid-column:2}}
+@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1;min-width:0}
+ .toprow h2{font-size:21px}.prompt{font-size:18px}.card{padding:12px}.keypad button{min-height:48px;font-size:19px}}
+
+/* ================= big screens (1100 px and up): their own layout ================= */
+/* launch pad: the Shape School and Drop Zone menus as a night-sky deck */
+.deck{position:relative;overflow:hidden;margin-top:12px;border-radius:28px;padding:26px 28px 28px;color:#eef2ff;background:linear-gradient(155deg,#0f1838 0%,#1b2a62 55%,#1f3d5c 100%);box-shadow:0 18px 40px #1b2a6240}
+.deck::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 33% 72%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 12%,#fff,transparent),radial-gradient(1px 1px at 81% 44%,#fff,transparent),radial-gradient(1.3px 1.3px at 91% 86%,#fff,transparent),radial-gradient(1px 1px at 22% 92%,#fff,transparent),radial-gradient(1.2px 1.2px at 47% 40%,#fff,transparent);background-size:420px 300px}
+.deck::after{content:'';position:absolute;left:8%;right:8%;bottom:-34px;height:60px;border-radius:50%;background:radial-gradient(ellipse,#3fd0b866,transparent 70%);pointer-events:none}
+.deck>*{position:relative;z-index:1}
+.dk-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:#ffffff10;border:1px solid #ffffff26;border-radius:24px;padding:22px 28px}
+.dk-art{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c4482,#121d44);box-shadow:0 0 0 6px #ffffff18,0 0 46px #3fd0b855;overflow:hidden;cursor:grab;touch-action:pan-y}
+.dk-art svg{display:block;width:100%;height:100%}
+.dk-say small{display:block;font-size:13.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#9fe8da}.dk-say b{display:block;font-size:36px;line-height:1.1;color:#fff;margin:4px 0 6px}
+.dk-say p{margin:0 0 16px;font-size:18px;line-height:1.45;color:#dbe2ff;max-width:640px}.dk-say p b{display:inline;font-size:inherit;color:#f7c968;margin:0}
+.dk-say .dd-btn{min-height:60px;font-size:20px;padding:0 34px;border-radius:18px;box-shadow:0 8px 22px #0006}
+.dk-ring{width:150px;height:150px;border-radius:50%;background:conic-gradient(#f7c968 var(--p),#ffffff22 0);display:grid;place-items:center;align-content:center;position:relative;text-align:center}
+.dk-ring::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#18245a}.dk-ring>*{position:relative}.dk-ring b{font-size:34px;color:#fff;line-height:1}.dk-ring b i{font-style:normal;font-size:18px;color:#b9c4ff}.dk-ring small{font-size:12.5px;font-weight:800;color:#b9c4ff}
+.dk-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.dk-route{display:grid;gap:6px;position:relative}.dk-route::before{content:'';position:absolute;left:41px;top:34px;bottom:34px;border-left:3px dashed #ffffff30}
+.dk-node{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;border:2px solid transparent;border-radius:20px;padding:8px 12px;color:inherit;font:inherit;cursor:pointer;position:relative;z-index:1;transition:background .15s}
+.dk-node:hover{background:#ffffff12}.dk-node.on{background:#ffffff1c;border-color:#8be3ff;box-shadow:0 0 0 4px #8be3ff22}.dk-node:focus-visible{outline:3px solid #f7c968;outline-offset:2px}
+.dk-planet{width:58px;height:58px;flex:none;border-radius:50%;background:conic-gradient(#3fd0b8 var(--p),#ffffff26 0);display:grid;place-items:center}.dk-planet span{width:47px;height:47px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#33478f,#16224f);display:grid;place-items:center;font-size:24px}
+.dk-nt b{display:block;font-size:17px;color:#fff;line-height:1.2}.dk-nt small{font-size:13.5px;color:#b9c4ff;font-weight:750}.dk-nt em{font-style:normal;color:#f7c968;font-weight:900;letter-spacing:1px}
+.dk-nt .tag{display:inline-block;font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:99px;background:#7c5ad6;color:#fff;margin-left:6px;vertical-align:2px}
+.dk-pane{background:#ffffff0f;border:1px solid #ffffff24;border-radius:24px;padding:20px 22px}
+.dk-ph{display:flex;gap:14px;align-items:center;margin-bottom:12px}.dk-pic{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#ffffff18;font-size:30px;flex:none}.dk-ph h3{margin:0;font-size:25px;color:#fff}.dk-ph small{color:#b9c4ff;font-weight:750;font-size:14px}
+.dk-txt{font-size:17px;line-height:1.55;color:#e4e9ff;margin:0 0 14px}.dk-txt b{color:#f7c968}
+.dk-mols{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.dk-mols span{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:5px 12px;font-weight:800;font-size:15.5px;color:#fff}.dk-mols span.more{color:#b9c4ff;font-weight:700}
+.dk-stars{font-size:22px;letter-spacing:3px;color:#f7c968;margin-right:12px}
+.dk-foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.dk-foot .dd-btn-soft{min-height:52px;font-size:17px;padding:0 24px}
+@media(min-width:1600px){.app{max-width:1560px}.dk-grid{grid-template-columns:380px minmax(0,1fr)}.dk-say b{font-size:40px}.dk-art,.dk-ring{width:170px;height:170px}}
+@media(max-width:1099px){.deck{display:none}}
+/* cockpit: while a molecule is in play, the stage is big on the left and a white console holds every control on the right */
+@media(min-width:1100px){
+ body.deskplay .main,body.deskmenu .main{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"card card card" "ref jour vid"}
+ body.deskplay #practice{color:#eef2ff;border-color:#2b3c74;padding:20px 22px 22px;background:radial-gradient(1.3px 1.3px at 14% 22%,#fff8,transparent),radial-gradient(1px 1px at 62% 12%,#fff8,transparent),radial-gradient(1.2px 1.2px at 88% 70%,#fff8,transparent),linear-gradient(155deg,#0f1838 0%,#1b2a62 55%,#1f3d5c 100%);background-size:300px 240px,300px 240px,300px 240px,auto;box-shadow:0 18px 40px #1b2a6240}
+ body.deskplay #practice .toprow h2{color:#fff}body.deskplay #practice .toprow h2 small{color:#b9c4ff!important}body.deskplay #practice .stat b{color:#1b2550}
+ body.deskplay #soundBtn{background:#ffffff18;color:#fff;border-color:#ffffff45}
+ body.deskplay #view{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:repeat(5,auto) 1fr;column-gap:22px;margin-top:12px}
+ body.deskplay #view::before{content:'';grid-column:2;grid-row:1/-1;background:#fbfcff;border-radius:22px;box-shadow:0 10px 26px #0005}
+ body.deskplay #view>*{grid-column:2;margin-left:20px;margin-right:20px;position:relative;color:#1d2b3a;min-width:0}
+ body.deskplay #view>#leftCol{grid-column:1;grid-row:1/-1;margin:0;align-self:start}
+ body.deskplay #stage svg.flat{max-height:max(520px,calc(100vh - 190px));max-height:max(520px,calc(100dvh - 190px))}
+ body.deskplay #stepBar{grid-row:1;margin-top:18px}body.deskplay #panel{grid-row:2}body.deskplay #hintBox{grid-row:3}body.deskplay #fb{grid-row:4}body.deskplay #nextBottom{grid-row:5;width:auto}
+ body.deskplay #view>:last-child,body.deskplay #view>#nextBottom{margin-bottom:20px}
+ body.deskplay .prompt{font-size:21px}body.deskplay .options{grid-template-columns:1fr}body.deskplay .opt{font-size:17.5px;min-height:56px}
+ body.deskplay .keypad{max-width:none}body.deskplay .keypad button{min-height:54px}
+ body.deskplay .tool{min-height:72px;font-size:16.5px}body.deskplay .tool .gl{font-size:24px}body.deskplay .actrow .btn{min-height:56px}
+ body.deskplay .stage .formula-tag{font-size:30px;left:18px;top:38px}body.deskplay .stage .formula-tag small{font-size:14px}body.deskplay .meter{font-size:16px;left:16px;right:16px;top:12px}
+ body.deskplay .v3 .lbl{font-size:14px;left:16px;bottom:12px}body.deskplay .v3 .shape-tag{font-size:16px}
+ body.deskplay #ctips{display:block;grid-row:6;align-self:end;margin-bottom:18px;font-size:13px;line-height:1.5;color:#5c6a75;border-top:1px solid #e4e8f5;padding-top:10px}
+}
+#ctips{display:none}
+/* Phones turned sideways (short screens): notch-safe sides, a slim header, and a side-by-side play view
+   (stage on the left, kept in view; steps, tools and feedback scroll on the right). */
+.app{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+@media (orientation:landscape) and (max-height:500px){
+ .app{padding:6px max(10px,env(safe-area-inset-right)) 24px max(10px,env(safe-area-inset-left))}
+ .hero{padding:6px 12px;border-radius:16px}.subtitle{display:none}.logo{width:44px;flex-basis:44px;height:auto}.hero h1{font-size:22px}
+ .main{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "ref" "jour" "vid";margin-top:6px}
+ .card{padding:10px 12px}.toprow h2{font-size:19px}.stat{padding:2px 8px}.stat b{font-size:16px}.stat span,.stat small{font-size:11px}
+ .options{grid-template-columns:1fr 1fr}
+ body.landplay .prompt{font-size:16.5px}body.landplay .opt{min-height:44px;font-size:15px}
+ body.landplay .tool{min-height:52px}body.landplay .keypad button{min-height:42px}body.landplay .numshow{min-height:44px;font-size:24px;margin:2px 0 6px}body.landplay .prompt{margin:4px 0 6px}
+}
+/* body.landplay (set by deskPlay): phones sideways, and tablets sideways under 1100 px (e.g. iPad 1024×768) */
+body.landplay #view{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);column-gap:14px;align-items:start;margin-top:6px}
+body.landplay #view>*{grid-column:2;min-width:0}
+body.landplay #view>#leftCol{grid-column:1;grid-row:1/span 40;position:sticky;top:4px;align-self:start;margin:0}
+body.landplay #stage svg.flat{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+body.landplay .stage .formula-tag{font-size:17px;top:30px;left:10px;max-width:42%}body.landplay .stage .formula-tag small{font-size:10.5px}
+@media(min-width:1001px){body.landplay .main{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"card card card" "ref jour vid"}}
+/* art stage: the painted night sky sits behind the drawing; the drawn pad steps aside for it */
+body.has-art .stage{background:#0e1a33 url(assets/bg-stage.webp) center bottom/cover no-repeat}
+body.has-art .stage .drawnbg{display:none}
+/* v1.5: find-the-mistake drawing, arrow pictures */
+.bugbox{border-radius:18px;background:radial-gradient(ellipse at 50% 0,#28407a 0,#152747 55%,#0e1a33);border:2px solid #22355e;padding:6px;text-align:center;color:#dfe9ff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bugbox svg{display:block;width:100%;height:auto;max-height:min(46vh,380px);max-height:min(46dvh,380px)}.bugbox small{display:block;font-weight:700;padding:2px 6px 6px}
+.bugbox .atom:focus{outline:none}.bugbox .atom:focus-visible circle:nth-of-type(2){stroke:#ffd86b;stroke-width:5}
+.options.one{grid-template-columns:minmax(0,1fr)}
+.diprow{display:flex;gap:8px;margin:10px 0 2px;justify-content:center}.dipfig{margin:0;flex:1 1 0;max-width:230px;min-width:0;border-radius:14px;overflow:hidden;background:#152747;text-align:center}
+.dipfig{display:flex;flex-direction:column}.dipfig figcaption{margin-top:auto}.dipfig svg{display:block;width:100%;height:auto!important}.dipfig figcaption{background:#fff;color:#1d2b4f;font-size:15px;padding:3px 6px;border:1px solid #d3dbe6;border-top:0;border-radius:0 0 14px 14px}
+.dipfig.lew{display:flex;flex-direction:column}.dipfig.lew svg{flex:1 1 auto;min-height:0;margin:auto 0}
+.csteps{padding:8px 10px 2px}.csteps ol{list-style:none;margin:6px 0 0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}.csteps li{margin:0;display:flex}
+.csteps .dipfig{max-width:none;width:100%}.csteps .dipfig svg{max-height:150px}.csteps figcaption{text-align:left;padding:6px 9px;font-size:14.5px;line-height:1.4}
+.dipkey{margin:2px 0 6px;font-size:13.5px;color:#4c5a65;text-align:center}
+body.has-art .stage .lbl{background:#0b1430cc;border-radius:10px;padding:3px 9px}
+body.has-art .mode{grid-template-columns:54px 1fr}body.has-art .mode .ic{width:54px;height:54px;border-radius:14px}body.has-art .mode .ic:has(img){background:none}
+/* 📅 Daily Drop and 🎯 skill bars */
+.daybox{text-align:center;padding:6px 4px 12px}.daybox p{margin:8px auto;max-width:560px}.daydate{font-weight:800;color:#2f7d74}.daystreak{font-weight:700}
+.daymarks{list-style:none;display:flex;justify-content:center;gap:8px;margin:12px 0;padding:0}.daymarks li{width:58px;padding:8px 2px;border-radius:14px;border:2px dashed #c3cfe0;background:#fff;display:grid;justify-items:center;gap:2px;font-weight:900;font-size:20px}
+.daymarks li.ok{border:2px solid #5fae78;background:#eefaf1}.daymarks li.miss{border:2px solid #e5a83f;background:#fff8ea}.daymarks small{font-size:11.5px;font-weight:700;color:#4c5a68}
+#skillBox{margin:12px 0}#skillBox #weakBtn{margin-top:10px;width:100%}#skillBox .ddr-sk{grid-template-columns:1fr auto}#skillBox .ddr-sk i{grid-column:1/-1;grid-row:2}
+@media(min-width:1100px){.daymarks li{width:84px;font-size:26px}.daymarks small{font-size:13px}.daybox{font-size:17.5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🎈 Lewis · VSEPR · Polarity • ItsDrDan • CHEM 3A • 1A</span>
+ <h1><span class="a">Shape</span> <span class="b">Shifter!</span></h1>
+ <p class="subtitle">Build the Lewis structure before the atom lands. Then watch it snap into 3-D and name its shape.</p>
+ <div class="course" id="coursePick"></div>
+</div>
+<div class="logo" aria-hidden="true" id="logoBox"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#f1ecff" stroke="#cdbbf0" stroke-width="3"/><g stroke="#5b6b8f" stroke-width="5" stroke-linecap="round"><line x1="50" y1="52" x2="50" y2="20"/><line x1="50" y1="52" x2="23" y2="68"/><line x1="50" y1="52" x2="77" y2="68"/></g><ellipse cx="50" cy="80" rx="13" ry="9" fill="#b79cf0" opacity=".6" stroke="#7c5ad6" stroke-dasharray="4 3"/><circle cx="50" cy="20" r="10" fill="#f4f4f1" stroke="#999"/><circle cx="23" cy="68" r="10" fill="#f4f4f1" stroke="#999"/><circle cx="77" cy="68" r="10" fill="#f4f4f1" stroke="#999"/><circle cx="50" cy="52" r="15" fill="#2f62d0"/><text x="50" y="58" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="system-ui">N</text></svg></div>
+</section>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Count the electrons</span></li><li><i>2</i><span>Build before it lands</span></li><li><i>3</i><span>Name the 3-D shape</span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? Go in order: <b>Shape School → Drop Zone → Shape Test</b>.</li>
+ <li>Pick a tool (🔗 Bond, •• Lone pair, ⌫ Take back), then tap an atom. Tap 🔗 again on a bonded atom to make it double, then triple.</li>
+ <li>Stuck? <b>💡 Hint</b> tells you the next class step for <i>your</i> structure.</li>
+ <li>Wrong answers come back later in <b>🔁 Fix-it</b>, so you can beat them.</li>
+ <li>Short on time? <b>📅 Daily Drop</b> is 5 molecules. Your skill bars are in <b>Chemistry Journey</b>.</li></ul></details></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Shape Shifter!</h2><button type="button" class="dd-btn-quiet sound" id="soundBtn" aria-pressed="true" aria-label="Sound on">🔊</button><div class="stats">
+  <span class="stat s1"><b id="nScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nShapes">0</b><small>✅ Shapes</small></span>
+ </div></div>
+ <div id="view"></div>
+</section>
+<details class="card side" id="refPanel" open><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div id="skillBox"></div><div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:44px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+'use strict';
+/* ==================================== CORE (pure: no page, no DOM) ====================================
+   tools/check.js loads the text between CORE-START and CORE-END in Node with SS_MOLS from molecules.js. */
+/*CORE-START*/
+const VAL={H:1,Be:2,B:3,C:4,N:5,O:6,F:7,Si:4,P:5,S:6,Cl:7,As:5,Se:6,Br:7,Sb:5,Te:6,I:7,Xe:8};
+/* Electronegativity: the yellow sheet (same table as Lewis Structure Studio); CHEM 3A uses the classroom EN handout (P 2.0), Dr. Dan's ruling 2026-12-09 */
+const EN={H:2.1,Be:1.5,B:2.0,C:2.5,N:3.0,O:3.5,F:4.0,Si:1.8,P:2.1,S:2.5,Cl:3.0,As:2.0,Se:2.4,Br:2.8,Sb:1.9,Te:2.1,I:2.5,Xe:2.6};
+const enOf=(el,course)=>course==='3A'&&el==='P'?2.0:EN[el];
+const GROUP_NO={H:1,Be:2,B:13,C:14,Si:14,N:15,P:15,As:15,Sb:15,O:16,S:16,Se:16,Te:16,F:17,Cl:17,Br:17,I:17,Xe:18};
+const PERIOD={H:1,Be:2,B:2,C:2,N:2,O:2,F:2,Si:3,P:3,S:3,Cl:3,As:4,Se:4,Br:4,Sb:5,Te:5,I:5,Xe:5};
+const NAME_EL={H:'hydrogen',Be:'beryllium',B:'boron',C:'carbon',N:'nitrogen',O:'oxygen',F:'fluorine',Si:'silicon',P:'phosphorus',S:'sulfur',Cl:'chlorine',As:'arsenic',Se:'selenium',Br:'bromine',Sb:'antimony',Te:'tellurium',I:'iodine',Xe:'xenon'};
+const MOL={};SS_MOLS.forEach(m=>{MOL[m.id]=m});
+const SUBS='₀₁₂₃₄₅₆₇₈₉',SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const chargeTxt=q=>q?(Math.abs(q)>1?String(Math.abs(q)).replace(/\d/g,d=>SUPS[d]):'')+(q>0?'⁺':'⁻'):'';
+const fmtF=m=>m.f.replace(/\d/g,d=>SUBS[d])+chargeTxt(m.q);
+/* Electron groups → shape. Angles follow Dr. Dan's rulings (2026-12-09): bent / trigonal pyramidal from 4 groups "< 109.5°", bent from 3 "< 120°". */
+const VSEPR={
+ '2,0':{eg:'Linear',shape:'Linear',angle:'180°'},
+ '3,0':{eg:'Trigonal planar',shape:'Trigonal planar',angle:'120°'},
+ '3,1':{eg:'Trigonal planar',shape:'Bent',angle:'<120°'},
+ '4,0':{eg:'Tetrahedral',shape:'Tetrahedral',angle:'109.5°'},
+ '4,1':{eg:'Tetrahedral',shape:'Trigonal pyramidal',angle:'<109.5°'},
+ '4,2':{eg:'Tetrahedral',shape:'Bent',angle:'<109.5°'},
+ '5,0':{eg:'Trigonal bipyramidal',shape:'Trigonal bipyramidal',angle:'90° and 120°'},
+ '5,1':{eg:'Trigonal bipyramidal',shape:'Seesaw',angle:'<90° and <120°'},
+ '5,2':{eg:'Trigonal bipyramidal',shape:'T-shaped',angle:'<90°'},
+ '5,3':{eg:'Trigonal bipyramidal',shape:'Linear',angle:'180°'},
+ '6,0':{eg:'Octahedral',shape:'Octahedral',angle:'90°'},
+ '6,1':{eg:'Octahedral',shape:'Square pyramidal',angle:'<90°'},
+ '6,2':{eg:'Octahedral',shape:'Square planar',angle:'90°'}};
+const HYB={2:'sp',3:'sp²',4:'sp³',5:'sp³d',6:'sp³d²'};
+const groupsOf=m=>m.out.length+m.clp;
+const vsKey=m=>groupsOf(m)+','+m.clp;
+const vsOf=m=>VSEPR[vsKey(m)];
+const atomList=m=>[m.c,...m.out.map(o=>o[0])];
+function counts(m){const c={};atomList(m).forEach(e=>{c[e]=(c[e]||0)+1});return c}
+const valenceSum=m=>atomList(m).reduce((s,e)=>s+VAL[e],0);
+const valenceTotal=m=>valenceSum(m)-m.q;
+const lpTotal=m=>m.clp+m.out.reduce((s,o)=>s+o[2],0);
+/* bonds an atom "likes" to make (class videos: "can make more friends"): C 4, N 3, O 2, halogens 1, B 3, Be 2, H 1 */
+const LIKES=e=>e==='H'?1:VAL[e]<=3?VAL[e]:Math.max(0,8-VAL[e]);
+/* Central atom: never H; the atom there's only one of; then the one that makes the most bonds; then the least electronegative (furthest down and left) */
+function centerOf(m,course){const c=counts(m),els=Object.keys(c).filter(e=>e!=='H');
+ const once=els.filter(e=>c[e]===1);let pool=once.length?once:els;
+ const most=Math.max(...pool.map(LIKES));pool=pool.filter(e=>LIKES(e)===most);
+ const low=Math.min(...pool.map(e=>enOf(e,course)));pool=pool.filter(e=>enOf(e,course)===low);return pool[0]}
+function centerWhy(m,pick,course){const c=counts(m),C=m.c;
+ if(pick==='H')return 'H can never be the central atom: it makes only one bond.';
+ if(c[pick]>1&&c[C]===1)return `There are ${c[pick]} ${pick} atoms, and only one ${C}. The center is usually the atom there's only one of.`;
+ if(LIKES(C)!==LIKES(pick))return `${C} can make ${LIKES(C)} bond${LIKES(C)>1?'s':''}; ${pick} usually makes ${LIKES(pick)}. The atom that makes the most bonds goes in the middle.`;
+ return `Pick the less electronegative atom (further down and left on the table): ${C} ${enOf(C,course).toFixed(1)} vs ${pick} ${enOf(pick,course).toFixed(1)}.`}
+/* A structure B = {clp, out:[{o, lp}]} (same order as m.out). sig() ignores which identical outer atom holds what. */
+const formOf=m=>({clp:m.clp,out:m.out.map(o=>[o[0],o[1],o[2]])});
+const formOfB=(m,B)=>({clp:B.clp,out:m.out.map((o,i)=>[o[0],B.out[i].o,B.out[i].lp])});
+const sig=f=>f.clp+'|'+f.out.map(o=>o.join(':')).sort().join(',');
+const usedE=B=>2*(B.clp+B.out.reduce((s,x)=>s+x.o+x.lp,0));
+const centerE=B=>2*(B.clp+B.out.reduce((s,x)=>s+x.o,0));
+const fcOf=(el,bonds,lp)=>VAL[el]-2*lp-bonds;
+function fcList(m,f){const res=[{el:m.c,fc:fcOf(m.c,f.out.reduce((s,o)=>s+o[1],0),f.clp)}];f.out.forEach(o=>res.push({el:o[0],fc:fcOf(o[0],o[1],o[2])}));return res}
+const fcSum=list=>list.reduce((s,x)=>s+Math.abs(x.fc),0);
+const fcTxt=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+function acceptedForms(m,strict){return strict?[formOf(m)]:[formOf(m),...(m.alt||[])]}
+/* Judge a landed structure. Returns {ok, slip, msg, atom} — msg is the explanation shown to the student.
+   Order follows the class steps: bonds to every outer atom, electron count, H duets, outer octets, the center, then the best structure. */
+function judge(m,B,course,strict){const T=valenceTotal(m),U=usedE(B),F=fmtF(m);
+ for(let i=0;i<m.out.length;i++)if(!B.out[i].o)return {ok:false,slip:'bonds',atom:i+1,msg:`Every outer atom needs a bond to the center. Connect ${m.out[i][0]} with a 🔗 single bond first.`};
+ if(U!==T)return {ok:false,slip:'electrons',msg:`You used ${U} electrons; ${F} has ${T}. ${U>T?`Take back ${U-T} (${(U-T)/2} pair${U-T>2?'s':''}).`:`Place ${T-U} more (${(T-U)/2} pair${T-U>2?'s':''}).`}`};
+ for(let i=0;i<m.out.length;i++){const el=m.out[i][0],x=B.out[i],e=2*(x.o+x.lp);
+  if(el==='H'){if(x.o!==1||x.lp)return {ok:false,slip:'duet',atom:i+1,msg:`H holds only 2 electrons: one single bond and no lone pairs. Yours has ${e}.`};continue}
+  if(e!==8)return {ok:false,slip:'octet',atom:i+1,msg:`${el} has ${e} electrons around it (each bond line counts 2, each lone pair counts 2). ${el} needs 8.`}}
+ const ce=centerE(B),C=m.c,forms=acceptedForms(m,false),allowed=forms.map(f=>2*(f.clp+f.out.reduce((s,o)=>s+o[1],0)));
+ if(!allowed.includes(ce)){const want=allowed[0];
+  if(want===8&&ce<8)return {ok:false,slip:'center',atom:0,msg:`${C} has only ${ce} electrons around it. Out of electrons? Erase a lone pair on an outer atom (⌫) and reuse it as a double bond (🔗 again).`};
+  if(want===8&&ce>8)return {ok:false,slip:'expanded',atom:0,msg:PERIOD[C]===2?`${C} is in period 2: it can never hold more than 8 electrons. Yours has ${ce}.`:course==='3A'?`${C} has ${ce} electrons. In CHEM 3A, keep ${C} at an octet here (8 electrons).`:`${C} has ${ce} electrons. This one keeps an octet: 8 electrons around ${C}.`};
+  if(want<8)return {ok:false,slip:'exception',atom:0,msg:`${F} is an octet exception: ${C} is stable with only ${want} electrons (${NAME_EL[C]} has just ${VAL[C]} valence electrons). ${ce>want?`A double bond to ${C} would put a + formal charge on the outer atom. Keep single bonds and the lone pairs on the outer atoms.`:''}`};
+  return {ok:false,slip:'expanded',atom:0,msg:`${C} needs ${want} electrons here: it is an expanded octet (${C} is in period ${PERIOD[C]}, so it can hold more than 8). Yours has ${ce}.`}}
+ const mine=formOfB(m,B),s=sig(mine);
+ if(acceptedForms(m,strict).some(f=>sig(f)===s))return {ok:true,fc:fcList(m,mine)};
+ const best=formOf(m),myFC=fcList(m,mine),bestFC=fcList(m,best);
+ const show=l=>l.filter(x=>x.fc).map(x=>`${x.el} ${fcTxt(x.fc)}`).join(', ')||'all 0';
+ if((m.alt||[]).some(f=>sig(f)===s))return {ok:false,slip:'fc',msg:`Every atom has an octet, so this is a valid Lewis structure. But formal charge picks a better one: yours has ${show(myFC)}; the best has ${show(bestFC)}. Expand ${C}'s octet with more double bonds.`};
+ return {ok:false,slip:'fc',msg:`Every atom has its electrons, but this isn't the best structure. Formal charges here: ${show(myFC)}. The best structure has ${show(bestFC)}${fcSum(bestFC)?'':''}. ${best.out.some(o=>o[1]>1)?'Move the multiple bond: spread double bonds out evenly, and keep extra charge on the most electronegative atom.':'Use single bonds here.'}`}}
+/* Hints for a structure in progress: the next class step (Lewis Studio recipe + Dr. Dan's videos) */
+function buildHint(m,B,course){const T=valenceTotal(m),U=usedE(B),C=m.c;
+ const nb=m.out.findIndex((o,i)=>!B.out[i].o);if(nb>=0)return `Step 1: connect every outer atom to ${C} with a single bond. Pick 🔗 Bond and tap ${m.out[nb][0]}.`;
+ if(U>T)return `You've used ${U} of ${T} electrons. Take back ${U-T} with ⌫.`;
+ const hBad=m.out.findIndex((o,i)=>o[0]==='H'&&(B.out[i].o>1||B.out[i].lp));if(hBad>=0)return 'H only gets 2 electrons: one single bond, no lone pairs. Take back the extra on H with ⌫.';
+ const need=m.out.map((o,i)=>o[0]==='H'?0:8-2*(B.out[i].o+B.out[i].lp));
+ const over=need.findIndex(n=>n<0);if(over>=0)return `${m.out[over][0]} has more than 8 electrons. Take back a lone pair with ⌫.`;
+ const left=T-U,short=need.findIndex(n=>n>0);
+ if(short>=0&&left>=need[short])return `Step 2: complete the outer octets. ${m.out[short][0]} needs ${need[short]/2} more lone pair${need[short]>2?'s':''} (•• Lone pair).`;
+ const ce=centerE(B),want=2*(m.clp+m.out.reduce((s,o)=>s+o[1],0));
+ if(left>0&&short<0)return `Step 3: ${left} electron${left>1?'s':''} left over. Put them on the center, ${C}, as ${left/2} lone pair${left>2?'s':''}.`;
+ const X=shareAtom(m,B);
+ if(left===0&&ce<want&&X>=0)return `${C} has only ${ce} electrons. Erase a lone pair on ${m.out[X][0]} (⌫) and reuse it as a double bond (tap ${m.out[X][0]} with 🔗 again).`;
+ if(left>0&&short>=0)return `You have ${left} electrons left, but ${m.out[short][0]} still needs ${need[short]}. Make a double bond to share electrons: tap ${m.out[short][0]} with 🔗 again.`;
+ if(ce>want&&course==='3A')return `${C} has more than 8 electrons. In CHEM 3A keep ${C} at an octet: make a double bond single again (⌫ on that outer atom, then put the pair back as a lone pair).`;
+ return 'Looks complete. Check: electrons used = the total, every outer atom has 8 (H has 2), and the center is right. Then tap Land it.'}
+/* The class steps for one molecule, as drawings: each step is {t: what to do, B: the structure so far}; the last one is the finished structure */
+function buildSteps(m){const T=valenceTotal(m),C=m.c,n=m.out.length,B={clp:0,out:m.out.map(()=>({o:1,lp:0}))},cp=()=>({clp:B.clp,out:B.out.map(x=>({o:x.o,lp:x.lp}))}),st=[];let left=T-2*n;
+ st.push({t:`Count: <b>${T}</b> valence electrons. ${C} goes in the center. One single bond to each outer atom uses ${2*n}.`,B:cp()});
+ let used=0;m.out.forEach((o,i)=>{if(o[0]==='H')return;const k=Math.min(3,left/2);B.out[i].lp=k;left-=2*k;used+=2*k});
+ if(used)st.push({t:`Finish the outer octets with lone pairs: ${used} more. ${left?`${left} left.`:'None left.'}`,B:cp()});
+ if(left){B.clp=left/2;st.push({t:`Put the last ${left} on ${C}: ${B.clp} lone pair${B.clp>1?'s':''}.`,B:cp()})}
+ const good={clp:m.clp,out:m.out.map(o=>({o:o[1],lp:o[2]}))};
+ if(sig(formOfB(m,B))!==sig(formOf(m)))st.push({t:centerE(B)<8?`${C} has only ${centerE(B)} electrons. Turn outer lone pairs into bonds until it has ${centerE(good)}.`:`${C} has an octet, but turning outer lone pairs into double bonds brings the formal charges closer to 0.`,B:good});
+ return st}
+/* which outer atom should share a lone pair as a double bond: one that can make another bond (O 2, N 3; halogens only 1), fewest bonds first, so double bonds spread out */
+function shareAtom(m,B){let best=-1;m.out.forEach((o,i)=>{const x=B.out[i];if(o[0]==='H'||!x.lp||x.o>=Math.max(1,LIKES(o[0]))||x.o>=3)return;if(best<0||x.o<B.out[best].o)best=i});return best}
+/* Lone pairs and bonds in 3-D: pick which VSEPR directions (Kit3D.VECTORS) hold lone pairs (5 groups: equatorial first; 6 groups: opposite pairs first) */
+function slotsFor(k,nl){if(k===5)return {pairs:[2,3,4,0,1].slice(0,nl)};if(k===6)return {pairs:[0,1,2,3,4,5].slice(0,nl)};return {pairs:Array.from({length:nl},(_,i)=>k-1-i)}}
+/* SNAP (class): Symmetrical molecules are Nonpolar, Asymmetric molecules are Polar */
+const SYM_KEYS=['2,0','3,0','4,0','5,0','6,0','5,3','6,2'];
+function snapPolar(m){const same=new Set(m.out.map(o=>o[0])).size===1;return !(same&&SYM_KEYS.includes(vsKey(m)))}
+function polarWhy(m){const v=vsOf(m),els=[...new Set(m.out.map(o=>o[0]))];
+ if(!snapPolar(m))return `Symmetric shape: ${v.shape.toLowerCase()} with ${m.out.length} identical ${els[0]} atoms, so the bond dipoles cancel → <b>nonpolar</b> (SNAP).`;
+ if(els.length>1)return `The outer atoms are not all the same (${els.join(' and ')}), so the bond dipoles don't cancel → <b>polar</b> (SNAP: asymmetric is polar).`;
+ return `Lone pairs on ${m.c} make the shape ${v.shape.toLowerCase()}, which is not symmetric, so the dipoles don't cancel → <b>polar</b> (SNAP).`}
+const resCount=m=>{if(!m.res)return 1;const dbl=m.out.filter(o=>o[1]>1);if(dbl.length!==1)return m.res;return m.out.filter(o=>o[0]===dbl[0][0]&&(o[1]>1||o[2]===dbl[0][2]+1)).length};
+const LP_PUSH='Lone pairs take up more room than bonds, so they push the bonded atoms closer together.';
+/* ---- Shape Lock: the quick questions after a landing (each with its own why for every wrong choice) ---- */
+const EG_ALL=['Linear','Trigonal planar','Tetrahedral','Trigonal bipyramidal','Octahedral'],EG_N={Linear:2,'Trigonal planar':3,Tetrahedral:4,'Trigonal bipyramidal':5,Octahedral:6};
+const ANG_3A=['180°','120°','<120°','109.5°','<109.5°','90°'],ANG_1A=['180°','120°','<120°','109.5°','<109.5°','90°','90° and 120°','<90° and <120°','<90°'];
+function rnd(n){return Math.floor(Math.random()*n)}
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function pick4(ans,pool){const w=shuf(pool.filter(x=>x!==ans)).slice(0,3);return shuf([ans,...w])}
+const keysFor=course=>Object.keys(VSEPR).filter(k=>course==='1A'||+k[0]<=4);
+function lockQs(m,course,sec){const v=vsOf(m),G=groupsOf(m),n=m.out.length,lp=m.clp,F=fmtF(m),qs=[],multi=m.out.some(o=>o[1]>1);
+ const gtxt=`${n} bonded atom${n>1?'s':''} + ${lp} lone pair${lp===1?'':'s'} = ${G} groups${multi?' (a double or triple bond counts as one group)':''}`;
+ const egPool=course==='1A'?EG_ALL:EG_ALL.slice(0,3),egOpts=egPool.length>=4?pick4(v.eg,egPool):shuf([...egPool,v.shape!==v.eg?v.shape:(v.eg==='Tetrahedral'?'Trigonal pyramidal':'Bent')]);
+ const egNot={};egOpts.forEach(o=>{if(o===v.eg)return;egNot[o]=EG_N[o]?`${o} is for ${EG_N[o]} electron groups. ${F} has ${gtxt}.`:`${o} is a molecular shape. The electron group geometry counts the lone pairs too: ${gtxt} → ${v.eg.toLowerCase()}.`});
+ qs.push({k:'eg',label:'Electron groups',prompt:`Electron group geometry of ${F}?`,options:egOpts,answer:v.eg,why:`${gtxt} → <b>${v.eg.toLowerCase()}</b>.`,whyNot:egNot,hint:'Count electron groups on the center: bonded atoms + lone pairs. A double or triple bond is one group.',slip:'eg',card:'lewis.vsepr'});
+ const shapeKeys=keysFor(course).filter(k=>k!==vsKey(m)),cand=new Set([v.shape]);
+ if(v.eg!==v.shape)cand.add(v.eg);shuf(shapeKeys).forEach(k=>{if(cand.size<4)cand.add(VSEPR[k].shape)});
+ const shNot={};[...cand].forEach(o=>{if(o===v.shape)return;if(o===v.eg&&lp)shNot[o]=`${o} is the electron group geometry. The shape names only where the atoms are: "pop a balloon" for each of the ${lp} lone pair${lp>1?'s':''}, and the shape is ${v.shape.toLowerCase()}.`;
+  else{const ks=Object.keys(VSEPR).filter(k=>VSEPR[k].shape===o&&keysFor(course).includes(k)).map(k=>{const [g,l]=k.split(',').map(Number);return `${g-l} bonded atoms + ${l} lone pair${l===1?'':'s'}`});shNot[o]=`${o} needs ${ks.join(' or ')}. ${F} has ${n} bonded atom${n>1?'s':''} and ${lp} lone pair${lp===1?'':'s'} on ${m.c}.`}});
+ qs.push({k:'shape',label:'Shape',prompt:`Molecular shape of ${F}?`,options:shuf([...cand]),answer:v.shape,why:`${lp?`Start from ${v.eg.toLowerCase()} and pop a balloon for each lone pair (${lp}) → `:'No lone pairs on the center, so the shape matches the electron group geometry: '}<b>${v.shape.toLowerCase()}</b>.`,whyNot:shNot,hint:lp?'Lone pairs are invisible in the shape name: "pop a balloon" for each one.':'No lone pairs on the center? Then the shape is the same as the electron group geometry.',slip:'shape',card:'lewis.vsepr'});
+ const angPool=course==='1A'&&G>4?ANG_1A:ANG_3A,angNot={};const ltN=a=>{const x=/^<(\d+(?:\.\d+)?)°$/.exec(a);return x?+x[1]:null},myLt=/^<(\d+(?:\.\d+)?)/.exec(v.angle);
+ /* when the answer is a "less than" angle (e.g. <109.5°), a looser one (<120°) is also true, so it is never offered */
+ const aOpts=pick4(v.angle,myLt?angPool.filter(o=>o===v.angle||ltN(o)===null||ltN(o)<+myLt[1]):angPool);
+ aOpts.forEach(o=>{if(o===v.angle)return;const base={'180°':'linear (2 groups, no lone pairs)','120°':'trigonal planar (3 groups, no lone pairs)','109.5°':'tetrahedral (4 groups, no lone pairs)','90°':'octahedral or square planar (6 groups)'}[o];
+  if(lp&&base&&v.angle==='<'+o)angNot[o]=`Close! ${o} is the ideal angle with no lone pairs. ${LP_PUSH} So it's a little less: ${v.angle}.`;
+  else if(base)angNot[o]=`${o} is the angle for ${base}. ${F} is ${v.shape.toLowerCase()}.`;
+  else if(o.startsWith('<')&&!lp)angNot[o]=`"Less than" angles come from lone pairs on the center. ${F} has no lone pairs on ${m.c}, so the angles are ideal: ${v.angle}.`;
+  else angNot[o]=`${o} goes with a different shape. ${F}: ${G} groups, ${lp} lone pair${lp===1?'':'s'} → ${v.angle}.`});
+ qs.push({k:'angle',label:'Angle',prompt:`Ideal bond angle in ${F}?`,options:aOpts,answer:v.angle,why:`${v.shape} → <b>${v.angle}</b>.${lp?' '+LP_PUSH:''}`,whyNot:angNot,hint:'2 groups 180°, 3 groups 120°, 4 groups 109.5°. Lone pairs squeeze the angle a little smaller.',slip:'angle',card:'lewis.vsepr'});
+ if(m.askPolar){const p=snapPolar(m)?'Polar':'Nonpolar',o=p==='Polar'?'Nonpolar':'Polar';
+  qs.push({k:'polar',label:'Polarity',prompt:`Is ${F} polar or nonpolar?`,options:['Polar','Nonpolar'],answer:p,why:polarWhy(m),whyNot:{[o]:p==='Polar'?(new Set(m.out.map(x=>x[0])).size>1?'Different outer atoms pull unevenly, so the dipoles can\'t cancel.':'Lone pairs make this shape lopsided, so the dipoles don\'t cancel.'):`Follow the dipole arrows like driving directions: here you end up back where you started. The ${v.shape.toLowerCase()} shape with identical outer atoms is symmetric.`},hint:'SNAP: Symmetrical molecules are Nonpolar, Asymmetric molecules are Polar.',slip:'polar',card:'lewis.polarity'})}
+ if(sec&&sec.res&&m.res){const r=resCount(m),opts=['1','2','3','4'];const nt={};opts.forEach(o=>{if(+o!==r)nt[o]=+o===1?'There is more than one way to place the double bond on identical atoms, so there is more than one structure.':`The double bond can sit on any of the ${r} identical ${m.out.find(x=>x[1]>1)[0]} atoms: that makes ${r} structures, not ${o}.`});
+  qs.push({k:'res',label:'Resonance',prompt:`How many resonance structures does ${F} have?`,options:opts,answer:String(r),why:`The double bond can sit on any of ${r} identical atoms → <b>${r}</b> structures. The real molecule is a blend of them, like mixing paint colors.`,whyNot:nt,hint:'Count how many identical outer atoms could hold the double bond.',slip:'res',card:'lewis.resonance'})}
+ if(sec&&sec.fc){const best=fcTxt(fcList(m,formOf(m))[0].fc).replace('+0','0'),bonds=m.out.reduce((s,o)=>s+o[1],0),oct=4-m.clp;
+  /* Ask about the octet-only structure (every atom just an octet: ${oct} bond lines on the center). In the best
+     (expanded) structure the center is always 0 in this level, so asking about that one would always be "0". */
+  if(oct>=n){const f=VAL[m.c]-2*m.clp-oct,ans=fcTxt(f),opts=['0','+1','+2','+3'],nt={},calc=`${VAL[m.c]} − ${2*m.clp} − ${oct} = ${ans}`;
+   opts.forEach(o=>{if(o!==ans)nt[o]=o==='0'?`0 is ${m.c}'s formal charge in the best structure, after its octet expands. With only an octet, ${m.c} has ${oct} bond line${oct===1?'':'s'}: FC = ${calc}.`:`With only an octet, ${m.c} has ${m.clp} lone pair${m.clp===1?'':'s'} and ${oct} bond line${oct===1?'':'s'}: FC = valence − dots − lines = ${calc}.`});
+   qs.push({k:'fc',label:'Formal charge',prompt:`Draw ${F} with only octets (no expanded octet). Formal charge on ${m.c}?`,options:opts,answer:ans,why:`FC = valence − dots − lines = ${calc}. That's why the best structure expands ${m.c}'s octet with double bonds: there ${m.c} has ${bonds} lines and FC = ${VAL[m.c]} − ${2*m.clp} − ${bonds} = <b>${best}</b>.`,whyNot:nt,hint:`Octet only: ${m.c} keeps ${m.clp} lone pair${m.clp===1?'':'s'}, so it has room for ${oct} bond line${oct===1?'':'s'}. Formal charge = valence − dots − lines.`,slip:'fcq',card:'lewis.exceptions'})}
+  else{const opts=['−1','0','+1','+2'],nt={};opts.forEach(o=>{if(o!==best)nt[o]=`FC = valence − dots − lines = ${VAL[m.c]} − ${2*m.clp} − ${bonds} = ${best}.`});
+   qs.push({k:'fc',label:'Formal charge',prompt:`Formal charge on ${m.c} in the best structure of ${F}?`,options:opts,answer:best,why:`FC = valence − dots − lines = ${VAL[m.c]} − ${2*m.clp} − ${bonds} = <b>${best}</b>.`,whyNot:nt,hint:'Formal charge = valence − dots − lines (each bond line counts 1).',slip:'fcq',card:'lewis.exceptions'})}}
+ if(course==='1A'){const h=HYB[G],nt={};const hopts=pick4(h,Object.values(HYB));hopts.forEach(o=>{if(o!==h)nt[o]=`${o} makes ${Object.keys(HYB).find(k=>HYB[k]===o)} hybrid orbitals for ${Object.keys(HYB).find(k=>HYB[k]===o)} electron groups. ${m.c} has ${G}.`});
+  qs.push({k:'hyb',label:'Hybrid',prompt:`Hybridization of ${m.c} in ${F}?`,options:hopts,answer:h,why:`${G} electron groups → <b>${h}</b> (one hybrid orbital per group).`,whyNot:nt,hint:'Electron groups = hybrid orbitals: 2 sp, 3 sp², 4 sp³, 5 sp³d, 6 sp³d².',slip:'hyb',card:'lewis.vsepr'})}
+ return qs}
+/* ---- Skill Check: test-style questions with no board (like Skill Check #6) ---- */
+function countWhy(m){const c=counts(m);return Object.keys(c).map(e=>`${e} ${VAL[e]}${c[e]>1?` × ${c[e]}`:''}`).join(' + ')+(m.q?` ${m.q<0?'+':'−'} ${Math.abs(m.q)} (charge ${chargeTxt(m.q)})`:'')+` = ${valenceTotal(m)}`}
+function countOpts(m){const T=valenceTotal(m),c=counts(m),once=Object.keys(c).reduce((s,e)=>s+VAL[e],0)-m.q,nt={};
+ const add=(v,why)=>{if(v>0&&v!==T&&!nt[v])nt[v]=why};
+ if(m.q){add(valenceSum(m),`That leaves out the charge: ${m.q<0?'a negative charge adds':'a positive charge takes away'} ${Math.abs(m.q)} electron${Math.abs(m.q)>1?'s':''}.`);add(valenceSum(m)+m.q,`The charge goes the other way: negative adds electrons, positive takes them away.`)}
+ add(once,'Count every atom, not just each element once.');
+ add(T+2,'Two too many. Recount each atom\'s valence electrons (its group number).');add(T-2,'Two too few. Recount each atom\'s valence electrons (its group number).');add(8*atomList(m).length,'That counts 8 per atom. Valence electrons come from each atom\'s group, not the octet.');add(T+8,'Recount: use each atom\'s group number for its valence electrons.');
+ const w=Object.keys(nt).slice(0,3);return {options:shuf([String(T),...w]),whyNot:Object.fromEntries(w.map(k=>[k,nt[k]]))}}
+function skillQ(m,kind,course){if(kind==='bug')return bugQ(m,course);if(kind==='duo')return duoQ(m,course);
+ if(kind==='flip')return shuf(['shape','angle','polar','polar']).reduce((q,w)=>q||flipQ(m,course,w),null);if(/^flip-/.test(kind))return flipQ(m,course,kind.slice(5));
+ const F=fmtF(m),v=vsOf(m),G=groupsOf(m);
+ if(kind==='count'){const o=countOpts(m);return {mol:m.id,k:kind,topic:'Valence electrons',prompt:`How many valence electrons in ${F}?`,options:o.options,answer:String(valenceTotal(m)),why:countWhy(m)+'.',whyNot:o.whyNot,hint:'Valence electrons = the group number\'s last digit. Add one for each − charge, subtract one for each + charge.',slip:'count',card:'lewis.draw'}}
+ if(kind==='center'){const els=[...new Set(atomList(m))];if(els.length<2)return null;const nt={};els.forEach(e=>{if(e!==m.c)nt[e]=centerWhy(m,e,course)});return {mol:m.id,k:kind,topic:'Central atom',prompt:`Which atom is central in ${F}?`,options:shuf(els),answer:m.c,why:`<b>${m.c}</b> goes in the middle.`,whyNot:nt,hint:'H is never central. Pick the atom there\'s only one of, the one that makes the most bonds, the least electronegative.',slip:'center',card:'lewis.draw'}}
+ if(kind==='groups'){const T=String(G),nt={},sumO=m.out.reduce((s,o)=>s+o[1],0)+m.clp;const add=(v,w)=>{v=String(v);if(v!==T&&+v>0&&!nt[v])nt[v]=w};
+  add(sumO,'A double or triple bond counts as ONE electron group, not two or three.');add(m.out.length,'Don\'t forget the lone pairs on the center: they are electron groups too.');add(G+1,'Count only the groups on the central atom: bonded atoms + lone pairs.');add(G-1,'Count again: every bonded atom and every lone pair on the center is one group.');add(G+2,'Count only the groups on the central atom.');
+  const w=Object.keys(nt).slice(0,3);return {mol:m.id,k:kind,topic:'Electron groups',prompt:`How many electron groups (bonding regions + lone pairs) are around ${m.c} in ${F}?`,options:shuf([T,...w]),answer:T,why:`${m.out.length} bonded atom${m.out.length>1?'s':''} + ${m.clp} lone pair${m.clp===1?'':'s'} on ${m.c} = <b>${G}</b>.`,whyNot:Object.fromEntries(w.map(k=>[k,nt[k]])),hint:'Draw the Lewis structure, then count around the center: each bonded atom is one group, each lone pair is one group.',slip:'groups',card:'lewis.vsepr'}}
+ if(kind==='lp'){const T=String(lpTotal(m)),outer=lpTotal(m)-m.clp,nt={};const add=(v,w)=>{v=String(v);if(v!==T&&+v>=0&&!nt[v])nt[v]=w};
+  add(m.clp,'That\'s only the center. The question asks for the entire structure: count the outer atoms\' lone pairs too.');add(outer,'Don\'t forget the lone pairs on the central atom.');add(2*lpTotal(m),'That counts electrons. A lone pair is 2 electrons, so divide by 2.');add(+T+1,'Recount: every outer atom except H finishes its octet with lone pairs.');add(+T-1,'Recount: every outer atom except H finishes its octet with lone pairs.');
+  const w=Object.keys(nt).slice(0,3);return {mol:m.id,k:kind,topic:'Lone pairs',prompt:`How many lone pairs are in the entire Lewis structure of ${F}?`,options:shuf([T,...w]),answer:T,why:`${m.clp} on ${m.c} + ${outer} on the outer atoms = <b>${T}</b>.`,whyNot:Object.fromEntries(w.map(k=>[k,nt[k]])),hint:'Draw it: count every lone pair on every atom, center included.',slip:'lp',card:'lewis.draw'}}
+ const lq=lockQs(m,course,null).find(q=>q.k===kind);if(!lq)return null;return Object.assign({},lq,{mol:m.id,topic:lq.label})}
+/* ---- Polarity arrows. A bond gets an arrow when its ΔEN is more than 0.4 (class cutoff), pointing to the more electronegative atom.
+   net = the sum of every bond's pull along the 3-D directions given in dirs (one per outer atom). NET_SKIP: two different outer atoms
+   pull against each other and class EN values can't settle which way the leftover points, so only the bond arrows are drawn. ---- */
+const NET_SKIP=['nitrosyl-chloride','carbonyl-fluoride','sulfuryl-fluoride'];
+const dEN=(m,i,course)=>Math.round((enOf(m.out[i][0],course)-enOf(m.c,course))*10)/10;
+const polarBonds=(m,course)=>m.out.every((o,i)=>{const d=Math.abs(dEN(m,i,course));return d>.4&&d<=2});
+function dipoles(m,course,dirs){const net=[0,0,0],bonds=[];m.out.forEach((o,i)=>{const d=dEN(m,i,course);for(let k=0;k<3;k++)net[k]+=dirs[i][k]*d;if(Math.abs(d)>.4)bonds.push({i,out:d>0,d:Math.abs(d)})});
+ const L=Math.hypot(...net),polar=snapPolar(m);return {bonds,polar,net:polar&&L>.05&&!NET_SKIP.includes(m.id)?net.map(x=>x/L):null}}
+function dipoleSay(m,course){const any=m.out.some((o,i)=>Math.abs(dEN(m,i,course))>.4);
+ if(!snapPolar(m))return any?'Arrows point to the more electronegative atom. Equal pulls in balance: they cancel. Nonpolar.':`No arrows: ${m.c}–${m.out[0][0]} bonds are nonpolar (ΔEN ${Math.abs(dEN(m,0,course)).toFixed(1)}). Nonpolar.`;
+ return NET_SKIP.includes(m.id)?'Arrows point to the more electronegative atom. They don\'t cancel: polar.':'Small arrows: each bond\'s pull. Big gold arrow: the pull left over, so it\'s polar.'}
+/* ---- Flipped and harder questions ---- */
+const groupTxt=m=>`${m.out.length} bonded atom${m.out.length>1?'s':''} + ${m.clp} lone pair${m.clp===1?'':'s'} on ${m.c}`;
+/* 🔄 flip: the answer is given, pick the molecule. what = shape | angle | polar; m is the right choice */
+function flipQ(m,course,what){const v=vsOf(m),F=fmtF(m),pool=coursePool(course).map(id=>MOL[id]),base={mol:m.id,k:'flip',sub:what,card:what==='polar'?'lewis.polarity':'lewis.vsepr'};
+ const three=l=>{const f=new Set([F]),o=[];l.forEach(x=>{if(o.length<3&&!f.has(fmtF(x))){f.add(fmtF(x));o.push(x)}});return o};
+ /* a wrong choice with the same number of outer atoms is the real trap, so one or two of those go first */
+ const mix=l=>{const a=shuf(l.filter(x=>x.out.length===m.out.length)),b=shuf(l.filter(x=>x.out.length!==m.out.length));return three([...a.slice(0,2),...b,...a.slice(2)])};
+ const done=(w,why,q)=>w.length<3?null:Object.assign(base,q,{options:shuf([F,...w.map(fmtF)]),answer:F,ids:Object.fromEntries([m,...w].map(x=>[fmtF(x),x.id])),whyNot:Object.fromEntries(w.map(x=>[fmtF(x),why(x)]))});
+ if(what==='shape')return done(mix(pool.filter(x=>vsOf(x).shape!==v.shape)),x=>`${fmtF(x)} is ${vsOf(x).shape.toLowerCase()}: ${groupTxt(x)}.`,
+  {topic:'Shape, flipped',prompt:`Which one is <b>${v.shape.toLowerCase()}</b>?`,why:`${F} has ${groupTxt(m)} → <b>${v.shape.toLowerCase()}</b>.`,hint:'Sketch each one and count the bonded atoms and lone pairs on its center. The number of outer atoms alone doesn\'t give the shape.',slip:'shape'});
+ if(what==='angle'){if(!['180°','120°','109.5°'].includes(v.angle))return null;
+  return done(mix(pool.filter(x=>groupsOf(x)<=4&&vsOf(x).angle!==v.angle)),x=>`${fmtF(x)} is ${vsOf(x).shape.toLowerCase()}, so its ideal angle is ${vsOf(x).angle}: ${groupTxt(x)}.`,
+   {topic:'Angle, flipped',prompt:`Which one has ideal bond angles of <b>${v.angle}</b>?`,why:`${F} is ${v.shape.toLowerCase()} (${groupTxt(m)}) → <b>${v.angle}</b>.`,hint:'2 groups 180°, 3 groups 120°, 4 groups 109.5°. A lone pair on the center makes the angle a little smaller.',slip:'angle'})}
+ if(!m.askPolar)return null;const P=snapPolar(m);
+ return done(mix(pool.filter(x=>x.askPolar&&snapPolar(x)!==P)),x=>polarWhy(x),{topic:'Polarity, flipped',prompt:`Which one is <b>${P?'polar':'nonpolar'}</b>?`,why:polarWhy(m),hint:'SNAP: Symmetrical molecules are Nonpolar, Asymmetric molecules are Polar. Look for lone pairs on the center and for different outer atoms.',slip:'polar'})}
+/* 🔧 bug: a drawn structure with one atom's lone pairs wrong; tap that atom. Only octet-center structures, so the wrong atom is the only one off. */
+function bugQ(m,course){if(centerE(formOf(m)&&{clp:m.clp,out:m.out.map(o=>({o:o[1]}))})!==8)return null;
+ const good={clp:m.clp,out:m.out.map(o=>({o:o[1],lp:o[2]}))},L=[];
+ m.out.forEach((o,i)=>{const el=o[0];if(el==='H')L.push([i+1,1]);else{if(o[2])L.push([i+1,-1]);if(o[1]+o[2]<5&&o[2]<3)L.push([i+1,1])}});
+ if(m.clp){L.push([0,-1]);L.push([0,-1])}if(PERIOD[m.c]===2&&m.out.length+m.clp<4)L.push([0,1]);
+ const [a,d]=shuf(L)[0],B={clp:good.clp,out:good.out.map(x=>({o:x.o,lp:x.lp}))};if(a)B.out[a-1].lp+=d;else B.clp+=d;
+ const el=i=>i?m.out[i-1][0]:m.c,ord=i=>i?B.out[i-1].o:B.out.reduce((s,x)=>s+x.o,0),lps=i=>i?B.out[i-1].lp:B.clp,e=i=>2*(ord(i)+lps(i));
+ const cnt=i=>`${ord(i)} bond line${ord(i)===1?'':'s'} + ${lps(i)} lone pair${lps(i)===1?'':'s'} = ${e(i)} electrons`;
+ const nt={},opts=[];for(let i=0;i<=m.out.length;i++){opts.push(String(i));if(i!==a)nt[i]=el(i)==='H'?'That H is fine: one bond line is 2 electrons, and H is full with 2.':`That ${el(i)} is fine: ${cnt(i)}.`}
+ const fix=el(a)==='H'?'H is full with one bond line (2 electrons), so it never gets a lone pair. Take the lone pair off H.':`${el(a)} has ${cnt(a)}, and it needs 8. ${d<0?`Give ${el(a)} one more lone pair.`:`Take one lone pair off ${el(a)}.`}`;
+ return {mol:m.id,k:'bug',topic:'Find the mistake',prompt:`One atom in this ${fmtF(m)} drawing has the wrong number of electrons. Tap that atom.`,options:opts,answer:String(a),why:fix+` The total was off too: ${usedE(B)} drawn, ${valenceTotal(m)} available.`,whyNot:nt,hint:'Check one atom at a time: each bond line is 2 electrons and each lone pair is 2. H needs 2, the others need 8.',slip:'octet',card:'lewis.draw',B,good}}
+/* 👯 duo: two look-alikes, one polar and one not. The nonpolar one has polar bonds too, so the shape or the outer atoms must be the reason. */
+function duoPairs(course){const L=[...new Set(coursePool(course))].map(id=>MOL[id]).filter(m=>m.askPolar),out=[],seen=new Set();
+ L.filter(a=>!snapPolar(a)&&a.out[0][0]!=='H'&&polarBonds(a,course)).forEach(a=>L.filter(b=>snapPolar(b)&&b.out.length===a.out.length).forEach(b=>{const eb=[...new Set(b.out.map(o=>o[0]))],ea=a.out[0][0];
+  const kind=eb.length===1&&eb[0]===ea&&b.clp&&a.clp===0?'lp':eb.length>1&&b.c===a.c&&!b.clp&&vsKey(a)===vsKey(b)&&eb.includes(ea)?'mix':'',key=fmtF(a)+fmtF(b);if(kind&&!seen.has(key)){seen.add(key);out.push([a.id,b.id,kind])}}));
+ return out}
+function duoQ(m,course){const P=duoPairs(course).filter(p=>p[0]===m.id||p[1]===m.id);if(!P.length)return null;const [ai,bi,kind]=shuf(P)[0],a=MOL[ai],b=MOL[bi],A=fmtF(a),F=fmtF(b),va=vsOf(a).shape.toLowerCase(),vb=vsOf(b).shape.toLowerCase(),n=a.out.length,ea=a.out[0][0];
+ const nt={},no=(o,w)=>{nt[o]=w;return o};no(`Only ${F} has polar bonds.`,`${A} has polar bonds too: the ΔEN of ${a.c}–${ea} is ${Math.abs(dEN(a,0,course)).toFixed(1)}, more than 0.4. What matters is whether the pulls cancel.`);let ans,why,prompt;
+ if(kind==='lp'){prompt=`${A} and ${F} each have ${n} ${ea} atoms around the center. Why is only <b>${F}</b> polar?`;ans=b.clp>1?`Lone pairs on ${b.c} make ${F} lopsided.`:`A lone pair on ${b.c} makes ${F} lopsided.`;
+  why=`${b.c} has ${b.clp} lone pair${b.clp>1?'s':''}, so ${F} is ${vb} and the pulls don't cancel. ${a.c} has none, so ${A} is ${va} and they cancel.`;
+  no(`${A} is ${vb} and ${F} is ${va}.`,`That's backward. ${A} is ${va} (${groupTxt(a)}) and ${F} is ${vb} (${groupTxt(b)}).`);
+  no(`${A} has no lone pairs on any atom.`,`Each ${ea} in ${A} does have lone pairs. The ones that change the shape are on the <b>center</b>, and ${a.c} has none.`)}
+ else{const els=[...new Set(b.out.map(o=>o[0]))].join(' and ');prompt=`${A} and ${F} have the same center and the same shape. Why is only <b>${F}</b> polar?`;ans=`The outer atoms in ${F} are not all the same.`;
+  why=`${F} has ${els} around ${b.c}. They pull by different amounts, so the pulls don't cancel. In ${A} all ${n} pulls are equal, so they do.`;
+  no(`${F} has a lone pair on ${b.c}.`,`${b.c} has no lone pairs in ${F}, the same as in ${A}. The outer atoms are what changed.`);
+  no(`${F} has more electron groups than ${A}.`,`Both have ${groupsOf(a)} electron groups: ${groupTxt(b)}.`)}
+ return {mol:b.id,pair:[a.id,b.id],k:'duo',topic:'Look-alikes',prompt,options:shuf([ans,...Object.keys(nt)]),answer:ans,why,whyNot:nt,hint:'Polar bonds alone don\'t make a polar molecule. Picture the 3-D shape: do equal pulls point in balanced directions?',slip:'polar',card:'lewis.polarity'}}
+/* ---- Sectors (Drop Zone levels) and lessons ---- */
+const SECTORS=[
+ {id:'four',t:'Four Bonds',i:'🔷',d:'No lone pairs on the center',pool:['methane','sih4','ccl4','cf4','silicon-fluoride-new','sicl4','tro-sicl2br2','tro-cbr2cl2']},
+ {id:'pop',t:'Balloon Pop',i:'🎈',d:'Lone pairs bend the shape',pool:['water','ammonia','pcl3','nf3','ncl3','h2s','sf2','tro-ocl2','tro-pf3','ph3','hypochlorous','hypobromous-new','tro-nh2cl']},
+ {id:'mixed',t:'Mixed Crew',i:'🧩',d:'Different outer atoms: polar or not?',pool:['ch3cl','ch2cl2','chcl3','fluoromethane-new','difluoromethane-new','fluoroform-new','ccl2f2','tro-chbr3','ccl4','cf4']},
+ {id:'double',t:'Double Trouble',i:'⚡',d:'Double and triple bonds',pool:['co2','cs2','hcn','ch2o','phosgene','carbonyl-fluoride','nitrosyl-chloride']},
+ {id:'ions',t:'Bracket Bay',i:'🧲',d:'Ions: add or take away electrons',pool:['nh4','h3o','ph2','tro-cf3-anion','methyl-anion-new','bf4']},
+ {id:'res',t:'Paint Mixer',i:'🎨',d:'Resonance: how many forms?',res:1,pool:['so2-3a','so3-3a','ozone','nitrite','nitrate','carbonate']},
+ {id:'short',t:'Short Stack',i:'🪫',d:'Octet exceptions: B (and Be in 1A)',pool:['bh3','bf3','bcl3'],pool1A:['becl2','bef2','beh2']},
+ {id:'boss3',t:'Shape Shuffle',i:'🏆',d:'Everything so far, mixed',boss:1,from:['four','pop','mixed','double','ions','res','short']},
+ {id:'five',t:'Wide Load',i:'🛸',d:'5 electron groups (expanded octet)',c:'1A',pool:['pcl5','pf5','sf4','clf3','xef2','sef4','icl3','if3','tro-icl2','tro-scl4','tro-xei2','tro-cl3']},
+ {id:'six',t:'Octa Tower',i:'🗼',d:'6 electron groups (expanded octet)',c:'1A',pool:['sf6','sef6','pf6','brf5','if5','xef4','icl4','brcl4','tro-clf4','tro-tecl6','tro-icl5','pcl4-anion','sif5']},
+ {id:'fc',t:'Formal Charge Court',i:'⚖️',d:'Pick the structure with the smallest formal charges',c:'1A',fc:1,strict:1,pool:['tro-so2','tro-so3','tro-sulfate','tro-phosphate','tro-xeo3','thionyl-chloride','phosphoryl-chloride','sulfuryl-fluoride','tro-selenate']},
+ {id:'boss1',t:'Grand Shuffle',i:'👑',d:'All CHEM 1A shapes, mixed',c:'1A',boss:1,from:['four','pop','mixed','double','ions','res','short','five','six','fc']}];
+const SEC={};SECTORS.forEach(s=>SEC[s.id]=s);
+const sectorsFor=course=>SECTORS.filter(s=>!s.c||s.c===course);
+function poolOf(s,course){if(s.from)return [...new Set(s.from.flatMap(id=>SEC[id]&&(!SEC[id].c||SEC[id].c===course)?poolOf(SEC[id],course):[]))];return [...s.pool,...(course==='1A'&&s.pool1A?s.pool1A:[])]}
+const coursePool=course=>[...new Set(sectorsFor(course).filter(s=>!s.from).flatMap(s=>poolOf(s,course)))];
+const LESSONS=[
+ {id:'L1',t:'Count the electrons',s:'four',card:'lewis.draw',txt:'Every Lewis structure starts with the <b>electron budget</b>. Add each atom\'s valence electrons (its group number: C 4, N 5, O 6, halogens 7, H 1). For an ion, add one electron for each − charge and take one away for each + charge. That total fills your meter.'},
+ {id:'L2',t:'Center, bonds, octets',s:'four',card:'lewis.draw',txt:'<b>H is never central.</b> The center is usually the atom there\'s only one of, the one that makes the most bonds. Then: a single bond to each outer atom, finish the outer octets with lone pairs, and put any electrons left over on the center.'},
+ {id:'L3',t:'Pop a balloon',s:'pop',card:'lewis.vsepr',txt:'Electron groups are like balloons tied together: they spread out as far as they can. <b>Count groups on the center: bonded atoms + lone pairs.</b> 2 → linear 180°, 3 → trigonal planar 120°, 4 → tetrahedral 109.5°. For the shape, "pop a balloon" for each lone pair. Lone pairs squeeze the angle a little smaller.'},
+ {id:'L4',t:'SNAP: polar or not?',s:'mixed',card:'lewis.polarity',txt:'<b>SNAP: Symmetrical molecules are Nonpolar, Asymmetric molecules are Polar.</b> A basic shape (no lone pairs on the center) with identical outer atoms is symmetric. Swap one outer atom, or add a lone pair, and it becomes polar. Watch the arrows: equal pulls in balance cancel; uneven pulls leave some over.'},
+ {id:'L5',t:'Double and triple bonds',s:'double',card:'lewis.draw',txt:'Ran out of electrons before the center has an octet? <b>Erase a lone pair on an outer atom and reuse it as a double bond.</b> A double or triple bond still counts as <b>one</b> electron group.'},
+ {id:'L6',t:'Ions in brackets',s:'ions',card:'lewis.draw',txt:'An ion\'s charge changes the electron budget: <b>− adds electrons, + takes them away.</b> We draw ions in brackets with the charge outside: [NH₄]⁺.'},
+ {id:'L7',t:'Resonance',s:'res',card:'lewis.resonance',txt:'When the double bond could sit on any of several identical atoms, each choice is a <b>resonance structure</b>. The real molecule is a blend, like mixing paint colors.'},
+ {id:'L8',t:'Octet exceptions',s:'short',card:'lewis.exceptions',txt:'Boron (and beryllium) are stable with <b>fewer than 8</b>: BF₃ keeps 6 electrons around B. Don\'t force a double bond onto boron.'},
+ {id:'L9',t:'Expanded octets',s:'five',c:'1A',card:'lewis.exceptions',txt:'Atoms in <b>period 3 and below</b> (P, S, Cl, Se, Br, I, Xe…) can hold more than 8. Put leftover electrons on the center as lone pairs. With 5 groups, lone pairs go in the <b>equatorial</b> spots; with 6, they sit <b>opposite</b> each other.'},
+ {id:'L10',t:'Formal charge',s:'fc',c:'1A',card:'lewis.exceptions',txt:'<b>Formal charge = valence − dots − lines.</b> When several structures are valid, the best one has formal charges closest to zero, with any negative charge on the most electronegative atom.'}];
+const lessonsFor=course=>LESSONS.filter(l=>!l.c||l.c===course);
+/* 📅 Daily Drop: 5 molecules picked by the date, the same for everyone in the course. One slot per idea, easy → hard.
+   Each slot walks through its whole pool in a shuffled order before anything repeats. */
+const DAILY_SLOTS={'3A':[['four'],['pop'],['mixed'],['double'],['ions','res','short']],'1A':[['four','pop','mixed'],['double','ions','res','short'],['five'],['six'],['fc']]};
+const homeSec=(id,course)=>sectorsFor(course).find(s=>!s.from&&poolOf(s,course).includes(id))||null;
+function seedRng(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}h>>>=0;
+ return ()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^(h>>>15),1|h);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}
+function seedShuf(a,str){const r=seedRng(str),o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}return o}
+const dayNo=date=>{const [y,m,d]=date.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const dailyPool=(course,k)=>[...new Set(DAILY_SLOTS[course][k].flatMap(id=>poolOf(SEC[id],course)))].filter(id=>DAILY_SLOTS[course][k].includes(homeSec(id,course).id)).sort();
+function dailyList(date,course){const N=dayNo(date),out=[];
+ DAILY_SLOTS[course].forEach((_,k)=>{const pool=dailyPool(course,k),L=pool.length,c=Math.floor(N/L),key=n=>`shapeshifter-${course}-${k}-${n}`;
+  const o=seedShuf(pool,key(c)),before=seedShuf(pool,key(c-1));if(o[0]===before[L-1]&&L>2){const t=o[0];o[0]=o[1];o[1]=t}
+  let i=N%L;for(let t=0;t<L&&out.some(id=>MOL[id].f===MOL[o[i]].f&&MOL[id].q===MOL[o[i]].q);t++)i=(i+1)%L;out.push(o[i])});return out}
+/*CORE-END*/
+
+/* ================================== GAME SETTINGS ================================== */
+const GAME_ID='shapeshifter',GAME_NAME='Shape Shifter!',GAME_ICON='🎈',GAME_KEY='itsdrdan-shapeshifter',VERSION='1.6';
+const COURSES=['3A','1A'];
+const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+const VIDEO_FOR={count:['oxbd7aS8ROg',0,'How to Count Valence Electrons and Draw Lewis Structures'],draw:['CGmbd2YwflY',0,'How to Draw Lewis Structures'],vsepr:['wD3b-7J0Xy0',0,'Introduction to VSEPR Theory'],
+ polar:['0fzuzHnkPAc',0,'Electronegativity and Polarity (Part II: Polar Molecules)'],exc:['H_waFW9LG_Y',0,'Exceptions to the Octet Rule'],fc:['-WH0D2cWcJc',0,'Calculating Formal Charge (Lewis and Resonance Structures)']};
+const MODES=[
+ {id:'learn',title:'Shape School',short:'Short lessons, no timer',icon:'🎓',mb:'#efe8fb',ma:'#9d86e0',group:'Learn',img:'tile-school'},
+ {id:'drop',title:'Drop Zone',short:'Levels with ⭐⭐⭐',icon:'🎈',mb:'#e6f2ff',ma:'#5ea8dc',group:'Practice',img:'tile-drop'},
+ {id:'daily',title:'Daily Drop',short:'5 a day, same for the whole class',icon:'📅',mb:'#e3f6f4',ma:'#3fa79b',group:'Practice',img:'tile-daily'},
+ {id:'fix',title:'Fix-it',short:'Your missed molecules come back',icon:'🔁',mb:'#fff3dd',ma:'#e5a83f',group:'Practice',img:'tile-fix'},
+ {id:'test',title:'Shape Test',short:'10 drops, no hints',icon:'⏱️',mb:'#e5f6ea',ma:'#5fae78',group:'Test yourself',img:'tile-test'},
+ {id:'check',title:'Skill Check',short:'10 test-style questions',icon:'📝',mb:'#fdecea',ma:'#d9776f',group:'Test yourself',img:'tile-check'}];
+const GROUPS=['Learn','Practice','Test yourself'];
+const TOUR_STEPS=[['#coursePick','Pick your class first: CHEM 3A or CHEM 1A.'],
+ ['#modes','Go in order. 🎓 Shape School: short lessons, no timer. 🎈 Drop Zone: levels with ⭐⭐⭐. 📅 Daily Drop: 5 new molecules every day, the same for the whole class. 🔁 Fix-it: molecules you missed come back. ⏱️ Shape Test: 10 drops, no hints. 📝 Skill Check: 10 test-style questions, from easy to hard. The last ones are flipped: pick the molecule, tap the mistake, or explain a look-alike pair. After each answer you see the structure, and How we solve it in class draws it step by step.'],
+ ['#practice','Each round has 4 steps: 1 count the valence electrons, 2 pick the central atom, 3 build the Lewis structure before it lands (🔗 Bond, •• Lone pair, ⌫ Take back, then Land it), 4 name the 3-D shape. After the polarity question, arrows on the model show whether the pulls cancel. 💡 Hint is on every step.'],
+ ['#stage','The atom falls toward the pad. The meter shows the electrons you have left to place.'],
+ ['#tray','Pick a tool, then tap an atom: 🔗 Bond (tap again for a double, then a triple bond), •• Lone pair, ⌫ Take back.'],
+ ['#actRow','Land it early for bonus points. 👀 Show me builds it for you (no points). A wrong landing tells you why.'],
+ ['#refPanel','Class steps, the VSEPR chart, SNAP and the EN values are here any time.'],
+ ['#journey','Your 📅 day streak, 🎯 skill bars (your last 10 first tries), XP and badges.']];
+
+/* ================================== ENGINE ================================== */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const params=new URLSearchParams(location.search);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches||params.get('motion')==='0';
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+const pc=params.get('course');if(pc&&COURSES.includes(pc.toUpperCase())){ui.course=pc.toUpperCase()}
+const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],score:0,streak:0,shapes:0,run:null,m:null,phase:'',B:null,tool:'bond',sound:ui.sound!==false};
+const pm=params.get('mode');if(pm&&MODES.some(m=>m.id===pm))S.mode=pm;
+/* journey + saved progress */
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,stars:{},lessons:{},mist:{},modes:{},badges:{},bestTest:0,bestCheck:0,daily:{},dailyBest:0});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const saveJ=()=>{try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}};
+/* ddReplay (games/brand/replay.v1.js), one record per class: 📅 day streak, 🎯 skill bars, molecules shown lately.
+   Missed molecules stay in J.mist (Fix-it), so answers go in without a key. The game still works if the file never loads. */
+const SKILLS={count:{label:'Valence electrons',can:'count valence electrons, ions included',kind:'count'},center:{label:'Central atom',can:'pick the central atom',kind:'center'},
+ draw:{label:'Lewis structures',can:'draw a Lewis structure',kind:'bug'},groups:{label:'Electron groups',can:'count electron groups and name their geometry',kind:'groups'},
+ shape:{label:'Molecular shape',can:'name the molecular shape',kind:'shape'},angle:{label:'Bond angles',can:'give the ideal bond angle',kind:'angle'},polar:{label:'Polarity',can:'tell polar from nonpolar with SNAP',kind:'polar'},
+ res:{label:'Resonance',can:'count resonance structures'},hyb:{label:'Hybridization',can:'name the hybridization',kind:'hyb'},fc:{label:'Formal charge',can:'work out a formal charge'}};
+const skillsFor=c=>Object.keys(SKILLS).filter(k=>c==='1A'||(k!=='hyb'&&k!=='fc'));
+const SKILL_OF={eg:'groups',groups:'groups',lp:'draw',count:'count',center:'center',shape:'shape',angle:'angle',polar:'polar',hyb:'hyb',res:'res',fc:'fc',bug:'draw',duo:'polar'};
+const skillOf=q=>SKILL_OF[q.k==='flip'?q.sub:q.k];
+const RPS={};
+function rp(c){c=c||S.course;if(!RPS[c]&&window.ddReplay)RPS[c]=ddReplay.create({id:GAME_ID,scope:c,skills:SKILLS,onChange:()=>{if(c===S.course)renderSkills()}});return RPS[c]||null}
+/* one first try. In Shape School the helper gives away the count, the center and the drawing, so those only count as a day played */
+function logSkill(k,ok){const r=rp();if(!r)return;r.answer('',!!ok,{skill:isLearn()&&(k==='count'||k==='center'||k==='draw')?'':k});renderSkills()}
+const seenMol=id=>{const r=rp();if(r)r.seen(id)};
+/* molecules not shown for the longest time come first */
+const fresh=list=>{const r=rp();return r?r.order(list):shuf(list)};
+const todayStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const dayStreak=()=>COURSES.reduce((b,c)=>Math.max(b,rp(c)?rp(c).streak().best:0),0);
+function weakSkill(){const r=rp();if(!r)return null;return skillsFor(S.course).filter(k=>SKILLS[k].kind).map(k=>({k,s:r.skill(k)})).filter(x=>x.s.n>=3&&x.s.pct<80).sort((a,b)=>a.s.pct-b.s.pct)[0]||null}
+function renderSkills(){const el=$('skillBox'),r=rp();if(!el||!r)return;r.panel(el,{skills:skillsFor(S.course)});const w=weakSkill();
+ if(w){el.insertAdjacentHTML('beforeend',`<button type="button" class="dd-btn-quiet" id="weakBtn">🎯 Practice: ${SKILLS[w.k].label}</button>`);$('weakBtn').onclick=()=>{S.mode='check';ui.mode='check';saveUI();buildModes();startCheck(SKILLS[w.k].kind);goTop()}}}
+addEventListener('ddreplay-ready',()=>{renderSkills();if(!S.run&&S.mode==='daily')openMode()});
+const BADGES=[['first','🎈 First Landing','Land a correct structure',j=>j.correct>=1],['ten','🔟 Ten Shapes','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Shapes','50 on your own',j=>j.correct>=50],
+ ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ Shape Shifter','10 in a row',j=>j.best>=10],['school','🎓 Graduate','Every Shape School lesson',j=>LESSONS.filter(l=>!l.c).every(l=>j.lessons[l.id])],
+ ['star3','⭐ Three Stars','⭐⭐⭐ on a level',j=>Object.values(j.stars).some(v=>v>=3)],['allz','🗺️ Explorer','Clear every 3A level',j=>sectorsFor('3A').every(s=>j.stars['3A:'+s.id])],
+ ['fix','🔁 Fixer','Fix 5 missed molecules',j=>(j.fixed||0)>=5],['sweep','📅 Clean Sweep','5 perfect drops in one Daily Drop',j=>(j.dailyBest||0)>=5],['days3','🗓️ Three in a Row','Play 3 days in a row',()=>dayStreak()>=3],
+ ['ace','📝 Ace','9+ on a Skill Check',j=>j.bestCheck>=9],['wide','🛸 Wide Load','Clear an expanded-octet level',j=>j.stars['1A:five']||j.stars['1A:six']]];
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><b>${t}</b>${d}</div>`).join('');renderSkills()}
+function xp(n,own){const before=Math.floor(J.xp/100);J.xp+=n;if(own){J.correct++;J.best=Math.max(J.best,S.streak)}J.modes[S.mode]=1;
+ BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});if(Math.floor(J.xp/100)>before)toast('Level up!');saveJ();renderJ()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(big){if(RM)return;if(big&&window.ddParty&&ddParty.big)try{ddParty.big()}catch(e){}if(window.ddParty&&ddParty.celebrate())return}
+function stats(){[['nScore',S.score],['nStreak',S.streak],['nShapes',S.shapes]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
+/* sound: tiny WebAudio blips (embed.js mutes them with ?mute=1) */
+let AC=null;function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function blip(f,d=.08,type='sine',v=.06){if(!S.sound||window.ddMuted)return;const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+const SND={tap:()=>blip(520,.05),pair:()=>blip(700,.06,'triangle'),undo:()=>blip(300,.06),good:()=>{blip(660,.09);setTimeout(()=>blip(880,.12),90)},bad:()=>blip(180,.18,'square',.03),land:()=>{blip(140,.2,'triangle',.08);setTimeout(()=>blip(990,.15),160)},shift:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>blip(f,.1,'triangle'),i*70))};
+function paintSound(){$('soundBtn').textContent=S.sound?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',S.sound);$('soundBtn').setAttribute('aria-label',S.sound?'Sound on':'Sound off')}
+$('soundBtn').onclick=()=>{S.sound=!S.sound;ui.sound=S.sound;saveUI();paintSound();if(S.sound)SND.tap()};
+/* track.js: one ddTrack per molecule or question */
+function ddLog(ok,slip,topic){try{if(!window.ddTrack)return;const m=MODES.find(x=>x.id===S.mode);window.ddTrack({game:GAME_ID,course:S.course,mode:m?m.title:S.mode,topic:topic||'',correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(S.t0||Date.now()))/1000)})}catch(e){}}
+/* mistakes come back (Fix-it): a missed molecule is due now, then a day and 3 days after it's fixed */
+const DAY=864e5;
+function saveMistake(id,slip){const k=S.course+':'+id,x=J.mist[k]||{n:0};x.slip=slip;x.due=Date.now();x.n=0;J.mist[k]=x;saveJ()}
+function fixedMistake(id){const k=S.course+':'+id,x=J.mist[k];if(!x)return;x.n++;J.fixed=(J.fixed||0)+1;if(x.n>=3)delete J.mist[k];else x.due=Date.now()+(x.n===1?DAY:3*DAY);saveJ()}
+const dueMist=()=>Object.keys(J.mist).filter(k=>k.startsWith(S.course+':')&&J.mist[k].due<=Date.now()&&MOL[k.split(':')[1]]).map(k=>k.split(':')[1]);
+const laterMist=()=>Object.keys(J.mist).filter(k=>k.startsWith(S.course+':')&&J.mist[k].due>Date.now());
+/* method card (methods.v1.js), only after the student answers */
+const card=id=>window.ddMethod&&ddMethod.has&&ddMethod.has(id)?ddMethod.html(id):'';
+/* ---------- menus ---------- */
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${artImg(m.img,m.icon)}</span><b>${m.title}${fresh&&m.id==='learn'?'<span class="dd-start">Start here</span>':''}${m.id==='daily'&&dailyRec().marks.length>=5?' <span aria-label="done today">✅</span>':''}${m.id==='fix'&&dueMist().length?` <span class="badge" style="padding:1px 8px">${dueMist().length}</span>`:''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();openMode();goTop()})}
+/* HAS_ART: turn on when the ChatGPT art (ART-BRIEF.md) is in assets/. Until then nothing asks for the missing files (no 404s). */
+const HAS_ART=true;if(HAS_ART)document.body.classList.add('has-art');
+const ART_OK={};function artImg(name,fallback){return name&&HAS_ART?`<img src="assets/${name}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${fallback}'))">`:fallback}
+function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();buildModes();renderRef();renderSkills();openMode()})}
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+/* phones: put the stage at the top so the atoms, the tray and Land it are all on screen while it falls */
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+function toStage(){if(!window.ddView)return;if(LAND())ddView.toQuestion($('view'),{behavior:'auto'});else if(DESK())ddView.toQuestion($('practice'),{behavior:'auto'});else if(innerWidth<1001)ddView.toQuestion($('stepBar'),{behavior:'auto'});else ddView.reveal($('actRow'),{keep:$('stage')})}
+function reveal(el,keep){if(window.ddView&&el)ddView.reveal(el,keep?{keep}:{})}
+const DESK=()=>matchMedia('(min-width:1100px)').matches;
+/* the cockpit is on while a molecule is on the stage (1100 px and up) */
+const LAND=()=>!DESK()&&matchMedia('(orientation:landscape) and (max-height:500px), (orientation:landscape) and (min-width:1001px)').matches;
+function deskPlay(){document.body.classList.toggle('deskplay',DESK()&&!!$('stage'));document.body.classList.toggle('landplay',LAND()&&!!$('stage'));document.body.classList.toggle('deskmenu',DESK()&&!!$('dkArt'))}
+function setView(h,title){stopFall();stop3D();stopDeckArt();$('view').classList.remove('dd-split');$('view').innerHTML=h;$('modeTitle').innerHTML=title;deskPlay()}
+function openMode(){S.run=null;S.phase='';const m=S.mode;
+ if(m==='learn')return lessonMenu();if(m==='drop')return sectorMenu();if(m==='daily')return dailyMenu();if(m==='fix')return fixMenu();if(m==='test')return startRun({kind:'test'});if(m==='check')return startCheck()}
+function lessonMenu(){const ls=lessonsFor(S.course);if(DESK())return deckMenu('learn');setView(`<p class="tip">Each lesson: a short idea, then 3 molecules with no timer. The 💡 helper walks you through every step.</p><div class="grid-cards">${ls.map((l,i)=>`<button type="button" class="scard ${l.c?'c1a':''}" data-l="${l.id}">${l.c?'<span class="tag">CHEM 1A</span>':''}<b>${i+1}. ${l.t}</b><small>${SEC[l.s].t}</small><span class="stars">${J.lessons[S.course+':'+l.id]?'✅':''}</span></button>`).join('')}</div>`,'🎓 Shape School');
+ $('view').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lessonIntro(LESSONS.find(l=>l.id===b.dataset.l)))}
+function lessonIntro(l){setView(`<div class="lessonbox"><h3>${l.t}</h3><p>${l.txt}</p>${l.id==='L4'?dipRow(['ccl4','chcl3']):''}${card(l.card)}</div><button type="button" class="btn dd-btn dd-wide" id="goL" style="margin-top:12px">Start: 3 molecules →</button>`,'🎓 '+l.t);
+ $('goL').onclick=()=>startRun({kind:'learn',lesson:l,sector:SEC[l.s]});$('goL').focus({preventScroll:true})}
+function sectorMenu(){const ss=sectorsFor(S.course);if(DESK())return deckMenu('drop');setView(`<p class="tip">Clear a level with no misses and no hints for ⭐⭐⭐. Levels go in order, but every one is open.</p><div class="grid-cards">${ss.map((s,i)=>{const st=J.stars[S.course+':'+s.id]||0;return `<button type="button" class="scard ${s.c?'c1a':''}" data-s="${s.id}">${s.c?'<span class="tag">CHEM 1A</span>':''}<b>${s.i} ${i+1}. ${s.t}</b><small>${s.d}</small><span class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`}).join('')}</div>`,'🎈 Drop Zone');
+ $('view').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startRun({kind:'drop',sector:SEC[b.dataset.s]}))}
+function fixMenu(){const due=dueMist(),later=laterMist().length;
+ if(!due.length){setView(`<div class="fb info">🔁 ${later?`Nothing is due right now. ${later} missed molecule${later>1?'s come':' comes'} back later (a day, then 3 days after you fix it).`:'No missed molecules yet. When you miss one anywhere in the game, it comes back here so you can beat it.'}</div><button type="button" class="btn dd-btn dd-wide" id="goD" style="margin-top:12px">Play the Drop Zone →</button>`,'🔁 Fix-it');$('goD').onclick=()=>{S.mode='drop';ui.mode='drop';saveUI();buildModes();openMode()};return}
+ startRun({kind:'fix',list:shuf(due).slice(0,6)})}
+
+/* ---------- 📅 Daily Drop ---------- */
+/* today's record for this class: marks = 1 perfect, 0 not. Saved after each molecule, so leaving and coming back continues it */
+function dailyRec(){const d=todayStr(),x=J.daily&&J.daily[S.course];return x&&x.d===d&&Array.isArray(x.marks)?x:{d,marks:[],pts:0}}
+const dayMarks=x=>`<ol class="daymarks">${[0,1,2,3,4].map(i=>{const v=x.marks[i];return `<li class="${v===1?'ok':v===0?'miss':''}"><span aria-hidden="true">${v===1?'✅':v===0?'🔁':i+1}</span><small>${v===1?'perfect':v===0?'to fix':'to do'}</small></li>`}).join('')}</ol>`;
+function dailyMenu(){const x=dailyRec(),n=x.marks.length,done=n>=5,r=rp(),right=x.marks.filter(Boolean).length,date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ setView(`<div class="daybox"><p class="daydate">${date} · CHEM ${S.course}</p>${dayMarks(x)}
+ <p>${done?`<b>${right} of 5 perfect · ${x.pts} pts.</b> Today: ${dailyList(x.d,S.course).map(id=>fmtF(MOL[id])).join(', ')}. Five new ones tomorrow.`:n?`You're ${n} of 5 in. Pick up where you left off.`:'Five molecules, easy to hard. Everyone in the class gets the same five today, and tomorrow brings five new ones.'}</p>${r?`<p class="daystreak">${r.streakText()}</p>`:''}</div>
+ <button type="button" class="btn dd-btn dd-wide" id="dayGo">${done?'Play the Drop Zone →':n?`Continue: molecule ${n+1} of 5 →`:'Start: 5 molecules →'}</button>
+ ${done?'<button type="button" class="dd-btn-quiet" id="dayAgain" style="margin-top:8px;width:100%">↻ Practice today\'s five again</button>':''}`,'📅 Daily Drop');
+ $('dayGo').onclick=()=>{if(done){S.mode='drop';ui.mode='drop';saveUI();buildModes();openMode()}else startDaily(false);goTop()};if($('dayAgain'))$('dayAgain').onclick=()=>{startDaily(true);goTop()}}
+function startDaily(again){const x=dailyRec();startRun({kind:'daily',list:dailyList(x.d,S.course),date:x.d,again,from:again?0:x.marks.length,score:again?0:x.pts})}
+function saveDaily(clean){const R=S.run,M=S.mm;if(R.kind!=='daily'||R.again)return;J.daily=J.daily||{};const old=J.daily[S.course];if(old&&old.d>R.date)return;
+ const x=old&&old.d===R.date?old:{d:R.date,marks:[],pts:0};if(x.marks.length!==R.i)return;x.marks.push(clean?1:0);x.pts+=M.pts;J.daily[S.course]=x;
+ if(x.marks.length>=5)J.dailyBest=Math.max(J.dailyBest||0,x.marks.filter(Boolean).length);saveJ()}
+
+/* ---------- launch pad (big screens): hero with the next level, a route of levels, and a pane for the one picked ---------- */
+const DK={raf:0,yaw:0,model:null,pitch:.35};
+function stopDeckArt(){if(DK.raf)cancelAnimationFrame(DK.raf);DK.raf=0;DK.model=null}
+function deckArt(id){stopDeckArt();const box=$('dkArt'),m=MOL[id];if(!box||!m||!window.Kit3D)return;try{DK.model=model3D(m)}catch(e){return}
+ const best=Kit3D.bestView(DK.model.g,DK.model.geo,true);DK.yaw=best.yaw;DK.pitch=best.pitch;
+ const draw=()=>{if(!DK.model||!$('dkArt'))return false;$('dkArt').innerHTML=Kit3D.svg(DK.model.g,DK.model.geo,{yaw:DK.yaw,pitch:DK.pitch},{lp:true,w:200,h:200,label:'3-D model of '+m.name});return true};
+ draw();if(RM)return;let last=performance.now(),acc=0;const tick=t=>{const dt=Math.min(.1,(t-last)/1000);last=t;acc+=dt;DK.yaw+=dt*.5;if(acc>1/24){acc=0;if(!draw()){DK.raf=0;return}}DK.raf=requestAnimationFrame(tick)};DK.raf=requestAnimationFrame(tick)}
+function deckMenu(kind){const learn=kind==='learn',items=learn?lessonsFor(S.course):sectorsFor(S.course);
+ const done=it=>learn?!!J.lessons[S.course+':'+it.id]:(J.stars[S.course+':'+it.id]||0),secOf=it=>learn?SEC[it.s]:it;
+ const nextI=Math.max(0,items.findIndex(it=>!done(it)));const next=items[nextI];
+ S.dkSel=S.dkSel||{};let sel=items.find(it=>it.id===S.dkSel[kind+S.course])||next;
+ const got=learn?items.filter(done).length:items.reduce((a,it)=>a+done(it),0),max=learn?items.length:items.length*3;
+ const allDone=learn?got===max:items.every(it=>done(it));
+ const say=allDone?(learn?'Every lesson done. Play the Drop Zone or take a Shape Test.':'Every level cleared. Go back for ⭐⭐⭐ or take a Shape Test.'):(learn?'Short idea, then 3 molecules with no timer. The 💡 helper walks every step.':'Build each Lewis structure before it lands. No misses and no hints = ⭐⭐⭐.');
+ const node=(it,i)=>{const d=done(it),p=learn?(d?100:0):Math.round(d/3*100);return `<button type="button" class="dk-node ${it===sel?'on':''}" data-k="${it.id}" aria-pressed="${it===sel}"><span class="dk-planet" style="--p:${p}%"><span aria-hidden="true">${learn?(d?'✅':secOf(it).i):it.i}</span></span><span class="dk-nt"><b>${i+1}. ${it.t}${it.c?'<span class="tag">1A</span>':''}</b><small>${learn?secOf(it).t:(d?`<em>${'★'.repeat(d)}${'☆'.repeat(3-d)}</em>`:it.d)}</small></span></button>`};
+ setView(`<div class="deck"><div class="dk-hero"><div class="dk-art" id="dkArt" role="img" aria-label="Spinning 3-D molecule"></div>
+  <div class="dk-say"><small>${allDone?'All clear':(learn?'Next lesson':'Next level')} · ${nextI+1} of ${items.length}</small><b>${next.t}</b><p>${say}</p><button type="button" class="btn dd-btn" id="dkGo">${learn?'Start lesson':'Launch'} ${nextI+1} →</button></div>
+  <div class="dk-ring" style="--p:${Math.round(got/max*100)}%"><b>${got}<i>/${max}</i></b><small>${learn?'lessons':'stars'}</small></div></div>
+  <div class="dk-grid"><div class="dk-route" role="group" aria-label="${learn?'Lessons':'Levels'}">${items.map(node).join('')}</div><div class="dk-pane" id="dkPane"></div></div></div>`,learn?'🎓 Shape School':'🎈 Drop Zone');
+ const start=it=>learn?lessonIntro(it):startRun({kind:'drop',sector:it});
+ $('dkGo').onclick=()=>start(next);
+ const pane=it=>{const sec=secOf(it),pool=poolOf(sec,S.course),d=done(it);
+  $('dkPane').innerHTML=`<div class="dk-ph"><span class="dk-pic" aria-hidden="true">${sec.i}</span><div><h3>${it.t}</h3><small>${learn?'Lesson '+(items.indexOf(it)+1)+' · molecules from '+sec.t:sec.d}</small></div></div>
+   ${learn?`<p class="dk-txt">${it.txt}</p>`:''}<div class="dk-mols" aria-label="Molecules in this level">${pool.slice(0,learn?8:14).map(id=>`<span>${fmtF(MOL[id])}</span>`).join('')}${pool.length>(learn?8:14)?`<span class="more">+${pool.length-(learn?8:14)} more</span>`:''}</div>
+   <div class="dk-foot">${learn?(d?'<span class="dk-stars">✅ Done</span>':''):`<span class="dk-stars" aria-label="${d} of 3 stars">${'★'.repeat(d)}${'☆'.repeat(3-d)}</span>`}<button type="button" class="btn dd-btn-soft" id="dkPlay">${learn?(d?'Do it again':'Start this lesson'):(d?'Play again':'Play this level')} →</button></div>`;
+  $('dkPlay').onclick=()=>start(it);deckArt(pool[0])};
+ pane(sel);
+ $('view').querySelectorAll('.dk-node').forEach(b=>b.onclick=()=>{sel=items.find(it=>it.id===b.dataset.k);S.dkSel[kind+S.course]=sel.id;
+  $('view').querySelectorAll('.dk-node').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});pane(sel)})}
+/* ---------- a run of molecules ---------- */
+function startRun(o){const R={kind:o.kind,sector:o.sector||null,lesson:o.lesson||null,i:o.from||0,misses:0,hints:0,assisted:0,score:o.score||0,done:[],missed:[],date:o.date||'',again:!!o.again};
+ const one=params.get('mol');
+ if(one&&MOL[one]&&!startRun.used){startRun.used=1;R.list=[one]}
+ else if(o.list)R.list=o.list;
+ else if(o.kind==='test')R.list=shuf(fresh(coursePool(S.course)).slice(0,10));
+ else{const pool=poolOf(o.sector,S.course);R.list=shuf(fresh(pool).slice(0,o.kind==='learn'?3:Math.min(6,pool.length)));if(o.kind==='learn'&&o.lesson.id==='L1'){R.list.sort((a,b)=>atomList(MOL[a]).length-atomList(MOL[b]).length)}}
+ S.run=R;S.t0=Date.now();if(rp())rp().roundStart();nextMol();if(DESK()||LAND()){setTimeout(toStage,0);setTimeout(()=>{if(S.run===R&&R.i===0)toStage()},350)}}
+/* the level a molecule belongs to: the run's own level, or (Daily Drop) the level it comes from */
+const secNow=()=>S.run.kind==='daily'?homeSec(S.m.id,S.course):S.run.sector;
+function runTitle(){const R=S.run;return R.kind==='daily'?'📅 Daily Drop':R.kind==='test'?'⏱️ Shape Test':R.kind==='fix'?'🔁 Fix-it':R.kind==='learn'?'🎓 '+R.lesson.t:(R.sector.i+' '+R.sector.t)}
+function nextMol(){const R=S.run;if(R.i>=R.list.length)return endRun();const m=MOL[R.list[R.i]];S.m=m;S.t0=Date.now();seenMol(m.id);
+ S.mm={miss:0,slip:'',hints:0,assisted:false,lands:0,logged:false,pts:0,lockI:0,lockMiss:0};
+ S.B={clp:0,out:m.out.map(()=>({o:0,lp:0}))};S.tool='bond';S.count='';
+ setView(`<div class="chipbar" id="stepBar"></div>
+ <div class="playwrap dd-split-left" id="leftCol"><div class="stage" id="stage"><svg class="flat" id="flat" viewBox="0 0 360 440" role="group" aria-label="Build area"></svg><canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="meter" id="meter" aria-live="polite"><span>⚡</span><div class="bar"><i id="mBar"></i></div><b id="mTxt"></b></div><div class="formula-tag" id="ftag"></div><div class="alt" id="alt"><i id="altDot"></i></div>
+  <div class="v3" id="v3"><div class="v3svg" id="v3svg"></div><div class="shape-tag" id="shapeTag" hidden></div><div class="lbl" id="v3lbl">Drag to turn it. Purple balloons are lone pairs.</div></div></div></div>
+ <div id="panel" class="panel"></div><div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
+ <button class="btn dd-btn dd-wide hidden" id="nextBottom" type="button">Next molecule →</button>
+ <p id="ctips"><b>Keys:</b> 0–9 then Enter to count · B bond · L lone pair · T take back · D land it · 1–4 answer · Enter next</p>`,runTitle()+` <small style="font-size:14px;color:#5c6a75">${R.i+1}/${R.list.length}</small>`);
+ $('nextBottom').onclick=()=>{R.i++;nextMol();goTop()};
+ $('ftag').innerHTML=`${fmtF(m)}<small>${esc(m.name)}</small>`;
+ sizeFx();drawFlat();phaseCount();video(m.q?'count':'count')}
+function stepBar(){const st=[['count','1 Count'],['center','2 Center'],['build','3 Build'],['lock','4 Shape']],ph=S.phase,ord=st.map(x=>x[0]),cur=ord.indexOf(ph==='done'?'lock':ph);
+ $('stepBar').innerHTML=st.map(([k,t],i)=>`<span class="${i<cur||ph==='done'?'ok':i===cur?'on':''}">${t}</span>`).join('')}
+function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+function hintShow(h){$('hintBox').innerHTML='💡 '+h;$('hintBox').className='hintbox on'}
+function hintHide(){$('hintBox').className='hintbox';$('hintBox').innerHTML=''}
+const isTest=()=>S.run&&S.run.kind==='test';
+const isLearn=()=>S.run&&S.run.kind==='learn';
+function missMol(slip){const M=S.mm;M.miss++;S.run.misses++;if(!M.slip)M.slip=slip;S.streak=0;stats();SND.bad();if(!M.logged){M.logged=true;ddLog(false,slip,stepTopic(slip))}}
+const stepTopic=s=>({count:'Valence electrons',center:'Central atom',bonds:'Lewis structure',electrons:'Lewis structure',duet:'Lewis structure',octet:'Lewis structure',center2:'Lewis structure',expanded:'Expanded octet',exception:'Octet exceptions',fc:'Formal charge',eg:'Electron group geometry',shape:'Molecular shape',angle:'Bond angle',polar:'Polarity',hyb:'Hybridization',res:'Resonance',fcq:'Formal charge'}[s]||'Lewis structure');
+/* ---------- step 1: count ---------- */
+function phaseCount(){const m=S.m;S.phase='count';stepBar();hintHide();fb('','');const c=counts(m);
+ $('panel').innerHTML=`<p class="prompt">How many valence electrons in ${fmtF(m)}?</p><div class="atomrow">${Object.keys(c).map(e=>`<span class="achip"><span class="ball" style="${ballCSS(e)}">${e}</span>× ${c[e]}</span>`).join('')}${m.q?`<span class="achip" style="padding-left:12px">charge ${chargeTxt(m.q)}</span>`:''}</div>
+ <div class="numshow" id="numShow" aria-live="polite">?</div><div class="keypad" id="keypad" role="group" aria-label="Number pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}">${d}</button>`).join('')}<button type="button" data-d="del" aria-label="Delete">⌫</button></div>
+ <div class="dd-answer" style="grid-template-columns:2fr 1fr"><button type="button" class="btn dd-btn" id="countBtn" style="grid-column:auto">Fill the meter</button>${isTest()?'':'<button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button>'}</div>`;
+ $('keypad').querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(d==='del')S.count=S.count.slice(0,-1);else if(S.count.length<3)S.count+=d;$('numShow').textContent=S.count||'?';SND.tap()});
+ $('countBtn').onclick=checkCount;if($('hintBtn'))$('hintBtn').onclick=()=>{S.mm.hints++;S.run.hints++;hintShow(S.mm.hints>1?`${countWhy(m).replace(/ = \d+$/,' = ?')}`:'Each atom brings its group number\'s last digit (C 4, N 5, O 6, F 7, H 1). Multiply by how many atoms. Then: − charge adds electrons, + charge takes them away.')};
+ meter();if(isLearn())hintShow('Step 1: count the electron budget. Each atom brings its group number\'s last digit.')}
+function checkCount(){const m=S.m,T=valenceTotal(m),a=+S.count;if(!S.count)return fb('bad','Tap the number pad to type the total.');
+ if(!S.mm.sCount){S.mm.sCount=true;logSkill('count',a===T)}
+ if(a===T){SND.good();fb('good',`✅ ${countWhy(m)} electrons. The meter is full!`);S.mm.counted=true;setTimeout(()=>{if(S.phase==='count')phaseCenter()},isLearn()?900:650);return}
+ missMol('count');const o=countOpts(m),w=o.whyNot[String(a)];fb('bad','🔎 '+(w||`Not ${a}. Add up each atom's valence electrons${m.q?' and adjust for the charge':''}.`)+' Try again.');S.count='';$('numShow').textContent='?'}
+/* ---------- step 2: center ---------- */
+function phaseCenter(){const m=S.m;S.phase='center';stepBar();hintHide();const els=[...new Set(atomList(m))];
+ if(els.length<2||(els.length===2&&els.includes('H'))){fb('good',$('fb').innerHTML+` <b>${m.c}</b> goes in the middle.`);return phaseBuild()}
+ $('panel').innerHTML=`<p class="prompt">Which atom goes in the center?</p><div class="pickrow" id="pick">${shuf(els).map(e=>`<button type="button" data-e="${e}"><span class="ball" style="${ballCSS(e)}">${e}</span>${NAME_EL[e]}</button>`).join('')}</div>${isTest()?'':'<div class="dd-answer"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn" style="grid-column:1/-1">💡 Hint</button></div>'}`;
+ if(isLearn())hintShow('H is never central. The center is usually the atom there\'s only one of, the one that makes the most bonds.');
+ if($('hintBtn'))$('hintBtn').onclick=()=>{S.mm.hints++;S.run.hints++;hintShow('H can never be central. Pick the atom there\'s only one of; if that\'s a tie, the one that makes the most bonds (C 4, N 3, O 2, halogens 1); then the least electronegative.')};
+ $('pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{const e=b.dataset.e;if(!S.mm.sCenter){S.mm.sCenter=true;logSkill('center',e===m.c)}if(e===m.c){SND.good();fb('good',`✅ <b>${m.c}</b> goes in the middle.`);phaseBuild();return}missMol('center');b.classList.add('wrong');b.disabled=true;fb('bad','🔎 '+centerWhy(m,e,S.course))})}
+/* ---------- step 3: build while it falls ---------- */
+const FALL={p:0,dur:0,last:0,raf:0,on:false};
+function phaseBuild(){S.phase='build';stepBar();const m=S.m,n=m.out.length;
+ $('panel').innerHTML=`<div class="tray" id="tray" role="group" aria-label="Tools">${[['bond','🔗','Bond','tap again: double, triple'],['pair','••','Lone pair','+2 electrons'],['undo','⌫','Take back','a pair, then a bond']].map(([k,g,t,s])=>`<button type="button" class="tool" data-t="${k}" aria-pressed="${S.tool===k}"><span class="gl" aria-hidden="true">${g}</span>${t}<small>${s}</small></button>`).join('')}</div>
+ <div class="actrow" id="actRow"><button type="button" class="btn dd-btn" id="landBtn">Land it ⬇</button>${isTest()?'':'<button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="showBtn">👀 Show me</button>'}</div>
+ <p class="tip" id="buildTip">Tap an atom in the picture. ${isLearn()?'No timer in Shape School.':isTest()?'No hints in the test.':'Land early for bonus points.'}</p>`;
+ if(isTest())$('actRow').style.gridTemplateColumns='1fr';
+ $('tray').querySelectorAll('.tool').forEach(b=>b.onclick=()=>{S.tool=b.dataset.t;$('tray').querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x===b));SND.tap()});
+ $('landBtn').onclick=()=>land(false);
+ if($('hintBtn'))$('hintBtn').onclick=()=>{S.mm.hints++;S.run.hints++;hintShow(buildHint(m,S.B,S.course));video(m.out.length+m.clp>4?'exc':'draw')};
+ if($('showBtn'))$('showBtn').onclick=showMe;
+ FALL.p=0;FALL.dur=isLearn()?0:(28+5*n)*(isTest()?.75:1)*(S.run.kind==='fix'?1.3:1)*(TOUCH?1.3:1);drawFlat();
+ if(isLearn())hintShow(buildHint(m,S.B,S.course));
+ toStage();startFall()}
+function startFall(){stopFall();if(!FALL.dur){$('alt').style.display='none';return}$('alt').style.display='';FALL.on=true;FALL.last=performance.now();FALL.raf=requestAnimationFrame(fallTick)}
+function stopFall(){FALL.on=false;if(FALL.raf)cancelAnimationFrame(FALL.raf);FALL.raf=0}
+function fallTick(t){if(!FALL.on)return;const dt=Math.min(.5,(t-FALL.last)/1000);FALL.last=t;if(!document.hidden)FALL.p=Math.min(1,FALL.p+dt/FALL.dur);
+ placeFlat();if(FALL.p>=1){stopFall();land(true);return}FALL.raf=requestAnimationFrame(fallTick)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FALL.on){FALL.last=performance.now()}});
+/* flat Lewis drawing: center at the middle; outer atoms around it; lone pairs as dot pairs */
+const DIRS={2:[180,0],3:[180,0,90],4:[90,0,270,180],5:[90,18,-54,-126,162],6:[90,30,-30,-90,-150,150]};
+const rad=a=>a*Math.PI/180;
+function flatGeom(m){const n=m.out.length,L=n>4?92:84,dirs=DIRS[n]||DIRS[4];
+ const outer=dirs.map(a=>({x:Math.cos(rad(a))*L,y:-Math.sin(rad(a))*L,a}));
+ const free=[90,270,0,180,45,135,225,315,22,158,202,338].filter(a=>dirs.every(d=>{let x=Math.abs(((a-d)%360+360)%360);x=Math.min(x,360-x);return x>=35}));
+ return {L,outer,cfree:free}}
+const centerY=()=>{const top=150,bot=318;return FALL.dur?top+(bot-top)*FALL.p:236};
+function ballCSS(el){return window.Kit3D?Kit3D.ballCSS(el):''}
+function elColor(el){const E=window.Kit3D?Kit3D.elOf(el):{c:'#999',tx:'#fff'};return E}
+function dotPair(x,y,a,r){const ux=Math.cos(rad(a)),uy=-Math.sin(rad(a)),px=-uy,py=ux,d=r+9;return `<circle cx="${(x+ux*d+px*5).toFixed(1)}" cy="${(y+uy*d+py*5).toFixed(1)}" r="3.6" fill="#ffd86b"/><circle cx="${(x+ux*d-px*5).toFixed(1)}" cy="${(y+uy*d-py*5).toFixed(1)}" r="3.6" fill="#ffd86b"/>`}
+function atomSVG(el,x,y,r,id,label){const E=elColor(el),fill=el==='H'?'#f4f4f1':E.c;
+ return `<g class="atom" data-a="${id}" role="button" tabindex="0" aria-label="${esc(label)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r+9}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${el==='H'?'#9aa':'#ffffff55'}" stroke-width="2"/><ellipse cx="${x-r*.32}" cy="${y-r*.38}" rx="${r*.32}" ry="${r*.2}" fill="#fff" opacity=".35"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-size="${r*.95}" font-weight="900" fill="${E.tx}" font-family="system-ui,sans-serif">${el}</text></g>`}
+/* the molecule itself, centered on 0,0: ion brackets, bonds, dot pairs, atoms */
+function molFlat(m,B,G){let h='';const R=24,r=20,bk=m.q?`<path d="M ${-G.L-38} -${G.L+30} h-8 v${2*G.L+60} h8 M ${G.L+38} -${G.L+30} h8 v${2*G.L+60} h-8" fill="none" stroke="#c9d6ff" stroke-width="3" opacity=".8"/><text x="${G.L+52}" y="${-G.L-24}" font-size="20" font-weight="900" fill="#c9d6ff" font-family="system-ui">${chargeTxt(m.q)}</text>`:'';h+=bk;
+ m.out.forEach((o,i)=>{const p=G.outer[i],x=B.out[i];if(x.o){const dx=p.x,dy=p.y,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,nx=-uy,ny=ux;for(let k=0;k<x.o;k++){const off=(k-(x.o-1)/2)*7;h+=`<line x1="${(ux*R+nx*off).toFixed(1)}" y1="${(uy*R+ny*off).toFixed(1)}" x2="${(p.x-ux*r+nx*off).toFixed(1)}" y2="${(p.y-uy*r+ny*off).toFixed(1)}" stroke="#e8eeff" stroke-width="4" stroke-linecap="round"/>`}}
+  else h+=`<line x1="0" y1="0" x2="${p.x}" y2="${p.y}" stroke="#ffffff30" stroke-width="2" stroke-dasharray="4 6"/>`});
+ m.out.forEach((o,i)=>{const p=G.outer[i],x=B.out[i],away=p.a;[away,away+90,away-90,away+180].slice(0,x.lp).forEach(a=>{h+=dotPair(p.x,p.y,a,r)})});
+ G.cfree.slice(0,B.clp).forEach(a=>{h+=dotPair(0,0,a,R)});
+ m.out.forEach((o,i)=>{const p=G.outer[i],x=B.out[i];h+=atomSVG(o[0],p.x,p.y,r,i+1,`${NAME_EL[o[0]]}: ${x.o?['','single','double','triple'][x.o]+' bond':'no bond yet'}, ${x.lp} lone pair${x.lp===1?'':'s'}`)});
+ h+=atomSVG(m.c,0,0,R,0,`${NAME_EL[m.c]} (center): ${B.clp} lone pair${B.clp===1?'':'s'}`);
+ return h}
+function drawFlat(){const m=S.m,svg=$('flat');if(!svg)return;const B=S.B,G=flatGeom(m),cy=0,cx=0;let h='';
+ h+=`<defs><linearGradient id="padG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fd0b8" stop-opacity=".9"/><stop offset="1" stop-color="#3fd0b8" stop-opacity="0"/></linearGradient></defs>`;
+ for(let i=0;i<26;i++){const sx=(i*137)%360,sy=(i*71)%300+30;h+=`<circle cx="${sx}" cy="${sy}" r="${i%3?1:1.6}" fill="#fff" opacity="${.15+(i%5)*.08}"/>`}
+ h+=`<g class="drawnbg"><rect x="70" y="414" width="220" height="10" rx="5" fill="#3fd0b8" opacity=".85"/><rect x="60" y="424" width="240" height="16" fill="url(#padG)"/><text x="180" y="410" text-anchor="middle" font-size="11" font-weight="800" fill="#9fe9da" font-family="system-ui">LANDING PAD</text></g>`;
+ h+=`<g id="mol">`+molFlat(m,B,G);
+ h+=`</g>`;svg.innerHTML=h;placeFlat();
+ svg.querySelectorAll('.atom').forEach(g=>{const act=()=>tapAtom(+g.dataset.a);g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}})});meter()}
+function placeFlat(){const g=$('flat')&&$('flat').querySelector('#mol');if(!g)return;const G=flatGeom(S.m);const cy=Math.min(centerY(),414-G.L-26);g.setAttribute('transform',`translate(180 ${cy.toFixed(1)})`);
+ const d=$('altDot');if(d)d.style.top=`calc(${(FALL.p*100).toFixed(1)}% - 7px)`}
+function meter(){const m=S.m;if(!m||!$('mTxt'))return;const T=valenceTotal(m),U=usedE(S.B),left=T-U,counted=S.phase!=='count';
+ $('mBar').style.width=counted?Math.max(0,Math.min(100,left/T*100))+'%':'0%';$('meter').classList.toggle('over',left<0);
+ $('mTxt').textContent=counted?(left<0?`over by ${-left}`:`${left} of ${T} left`):'count first'}
+function tapAtom(a){if(S.phase!=='build'){if(S.phase==='count'||S.phase==='center')fb('info','First finish the step below the picture.');return}
+ const m=S.m,B=S.B,t=S.tool;
+ if(a===0){if(t==='bond')return say('Tap an outer atom to bond it to the center.');if(t==='pair'){if(B.clp>=4)return say('No more room on the center.');B.clp++;SND.pair()}else{if(!B.clp)return say(`${m.c} has no lone pairs to take back.`);B.clp--;SND.undo()}}
+ else{const x=B.out[a-1],el=m.out[a-1][0];
+  if(t==='bond'){x.o=x.o>=3?1:x.o+1;if(el==='H'&&x.o>1){x.o=1;return say('H makes only one bond.')}SND.tap()}
+  else if(t==='pair'){if(el==='H')return say('H gets no lone pairs: its one bond fills it (2 electrons).');if(x.lp+x.o>=4)return say(`${el} is full: ${2*(x.lp+x.o)} electrons around it already.`);x.lp++;SND.pair()}
+  else{if(x.lp)x.lp--;else if(x.o)x.o--;else return say('Nothing to take back on that atom.');SND.undo()}}
+ drawFlat();if(isLearn())hintShow(buildHint(m,B,S.course));else $('buildTip').textContent=''}
+function say(t){$('buildTip').textContent=t;SND.bad()}
+function land(auto){if(S.phase!=='build')return;stopFall();const m=S.m,M=S.mm,sec=secNow()||{};M.lands++;
+ const j=judge(m,S.B,S.course,!!sec.strict);SND.land();burst(j.ok);if(!M.sDraw){M.sDraw=true;logSkill('draw',j.ok)}
+ if(!j.ok){missMol(j.slip==='center'?'center2':j.slip);fb('bad',`${auto?'💥 It landed. ':''}🔎 ${j.msg}`);if(j.atom!=null)flash(j.atom);
+  if(!isTest()&&M.lands>=2&&$('showBtn'))$('showBtn').classList.add('dd-pulse');
+  FALL.p=Math.max(0,Math.min(FALL.p,.6)-.25);placeFlat();setTimeout(()=>{if(S.phase==='build')startFall()},600);reveal($('fb'),$('stage'));return}
+ const bonus=FALL.dur?Math.round(50*(1-FALL.p)):0;M.pts+=M.assisted?0:100+bonus;
+ fb('good',`✅ Structure checks out!${bonus?` +${bonus} landing bonus.`:''}${m.res&&!sec.fc?' (Any resonance form counts.)':''}${j.fc&&j.fc.some(x=>x.fc)?` Formal charges: ${j.fc.filter(x=>x.fc).map(x=>x.el+' '+fcTxt(x.fc)).join(', ')}.`:''}`);
+ hintHide();S.phase='shift';SND.shift();shift3D()}
+function flash(a){const g=$('flat').querySelector(`.atom[data-a="${a}"] circle:nth-child(2)`);if(!g)return;g.setAttribute('stroke','#ff7d73');g.setAttribute('stroke-width','5');setTimeout(()=>{g&&g.setAttribute('stroke-width','2')},1400)}
+function showMe(){if(S.phase!=='build')return;const m=S.m,M=S.mm;M.assisted=true;S.run.assisted++;if(!M.slip)M.slip='shown';S.streak=0;stats();if(!M.sDraw){M.sDraw=true;logSkill('draw',false)}
+ S.B={clp:m.clp,out:m.out.map(o=>({o:o[1],lp:o[2]}))};drawFlat();fb('info',`👀 Here's the structure: ${m.out.map(o=>`${m.c}${['','–','=','≡'][o[1]]}${o[0]} (${o[2]} lone pair${o[2]===1?'':'s'} on ${o[0]})`).join(', ')}${m.clp?`, ${m.clp} lone pair${m.clp>1?'s':''} on ${m.c}`:''}. No points this time. Tap Land it.`);if(!M.logged){M.logged=true;ddLog(false,'shown','Lewis structure')}}
+/* landing effects on a canvas: pixel ratio capped (2; 1.5 on slower phones); none on low-detail or reduced motion */
+const FX={dpr:1,low:false,parts:[],raf:0};
+function sizeFx(){const c=$('fx');if(!c)return;const coarse=matchMedia('(pointer:coarse)').matches;FX.dpr=Math.min(window.devicePixelRatio||1,2);if(coarse&&(navigator.hardwareConcurrency||4)<=4)FX.dpr=Math.min(FX.dpr,1.5);if(FX.low)FX.dpr=1;
+ const r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*FX.dpr));c.height=Math.max(1,Math.round(r.height*FX.dpr))}
+function burst(ok){if(RM||FX.low)return;const c=$('fx');if(!c)return;const w=c.width,h=c.height,n=ok?46:18,col=ok?['#3fd0b8','#8be3ff','#f7c968','#b79cf0']:['#ff8a7a','#ffb199'];
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI,s=(2+Math.random()*5)*FX.dpr;FX.parts.push({x:w/2,y:h*.92,vx:Math.cos(a)*s*(Math.random()<.5?-1:1),vy:-Math.sin(a)*s,l:1,c:col[i%col.length]})}
+ if(!FX.raf)FX.raf=requestAnimationFrame(fxTick)}
+function fxTick(){const c=$('fx');if(!c){FX.raf=0;FX.parts=[];return}const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);FX.parts=FX.parts.filter(p=>(p.l-=.022)>0);
+ FX.parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12*FX.dpr;x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,4*FX.dpr,4*FX.dpr)});x.globalAlpha=1;FX.raf=FX.parts.length?requestAnimationFrame(fxTick):0}
+/* ---------- the shape shift: flat → 3-D (Kit3D.vsepr + Kit3D.svg), then Shape Lock ---------- */
+const V3={yaw:.6,pitch:.35,raf:0,spin:!RM,last:0,model:null,frames:[],slow:false,drag:null};
+function model3D(m){const k=groupsOf(m),V=Kit3D.VECTORS[k],sl=slotsFor(k,m.clp),bonds=V.filter((v,i)=>!sl.pairs.includes(i));
+ return Kit3D.vsepr(m.c,m.out.map(o=>({el:o[0],o:o[1]})),{bonds,pairs:sl.pairs.map(i=>V[i])})}
+function shift3D(){const m=S.m;if(!window.Kit3D){afterShift();return}const mod=model3D(m);V3.model=mod;V3.dip=null;const best=Kit3D.bestView(mod.g,mod.geo,true);V3.yaw=best.yaw;V3.pitch=best.pitch;
+ const box=$('stage'),W=360,H=Math.round(360*box.clientHeight/Math.max(1,box.clientWidth));V3.W=W;V3.H=H;
+ const G=flatGeom(m),cy=Math.min(centerY(),414-G.L-26),sy=H/440;
+ const from=[{x:180,y:cy*sy},...G.outer.map(p=>({x:180+p.x,y:(cy+p.y)*sy}))],to=Kit3D.project(mod.geo,V3,W,H);
+ $('v3').classList.add('on');$('flat').style.visibility='hidden';const t0=performance.now(),D=RM?1:700;
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  if(k<1){const pts=from.map((p,i)=>({x:p.x+(to[i].x-p.x)*e,y:p.y+(to[i].y-p.y)*e}));
+   $('v3svg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${pts.slice(1).map(p=>`<line x1="${pts[0].x}" y1="${pts[0].y}" x2="${p.x}" y2="${p.y}" stroke="#cfd8ff" stroke-width="5"/>`).join('')}${pts.map((p,i)=>{const el=i?m.out[i-1][0]:m.c,E=elColor(el);return `<circle cx="${p.x}" cy="${p.y}" r="${i?18:22}" fill="${el==='H'?'#f4f4f1':E.c}" stroke="#fff8" stroke-width="2"/>`}).join('')}</svg>`;V3.raf=requestAnimationFrame(step)}
+  else finishShift()};
+ /* a hidden tab may pause animation frames: finish the shift on a timer too */
+ const finishShift=()=>{if(V3.shifted)return;V3.shifted=true;if(V3.raf)cancelAnimationFrame(V3.raf);V3.raf=0;render3D();spin3D();afterShift()};
+ V3.shifted=false;V3.raf=requestAnimationFrame(step);setTimeout(()=>{if(S.m===m&&S.phase==='shift')finishShift()},D+250);wire3D()}
+function render3D(){if(!V3.model)return;const say=V3.dip?`. ${dipoleSay(S.m,S.course)}`:'';let h=Kit3D.svg(V3.model.g,V3.model.geo,V3,{lp:true,w:V3.W,h:V3.H,label:`3-D model of ${S.m.name}${say}`});
+ if(V3.dip){const t=RM?9:(performance.now()-V3.dipT)/1000;h=withArrows(h,V3.model,V3.dip,V3,V3.W,V3.H,Math.min(1,t/.6),Math.max(0,Math.min(1,(t-.9)/.6)))}$('v3svg').innerHTML=h}
+/* polarity arrows over a Kit3D picture: teal ⇸ beside each polar bond (plus-sign tail on the + end), gold = the pull left over */
+const unitV=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+const molDip=(m,mod)=>dipoles(m,S.course,mod.geo.P.slice(1).map(unitV));
+function arrowSVG(x1,y1,x2,y2,c,w,plus){const L=Math.hypot(x2-x1,y2-y1);if(L<w*3.2)return '';const ux=(x2-x1)/L,uy=(y2-y1)/L,h=w*2.6,f=n=>n.toFixed(1),bx=x2-ux*h,by=y2-uy*h,tx=x1+ux*w*1.7,ty=y1+uy*w*1.7;
+ const d=`M${f(x1)} ${f(y1)}L${f(bx)} ${f(by)}${plus?`M${f(tx-uy*w*1.7)} ${f(ty+ux*w*1.7)}L${f(tx+uy*w*1.7)} ${f(ty-ux*w*1.7)}`:''}`,hd=`M${f(x2)} ${f(y2)}L${f(bx-uy*h*.72)} ${f(by+ux*h*.72)}L${f(bx+uy*h*.72)} ${f(by-ux*h*.72)}Z`;
+ return `<path d="${d}" stroke="#0b1430" stroke-width="${w+3}" fill="none" stroke-linecap="round"/><path d="${hd}" fill="${c}" stroke="#0b1430" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`}
+function withArrows(svg,mod,dip,view,W,H,k1,k2){const pts=Kit3D.project(mod.geo,view,W,H),c=pts[0],s=c.s;let h='';
+ dip.bonds.forEach(b=>{const p=pts[b.i+1],dx=p.x-c.x,dy=p.y-c.y,L=Math.hypot(dx,dy);if(L<s*.7)return;let nx=-dy/L,ny=dx/L;if(ny>0||(ny===0&&nx<0)){nx=-nx;ny=-ny}
+  const o=s*.5,A=[c.x+dx*.14+nx*o,c.y+dy*.14+ny*o],Z=[c.x+dx*.98+nx*o,c.y+dy*.98+ny*o],[a,z]=b.out?[A,Z]:[Z,A];h+=arrowSVG(a[0],a[1],a[0]+(z[0]-a[0])*k1,a[1]+(z[1]-a[1])*k1,'#5ff0d8',Math.max(W<200?2:3,s*.075),true)});
+ if(dip.net&&k2>0){const q=Kit3D.project({P:[[0,0,0],dip.net],rad:mod.geo.rad},view,W,H),r=2.45,dx=(q[1].x-q[0].x)*r,dy=(q[1].y-q[0].y)*r;h+=arrowSVG(c.x+dx*.29,c.y+dy*.29,c.x+dx*(.29+.71*k2),c.y+dy*(.29+.71*k2),'#ffc83d',Math.max(W<200?3.5:6,s*.17),true)}
+ return svg.replace(/<\/svg>\s*$/,`<g class="dip" aria-hidden="true">${h}</g></svg>`)}
+/* a still picture of one molecule with its arrows, for lessons and answers (dark tile, formula underneath) */
+/* plain = the 3-D shape only, no polarity arrows */
+function dipFig(id,plain){const m=MOL[id];if(!window.Kit3D)return '';const mod=model3D(m),d=plain?{bonds:[],net:null}:molDip(m,mod),W=170,H=150;let v=Kit3D.bestView(mod.g,mod.geo,true);
+ /* turn it until the leftover pull and the polar bonds lie as flat to the screen as possible */
+ const off=d.net?mod.geo.P.slice(1).map(p=>{const w=unitV(p);return w[0]*d.net[0]+w[1]*d.net[1]+w[2]*d.net[2]<.95}):[];
+ let best=-1;if(groupsOf(m)<6&&!(plain&&m.clp))for(let y=0;y<6.28;y+=.26)for(const p of [-.35,.15,.4,.8]){const V={yaw:y,pitch:p},q=Kit3D.project(mod.geo,V,W,H),n=d.net?Kit3D.project({P:[d.net.map(x=>x*1.3),d.net.map(x=>x*2.3)],rad:mod.geo.rad},V,W,H):null;let gap=9;
+  if(n)q.slice(1).filter((_,i)=>off[i]).forEach(a=>n.forEach(t=>{gap=Math.min(gap,Math.hypot(a.x-t.x,a.y-t.y)/q[0].s*.9)}));
+  for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++)gap=Math.min(gap,Math.hypot(q[i].x-q[j].x,q[i].y-q[j].y)/q[0].s);
+  const sc=Math.min(gap,1)+q.slice(1).reduce((t,a)=>t+Math.hypot(a.x-q[0].x,a.y-q[0].y)/a.s,0)/m.out.length*.3+(n?Math.hypot(n[1].x-n[0].x,n[1].y-n[0].y)/q[0].s*.5:0);if(sc>best+.01){best=sc;v=V}}
+ /* crop to the molecule; the same 8:7 frame for every figure */
+ const q=Kit3D.project(mod.geo,v,W,H),u=q[0].s,xy=q.map(a=>[Math.abs(a.x-W/2)+u*.7,Math.abs(a.y-H/2)+u*.7]);xy.push([u*1.25,u*1.25]);if(d.net){const n=Kit3D.project({P:[d.net.map(x=>x*2.55)],rad:mod.geo.rad},v,W,H)[0];xy.push([Math.abs(n.x-W/2)+4,Math.abs(n.y-H/2)+4])}
+ const hh=Math.max(...xy.map(a=>Math.max(a[1],a[0]*7/8))),hw=hh*8/7,crop=h=>h.replace(/viewBox="[^"]+"/,`viewBox="${(W/2-hw).toFixed(1)} ${(H/2-hh).toFixed(1)} ${(2*hw).toFixed(1)} ${(2*hh).toFixed(1)}"`);
+ const say=plain?'':dipoleSay(m,S.course),pol=snapPolar(m);return `<figure class="dipfig">${crop(withArrows(Kit3D.svg(mod.g,mod.geo,v,{lp:true,w:W,h:H,label:`${m.name}, ${vsOf(m).shape.toLowerCase()}. ${say}`}),mod,d,v,W,H,1,1))}<figcaption><b>${fmtF(m)}</b> ${plain?vsOf(m).shape.toLowerCase():pol?'polar':'nonpolar'}</figcaption></figure>`}
+/* a still Lewis structure (B = a step of the build; left out = the finished structure) */
+function flatBox(m){const G=flatGeom(m),y=G.outer.map(p=>p.y),pad=m.q?52:44,x=G.L+(m.q?78:50),t=m.q?-G.L-46:Math.min(0,...y)-pad,b=m.q?G.L+36:Math.max(0,...y)+pad;return {G,vb:`${-x} ${t} ${2*x} ${b-t}`}}
+function lewisFig(id,B,cap){const m=MOL[id],f=flatBox(m);return `<figure class="dipfig lew"><svg viewBox="${f.vb}" role="img" aria-label="Lewis structure of ${esc(m.name)}${B?', in progress':''}">${molFlat(m,B||{clp:m.clp,out:m.out.map(o=>({o:o[1],lp:o[2]}))},f.G).replace(/ role="button" tabindex="0" aria-label="[^"]*" style="cursor:pointer"/g,'')}</svg><figcaption>${cap||`<b>${fmtF(m)}</b> Lewis structure`}</figcaption></figure>`}
+/* Skill Check answers: what the molecule looks like. Shape questions add the 3-D model, polarity questions add it with arrows;
+   a wrong pick in a flipped question is drawn too */
+function answerPics(q,k){if(q.k==='bug')return '';const row=h=>`<div class="diprow">${h}</div>`,arrows=q.k==='polar'||q.k==='duo'||q.sub==='polar',three=arrows||['groups','shape','angle','hyb','flip'].includes(q.k);
+ const ids=q.pair?q.pair:[...(q.ids&&k!==q.answer&&q.ids[k]?[q.ids[k]]:[]),q.mol];
+ return ids.map(id=>row(lewisFig(id,null,three?`<b>${fmtF(MOL[id])}</b> Lewis`:'')+(three?dipFig(id,!arrows):''))).join('')+(arrows&&window.Kit3D?`<p class="dipkey">Teal arrows: each bond's pull, toward the more electronegative atom.${ids.some(i=>molDip(MOL[i],model3D(MOL[i])).net)?' Gold arrow: the pull left over.':''}</p>`:'')}
+/* the class card, opened up with this molecule's own drawings */
+function cardFor(q){const h=card(q.card),m=MOL[q.mol],steps=`<div class="csteps"><b>${fmtF(m)}, step by step</b><ol>${buildSteps(m).map((s,i)=>`<li>${lewisFig(m.id,s.B,`<b>${i+1}.</b> ${s.t}`)}</li>`).join('')}</ol></div>`;
+ return h.includes('</summary>')?h.replace('</summary>','</summary>'+steps):h}
+const dipRow=ids=>window.Kit3D?`<div class="diprow">${ids.map(dipFig).join('')}</div><p class="dipkey">Teal arrows: each bond's pull, toward the more electronegative atom.${ids.some(i=>molDip(MOL[i],model3D(MOL[i])).net)?' Gold arrow: the pull left over.':''}</p>`:'';
+function showDip(){if(!V3.model||!S.m||!S.m.askPolar)return;V3.dip=molDip(S.m,V3.model);V3.dipT=performance.now();$('v3lbl').textContent=dipoleSay(S.m,S.course);
+ const go=()=>{if(!V3.dip||V3.raf)return;render3D();if(performance.now()-V3.dipT<1700)requestAnimationFrame(go)};go();setTimeout(()=>{if(V3.dip)render3D()},1750)}
+function spin3D(){if(V3.raf)cancelAnimationFrame(V3.raf);V3.raf=0;if(!V3.spin||RM)return;V3.last=performance.now();V3.frames=[];
+ const tick=t=>{if(!V3.model||!$('v3')){V3.raf=0;return}const dt=Math.min(.1,(t-V3.last)/1000);
+  if(V3.slow&&dt<1/12){V3.raf=requestAnimationFrame(tick);return}
+  V3.last=t;if(V3.frames.length<60){V3.frames.push(dt);if(V3.frames.length===60&&V3.frames.reduce((a,b)=>a+b,0)/60>.034){V3.slow=true;FX.low=true}}
+  if(!V3.drag&&!document.hidden){V3.yaw+=dt*.55;render3D()}V3.raf=requestAnimationFrame(tick)};
+ V3.raf=requestAnimationFrame(tick)}
+function stop3D(){if(V3.raf)cancelAnimationFrame(V3.raf);V3.raf=0;V3.model=null;V3.dip=null}
+function wire3D(){const v=$('v3');if(!v||v.wired)return;v.wired=1;
+ v.addEventListener('pointerdown',e=>{V3.drag={x:e.clientX,y:e.clientY,yaw:V3.yaw,pitch:V3.pitch,t:e.pointerType};try{v.setPointerCapture(e.pointerId)}catch(_){}});
+ v.addEventListener('pointermove',e=>{const d=V3.drag;if(!d)return;V3.yaw=d.yaw+(e.clientX-d.x)*.012;if(d.t!=='touch')V3.pitch=Math.max(-1.4,Math.min(1.4,d.pitch+(e.clientY-d.y)*.012));render3D()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>v.addEventListener(t,()=>{V3.drag=null}))}
+function afterShift(){const m=S.m;S.phase='lock';stepBar();S.lockQs=lockQs(m,S.course,secNow());S.mm.lockI=0;
+ $('panel').innerHTML=`<div class="chipbar" id="lockBar"></div><div id="lockQ"></div><ul class="locklog" id="lockLog"></ul>`;lockShow();video('vsepr')}
+function lockShow(){const qs=S.lockQs,i=S.mm.lockI,M=S.mm;S.lockReady=performance.now()+400;$('lockBar').innerHTML=qs.map((q,k)=>`<span class="${k<i?'ok':k===i?'on':''}">${q.label}</span>`).join('');
+ if(i>=qs.length)return finishMol();const q=qs[i];q.tries=0;
+ $('lockQ').innerHTML=`<p class="prompt">🔒 Shape Lock ${i+1}/${qs.length}: ${q.prompt}</p><div class="options" id="opts">${q.options.map((o,k)=>`<button type="button" class="opt" data-k="${esc(o)}"><span class="L" aria-hidden="true">${k+1}</span>${esc(o)}</button>`).join('')}</div>${isTest()?'':`<div class="dd-answer" style="grid-template-columns:1fr 1fr"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>`}`;
+ hintHide();
+ $('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>pickLock(b));
+ if($('hintBtn'))$('hintBtn').onclick=()=>{M.hints++;S.run.hints++;hintShow(q.hint);video(q.k==='polar'?'polar':q.k==='fc'?'fc':'vsepr')};
+ if($('showBtn'))$('showBtn').onclick=()=>{M.assisted=true;S.run.assisted++;if(!M.slip)M.slip='shown';q.tries=9;const b=[...$('opts').children].find(x=>x.dataset.k===q.answer);pickLock(b,true)}}
+function pickLock(b,shown){const q=S.lockQs[S.mm.lockI],M=S.mm,k=b.dataset.k;if(b.disabled)return;
+ /* a fast double tap must not answer the next question, which appears under the same finger */
+ if(!shown&&performance.now()<(S.lockReady||0))return;
+ if(!q.logged){q.logged=true;logSkill(SKILL_OF[q.k],!shown&&k===q.answer)}
+ if(k!==q.answer){q.tries++;M.lockMiss++;missMol(q.slip);b.classList.add('wrong');b.disabled=true;fb('bad','🔎 '+(q.whyNot[k]||'Not quite.')+(isTest()?'':' Try again.'));reveal($('fb'),$('opts'));
+  if(isTest()&&q.tries>=1){const r=[...$('opts').children].find(x=>x.dataset.k===q.answer);return lockDone(q,r,true)}return}
+ lockDone(q,b,shown||q.tries>0)}
+function lockDone(q,b,missed){const M=S.mm;b.classList.add('right');$('opts').querySelectorAll('.opt').forEach(x=>x.disabled=true);if(!missed){M.pts+=M.assisted?0:25;SND.good()}
+ $('lockLog').insertAdjacentHTML('beforeend',`<li class="${missed?'miss':''}">${missed?'🔁':'✅'} <b>${q.label}: ${esc(q.answer)}</b>. ${q.why}</li>`);fb('','');
+ if(q.k==='shape'||q.k==='angle'||q.k==='polar'){M.tags=M.tags||[];M.tags.push(q.k==='angle'?'∠ '+q.answer:q.answer);$('shapeTag').hidden=false;$('shapeTag').textContent=M.tags.join(' · ')}
+ if(q.k==='polar')showDip();
+ S.mm.lockI++;const at=S.mm;/* let the polarity arrows finish before the page moves on */
+ setTimeout(()=>{if(S.phase==='lock'&&S.mm===at)lockShow()},V3.dip&&q.k==='polar'&&!RM?2400:missed?250:450)}
+function finishMol(){const m=S.m,M=S.mm,R=S.run;S.phase='done';stepBar();const clean=!M.miss&&!M.assisted;$('lockQ').innerHTML='';$('lockBar').innerHTML='';
+ if(clean){S.streak++;S.shapes++;M.pts=Math.round(M.pts*(1+Math.min(S.streak,10)*.05))}else if(!M.assisted)S.shapes++;
+ S.score+=M.pts;R.score+=M.pts;stats();if(!M.logged){M.logged=true;ddLog(clean,M.slip,'Lewis + VSEPR')}
+ if(clean||(!M.assisted&&M.miss===0))R.done.push(m.id);
+ if(!clean){R.missed.push(m.id);saveMistake(m.id,M.slip||'other')}else if(R.kind==='fix')fixedMistake(m.id);saveDaily(clean);
+ if(clean&&R.kind!=='fix'&&J.mist[S.course+':'+m.id])fixedMistake(m.id);
+ xp(M.assisted?2:clean?12+Math.min(S.streak,5)*2:5,clean);if(clean)confetti();
+ const CARD_OF={count:'lewis.draw',center:'lewis.draw',center2:'lewis.draw',bonds:'lewis.draw',electrons:'lewis.draw',duet:'lewis.draw',octet:'lewis.draw',eg:'lewis.vsepr',shape:'lewis.vsepr',angle:'lewis.vsepr',hyb:'lewis.vsepr',polar:'lewis.polarity',res:'lewis.resonance',fc:'lewis.exceptions',fcq:'lewis.exceptions',expanded:'lewis.exceptions',exception:'lewis.exceptions'};
+ const methods=[CARD_OF[M.slip]||(groupsOf(m)>4||m.c==='B'||m.c==='Be'?'lewis.exceptions':secNow()&&secNow().res?'lewis.resonance':'lewis.vsepr')];
+ fb(clean?'good':'info',`${clean?'🎉 Perfect drop!':M.assisted?'👀 Done, with help (no points).':'✅ Done. This one comes back in 🔁 Fix-it.'} <b>+${M.pts}</b><br><small>${esc(m.name)} (${fmtF(m)}): ${vsOf(m).shape.toLowerCase()}${m.askPolar?', '+(snapPolar(m)?'polar':'nonpolar'):''}.</small>${methods.map(card).join('')}`);
+ $('nextBottom').classList.remove('hidden');$('nextBottom').textContent=R.i+1>=R.list.length?'See results →':'Next molecule →';reveal($('nextBottom'),$('stage'));
+ const a=document.activeElement;if(!a||a===document.body||a.disabled)$('nextBottom').focus({preventScroll:true})}
+function endRun(){const R=S.run,n=R.list.length;stopFall();stop3D();let st=0;const day=R.kind==='daily',dx=day&&!R.again&&J.daily&&J.daily[S.course]&&J.daily[S.course].d===R.date?J.daily[S.course]:null,
+  dayRight=dx?dx.marks.filter(Boolean).length:n-R.missed.length,sum=rp()?rp().summaryHTML():'';
+ if(R.kind==='drop'||R.kind==='test'){st=R.misses===0&&!R.hints&&!R.assisted?3:R.misses<=Math.max(3,Math.round(n*.6))&&!R.assisted?2:1;
+  if(R.kind==='drop'){const k=S.course+':'+R.sector.id;J.stars[k]=Math.max(J.stars[k]||0,st)}else J.bestTest=Math.max(J.bestTest||0,R.score);saveJ();xp(0)}
+ if(R.kind==='learn'){J.lessons[S.course+':'+R.lesson.id]=1;saveJ();xp(10)}
+ if(day){xp(R.again?0:20)}
+ if(st===3||R.kind==='learn'||(day&&dayRight>=5)){confetti(true)}
+ const nxt=R.kind==='drop'?sectorsFor(S.course)[sectorsFor(S.course).indexOf(R.sector)+1]:R.kind==='learn'?lessonsFor(S.course)[lessonsFor(S.course).indexOf(R.lesson)+1]:null;
+ setView(`<div class="result">${dx?dayMarks(dx):st?`<div class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`:`<div class="big">${day?'📅':R.kind==='fix'?'🔁':'🎓'}</div>`}<div class="big">${R.score} pts</div><p>${day?`${dayRight} of 5 perfect${R.again?' · practice, today\'s first score stays':''}`:`${n} molecule${n>1?'s':''} · ${R.misses} miss${R.misses===1?'':'es'} · ${R.hints} hint${R.hints===1?'':'s'}${R.assisted?` · ${R.assisted} shown`:''}`}</p>
+ ${R.missed.length?`<p class="tip">🔁 Coming back in Fix-it: ${[...new Set(R.missed)].map(id=>fmtF(MOL[id])).join(', ')}</p>`:''}${st&&st<3?'<p class="tip">⭐⭐⭐ = no misses, no hints.</p>':''}${day&&rp()?`<p class="daystreak">${rp().streakText()}</p>`:''}</div>${sum}
+ <button type="button" class="btn dd-btn dd-wide" id="resNext">${nxt?(R.kind==='learn'?'Next lesson: '+nxt.t:'Next level: '+nxt.t)+' →':R.kind==='test'?'Take another test →':day?'Play the Drop Zone →':'Back to the menu →'}</button>
+ <button type="button" class="dd-btn-quiet" id="resAgain" style="margin-top:8px;width:100%">↻ Play this again</button>`,runTitle()+' • Results');
+ $('resNext').onclick=()=>{if(nxt){R.kind==='learn'?lessonIntro(nxt):startRun({kind:'drop',sector:nxt})}else if(R.kind==='test')startRun({kind:'test'});else{if(day){S.mode='drop';ui.mode='drop';saveUI();buildModes()}openMode()}goTop()};
+ $('resAgain').onclick=()=>{R.kind==='learn'?startRun({kind:'learn',lesson:R.lesson,sector:R.sector}):R.kind==='fix'?openMode():day?startDaily(true):startRun({kind:R.kind,sector:R.sector});goTop()};
+ buildModes();$('resNext').focus({preventScroll:true})}
+/* ---------- Skill Check: 10 test-style questions, no board ---------- */
+/* the order goes easy → hard; the last four are the flipped ones. CHEM 1A swaps one of the first three for hybridization */
+const CHECK_PLAN=['count','center','groups','lp','shape','angle','bug','flip','duo','flip-polar'];
+function skillSet(course,n=10,only){const plan=only?null:CHECK_PLAN.slice();if(plan&&course==='1A')plan[rnd(3)]='hyb';
+ const due=shuf(dueMist()),pool=[...due,...fresh(coursePool(course)).filter(id=>!due.includes(id))],out=[],used=new Set(),asked=new Set();
+ for(let i=0;out.length<n&&i<n;i++){const kind=only||plan[i%plan.length];let hit=null;
+  for(const again of [false,true]){for(const id of pool){if(!again&&used.has(id))continue;const m=MOL[id];if(!m||(kind==='polar'&&!m.askPolar))continue;const q=skillQ(m,kind,course);
+   if(q&&q.options.length>1&&new Set(q.options).size===q.options.length&&(again||!(q.pair||[q.mol]).some(x=>used.has(x)))&&!asked.has(q.prompt+(q.k==='flip'?q.answer:''))){hit=q;used.add(id);(q.pair||[q.mol]).forEach(x=>used.add(x));asked.add(q.prompt+(q.k==='flip'?q.answer:''));break}}if(hit)break}
+  if(hit)out.push(hit)}
+ return out}
+/* ?mode=check&kind=count|center|groups|lp|shape|angle|polar|hyb|bug|flip|duo: one question kind only (vetting and class links) */
+const SKILL_KINDS=['count','center','groups','lp','shape','angle','polar','hyb','bug','flip','duo'];
+/* practice for a weak skill mixes the plain question with its flipped one */
+const HARDER={shape:'flip-shape',angle:'flip-angle',polar:'duo'};
+function mixSet(k){const a=skillSet(S.course,5,k),b=skillSet(S.course,5,HARDER[k]);return a.flatMap((q,i)=>b[i]?[q,b[i]]:[q])}
+function startCheck(kind){const pk=params.get('kind'),only=SKILL_KINDS.includes(kind)?kind:SKILL_KINDS.includes(pk)&&!startCheck.used&&(pk!=='hyb'||S.course==='1A')?pk:null;startCheck.used=1;S.chk={qs:kind&&HARDER[only]?mixSet(only):skillSet(S.course,10,only),i:0,right:0,only};if(rp())rp().roundStart();S.t0=Date.now();checkQ()}
+function checkQ(){const C=S.chk;if(C.i>=C.qs.length)return checkEnd();const q=C.qs[C.i];q.done=false;S.t0=Date.now();seenMol(q.mol);
+ const bug=q.k==='bug';
+ setView(`<p class="prompt">${C.i+1}/${C.qs.length}. ${q.prompt}</p>${bug?'<div class="bugbox" id="bugBox"></div>':`<div class="options${q.k==='duo'?' one':''}" id="opts">${q.options.map((o,k)=>`<button type="button" class="opt" data-k="${esc(o)}"><span class="L" aria-hidden="true">${k+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`}
+ <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div><button class="btn dd-btn dd-wide hidden" id="nextBottom" type="button">Next question →</button>`,C.only?'🎯 Practice':'📝 Skill Check');
+ const answer=(k,b)=>{if(q.done)return;q.done=true;const ok=k===q.answer;logSkill(skillOf(q),ok);
+  if(ok){C.right++;S.streak++;SND.good();fb('good','✅ '+q.why+answerPics(q,k)+cardFor(q));xp(8,true)}else{if(b)b.classList.add('wrong');S.streak=0;SND.bad();saveMistake(q.mol,q.slip);fb('bad',`🔎 ${q.whyNot[k]||'Not quite.'}<br>✅ ${q.why}${answerPics(q,k)}${cardFor(q)}`)}
+  stats();ddLog(ok,ok?'':q.slip,q.topic);$('nextBottom').classList.remove('hidden');$('nextBottom').textContent=C.i+1>=C.qs.length?'See your score →':'Next question →';reveal($('nextBottom'),$('opts')||$('bugBox'));$('nextBottom').focus({preventScroll:true})};
+ if(bug){bugDraw(q,q.B);$('bugBox').querySelectorAll('.atom').forEach(g=>{const act=()=>{if(q.done)return;const k=g.dataset.a;answer(k);bugDraw(q,q.good,k)};g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();act()}})})}
+ else $('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(q.done)return;$('opts').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k===q.answer)x.classList.add('right')});answer(b.dataset.k,b)});
+ $('nextBottom').onclick=()=>{C.i++;checkQ();goTop()}}
+/* find the mistake: the drawing; after the tap it shows the fixed structure, green ring on the atom that was wrong, red on a wrong tap */
+function bugDraw(q,B,tapped){const m=MOL[q.mol],{G,vb}=flatBox(m);
+ const ring=(i,c)=>{const p=+i?G.outer[i-1]:{x:0,y:0};return `<circle cx="${p.x}" cy="${p.y}" r="${+i?23:27}" fill="none" stroke="${c}" stroke-width="4"/>`};
+ $('bugBox').innerHTML=`<svg viewBox="${vb}" role="group" aria-label="${tapped==null?'Structure with one mistake':'Fixed structure'}">${molFlat(m,B,G)}${tapped==null?'':(tapped!==q.answer?ring(tapped,'#ff7d73'):'')+ring(q.answer,'#5fe08a')}</svg>${tapped==null?'':'<small>Fixed. The green ring marks the atom that was wrong.</small>'}`;
+ if(tapped!=null)$('bugBox').querySelectorAll('.atom').forEach(g=>{g.removeAttribute('tabindex');g.style.cursor='default'})}
+function checkEnd(){const C=S.chk;if(!C.only)J.bestCheck=Math.max(J.bestCheck||0,C.right);saveJ();xp(0);if(C.right>=9)confetti(true);
+ setView(`<div class="result"><div class="big">${C.right} / ${C.qs.length}</div><p>${C.right>=9?'Ace! Ready for the test.':C.right>=7?'Nice work. Fix the misses and try again.':'Keep going: Shape School and the Drop Zone build these skills.'}</p>${C.right<C.qs.length?'<p class="tip">🔁 Your misses come back in Fix-it.</p>':''}</div>${rp()?rp().summaryHTML():''}
+ <button type="button" class="btn dd-btn dd-wide" id="resNext">${C.only?'10 more like these':'New Skill Check'} →</button>${C.right<C.qs.length?'<button type="button" class="dd-btn-quiet" id="goFix" style="margin-top:8px;width:100%">🔁 Fix my misses</button>':''}`,'📝 Skill Check • Score');
+ $('resNext').onclick=()=>{startCheck(C.only);goTop()};if($('goFix'))$('goFix').onclick=()=>{S.mode='fix';ui.mode='fix';saveUI();buildModes();openMode()};buildModes()}
+/* ---------- reference, video ---------- */
+function renderRef(){const keys=keysFor(S.course);
+ $('refBody').innerHTML=`<div class="refcard"><b>Lewis structure steps (class)</b><ol style="margin:4px 0 0;padding-left:18px"><li>Count valence electrons (− charge adds, + takes away).</li><li>Center: never H; the atom there's only one of, makes the most bonds, least electronegative.</li><li>Single bond to each outer atom.</li><li>Finish outer octets (H gets 2).</li><li>Leftovers go on the center.</li><li>Center short? Turn an outer lone pair into a double bond.</li></ol></div>
+ <div class="refcard"><b>VSEPR chart</b><table class="vs"><thead><tr><th>Groups</th><th>Lone pairs</th><th>Shape</th><th>Angle</th></tr></thead><tbody>${keys.map(k=>{const [g,l]=k.split(','),v=VSEPR[k];return `<tr><td>${g} ${l==='0'?`<small>(${v.eg})</small>`:''}</td><td>${l}</td><td>${v.shape}</td><td>${v.angle}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="refcard"><b>SNAP</b> Symmetrical molecules are Nonpolar, Asymmetric molecules are Polar. ΔEN: 0.4 or less nonpolar bond, 0.4–2.0 polar, more than 2.0 ionic.</div>
+ <div class="refcard"><b>Electronegativity${S.course==='3A'?' (class EN sheet)':''}</b><br>${['H','B','C','N','O','F','P','S','Cl','Br','I','Xe'].map(e=>`${e} ${enOf(e,S.course).toFixed(1)}`).join(' · ')}</div>
+ ${S.course==='1A'?'<div class="refcard"><b>CHEM 1A</b> Expanded octets: period 3 and below. Formal charge = valence − dots − lines. Hybrid: 2 sp, 3 sp², 4 sp³, 5 sp³d, 6 sp³d².</div>':''}`}
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(k){const v=VIDEO_FOR[k];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;
+ $('vidCard').innerHTML=v?`<small>🎯 Matched to this step</small><b>${esc(v[2])}</b>`:'<small>📺 Course playlist</small>';$('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();COURSES.forEach(c=>{const r=rp(c);if(r)r.reset()});$('resetBtn').textContent='Reset progress';renderJ();buildModes()}}
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true}
+/* keyboard: 1–9 picks a choice; Enter goes on once answered; B / L / T pick a tool; D lands */
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+ const bs=[...document.querySelectorAll('#opts .opt')];if(/^[1-9]$/.test(e.key)&&bs[e.key-1]&&!bs[e.key-1].disabled){bs[e.key-1].click();return}
+ if(S.phase==='count'&&/^[0-9]$/.test(e.key)){const b=document.querySelector(`#keypad [data-d="${e.key}"]`);b&&b.click();return}
+ if(S.phase==='count'&&e.key==='Backspace'){document.querySelector('#keypad [data-d="del"]').click();return}
+ if(S.phase==='count'&&e.key==='Enter'&&t!=='BUTTON'){e.preventDefault();checkCount();return}
+ if(S.phase==='build'){const k={b:'bond',l:'pair',p:'pair',t:'undo',u:'undo'}[e.key.toLowerCase()];if(k){const b=document.querySelector(`#tray [data-t="${k}"]`);b&&b.click();return}if(e.key.toLowerCase()==='d'){land(false);return}}
+ if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){const nb=$('nextBottom');if(nb&&!nb.classList.contains('hidden')){e.preventDefault();nb.click()}}});
+function onResize(){const was=document.body.classList.contains('deskplay'),wasDeck=!!$('dkArt');deskPlay();
+ if(!S.run&&(S.mode==='learn'||S.mode==='drop')&&wasDeck!==DESK()&&($('dkArt')||$('view').querySelector('.grid-cards')))openMode();
+ sizeFx();if(V3.model&&$('stage')){const box=$('stage');V3.H=Math.round(360*box.clientHeight/Math.max(1,box.clientWidth));render3D()}}
+/* Rotating the phone mid-round only re-lays the page: the falling atom, the build and the score carry on.
+   iOS reports the new size a moment after orientationchange, so measure again shortly after. */
+addEventListener('resize',onResize);addEventListener('orientationchange',()=>{onResize();setTimeout(onResize,350)});
+/* Self-audit: audit() in the console */
+function audit(){const bad=[];for(const c of COURSES){for(const id of coursePool(c)){const m=MOL[id];if(!m){bad.push(c+' missing '+id);continue}if(!vsOf(m))bad.push(id+' no VSEPR row');
+  const qs=lockQs(m,c,null);qs.forEach(q=>{if(!q.options.includes(q.answer))bad.push(id+' '+q.k+' answer not in options');q.options.forEach(o=>{if(o!==q.answer&&!q.whyNot[o])bad.push(id+' '+q.k+' no why for '+o)})})}
+  for(let i=0;i<30;i++)skillSet(c).forEach(q=>{if(!q.options.includes(q.answer))bad.push('skill '+q.k+' '+q.mol)})}return bad.length?bad.slice(0,40):'OK'}
+/* Present to class (present.js): the Skill Check mix with a reason for every wrong choice */
+function cgpMake(n){const out=[];for(let k=0;k<6&&out.length<n;k++)skillSet(S.course,n).forEach(q=>{if(q.k==='bug')return;const w=q.options.filter(o=>o!==q.answer);if(w.length<3||out.length>=n)return;const w3=shuf(w).slice(0,3);out.push({t:q.topic,q:q.prompt.replace(/<[^>]+>/g,''),c:[q.answer,...w3],x:['',...w3.map(o=>q.whyNot[o]||'')],h:q.hint,w:q.why})});return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return 'CHEM '+S.course},make:cgpMake,hostIn:'#view'})});
+/* logo picture (if the art has arrived) */
+if(HAS_ART){const im=new Image();im.onload=()=>{$('logoBox').innerHTML='';$('logoBox').appendChild(im);im.alt=''};im.src='assets/logo.webp'}
+paintSound();buildCourses();buildModes();renderJ();renderRef();video('draw');
+const ps=params.get('sector'),pl=parseInt(params.get('level'),10);
+/* ?mode=learn&level=N opens lesson N; ?mode=drop&level=N starts level N (both count in the current course's list) */
+if(S.mode==='learn'&&pl>0&&lessonsFor(S.course)[pl-1])lessonIntro(lessonsFor(S.course)[pl-1]);
+else if(S.mode==='drop'&&pl>0&&sectorsFor(S.course)[pl-1])startRun({kind:'drop',sector:sectorsFor(S.course)[pl-1]});
+else if(S.mode==='drop'&&ps&&SEC[ps]&&(!SEC[ps].c||SEC[ps].c===S.course))startRun({kind:'drop',sector:SEC[ps]});else if(params.get('mol')&&MOL[params.get('mol')]&&(S.mode==='drop'||S.mode==='learn')){startRun({kind:'drop',sector:SECTORS[0]})}else openMode();
+if(window.ddTour)ddTour.init({id:'shapeshifter',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!params.get('mode')});
+</script>
+</body></html>

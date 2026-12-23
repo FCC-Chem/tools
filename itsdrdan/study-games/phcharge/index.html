@@ -557,7 +557,7 @@ function genStrength() {
   const ask = pick(['strongest', 'weakest']); const L = ['I', 'II', 'III'];
   const target = ask === 'strongest' ? trio.findIndex(t => t[2] === 3) : trio.findIndex(t => t[2] === 1);
   return mcq({ topic: 'strength', tag: ask, art: row(...trio.map((t, i) => drawMol(molOf(t[1]), { cap: L[i], alt: t[1].name }))), prompt: `Which compound is the <b>${ask} acid</b>?`, right: L[target],
-    wrongs: L.filter((_, i) => i !== target).map(l => [l, `${l} is ${trio[L.indexOf(l)][1].name} (a ${trio[L.indexOf(l)][0]}).`, 'strength:' + ask]), keep: L,
+    wrongs: L.filter((_, i) => i !== target).map(l => [l, `${l} is ${trio[L.indexOf(l)][1].name} (${trio[L.indexOf(l)][0] === 'alcohol' ? 'an' : 'a'} ${trio[L.indexOf(l)][0]}).`, 'strength:' + ask]), keep: L,
     solution: `Acid strength: <b>carboxylic acid &gt; phenol &gt; alcohol</b>. A carboxylate ion spreads its negative charge over two O atoms, a phenoxide over the ring, and an alkoxide not at all. So the ${ask} acid is ${L[target]}, ${trio[target][1].name}.`,
     hint: 'Rank: carboxylic acid (strongest) &gt; phenol &gt; alcohol (weakest, about like water).' });
 }
@@ -569,11 +569,12 @@ function genForm74() {
   let right;
   if (c.kind === 'acid') right = stomach ? FORM_OPTS[2] : FORM_OPTS[0]; else if (c.kind === 'amine') right = FORM_OPTS[1]; else right = FORM_OPTS[2];
   const why = c.kind === 'acid' ? (stomach ? 'In strong acid like the stomach (pH 2), there is so much H<sup>+</sup> that a carboxylic acid keeps its H<sup>+</sup>: neutral –COOH.' : 'A carboxylic acid is a weak acid. At body pH (7.4) it gives up its H<sup>+</sup>: –COO<sup>−</sup>.')
-    : c.kind === 'amine' ? 'Amines are weak bases, so at any pH in the body they pick up H<sup>+</sup>: –NH<sub>3</sub><sup>+</sup>.'
+    : c.kind === 'amine' ? `Amines are weak bases, so at any pH in the body they pick up H<sup>+</sup>: ${{ dimethylamine: 'dimethylamine becomes (CH<sub>3</sub>)<sub>2</sub>NH<sub>2</sub><sup>+</sup>', trimethylamine: 'trimethylamine becomes (CH<sub>3</sub>)<sub>3</sub>NH<sup>+</sup>' }[c.name] || '–NH<sub>3</sub><sup>+</sup>'}.`
+    : c.kind === 'phenol' ? 'A phenol (–OH on a benzene ring) is a very weak acid, much weaker than a carboxylic acid. Body pH is not basic enough to remove its H<sup>+</sup>, so it stays neutral at any pH in the body.'
     : `${GROUP_WHY[c.kind]} So it stays neutral at any pH in the body.`;
   return mcq({ topic: 'form74', tag: c.kind + (stomach ? ' · stomach' : ''), art: drawMol(molOf(c), { alt: 'Skeletal structure of ' + c.name }), prompt: `${c.name[0].toUpperCase() + c.name.slice(1)} is in <b>${where}</b>. What happens to it?`, right,
     wrongs: FORM_OPTS.filter(o => o !== right).map(o => [o, why, 'form74:' + c.kind + '-' + slug(o).slice(0, 14)]), keep: FORM_OPTS, solution: why,
-    hint: 'Carboxylic acids are ionized (–COO<sup>−</sup>) at pH 7.4 but neutral in stomach acid. Amines are ionized (–NH<sub>3</sub><sup>+</sup>) at both. Amides, alcohols, phenols, esters and ketones stay neutral.' });
+    hint: 'Carboxylic acids are ionized (–COO<sup>−</sup>) at pH 7.4 but neutral in stomach acid. Amines are ionized (N–H<sup>+</sup>) at both. Amides, alcohols, phenols, esters and ketones stay neutral.' });
 }
 // multi-group compounds with real names; charge computed from the drawing
 const MULTI = [
@@ -848,7 +849,7 @@ function genPI() {
   const seen = showF ? `<div class="molpair" style="margin-top:8px">${aaPic(name, showF, where === 'below' ? 'well below the pI' : where === 'above' ? 'well above the pI' : 'at the pI', true)}</div>` : '';
   return mcq({ topic: 'pi', tag: where, art: aaPic(name, 'unch') + UNCH_NOTE, prompt: `A solution of <b>${name}</b> is at a pH <b>${where}</b> its isoelectric point (pI). What is the overall charge of ${name}?`, right,
     wrongs: OPTS.filter(o => o !== right).map(o => [o, whyPI(where === 'equal to' ? 'at' : where, o), 'pi:' + (where === 'equal to' ? 'at-pi' : o.startsWith('Zero') ? 'zero' : 'flip-sign')]), keep: OPTS,
-    solution: `The pI is the pH where the amino acid has no net charge. ${where === 'below' ? 'Below it, the solution is more acidic: H<sup>+</sup> adds to –COO<sup>−</sup> groups, leaving a net <b>positive</b> charge.' : where === 'above' ? 'Above it, the solution is more basic: H<sup>+</sup> is pulled off –NH_3<sup>+</sup> groups, leaving a net <b>negative</b> charge.' : 'At the pI, the + and − charges balance: <b>no net charge</b>.'} This works the same way for every amino acid, whatever its side chain.${seen}`,
+    solution: `The pI is the pH where the amino acid has no net charge. ${where === 'below' ? `Below it, the solution is more acidic: ${AA[name][1] === 'basic' ? 'H<sup>+</sup> adds to uncharged N groups first (well below the pI, –COO<sup>−</sup> gains H<sup>+</sup> too)' : 'H<sup>+</sup> adds to –COO<sup>−</sup> groups'}, leaving a net <b>positive</b> charge.` : where === 'above' ? `Above it, the solution is more basic: ${AA[name][1] === 'acidic' ? 'the side-chain –COOH loses H<sup>+</sup> first (well above the pI, –NH_3<sup>+</sup> loses H<sup>+</sup> too)' : AA[name][1] === 'basic' ? 'H<sup>+</sup> is pulled off the positive N groups' : 'H<sup>+</sup> is pulled off –NH_3<sup>+</sup> groups'}, leaving a net <b>negative</b> charge.` : 'At the pI, the + and − charges balance: <b>no net charge</b>.'} The rule is the same for every amino acid, whatever its side chain.${seen}`,
     hint: 'Below pI → positive. Above pI → negative. At pI → zero.' });
 }
 // which drawing is right? conditions per side-chain type (no specific pH values, per the course rule)
@@ -895,7 +896,7 @@ function genSalt() {
       solution: `Acid + base → salt + water. The H of –COOH goes to OH<sup>−</sup> (making H<sub>2</sub>O), leaving a carboxylate ion: name it like a salt, metal first, -ic acid → -ate: <b>${s}</b>.`, hint: 'Acid + base → salt + water. Name the salt: sodium + (acid name with -ic acid changed to -ate).' }); }
   const [a, s] = pick(AMINES);
   return mcq({ topic: 'salt', tag: a, prompt: `${a[0].toUpperCase() + a.slice(1)} reacts with HCl. What is the product?`, right: s,
-    wrongs: [[`${a} chloride`, 'The amine gains H<sup>+</sup>, so it becomes an ammonium ion; name it -ammonium.', 'salt:amine-chloride'], [`chloro${a} + H₂ gas`, 'Cl<sup>−</sup> does not bond to carbon; it is the counter-ion of the salt.', 'salt:chloro'], [`${a.replace('amine', 'amide')} + water`, 'Amides form from acids, not from HCl.', 'salt:amide']],
+    wrongs: [[`${a} chloride`, 'The amine gains H<sup>+</sup>, so it becomes an ammonium ion; name it -ammonium.', 'salt:amine-chloride'], [`chloro${a} + H₂ gas`, 'Cl<sup>−</sup> does not bond to carbon; it is the counter-ion of the salt.', 'salt:chloro'], [`${a.replace('amine', 'amide')} + water`, 'Amides form from carboxylic acids, not from HCl.', 'salt:amide']],
     solution: `An amine is a base: its N takes H<sup>+</sup> from HCl, giving an ammonium ion with Cl<sup>−</sup> as the counter-ion: <b>${s}</b>. Amine salts are ionic, so they dissolve in water much better than the amine.`, hint: 'Amine + HCl → ammonium chloride. Change -amine to -ammonium and add chloride.' });
 }
 const SOLU = [

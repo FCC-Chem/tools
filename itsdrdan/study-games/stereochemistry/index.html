@@ -500,9 +500,10 @@ function chiralOf(m) { const adj = adjOf(m); const out = [];
   return out; }
 function molCanon(m) { const adj = adjOf(m); return m.atoms.map((_, i) => canon(m, adj, i, -1)).sort()[0]; }
 function formulaOf(m) { const adj = adjOf(m); const c = { C: 0, H: 0 }; m.atoms.forEach((a, i) => { const t = HETERO[a.t] || a.t; c[t] = (c[t] || 0) + 1; c.H += hCount(m, adj, i) + (a.t === 'OH' || a.t === 'SH' ? 1 : a.t === 'NH2' ? 2 : 0); }); const keys = ['C', 'H', ...Object.keys(c).filter(k => k !== 'C' && k !== 'H').sort()].filter(k => c[k]); return keys.map(k => k + (c[k] > 1 ? c[k] : '')).join(''); }
+const isAcidC = (m, adj, i) => adj[i].some(([j, o]) => o === 2 && m.atoms[j].t === 'O') && adj[i].some(([j]) => m.atoms[j].t === 'OH');
 // describe the group on carbon i that leads to j, for explanations
 function branchName(m, adj, j, i) { const t = m.atoms[j].t; if (t !== 'C' && t !== 'O') return GROUP_NAME[t] || t;
-  const seen = new Set([i]); const st = [j]; let nc = 0, het = []; let dbl = false; while (st.length) { const k = st.pop(); if (seen.has(k)) continue; seen.add(k); const tk = m.atoms[k].t; if (tk === 'C') nc++; else het.push(GROUP_NAME[tk] || tk); adj[k].forEach(([q, o]) => { if (o === 2) dbl = true; if (!seen.has(q)) st.push(q); }); }
+  const seen = new Set([i]); const st = [j]; let nc = 0, het = []; let dbl = false; while (st.length) { const k = st.pop(); if (seen.has(k)) continue; seen.add(k); const tk = m.atoms[k].t; if (k !== j && tk === 'C' && isAcidC(m, adj, k)) { nc++; het.push('COOH'); adj[k].forEach(([q]) => { if (m.atoms[q].t !== 'C') seen.add(q); }); } else if (tk === 'C') nc++; else het.push(GROUP_NAME[tk] || tk); adj[k].forEach(([q, o]) => { if (o === 2) dbl = true; if (!seen.has(q)) st.push(q); }); }
   if (t === 'O') return 'O';
   if (dbl && het.includes('O') && het.includes('OH') && nc === 1) return 'COOH';
   if (dbl && nc === 1 && het.length === 1) return 'CHO';
@@ -537,7 +538,27 @@ function randomChain(opts = {}) {
   }
   const f = chainMol(4, [{ pos: 1, g: 'OH', slot: 'v' }]); f.n = 4; f.chiral = chiralOf(f); return f;
 }
-const cname = (m, i) => 'C' + (m.chain.indexOf(i) + 1);
+// IUPAC carbon numbers (the drawing shows none): try every chain in both directions and keep the best one: most main groups
+// (COOH, then OH, then NH2), longest, lowest number for the main group, most branches, lowest numbers for all branches, then alphabetical.
+function locantsOf(m) {
+  if (m.locants) return m.locants;
+  const adj = adjOf(m), isC = i => m.atoms[i].t === 'C', acid = i => isC(i) && isAcidC(m, adj, i);
+  const has = t => i => isC(i) && adj[i].some(([j]) => m.atoms[j].t === t);
+  const main = [acid, has('OH'), has('NH2')].find(f => m.atoms.some((_, i) => f(i))) || (() => false);
+  const paths = []; const walk = (p) => { paths.push(p); adj[p[p.length - 1]].forEach(([j]) => { if (isC(j) && !p.includes(j)) walk(p.concat(j)); }); };
+  m.atoms.forEach((_, i) => { if (isC(i)) walk([i]); });
+  const PRE = { OH: 'hydroxy', NH2: 'amino', Cl: 'chloro', Br: 'bromo', F: 'fluoro', SH: 'sulfanyl', O: 'oxo' };
+  const preOf = (j, from) => { if (!isC(j)) return PRE[m.atoms[j].t] || 'z'; const kids = adj[j].filter(([k]) => k !== from).map(([k]) => preOf(k, j)).sort(); return !kids.length ? 'methyl' : kids.length === 1 && kids[0] === 'methyl' ? 'ethyl' : kids.join('') + 'methyl'; };
+  const score = p => { const subs = []; p.forEach((c, k) => adj[c].forEach(([j]) => { if (!p.includes(j) && !(main(c) && (main === acid ? !isC(j) : m.atoms[j].t === (m.atoms.some((_, x) => has('OH')(x)) ? 'OH' : 'NH2')))) subs.push([preOf(j, c), k + 1]); }));
+    const mains = p.map((c, k) => (main(c) ? k + 1 : 0)).filter(Boolean);
+    return [[-mains.length], [-p.length], mains, [-subs.length], subs.map(x => x[1]).sort((a, b) => a - b), subs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])).map(x => x[1])]; };
+  const less = (a, b) => { for (let i = 0; i < a.length; i++) for (let k = 0; k < Math.min(a[i].length, b[i].length); k++) if (a[i][k] !== b[i][k]) return a[i][k] < b[i][k]; return false; };
+  let best = null, bs = null; paths.forEach(p => { const s = score(p); if (!best || less(s, bs)) { best = p; bs = s; } });
+  return (m.locants = best);
+}
+const locant = (m, i) => locantsOf(m).indexOf(i) + 1;
+const cname = (m, i) => 'C' + locant(m, i);
+const byLocant = m => m.chiral.slice().sort((a, b) => locant(m, a) - locant(m, b));
 function stereoVersion(m, signs) { // signs: per chiral center, +1 wedge / −1 dash
   const subs = m.subs.map(s => Object.assign({}, s, { stereo: undefined }));
   m.chiral.forEach((ci, k) => { const s = subs.find(x => m.chain[x.pos] === ci && x.slot === 'v'); s.stereo = signs[k] > 0 ? 4 : 5; });
@@ -621,7 +642,7 @@ function genCount() {
   if (chance(0.45)) { const [nm, n, subs, expect] = namedBag(); m = chainMol(n, subs.map(s => Object.assign({}, s))); m.n = n; m.chiral = chiralOf(m); name = nm; if (m.chiral.length !== expect) console.warn('named count mismatch', nm); }
   else { m = randomChain({ n: rint(4, 7), ears: true, endOH: true, maxChiral: 3 }); }
   const n = m.chiral.length; const right = String(n); const opts = ['0', '1', '2', '3', '4'].filter(x => x !== right);
-  const list = m.chiral.map(i => `${cname(m, i)} (${groupsAt(m, i).map(fm).join(', ')})`).join('; ');
+  const list = byLocant(m).map(i => `${cname(m, i)} (${groupsAt(m, i).map(fm).join(', ')})`).join('; ');
   return mcq({ topic: 'count', tag: name ? name.split(' (')[0] : 'count', art: drawMol(m, { alt: name ? 'Skeletal structure of ' + name : 'Skeletal structure' }), prompt: `${name ? 'This is <b>' + name + '</b>. ' : ''}How many <b>chiral carbons</b> does this molecule have?`,
     right, wrongs: shuffle(opts).slice(0, 3).map(x => [x, +x > n ? 'Too many: check each carbon for two H atoms or two identical groups.' : 'Too few: look again at every carbon with exactly one H.', +x > n ? 'count:too-many' : 'count:too-few']),
     keep: ['0', '1', '2', '3', '4'], solution: n ? `${n} chiral carbon${n > 1 ? 's' : ''}: ${list}.` : 'None. Every carbon has two or more H atoms, two identical groups, or a double bond.',
@@ -643,7 +664,7 @@ function genNstereo() {
     const [name, nn, subs] = mesoBag(); const m = chainMol(nn, subs.map(x => Object.assign({}, x))); m.n = nn; m.chiral = chiralOf(m);
     return mcq({ topic: 'nstereo', tag: 'meso', art: drawMol(m, { alt: 'Skeletal structure of ' + name }), prompt: `This is <b>${name}</b>. Its two halves match. How many <b>stereoisomers</b> does it have?`,
       right: '3', wrongs: [['4', '2<sup>2</sup> = 4 is the MAXIMUM. Because the two halves match, two of those four drawings are the same molecule (the meso form).', 'nstereo:missed-meso'], ['2', 'There is a pair of enantiomers, but there is also a third, achiral form: the meso compound.', 'nstereo:meso-two'], ['1', 'Two chiral carbons give more than one stereoisomer.', 'nstereo:formula']], keep: ['1', '2', '3', '4'],
-      solution: `There are 2 chiral carbons (${m.chiral.map(i => cname(m, i)).join(' and ')}), so 2<sup>2</sup> = 4 is the most possible. But the two halves of the molecule match, so one arrangement is a <b>meso compound</b>: it has chiral carbons, yet it is its own mirror image (achiral). Total = <b>3</b>: one pair of enantiomers + the meso form.`,
+      solution: `There are 2 chiral carbons (${byLocant(m).map(i => cname(m, i)).join(' and ')}), so 2<sup>2</sup> = 4 is the most possible. But the two halves of the molecule match, so one arrangement is a <b>meso compound</b>: it has chiral carbons, yet it is its own mirror image (achiral). Total = <b>3</b>: one pair of enantiomers + the meso form.`,
       hint: '2<sup><i>n</i></sup> is the maximum. When the two halves of a molecule are the same, one stereoisomer is meso (its own mirror image), so you get one fewer.' });
   }
   const m = randomChain({ n: rint(5, 7), minChiral: 1, maxChiral: 3, noMeso: true });
@@ -651,7 +672,7 @@ function genNstereo() {
   const wr = [...new Set([String(n), String(2 * n), String(n * n), String(2 ** n + 2), '1'])].filter(x => x !== right).slice(0, 3);
   return mcq({ topic: 'nstereo', tag: `${n} chiral C`, art: drawMol(m, { alt: 'Skeletal structure' }), prompt: 'How many <b>stereoisomers</b> are possible for this molecule?',
     right, wrongs: wr.map(x => [x, x === String(n) ? 'That is the number of chiral carbons, not the number of stereoisomers.' : x === String(2 * n) ? 'Each chiral carbon doubles the count; it does not just add 2.' : 'Use 2 to the power of the number of chiral carbons.', x === String(n) ? 'nstereo:n-not-2n' : 'nstereo:formula']),
-    solution: `This molecule has ${n} chiral carbon${n > 1 ? 's' : ''} (${m.chiral.map(i => cname(m, i)).join(', ')}), so the number of stereoisomers is 2^${n} = ${2 ** n}.${n > 1 ? ' Its two halves do not match, so there is no meso form to subtract.' : ''}`.replace(/\^(\d)/, '<sup>$1</sup>'),
+    solution: `This molecule has ${n} chiral carbon${n > 1 ? 's' : ''} (${byLocant(m).map(i => cname(m, i)).join(', ')}), so the number of stereoisomers is 2^${n} = ${2 ** n}.${n > 1 ? ' Its two halves do not match, so there is no meso form to subtract.' : ''}`.replace(/\^(\d)/, '<sup>$1</sup>'),
     hint: 'Count the chiral carbons (<i>n</i>). The number of stereoisomers is 2<sup><i>n</i></sup> (one fewer only if the molecule has two matching halves and a meso form).' });
 }
 
@@ -668,7 +689,11 @@ function genRelate() {
   const I = stereoVersion(m, A), II = transform(stereoVersion(m, drawn), mode);
   const inv = Bp.filter((s, i) => s !== A[i]).length;
   const right = { id: RELS[0], en: RELS[1], di: RELS[2] }[target];
-  const modeNote = mode === 'mirror' ? ' II is drawn flipped over (turned 180° out of the page): the chain runs the other way AND every wedge became a dash and every dash a wedge. Those two changes cancel, so compare carefully: flipping a molecule over never changes it.' : mode === 'rotate' ? ' II is the same drawing turned 180° in the plane of the page; turning a drawing in the plane never changes a chiral carbon.' : '';
+  const same = kk - inv, bondsOf = n => `${n} of the ${kk} wedge/dash bonds`;
+  const modeNote = mode === 'mirror' && target === 'en' ? ` In II the chain runs the other way, but ${kk === 1 ? 'the wedge or dash bond did not change' : 'every wedge is still a wedge and every dash is still a dash'}. Flipping the molecule over would have switched ${kk === 1 ? 'it, so the chiral carbon is' : 'them all, so every chiral carbon is'} reversed.`
+    : mode === 'mirror' && target === 'di' ? ` In II the chain runs the other way. Flipping a molecule over switches every wedge and dash. Here ${bondsOf(same)} switched (same ${same === 1 ? 'center' : 'centers'}), but ${inv} did not (reversed ${inv === 1 ? 'center' : 'centers'}).`
+    : mode === 'rotate' && target !== 'id' ? ` II is turned 180° in the plane of the page, and ${kk === 1 ? 'its wedge/dash bond is' : target === 'en' ? 'all of its wedge/dash bonds are' : `${bondsOf(inv)} ${inv === 1 ? 'is' : 'are'}`} also switched. Turning a drawing in the plane never changes a chiral carbon, but switching wedge and dash reverses it.`
+    : mode === 'mirror' ? ' II is drawn flipped over (turned 180° out of the page): the chain runs the other way AND every wedge became a dash and every dash a wedge. Those two changes cancel, so compare carefully: flipping a molecule over never changes it.' : mode === 'rotate' ? ' II is the same drawing turned 180° in the plane of the page; turning a drawing in the plane never changes a chiral carbon.' : '';
   return mcq({ topic: 'relate', tag: kk + ' chiral C', art: pair(drawMol(I, { cap: 'I', alt: 'Molecule I with wedge and dash bonds' }), drawMol(II, { cap: 'II', alt: 'Molecule II with wedge and dash bonds' })),
     prompt: 'Molecules I and II are drawn with wedge and dash bonds. How are they related?', right,
     wrongs: RELS.filter(r => r !== right).map(r => [r, r === RELS[3] ? 'The atoms are connected in the same order in I and II, so they are not constitutional isomers.' : r === RELS[1] ? 'Enantiomers have EVERY chiral carbon reversed.' : r === RELS[2] ? 'Diastereomers have some, but not all, chiral carbons reversed.' : 'Identical molecules have every chiral carbon the same.', 'relate:' + slug(r)]),
@@ -811,7 +836,7 @@ function genFischRel() {
   const R = { id: RELS[0], en: RELS[1], di: RELS[2] }[target];
   const rotNote = rot ? ' II is drawn turned 180° in the page (CH_2OH on top). Turning a Fischer projection 180° is allowed and does not change the molecule, so turn it back (CHO on top) before you compare.' : '';
   return mcq({ topic: 'fischrel', tag: `${nm(a, aD)} vs ${nm(b, bD)}`, icode: target + '-' + (set === ALDOSE4 ? 'aldohexose' : set === ALDOSE3 ? 'aldopentose' : set === KETOSE6 ? 'ketohexose' : 'ketopentose') + (rot ? '-turned' : ''), art: pair(sugarFischer(a, aD, 'I'), II), prompt: 'How are sugars I and II related?', right: R,
-    wrongs: RELS.filter(r => r !== R).map(r => [r, r === RELS[3] ? 'Both have the same formula and the same carbon chain; only the OH positions differ.' : r === RELS[1] ? 'Enantiomers have EVERY OH on the opposite side.' : r === RELS[2] ? 'Diastereomers differ at some, but not all, chiral carbons.' : 'Identical sugars have every OH on the same side.', 'fischrel:' + slug(r)]), keep: RELS,
+    wrongs: RELS.filter(r => r !== R).map(r => [r, r === RELS[3] ? 'Constitutional isomers have their atoms connected in a different order. Here the connections are the same in I and II.' : r === RELS[1] ? 'Enantiomers have EVERY OH on the opposite side.' : r === RELS[2] ? 'Diastereomers differ at some, but not all, chiral carbons.' : 'Identical sugars have every OH on the same side.', 'fischrel:' + slug(r)]), keep: RELS,
     solution: `I is ${nm(a, aD)} and II is ${nm(b, bD)}.${rotNote} ${diff === 0 ? 'Every OH is on the same side: identical.' : diff === pa.length ? 'Every OH is on the opposite side: mirror images, enantiomers.' : `${diff} of ${pa.length} chiral carbons differ: diastereomers${diff === 1 ? ' (epimers, since they differ at only one carbon)' : ''}.`}`,
     hint: rot ? 'One drawing is upside down. Turn it 180° in your head (CHO back on top, every group swaps sides), then compare the OH sides row by row.' : 'Compare the OH sides row by row: all opposite = enantiomers; some = diastereomers; none = identical.' });
 }
@@ -832,7 +857,7 @@ const CLINIC = [
   { q: 'In the late 1950s, thalidomide was given to pregnant women for morning sickness. One enantiomer is a sedative; the other caused severe birth defects. Why would giving only the “safe” enantiomer not have solved the problem?', a: 'The two enantiomers convert into each other in the body', w: ['Enantiomers always have identical effects in the body', 'The safe enantiomer is not chiral, so it has no mirror image', 'The body cannot absorb a single enantiomer, only a racemic mixture'], why: 'Thalidomide’s chiral carbon interconverts in the body, so a pure enantiomer becomes a mixture of both.', h: 'What happens to the chiral carbon once the drug is in the blood?' },
   { q: 'Why can two enantiomers of a drug have very different effects in the body?', a: 'Enzymes and receptors are chiral, so they fit one enantiomer better', w: ['Enantiomers have different molecular formulas, so each one reacts differently', 'Enantiomers have different boiling points, so they dissolve in blood differently', 'One enantiomer is always toxic, so it must be removed from the drug'], why: 'Enzymes and receptors are built from L-amino acids, so they are chiral. Like a left hand in a right glove, only one enantiomer fits the binding site well.', h: 'Think about a hand fitting into a glove.' },
   { q: 'Ibuprofen is sold as a racemic mixture. What does that mean?', a: 'It contains equal amounts of both enantiomers', w: ['It contains only one enantiomer, the one that relieves pain', 'It has no chiral carbon, so it has no enantiomers', 'It is a meso compound'], why: 'A racemic mixture is a 50:50 mix of two enantiomers. Only one ibuprofen enantiomer relieves pain, but the body converts much of the other one into it.', h: 'Racemic = 50:50.' },
-  { q: 'Esomeprazole (Nexium) is the single active enantiomer of omeprazole (Prilosec), which is a 50:50 mixture. The prefix es- tells you that the drug', a: 'contains only one enantiomer', w: ['is an ester, named with the es- prefix', 'is a racemic mixture, like omeprazole', 'is achiral'], why: 'Prefixes such as es-, lev(o)- and dex- mark drugs sold as a single enantiomer (escitalopram, levalbuterol, dexmethylphenidate).', h: 'Compare it with the racemic parent drug.' },
+  { q: 'Esomeprazole (Nexium) is made from the same drug as omeprazole (Prilosec), which is a 50:50 mixture of two enantiomers. The prefix es- tells you that the drug', a: 'contains only one enantiomer', w: ['is an ester, named with the es- prefix', 'is a racemic mixture, like omeprazole', 'is achiral'], why: 'Prefixes such as es-, lev(o)- and dex- mark drugs sold as a single enantiomer (escitalopram, levalbuterol, dexmethylphenidate).', h: 'Compare it with the racemic parent drug.' },
   { q: 'Levalbuterol is an asthma inhaler that contains only one enantiomer of albuterol. What is a respiratory therapist’s main reason a single-enantiomer drug might be chosen?', a: 'Only one enantiomer opens the airways; the other adds no benefit', w: ['The other enantiomer is a different compound with a different formula', 'Single enantiomers cannot be inhaled', 'Racemic drugs are always illegal'], why: 'For many chiral drugs only one enantiomer binds the target receptor; giving just that one can lower the dose and side effects.', h: 'Which enantiomer actually binds the receptor?' },
   { q: 'Levodopa (L-DOPA), a treatment for Parkinson’s disease, is given as one specific form. What does the L tell you?', a: 'It is the L enantiomer, like the L-amino acids', w: ['It is a lipid, and L stands for lipid', 'It is a racemic mixture of the D and L forms', 'It has no chiral carbon, so L is just part of its name'], why: 'L-DOPA is an amino acid derivative; the L form is the one the body’s enzymes convert into dopamine.', h: 'D and L name the two enantiomers.' },
   { q: 'Levothyroxine is prescribed for an underactive thyroid. The body’s own thyroid hormone is which form?', a: 'The L form, the same as the drug', w: ['The D form, the mirror image of the drug', 'A racemic mixture of D and L', 'An achiral molecule'], why: 'Thyroxine is made from the amino acid tyrosine, and the body makes the L form; levothyroxine is that same enantiomer.', h: 'Body proteins and amino acids use which form?' },
