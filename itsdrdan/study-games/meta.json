@@ -1,9 +1,9 @@
 {
   "title": "Dr. Dan's Chemistry Study Games",
   "author": "Dr. Dan (ItsDrDan)",
-  "summary": "Sig figs · Algebra · Element symbols · Lab Equipment & Safety · Periodic Table Chase · Polyatomic ions · Naming · Formulas & Naming · Quantum · Lewis structures · Lewis Structures & Shapes · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Acids, Bases & Buffers · Nuclear Glow Up! · Unit Conversions + Dosage · Intermolecular Forces · 1B readiness · Bonding Theories · Organic families · Stereochemistry · 3-D Chirality · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · CHEM Blast-Off: Mole-ky Way! · CHEM Blast-Off: Carbon Cosmos! · Trail Review · Station Rotation",
+  "summary": "Sig figs · Algebra · Element symbols · Lab Equipment & Safety · Periodic Table Chase · Polyatomic ions · Naming · Formulas & Naming · Quantum · Lewis structures · Lewis Structures & Shapes · Reactions · Redox · Moles · Stoichiometry · Gas laws · Thermochemistry · Equilibrium Park! · Chemical Kinetics · Solids & Unit Cells · Transition Metals · Proton Swap! · Acids, Bases & Buffers · Nuclear Glow Up! · Unit Conversions + Dosage · Intermolecular Forces · 1B readiness · Bonding Theories · Organic families · Stereochemistry · 3-D Chirality · pH & Charge · Organic reactions · Carbohydrates · Amino Acids & Proteins · Enzymes & Vitamins · Lipids · Nucleic Acids & Protein Synthesis · Metabolism · Final exam review · CHEM Blast-Off: Mole-ky Way! · CHEM Blast-Off: Carbon Cosmos! · Trail Review · Dungeon Review · Station Rotation",
   "course": "CHEM 3A, CHEM 1A, CHEM 3B, CHEM 1B",
-  "description": "44 practice games in one place, sorted by course: significant figures and the mole through stoichiometry, gas laws, thermochemistry, redox, quantum, Lewis structures, organic reactions, carbohydrates and final exam review. Open it to pick a course and copy a game link for Canvas.",
+  "description": "45 practice games in one place, sorted by course: significant figures and the mole through stoichiometry, gas laws, thermochemistry, redox, quantum, Lewis structures, organic reactions, carbohydrates and final exam review. Open it to pick a course and copy a game link for Canvas.",
   "tags": [
     "study games",
     "practice",
@@ -55,6 +55,7 @@
     "CHEM Blast-Off: Mole-ky Way!",
     "CHEM Blast-Off: Carbon Cosmos!",
     "Trail Mixture! (Trail Review)",
+    "Beakers & Beasts! (Dungeon Review)",
     "Lab Practical (Station Rotation)"
   ],
   "cardTags": [
