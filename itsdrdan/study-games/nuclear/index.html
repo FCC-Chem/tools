@@ -177,7 +177,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
-<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/calc.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations: italic variables, stacked fractions, centered equation lines (display only) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="../finalexam/assets/present.js" defer></script>
@@ -795,7 +795,7 @@ const HCALC=[
   hint:'Count how many times the mass halved (n). Half-life = time ÷ n.',why:`${[...Array(n+1)].map((_,i)=>nf(m0/2**i,3)).join(' → ')} mg is ${n} half-lives. ${hlTime(n*t,u)} ÷ ${n} = ${hlUnit(t,u)}.`,video:'halfFind',topic:'halfcalc'})},
  ()=>{const n=rnd(1,4),f=2**n,obj=pick(['a wooden bowl','a piece of charcoal from an old campfire','a scrap of linen','a bone tool','a seed from an ancient storage jar']);return numQ({map:{k:'carbon',n,f},prompt:`${cap(obj)} has 1/${f} of the carbon-14 found in living things. The half-life of carbon-14 is 5730 years. How old is it?`,unit:'years',answer:n*5730,loose:true,
   slips:[[n,`${n} is the number of half-lives. Multiply by 5730 years.`],[5730/f,'Multiply the number of half-lives by 5730; do not divide.'],[(n-1)*5730,'Count again: 1/2 is one half-life, 1/4 is two.']],
-  hint:'1 → ½ → ¼ → ⅛ → 1/16. Count the arrows, then multiply by 5730 years.',why:`${['1','½','¼','⅛','1/16'].slice(0,n+1).join(' → ')}: ${n} arrow${n>1?'s':''}, so ${n} half-li${n>1?'ves':'fe'}. ${n} × 5730 years = ${plain(n*5730)} years.`,video:'carbon',topic:'halfcalc'})},
+  hint:'1 → ½ → ¼ → ⅛ → 1/16. Count the arrows, then multiply by 5730 years.',why:`${['1','½','¼','⅛','1/16'].slice(0,n+1).join(' → ')}: ${n} arrow${n>1?'s':''}, so ${n} half-li${n>1?'ves':'fe'}. ${n} × 5730 years = ${plain(n*5730)} years${n>1?`, or about ${plain(Number((n*5730).toPrecision(3)))} years`:''}.`,video:'carbon',topic:'halfcalc'})},
  ()=>{const n=rnd(2,4),A0=pick([20.0,16.0,24.0,32.0,40.0]),A=A0/2**n;return numQ({map:{k:'left',a0:A0,n,t:6,u:'hours',unit:'mCi'},prompt:`A patient receives ${nf(A0,3)} mCi of technetium-99m (half-life 6.00 hours). What is the activity after ${nf(6*n,3)} hours?`,unit:'mCi',answer:A,
   slips:[[A0/(2*n),`Halving ${n} times is not dividing by 2 × ${n}.`],[A0-A,'That is how much activity is gone.'],[A0/2**(n-1),'Count the half-lives again.']],
   hint:'Curies (activity) halve each half-life, just like mass.',why:`${nf(6*n,3)} h ÷ 6.00 h = ${n} half-lives. ${[...Array(n+1)].map((_,i)=>nf(A0/2**i,3)).join(' → ')} mCi: ${n} arrows, so ${nf(A,3)} mCi is left.`,video:'curies',topic:'halfcalc'})}].map(noDot);
@@ -839,7 +839,7 @@ const DOSE=[
   return numQ({prompt:`A nuclear medicine technologist’s dosimeter shows ${nf(d,3)} mSv for the year. The yearly limit for radiation workers is 50 mSv. What percent of the limit is that?`,unit:'%',answer:ans,
    map:stepsMap([{p:`Fraction of the limit: ${nf(d,3)} mSv ÷ 50 mSv = ?`,a:d/50,h:'Divide the dose by the limit. The units cancel.'},{p:'Multiply by 100% = ?',a:ans,h:'A fraction times 100 is a percent.'}],'Round to 3 significant figures (the limit 50 mSv is exact) and type it in the answer box.'),
    slips:[[50/d*100,'Put the dose on top: dose ÷ limit × 100%.','unitFlip'],[d/50,'That is the fraction. Multiply by 100 to get a percent.','unitFactor']],
-   hint:'Percent = dose ÷ limit × 100%.',why:`${nf(d,3)} ÷ 50 × 100% = ${nf(ans,3)}% of the limit. Dosimeters let workers prove they stay far below it.`,video:'detect',topic:'dose'})}].map(noDot);
+   hint:'Percent = dose ÷ limit × 100%.',why:`${nf(d,3)} ÷ 50 × 100% = ${nf(ans,3)}% of the limit. The 50 mSv limit is a set value, so it is exact. Dosimeters let workers prove they stay far below it.`,video:'detect',topic:'dose'})}].map(noDot);
 /* ============================== ⛓️ DECAY SERIES: count the α and β⁻ decays ==============================
    Only α changes the mass number (−4 each); each α lowers Z by 2 and each β⁻ raises it by 1. */
 const SERIES=[[N(238,92),N(206,82)],[N(235,92),N(207,82)],[N(232,90),N(208,82)],[N(226,88),N(206,82)],[N(222,86),N(206,82)]];

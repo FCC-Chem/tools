@@ -283,7 +283,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
-<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/calc.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- OpenStax-style equations (ddMath): display only -->
 <style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -517,7 +517,7 @@ function buildOxyacidPool(){
   BASE_OXYANIONS.forEach(base=>{
     const stem = ACID_STEMS[base.name]; if(!stem) return;
     const iteName = base.name.replace(/ate$/, 'ite'), iteSym = changeOxygenCount(base.sym,-1);
-    acids.push({formula:acidFormulaFromAnion(base.sym, base.charge), name:`${stem.ic} acid`, family:'oxyacid', anion:base.name, aSym:base.sym, charge:base.charge, form:'ate'});
+    acids.push({formula:acidFormulaFromAnion(base.sym, base.charge), name:`${stem.ic} acid`, family:'oxyacid', anion:base.name, aSym:base.sym, charge:base.charge, form:'ate', ...(base.name === 'silicate' ? {alt:['H4SiO4']} : {})}); // H4SiO4 is accepted for silicic acid too (Dr. Dan, 2026-12-23)
     acids.push({formula:acidFormulaFromAnion(iteSym, base.charge), name:`${stem.ous} acid`, family:'oxyacid', anion:iteName, aSym:iteSym, charge:base.charge, form:'ite'});
     if(halogenAteNames.has(base.name)){
       const perSym = changeOxygenCount(base.sym,1), hypoSym = changeOxygenCount(base.sym,-2);

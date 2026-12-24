@@ -294,7 +294,7 @@ body.bench-on #play{display:none}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
-<script src="https://itsdrdan.github.io/games/brand/calc.v1.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/calc.v2.js"></script>
 <script src="https://itsdrdan.github.io/games/brand/replay.v1.js" onerror="var s=document.createElement('script');s.src='../games/brand/replay.v1.js';document.head.appendChild(s)"></script><!-- shared replay: mistakes come back, skill bars, no-repeat, day streak (never edited; a change is a new version) --><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
@@ -792,7 +792,7 @@ function genDecimal(o = {}) {
   } else steps.push({ ask: `${str} has fewer decimal places than you need. What do you do?`, choices: [{ html: 'Add zeros to the end', ok: true }, { html: 'Leave it as is' }], why: `Write exactly ${n} digits after the decimal point.` });
   return {
     topic: 'decimal', tag: pad ? 'Adding zeros' : 'Decimal places', kind: 'num', eq: str, video: 'round',
-    prompt: `Round to <b>${plural(n, 'decimal place')}</b>${n ? ` (the ${placeName})` : ''}.`, placeholder: 'Type the rounded number',
+    prompt: pad ? `Write this number with <b>${plural(n, 'decimal place')}</b>.` : `Round to <b>${plural(n, 'decimal place')}</b>${n ? ` (the ${placeName})` : ''}.`, placeholder: pad ? 'Type the number' : 'Type the rounded number',
     check(raw) {
       const u = parseEntry(raw); if (!u) return { ok: false, slip: 'format', note: 'Type a number, like 12.35.' };
       if (u.sci) return { ok: false, slip: 'format', note: 'Write this one in regular (standard) form.' };
@@ -801,8 +801,8 @@ function genDecimal(o = {}) {
       return { ok: false, slip: s ? s[0] : 'other', note: s ? s[1] : '' };
     },
     answer: ans,
-    hint: 'Decimal places count digits after the decimal point, even zeros. Then check the next digit.',
-    solution: pad ? `Add zeros so there are ${n} decimal places: <b>${ans}</b>.` : `Keep ${n} decimal place${n === 1 ? '' : 's'}: ${markDigit(str, lastIdx)}. The next digit is <b>${next}</b>, so ${Number(next) >= 5 ? 'round up' : 'keep it'}.<br>Answer: <b>${ans}</b>.`,
+    hint: 'Decimal places count digits after the decimal point, even zeros.' + (pad ? '' : ' Then check the next digit.'),
+    solution: pad ? `${str} has 1 digit after the decimal point. Add zeros until there are ${n}: <b>${ans}</b>. The size of the number does not change, and added zeros do not make a measurement more precise.` : `Keep ${n} decimal place${n === 1 ? '' : 's'}: ${markDigit(str, lastIdx)}. The next digit is <b>${next}</b>, so ${Number(next) >= 5 ? 'round up' : 'keep it'}.<br>Answer: <b>${ans}</b>.`,
     steps, flags: { carry: /9{2,}/.test(str) }
   };
 }
@@ -1814,7 +1814,7 @@ function newQuestion(focus) {
 function typingNote(q) {
   if (q.topic === 'count' || q.topic === 'exact') return 'For an exact number, type <b>oo</b> (that means ∞).';
   if (q.topic === 'glass' || q.topic === 'digital' || q.topic === 'labprac') return 'Type just the number. The unit is already there.';
-  if (q.topic === 'decimal') return 'Type the rounded number. Keep any zeros you need at the end.';
+  if (q.topic === 'decimal') return q.tag === 'Adding zeros' ? 'Type the number with the decimal places it asks for.' : 'Type the rounded number. Keep any zeros you need at the end.';
   let t = 'Scientific notation: type <b>4.5E-3</b> or <b>4.5 x 10^-3</b>.';
   if (q.calcTip) t += ' On the TI-36X Pro, use the <b>×10ⁿ</b> key and the <b>(−)</b> key for a negative exponent.';
   return t;
