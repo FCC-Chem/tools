@@ -98,3 +98,27 @@ body.cb{margin:0;background:#120b1e;color:#fff;min-height:100vh;min-height:100dv
 .mehero{display:flex;align-items:center;gap:12px}.mehero .px{width:54px;height:60px}.mehero.big .px{width:108px;height:120px}.mehero.big{line-height:1.3}
 @media (max-width:900px){.rise~#army,.fight~#army,.fall~#army{display:none}}
 @media (prefers-reduced-motion:reduce){#army img{animation:none}}
+
+/* ---------- dice, hearts and saving throws (v2.0) ---------- */
+.die17{position:absolute;left:20vw;top:66%;transform:translate(-50%,-50%)}#fx .dmg{top:17%}.die17 .die{width:min(17vw,240px);height:min(17vw,240px)}.die17.hot .die{filter:drop-shadow(0 0 30px #ffd84a) drop-shadow(0 0 8px #fff)}
+.dmg.crit{color:#ffe67a;animation-duration:3s}.dmg small{display:block;font-size:.3em;line-height:1.1;-webkit-text-stroke:0;text-shadow:0 3px 0 #8c1d10,0 0 14px #000}
+.hrow{white-space:nowrap;letter-spacing:2px}.kick .hrow{margin-right:8px}.ph .save17{background:#ffd36b;color:#241a33;border-radius:14px;padding:12px 14px;margin:0}
+.life17,.roll17{display:flex;align-items:center;gap:12px;margin:0}.life17 .hrow{font-size:24px}.roll17 .die{flex:none;width:84px;height:84px}.roll17{font-size:20px}
+@media (max-width:900px){.die17{left:50vw;top:48%}.dmg{width:100vw}}
+@media (prefers-reduced-motion:reduce){.die.roll{animation:none}}
+
+/* ---------- class powers, rematches and the summary (v2.1) ---------- */
+.pwo>i{background:#efe6ff!important;font-size:1em}.pwo small{font-size:.75em;font-weight:700;color:#5b3a99}.ph .pwo small{font-size:15px}.ph .pwo.sel small{color:#ffe9a8}.pwo span{line-height:1.25}
+.opt.out{opacity:.5}.opt.out>span{text-decoration:line-through}.ph .opt.out{opacity:.55}
+.ph .fx17{background:#3b2368;border:2px solid #b493f0;border-radius:14px;padding:10px 12px;margin:0}
+.pw17{color:#ffd36b;font-weight:800;white-space:nowrap}
+.die17{display:flex;align-items:flex-end}.die17 .lose{margin-left:-14px}.die17 .lose .die{width:min(8vw,110px);height:min(8vw,110px);opacity:.75}
+.last{background:#f1eafd;border-color:#b493f0}.last span{display:flex;gap:8px;flex-wrap:wrap}.last button,.sumb button{font-size:17px;min-height:46px;padding:0 16px;width:auto}
+#forget{border:0;background:none;color:#4d2a96;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+#sum{display:none}
+@media print{html,body.host{overflow:visible!important;height:auto!important;background:#fff!important}#cb,#note{display:none!important}#sum{display:block;color:#000;font:10.5pt/1.35 system-ui,sans-serif}#sum h1{font-size:18pt;color:#000;text-shadow:none}#sum h2{font-size:14pt;color:#000}#sum li{break-inside:avoid;margin-bottom:7pt}#sum p{margin:3pt 0}}
+
+/* ---------- practice run and guide (v2.2) ---------- */
+.try17{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.try17>*{flex:1 1 220px;width:auto;min-height:50px;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.names.many{max-height:26vh;gap:4px}.names.many button{min-height:44px;font-size:15px;padding:0 9px;gap:3px}.names.many .px{width:23px;height:25px}
+.lobbyx #fight{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 16px #fffaf0,0 6px 16px #fffaf0}
