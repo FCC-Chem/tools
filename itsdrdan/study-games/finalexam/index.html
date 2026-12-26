@@ -537,7 +537,7 @@ const CONSTANTS=['R = 8.314 J·mol⁻¹·K⁻¹','R = 0.08206 L·atm·mol⁻¹·
 const PT=[[1,"H","1.008"],[2,"He","4.003"],[3,"Li","6.941"],[4,"Be","9.012"],[5,"B","10.81"],[6,"C","12.01"],[7,"N","14.01"],[8,"O","16.00"],[9,"F","19.00"],[10,"Ne","20.18"],[11,"Na","22.99"],[12,"Mg","24.31"],[13,"Al","26.98"],[14,"Si","28.09"],[15,"P","30.97"],[16,"S","32.06"],[17,"Cl","35.45"],[18,"Ar","39.95"],[19,"K","39.10"],[20,"Ca","40.08"],[21,"Sc","44.96"],[22,"Ti","47.88"],[23,"V","50.94"],[24,"Cr","52.00"],[25,"Mn","54.94"],[26,"Fe","55.85"],[27,"Co","58.93"],[28,"Ni","58.69"],[29,"Cu","63.55"],[30,"Zn","65.39"],[31,"Ga","69.72"],[32,"Ge","72.61"],[33,"As","74.92"],[34,"Se","78.96"],[35,"Br","79.90"],[36,"Kr","83.80"],[37,"Rb","85.47"],[38,"Sr","87.62"],[39,"Y","88.91"],[40,"Zr","91.22"],[41,"Nb","92.91"],[42,"Mo","95.94"],[43,"Tc",""],[44,"Ru","101.1"],[45,"Rh","102.9"],[46,"Pd","106.4"],[47,"Ag","107.9"],[48,"Cd","112.4"],[49,"In","114.8"],[50,"Sn","118.7"],[51,"Sb","121.8"],[52,"Te","127.6"],[53,"I","126.9"],[54,"Xe","131.3"],[55,"Cs","132.9"],[56,"Ba","137.3"],[57,"La","138.9"],[58,"Ce","140.1"],[59,"Pr","140.9"],[60,"Nd","144.2"],[61,"Pm",""],[62,"Sm","150.4"],[63,"Eu","152.0"],[64,"Gd","157.3"],[65,"Tb","158.9"],[66,"Dy","162.5"],[67,"Ho","164.9"],[68,"Er","167.3"],[69,"Tm","168.9"],[70,"Yb","173.0"],[71,"Lu","175.0"],[72,"Hf","178.5"],[73,"Ta","180.9"],[74,"W","183.8"],[75,"Re","186.2"],[76,"Os","190.2"],[77,"Ir","192.2"],[78,"Pt","195.1"],[79,"Au","197.0"],[80,"Hg","200.6"],[81,"Tl","204.4"],[82,"Pb","207.2"],[83,"Bi","209.0"],[84,"Po",""],[85,"At",""],[86,"Rn",""],[87,"Fr",""],[88,"Ra",""],[89,"Ac",""],[90,"Th","232.0"],[91,"Pa","231.0"],[92,"U","238.0"],[93,"Np",""],[94,"Pu",""],[95,"Am",""],[96,"Cm",""],[97,"Bk",""],[98,"Cf",""],[99,"Es",""],[100,"Fm",""],[101,"Md",""],[102,"No",""],[103,"Lr",""],[104,"Rf",""],[105,"Db",""],[106,"Sg",""],[107,"Bh",""],[108,"Hs",""],[109,"Mt",""],[110,"Ds",""],[111,"Rg",""],[112,"Cn",""],[113,"Nh",""],[114,"Fl",""],[115,"Mc",""],[116,"Lv",""],[117,"Ts",""],[118,"Og",""]];
 const BANK={},BANK_DATA={},BYID_T={};
 /* question banks: data/bank-<course>.json, one file per course; BANK_V holds each file's version stamp (written by tools/bankio.js) */
-const BANK_V={"3A":"9c40402926","3B":"046fc34eac","1A":"50e85af796","1B":"5598ed7564","28A":"62fbe009be","28B":"25874bda0e"};
+const BANK_V={"3A":"9c40402926","3B":"68f7860dcd","1A":"50e85af796","1B":"5598ed7564","28A":"62fbe009be","28B":"25874bda0e"};
 /* copies of this page that carry only index.html (the FCC-Chem/tools catalog copies index.html, meta.json and assets/) have no data/ folder: BANK_LIVE is the fallback */
 const BANK_LIVE='https://itsdrdan.github.io/finalexam/';
 const BANK_JSON={},bankURL=(c,live)=>(live?BANK_LIVE:'')+'data/bank-'+c+'.json?v='+(BANK_V[c]||'0');
@@ -1192,18 +1192,18 @@ function molDesc(m){if(!m||!m.a)return 'structure';
   return (d===2?'a chain carbon':'a branch carbon')+' ('+s.join(' and ')+' carbons on its sides)'};
  const chg=a=>a.ch>0?' with a + charge':a.ch<0?' with a − charge':'';
  const hasCO=c=>adj[c].some(e=>e[1]===2&&!isC(e[0])&&!isH(e[0]));
- const parts=[(m.skel?'skeletal':'Lewis')+' structure'];if(nC)parts.push(plural(nC,'carbon'));
- const ph=[];
+ const parts=[(m.skel?'skeletal':'Lewis')+' structure'];if(nC&&!A.some(a=>/\(CH2\)/.test(a.l)))parts.push(plural(nC,'carbon'));
+ const ph=[],onC={},cond=A.some(a=>/\(CH2\)/.test(a.l));
  R.forEach(r=>{const het=r.filter(i=>!isC(i)).map(i=>A[i].l);ph.push(aromatic(r)?'benzene ring':r.length+'-membered ring'+(het.length?' containing '+het.join(' and '):''))});
  /* longest carbon chain, for open-chain molecules: tells branched isomers apart */
- if(!nRings&&nC>=4){let best=0;const walk=(u,seen,len)=>{if(len>best)best=len;for(const [v] of adj[u])if(isC(v)&&!seen.has(v)){seen.add(v);walk(v,seen,len+1);seen.delete(v)}};
+ if(!nRings&&nC>=4&&!cond){let best=0;const walk=(u,seen,len)=>{if(len>best)best=len;for(const [v] of adj[u])if(isC(v)&&!seen.has(v)){seen.add(v);walk(v,seen,len+1);seen.delete(v)}};
   A.forEach((a,i)=>{if(isC(i)&&cdeg(i)<=1)walk(i,new Set([i]),1)});if(best&&best<nC)ph.push('longest carbon chain '+best)}
  /* atoms other than C and H */
  A.forEach((a,i)=>{if(isC(i)||isH(i))return;const nb=adj[i].filter(e=>!isH(e[0])),cn=nb.filter(e=>isC(e[0])),name=a.l+chg(a);
   if(!nb.length){const h=adj[i].filter(e=>isH(e[0])).length;ph.push(h?'separate molecule: '+name+' with '+h+' H':'separate '+name);return}
   if(inRing[i]){if(cn.length>2||nb.length>2)ph.push(name+' in the ring, also bonded to '+(nb.length-2)+' other atom'+(nb.length-2===1?'':'s'));return}
-  if(cn.length===1&&nb.length===1){ph.push(name+(cn[0][1]===2?' double-bonded to ':cn[0][1]===3?' triple-bonded to ':' on ')+env(cn[0][0]));return}
-  if(cn.length>=2&&cn.length===nb.length){const g=cn.map(e=>{const c=e[0];return inArom[c]?'a benzene ring':inRing[c]?'a ring':side(c,i)+'-carbon group'+(hasCO(c)?' that starts with a C=O':'')}).sort();
+  if(cn.length===1&&nb.length===1){const t=name+(cn[0][1]===2?' double-bonded to ':cn[0][1]===3?' triple-bonded to ':' on ')+env(cn[0][0]);(onC[t]=onC[t]||[]).push(cn[0][0]);ph.push(t);return}
+  if(cn.length>=2&&cn.length===nb.length){const g=cn.map(e=>{const c=e[0];return inArom[c]?'a benzene ring':inRing[c]?'a ring':side(c,i)+'-carbon group'+(hasCO(c)?(adj[c].some(e=>e[1]===2&&/^O/.test(A[e[0]].l))?' that starts with a C=O':' that starts with a C=N'):'')}).sort();
    ph.push(name+' joining '+g.join(' and '));return}
   ph.push(name+' bonded to '+nb.map(e=>isC(e[0])?env(e[0]):A[e[0]].l).sort().join(' and '))});
  /* carbon-carbon multiple bonds (not the benzene ring) */
@@ -1214,6 +1214,8 @@ function molDesc(m){if(!m||!m.a)return 'structure';
    if(si.length===1&&sj.length===1){const cr=k=>(A[j].x-A[i].x)*(A[k].y-A[i].y)-(A[j].y-A[i].y)*(A[k].x-A[i].x),p=cr(si[0][0])*cr(sj[0][0]);
     if(Math.abs(p)>1e-6)t+=p>0?', groups on the same side':', groups on opposite sides'}}
   ph.push(t)});
+ /* a double bond between a ring carbon and a ring N */
+ B.forEach(b=>{const [i,j,o]=b;if(o===2&&isC(i)!==isC(j)&&ringBond[Math.min(i,j)+'-'+Math.max(i,j)])ph.push('carbon–'+(/^N/.test(A[isC(i)?j:i].l)?'nitrogen':A[isC(i)?j:i].l)+' double bond in the ring')});
  /* where the substituents sit on each ring */
  R.forEach(r=>{const sub=r.map((a,k)=>adj[a].some(e=>!isH(e[0])&&!r.includes(e[0]))?k:-1).filter(k=>k>=0);
   if(sub.length===2){const d=Math.min(Math.abs(sub[0]-sub[1]),r.length-Math.abs(sub[0]-sub[1]));
@@ -1230,25 +1232,25 @@ function molDesc(m){if(!m||!m.a)return 'structure';
  /* a C carrying a charge */
  A.forEach((a,i)=>{if(isC(i)&&a.ch)ph.push('carbon'+chg(a))});
  const cnt={};ph.forEach(p=>cnt[p]=(cnt[p]||0)+1);
- Object.keys(cnt).forEach(p=>parts.push(cnt[p]>1?cnt[p]+' × '+p:p));
+ Object.keys(cnt).forEach(p=>parts.push(cnt[p]>1?cnt[p]+' × '+p+(onC[p]?(k=>k===cnt[p]?' (each on a different carbon)':k===1?' (on the same carbon)':'')(new Set(onC[p]).size):''):p));
  return parts.join(', ')}
 /* condensed-formula style walk of the drawing (CH3-CH(OH)-CH3). Used only to tell apart two choices whose
    descriptions above come out the same, e.g. propyl and isopropyl groups on a ring. */
-function molWalk(m){if(!m||!m.a)return '';
+function molWalk(m,noH){if(!m||!m.a)return '';
  const A=m.a.map(a=>({l:String(a[0]).replace(/\u200b/g,''),ch:a[4]||0})),N=A.length,adj=A.map(()=>[]);(m.b||[]).forEach(b=>{if(A[b[0]]&&A[b[1]]&&b[2]!==0){const o=b[2]===4||b[2]===5?1:b[2]||1;adj[b[0]].push([b[1],o]);adj[b[1]].push([b[0],o])}});
  const isH=i=>A[i].l==='H',heavy=i=>adj[i].filter(e=>!isH(e[0]));
  const st={};(m.b||[]).forEach(b=>{if(b[2]===4||b[2]===5)st[b[0]+'-'+b[1]]=st[b[1]+'-'+b[0]]=b[2]===4?'wedge ':'dash '}); /* wedges are named in the walk so mirror-image drawings read differently */
- const tok=i=>{const a=A[i];let t=a.l;if(t==='C'){const h=m.skel?Math.max(0,4-adj[i].reduce((s,e)=>s+e[1],0)-Math.abs(a.ch)):adj[i].filter(e=>isH(e[0])).length;t='C'+(h?'H'+(h>1?h:''):'')}
+ const tok=i=>{const a=A[i];let t=a.l;if(t==='C'){const h=m.skel?Math.max(0,4-adj[i].reduce((s,e)=>s+e[1],0)-Math.abs(a.ch)):adj[i].filter(e=>isH(e[0])).length;t='C'+(h&&!noH?'H'+(h>1?h:''):'')}
   return t+(a.ch>0?'+':a.ch<0?'\u2212':'')};
  const sym=o=>o===2?'=':o===3?'\u2261':'';
  const walk=(u,p,seen)=>{seen.add(u);const kids=[];for(const [v,o] of heavy(u)){if(v===p)continue;if(seen.has(v)){kids.push([sym(o)+'ring',0]);continue}kids.push([sym(o)+(st[u+'-'+v]||'')+walk(v,u,seen),1])}
   kids.sort((a,b)=>a[0].length-b[0].length||(a[0]<b[0]?-1:1));const main=kids.length&&kids[kids.length-1][1]?kids.pop():null;
   return tok(u)+kids.map(k=>'('+k[0]+')').join('')+(main?(/^[=\u2261]/.test(main[0])?'':'-')+main[0]:'')};
- const starts=A.map((a,i)=>i).filter(i=>!isH(i)&&heavy(i).length<=1);if(!starts.length)starts.push(A.findIndex((a,i)=>!isH(i)));
+ const starts=A.map((a,i)=>i).filter(i=>!isH(i)&&heavy(i).length<=1&&!(noH&&A[i].l==='C'&&!adj[i].length));if(!starts.length)starts.push(A.findIndex((a,i)=>!isH(i)));
  const out=[];const all=new Set();
  let best=null;starts.forEach(s=>{const seen=new Set(),w=walk(s,-1,seen);if(best===null||w.length<best[0].length||(w.length===best[0].length&&w<best[0]))best=[w,seen]});
  if(best){out.push(best[0]);best[1].forEach(i=>all.add(i))}
- A.forEach((a,i)=>{if(!isH(i)&&!all.has(i)){const seen=new Set();out.push(walk(i,-1,seen));seen.forEach(j=>all.add(j))}});
+ A.forEach((a,i)=>{if(!isH(i)&&!all.has(i)&&!(noH&&a.l==='C'&&!adj[i].length)){const seen=new Set();out.push(walk(i,-1,seen));seen.forEach(j=>all.add(j))}});
  return out.join(' and ')}
 /* labels for all structure choices of one question; duplicates get the walk appended */
 function optLabels(q){const d=q.c.map((c,k)=>String(c).startsWith('\u00a7')?molDesc(q.cs&&q.cs[k]):null),n={};d.forEach(x=>{if(x!==null)n[x]=(n[x]||0)+1});
@@ -1272,6 +1274,25 @@ function optLabelsFB(q){if(q.__lab)return q.__lab;const key=x=>x.split(', ').sor
 const optAria=(q,k,L)=>{const d=optLabelsFB(q)[k];return d?` aria-label="${attrEsc('Choice '+L+': '+d)}"`:''};
 
 const rxLab=t=>esc(t).replace(/&lt;(\/?)(sub|sup|i|b|em)&gt;/g,'<$1$2>');
+/* figure data in words: what is drawn, never what it means */
+const figTxt=t=>attrEsc(String(t==null?'':t).replace(/<[^>]+>/g,'').replace(/\|/g,' ').replace(/\s+/g,' ').trim());
+const inOut=(f,i)=>{const a=(f.ins&&f.ins[i]||[]).map(figTxt),b=(f.outs&&f.outs[i]||[]).map(figTxt);return (a.length?', goes in: '+a.join(' and '):'')+(b.length?', comes out: '+b.join(' and '):'')};
+const pathDesc=f=>'Flow chart'+(f.title?', '+figTxt(f.title):'')+'. '+f.nodes.map((n,i)=>figTxt(n)+(i<f.nodes.length-1?', arrow'+(f.steps&&f.steps[i]?' labeled '+figTxt(f.steps[i]):'')+inOut(f,i)+', to ':'')).join('')+'.';
+const cycleDesc=f=>'Cycle diagram'+(f.title?', '+figTxt(f.title):'')+'. '+f.nodes.map((n,i)=>figTxt(n)+', arrow'+inOut(f,i)+', to '+(i===f.nodes.length-1?figTxt(f.nodes[0])+' again':'')).join('')+(f.entry?'. An arrow labeled '+figTxt(f.entry.label)+' points into the cycle at '+figTxt(f.nodes[f.entry.at]):'')+'.';
+function plotDesc(f){const X=f.x,Y=f.y,ynum=!Y.noTicks&&!(Y.ticks&&!Y.ticks.length),xnum=!(X.ticks&&!X.ticks.length),r=v=>+(+v).toPrecision(2);
+ const xt=v=>xnum?+(+v).toPrecision(3):Math.round((v-X.min)/(X.max-X.min)*100)+'% across',yt=v=>ynum?String(r(v)):Math.round((v-Y.min)/(Y.max-Y.min)*100)+'% of the way up';
+ const line=s=>{const P=s.pts;if(s.bars)return 'bars: '+P.map((p,i)=>figTxt((s.barLabels||[])[i]||xt(p[0]))+' '+yt(p[1])).join(', ');
+  const at=new Set([0,P.length-1]);for(let k=1;k<8;k++)at.add(Math.round(k*(P.length-1)/8));let hi=0;P.forEach((p,i)=>{if(p[1]>P[hi][1]+1e-9)hi=i});at.add(hi);
+  return [...at].sort((a,b)=>a-b).map(i=>xt(P[i][0])+': '+yt(P[i][1])).join(', ')};
+ return 'Graph. Horizontal axis: '+(figTxt(X.label)||'no label')+(xnum?', '+X.min+' to '+X.max:', no numbers')+'. Vertical axis: '+(figTxt(Y.label)||'no label')+(ynum?', '+Y.min+' to '+Y.max:', no numbers')+'. '
+  +(f.series||[]).map(s=>(s.bars?'':(s.dotsOnly?'Points':'Line')+(s.label?' '+figTxt(s.label):'')+', ')+line(s)).join('. ')
+  +(f.hlines||[]).map(h=>'. Dashed level line at '+yt(h.y)+(h.label?', labeled '+figTxt(h.label):'')).join('')+(f.vlines||[]).map(v=>'. Dashed upright line at '+xt(v.x)+(v.label?', labeled '+figTxt(v.label):'')).join('')
+  +(f.points||[]).map(p=>'. Point'+(p[2]?' '+figTxt(p[2]):'')+' at '+xt(p[0])+', '+yt(p[1])).join('')+(f.marks||[]).map(k=>'. Text '+figTxt(k[2])+' near '+xt(k[0])+', '+yt(k[1])).join('')+(f.regions||[]).filter(g=>g.label).map(g=>'. Region '+figTxt(g.label)).join('')+'.'}
+function enzymeDesc(p,tg){const T=(k)=>tg[k]?' (label '+figTxt(tg[k])+')':'',E='An enzyme with a square notch in its top';
+ const K={free:E+T('site')+'. The notch is empty.',fit:E+'. A yellow block'+T('sub')+' fills the notch.',nofit:E+'. A yellow triangle'+T('sub')+' sits above the notch and does not go in.',
+  competitive:E+'. A red piece'+T('inh')+' fills the notch. A yellow block'+T('sub')+' is outside, above the enzyme.',noncompetitive:'An enzyme whose top notch is bent out of its square shape. A red piece'+T('inh')+' is attached to the side of the enzyme, away from the notch. A yellow block'+T('sub')+' sits above the notch.',
+  induced:'An enzyme whose top notch has changed shape and closed in around a yellow block'+T('sub')+'.',product:E+'. Two green pieces, marked products, are above the notch, and the notch is empty.',denatured:'An enzyme marked unfolded, drawn as a loose shape with a dashed edge and no notch. A yellow block'+T('sub')+' is beside it.'};
+ return (p.cap?'Panel '+figTxt(p.cap)+'. ':'')+(K[p.kind]||'Enzyme drawing.')}
 function structBlock(sp){if(!sp)return '';return `<span class="mols">${sp.map(p=>typeof p==='string'?`<span class="mop">${rxLab(p)}</span>`:p.smi?`<span class="mol">${smiHTML(p.smi,p.st,p.sc)}${p.cap?`<b class="mcap">${rxLab(p.cap)}</b>`:''}</span>`:p.arrow!=null?`<span class="mrx"><span class="mrxt">${rxLab(p.arrow)}</span><span class="mrxa"></span>${p.below?`<span class="mrxt">${rxLab(p.below)}</span>`:''}</span>`:`<span class="mol">${molSVG(p)}${p.cap?`<b class="mcap">${rxLab(p.cap)}</b>`:''}</span>`).join('')}</span>`}
 /* ---------- figures (field q.f = [fig, ...]) ---------- */
 const FS='#2d3f4b',FF='Inter,Helvetica,Arial,sans-serif';
@@ -1298,7 +1319,7 @@ function fPlot(f){const W=420,H=270,L=58,R=16,T=14,B=46,pw=W-L-R,ph=H-T-B,X=f.x,
  (f.vlines||[]).forEach(v=>{const x=sx(v.x);o+=`<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T+ph}" stroke="${FS}" stroke-width="1.3" stroke-dasharray="5 4"/>`;if(v.label)o+=svgT(x+4,T+14,v.label,'font-size="12" font-weight="700"')});
  (f.marks||[]).forEach(m=>{o+=svgT(sx(m[0]),sy(m[1]),m[2],'font-size="13" font-weight="800" text-anchor="middle"')});
  (f.points||[]).forEach(p=>{const x=sx(p[0]),y=sy(p[1]);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#fff" stroke="${FS}" stroke-width="2"/>`;if(p[2])o+=svgT(x+(p[3]??8),y+(p[4]??-8),p[2],'font-size="13" font-weight="900"')});
- return `<svg class="fsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="graph">${o}</svg>`}
+ return `<svg class="fsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${plotDesc(f)}">${o}</svg>`}
 /* MO pictures: kind = sigma_s, sigmastar_s, sigma_p, sigmastar_p, pi_p, pistar_p; f.show='mo' (result only) or 'combine' (AO + AO → MO) */
 function moShape(kind,cx,cy){const P='#7fb8e0',N='#fff',st=`stroke="${FS}" stroke-width="1.8"`;let o='';const nuc=(x)=>`<circle cx="${x}" cy="${cy}" r="3" fill="${FS}"/>`;const d=26;
  const ell=(x,y,rx,ry,fill)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${st}/>`;
@@ -1375,18 +1396,18 @@ function fTargets(f){const r=62,w=150;let o='';f.items.forEach((it,i)=>{const cx
  it.pts.forEach(p=>{const x=cx+p[0]*r,y=cy+p[1]*r;o+=`<path d="M${x-5} ${y-5}l10 10m0-10l-10 10" stroke="#2f4b60" stroke-width="2.6"/>`});if(it.cap)o+=svgT(cx,cy+r+24,it.cap,'font-size="15" font-weight="900" text-anchor="middle"')});
  return `<svg class="fsvg" viewBox="0 0 ${w*f.items.length} 162" width="${w*f.items.length}" height="162" role="img" aria-label="targets">${o}</svg>`}
 /* metabolic pathways: cycle (wheel) and path (vertical). outs[i]/ins[i] belong to the step from node i to node i+1 */
-function fCycle(f){const n=f.nodes.length,R=f.r||132,W=440,H=2*R+150,cx=W/2,cy=H/2,ang=i=>-Math.PI/2+i*2*Math.PI/n;let o='';
+function fCycle(f){const n=f.nodes.length,R=f.r||132,W=440,H=2*R+150,cx=W/2,cy=H/2,ang=i=>-Math.PI/2+i*2*Math.PI/n;let o='',ext=50;
  const P=i=>[cx+R*Math.cos(ang(i)),cy+R*Math.sin(ang(i))];
  for(let i=0;i<n;i++){const a0=ang(i)+0.2,a1=ang(i+1)-0.2,x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1);
   o+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${FS}" stroke-width="2" marker-end="url(#ah)"/>`;
-  const am=(ang(i)+ang(i+1))/2,lab=[...(f.outs&&f.outs[i]||[]).map(t=>'→ '+t),...(f.ins&&f.ins[i]||[]).map(t=>'← '+t)];
+  const am=(ang(i)+ang(i+1))/2,left=Math.cos(am)<-0.25,lab=[...(f.outs&&f.outs[i]||[]).map(t=>[left?t+' ←':'→ '+t,0]),...(f.ins&&f.ins[i]||[]).map(t=>[left?t+' →':'← '+t,1])];
   if(lab.length){const rx=cx+(R+30)*Math.cos(am),ry=cy+(R+30)*Math.sin(am),anc=Math.cos(am)>0.25?'start':Math.cos(am)<-0.25?'end':'middle';
-   lab.forEach((t,k)=>{o+=svgT(rx,ry+(k-(lab.length-1)/2)*20+6,t,`font-size="17" font-weight="800" text-anchor="${anc}" fill="${t.startsWith('←')?'#2f7fbf':'#c0473b'}"`)})}}
+   lab.forEach(([t,inn],k)=>{ext=Math.max(ext,anc==='start'?rx+t.length*9.6-W:anc==='end'?t.length*9.6-rx:0);o+=svgT(rx,ry+(k-(lab.length-1)/2)*20+6,t,`font-size="17" font-weight="800" text-anchor="${anc}" fill="${inn?'#2f7fbf':'#c0473b'}"`)})}}
  for(let i=0;i<n;i++){const [x,y]=P(i),t=f.nodes[i],w=Math.max(64,t.length*8.4+16);o+=`<rect x="${(x-w/2).toFixed(1)}" y="${(y-15).toFixed(1)}" width="${w.toFixed(1)}" height="30" rx="15" fill="#fff" stroke="${FS}" stroke-width="1.6"/>`+svgT(x,y+5.5,t,'font-size="15" font-weight="700" text-anchor="middle"')}
  if(f.title)f.title.split('|').forEach((t,k,arr)=>{o+=svgT(cx,cy+5+(k-(arr.length-1)/2)*18,t,'font-size="15" font-weight="900" text-anchor="middle"')});
  if(f.entry){const [x,y]=P(f.entry.at);o+=`<path d="M${(x-120).toFixed(1)} ${(y-40).toFixed(1)} L ${(x-34).toFixed(1)} ${(y-12).toFixed(1)}" stroke="#2f7fbf" stroke-width="2" marker-end="url(#ahb)"/>`+svgT(x-124,y-44,f.entry.label,'font-size="13" font-weight="900" text-anchor="end" fill="#2f7fbf"')}
  const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${FS}"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7fbf"/></marker></defs>`;
- return `<svg class="fsvg" viewBox="-50 0 ${W+100} ${H}" width="${W+100}" height="${H}" role="img" aria-label="metabolic cycle">${defs}${o}</svg>`}
+ return `<svg class="fsvg" viewBox="${-Math.ceil(ext)} 0 ${W+2*Math.ceil(ext)} ${H}" width="${W+2*Math.ceil(ext)}" height="${H}" role="img" aria-label="${cycleDesc(f)}">${defs}${o}</svg>`}
 function fPath(f){const n=f.nodes.length,step=f.step||48,W=400,cx=W/2,top=20,H=top+(n-1)*step+30;let o='';
  const defs=`<defs><marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${FS}"/></marker></defs>`;
  for(let i=0;i<n-1;i++){const y0=top+i*step+14,y1=top+(i+1)*step-14;o+=`<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y1}" stroke="${FS}" stroke-width="2" marker-end="url(#ahp)"/>`;const ym=(y0+y1)/2+5;
@@ -1395,7 +1416,7 @@ function fPath(f){const n=f.nodes.length,step=f.step||48,W=400,cx=W/2,top=20,H=t
   if(f.steps&&f.steps[i])o+=svgT(W-6,ym,f.steps[i],'font-size="11.5" text-anchor="end" fill="#5c6a75"')}
  f.nodes.forEach((t,i)=>{const y=top+i*step,w=Math.max(70,t.length*8+16);o+=`<rect x="${(cx-w/2).toFixed(1)}" y="${y-14}" width="${w.toFixed(1)}" height="28" rx="14" fill="#fff" stroke="${FS}" stroke-width="1.6"/>`+svgT(cx,y+5,t,'font-size="14.5" font-weight="700" text-anchor="middle"')});
  if(f.title)o=svgT(8,16,f.title,'font-size="14" font-weight="900"')+o;
- return `<svg class="fsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="metabolic pathway">${defs}${o}</svg>`}
+ return `<svg class="fsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${pathDesc(f)}">${defs}${o}</svg>`}
 /* Fischer projections and Haworth rings (carbohydrates). Text via svgSub; O/N labels red like skeletal parts. */
 const fbCol=t=>{const p=String(t).replace(/<[^>]+>/g,'');return /C/.test(p)||!/[ON]/.test(p)?FS:'#c0473b'};
 const fbW=(t,cw)=>String(t).replace(/<su[bp]>(.*?)<\/su[bp]>/g,(m,a)=>' '.repeat(Math.ceil(a.length*.7))).replace(/<[^>]+>/g,'').length*cw;
@@ -1422,14 +1443,17 @@ function fbA11yPair(c, up, down) { up = fbA11yTxt(up); down = fbA11yTxt(down);
 function fbA11yRingSubs(r) { /* returns {size, subs [[up,down]] from the anomeric carbon on, nums} for an FBX ring spec */
   if (r.sugar && FB_A11Y_HW[r.sugar]) { const h = FB_A11Y_HW[r.sugar], fr = r.sugar === 'fructose', an = r.anomer === 'a' ? (fr ? ['CH2OH', 'OH'] : ['H', 'OH']) : (fr ? ['OH', 'CH2OH'] : ['OH', 'H']); return { size: h[0], subs: [an].concat(h[1]), nums: h[2] }; }
   return { size: +r.size || (r.subs ? r.subs.length + 1 : 6), subs: r.subs || [], nums: Array.isArray(r.nums) ? r.nums : (r.subs || []).map((x, i) => i + 1) }; }
+const FB_A11Y_ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+const fbA11yHides = r => !r.nums && Object.keys(r.tags || {}).length > 0; /* labeled carbons drawn without numbers: say the ring order, not C1, so the spoken label gives no more than the picture */
+const fbA11yC = (r, R, i) => fbA11yHides(r) ? FB_A11Y_ORD[i] + ' carbon' : 'C' + R.nums[i];
 const fbA11yRingSize = n => n === 6 ? 'six-membered (ring O and 5 carbons)' : n === 5 ? 'five-membered (ring O and 4 carbons)' : n + '-membered';
-function fbA11yRingText(r, link) { const R = fbA11yRingSubs(r); return fbA11yRingSize(R.size) + ': ' + R.subs.map((x, i) => { if (link && link[0] === i) { const up = link[1] === 'up', other = up ? x[1] : x[0]; return 'C' + R.nums[i] + ' bond to the bridging O ' + link[1] + (other && fbA11yTxt(other) !== 'H' ? ', ' + fbA11yTxt(other) + (up ? ' down' : ' up') : ''); } return fbA11yPair('C' + R.nums[i], x[0], x[1]); }).join('; '); } /* in a disaccharide the linked carbon shows the O bridge instead of its –OH */
+function fbA11yRingText(r, link) { const R = fbA11yRingSubs(r); return fbA11yRingSize(R.size) + (fbA11yHides(r) ? ', going clockwise from the ring O: ' : ': ') + R.subs.map((x, i) => { if (link && link[0] === i) { const up = link[1] === 'up', other = up ? x[1] : x[0]; return fbA11yC(r, R, i) + ' bond to the bridging O ' + link[1] + (other && fbA11yTxt(other) !== 'H' ? ', ' + fbA11yTxt(other) + (up ? ' down' : ' up') : ''); } return fbA11yPair(fbA11yC(r, R, i), x[0], x[1]); }).join('; '); } /* in a disaccharide the linked carbon shows the O bridge instead of its –OH */
 function fbA11yTagText(r, where) { const t = r.tags || {}, out = []; const R = fbA11yRingSubs(r);
-  Object.entries(t).forEach(([k, l]) => out.push(`label ${fbA11yTxt(l)} is on ${k === 'O' ? 'the ring O' : 'C' + R.nums[+k]}${where}`)); return out; }
+  Object.entries(t).forEach(([k, l]) => out.push(`label ${fbA11yTxt(l)} is on ${k === 'O' ? 'the ring O' : (fbA11yHides(r) ? 'the ' : '') + fbA11yC(r, R, +k)}${where}`)); return out; }
 function fbA11yHaworth(f) {
   const cap = f.cap ? ' Caption: ' + fbA11yTxt(f.cap) + '.' : '';
-  if (f.rings) { const L = f.rings[0], Rr = f.rings[1], lk = f.link || {}, nL = fbA11yRingSubs(L).nums, nR = fbA11yRingSubs(Rr).nums;
-    const join = lk.from && lk.to ? ` The bridging O joins C${nL[lk.from[0]]} of the left ring (bond pointing ${lk.from[1]}) to C${nR[lk.to[0]]} of the right ring.` : '';
+  if (f.rings) { const L = f.rings[0], Rr = f.rings[1], lk = f.link || {}, nL = i => (fbA11yHides(L) ? 'the ' : '') + fbA11yC(L, fbA11yRingSubs(L), i), nR = i => (fbA11yHides(Rr) ? 'the ' : '') + fbA11yC(Rr, fbA11yRingSubs(Rr), i);
+    const join = lk.from && lk.to ? ` The bridging O joins ${nL(lk.from[0])} of the left ring (bond pointing ${lk.from[1]}) to ${nR(lk.to[0])} of the right ring.` : '';
     const tags = [...fbA11yTagText(L, ' of the left ring'), ...fbA11yTagText(Rr, ' of the right ring')].concat(lk.tag ? ['label ' + fbA11yTxt(lk.tag) + ' is the bridging O'] : []);
     return `Two Haworth rings joined through an O. Left ring, ${fbA11yRingText(L, lk.from)}. Right ring, ${fbA11yRingText(Rr, lk.to)}.${join}${tags.length ? ' ' + tags.join('; ') + '.' : ''}${cap}`; }
   const tags = fbA11yTagText(f, '');
@@ -1550,7 +1574,7 @@ function fEnzyme(f){const P=f.panels||[{kind:f.kind,cap:f.cap}],W=150,H=148;cons
   const sub=(x,y,col)=>`<path d="M${x} ${y} l 0 -22 l 40 0 l 0 22 z" fill="${col||'#f2c35b'}" stroke="${FS}" stroke-width="1.8"/>`;
   const inh=(x,y)=>`<path d="M${x} ${y} l 0 -22 l 40 0 l 0 22 l -10 -8 l -20 0 z" fill="#e0675a" stroke="${FS}" stroke-width="1.8"/>`;
   const side=(x,y)=>`<path d="M${x} ${y} l 20 -12 l 20 12 l -20 12 z" fill="#e0675a" stroke="${FS}" stroke-width="1.8"/>`;
-  if(p.kind==='denatured'){o+=`<g transform="translate(0,16)"><path d="M22 40 c 20 -30 40 10 60 -10 s 30 30 46 20 c 10 30 -20 40 -40 36 s -20 -24 -36 -10 c -20 10 -36 -10 -30 -36z" fill="#cfe7f7" stroke="${FS}" stroke-width="2" stroke-dasharray="6 3"/><path d="M40 30 c 15 -20 30 20 45 -5 s 25 25 40 5" fill="none" stroke="${FS}" stroke-width="2"/>`+svgT(75,94,'enzyme (unfolded)','font-size="11" font-weight="800" text-anchor="middle"')+sub(100,30)+T(120,0,tg.sub)+'</g>';if(p.cap)o+=svgT(75,H-4,p.cap,'font-size="15" font-weight="900" text-anchor="middle"');panels.push(`<span class="fpart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto" role="img" aria-label="enzyme diagram">${o}</svg></span>`);return}
+  if(p.kind==='denatured'){o+=`<g transform="translate(0,16)"><path d="M22 40 c 20 -30 40 10 60 -10 s 30 30 46 20 c 10 30 -20 40 -40 36 s -20 -24 -36 -10 c -20 10 -36 -10 -30 -36z" fill="#cfe7f7" stroke="${FS}" stroke-width="2" stroke-dasharray="6 3"/><path d="M40 30 c 15 -20 30 20 45 -5 s 25 25 40 5" fill="none" stroke="${FS}" stroke-width="2"/>`+svgT(75,94,'enzyme (unfolded)','font-size="11" font-weight="800" text-anchor="middle"')+sub(100,30)+T(120,0,tg.sub)+'</g>';if(p.cap)o+=svgT(75,H-4,p.cap,'font-size="15" font-weight="900" text-anchor="middle"');panels.push(`<span class="fpart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto" role="img" aria-label="${enzymeDesc(p,tg)}">${o}</svg></span>`);return}
   o+=`<g transform="translate(0,16)"><path d="M20 70 q0 -28 35 -28 ${site} q35 0 35 28 q0 40 -55 40 q-55 0 -55 -40z" fill="#cfe7f7" stroke="${FS}" stroke-width="2"/>`;
   o+=svgT(75,94,'enzyme','font-size="11" font-weight="800" text-anchor="middle"');
   if(p.kind==='free'){o+=T(75,55,tg.site)}
@@ -1560,7 +1584,7 @@ function fEnzyme(f){const P=f.panels||[{kind:f.kind,cap:f.cap}],W=150,H=148;cons
   else if(p.kind==='competitive'){o+=inh(55,62)+sub(100,30,'#f2c35b')+T(75,25,tg.inh)+T(120,0,tg.sub)}
   else if(p.kind==='noncompetitive'){o+=side(100,92)+sub(55,30)+T(140,92,tg.inh)+T(75,0,tg.sub)}
   else if(p.kind==='product'){o+=`<path d="M48 30 l 0 -16 l 18 0 l 0 16 z" fill="#9fd3a7" stroke="${FS}" stroke-width="1.8"/><path d="M84 30 l 0 -16 l 18 0 l 0 16 z" fill="#9fd3a7" stroke="${FS}" stroke-width="1.8"/>`+svgT(75,12,'→ products','font-size="10" font-weight="800" text-anchor="middle"')}
-  o+='</g>';if(p.cap)o+=svgT(75,H-4,p.cap,'font-size="15" font-weight="900" text-anchor="middle"');panels.push(`<span class="fpart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto" role="img" aria-label="enzyme diagram">${o}</svg></span>`)});
+  o+='</g>';if(p.cap)o+=svgT(75,H-4,p.cap,'font-size="15" font-weight="900" text-anchor="middle"');panels.push(`<span class="fpart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto" role="img" aria-label="${enzymeDesc(p,tg)}">${o}</svg></span>`)});
  return `<div class="fwrap">${panels.join('')}</div>`}
 /* ---------- organic figures (CHEM 28A/28B): Newman, chair, energy diagram, NMR, IR, mass spectrum ---------- */
 const plainT=t=>String(t==null?'':t).replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<sup>(.*?)<\/sup>/g,'$1').replace(/<[^>]+>/g,'');
