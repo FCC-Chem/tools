@@ -285,6 +285,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/watch.v1.js" data-watch="ray drop foil lines neutron" defer></script><!-- shared textbook animations -->
 <style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .topbar{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin-left:calc(-1*env(safe-area-inset-left));margin-right:calc(-1*env(safe-area-inset-right))}
@@ -1287,7 +1288,8 @@ function init() {
     ['#emptyBox', 'Your question shows up here once you pick a tile above.'],
     ['#play .actions', 'Stuck? Tap <b>Hint</b>, <b>Step by step</b> or <b>Show answer</b>. Capital letters count: Co is cobalt, CO is carbon monoxide. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
-    ['#progressSec', 'Your XP and achievements. Missed elements go on a review list and come back more often. Saved on this device.']
+    ['#progressSec', 'Your XP and achievements. Missed elements go on a review list and come back more often. Saved on this device.'],
+    ['#ddWatchBtn', '<b>🎬 Watch It Happen</b>: see the experiments that found the electron, the nucleus and the neutron, one step at a time.']
   ].filter(([q]) => { const e = document.querySelector(q); return e && e.getClientRects().length; }) });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

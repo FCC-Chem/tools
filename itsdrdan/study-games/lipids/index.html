@@ -378,7 +378,8 @@ svg.mol{width:100%;height:auto;display:block}
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
-<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/watch.v1.js" data-watch="soap" defer></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .topbar{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin-left:calc(-1*env(safe-area-inset-left));margin-right:calc(-1*env(safe-area-inset-right))}
@@ -2045,7 +2046,9 @@ function init() {
     ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. After you answer, <b>Next question →</b> shows up right under the explanation.'],
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['section[aria-labelledby="progressTitle"]', 'Your XP, streak, and achievements. Saved on this device.'],
-    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this chapter. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
+    ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this chapter. Tap it to open.'],
+    ['#ddWatchBtn', '<b>🎬 Watch It Happen</b>: see a base cut a fat into soap, one step at a time.']
+  ].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   if (m === 'final') return startFinal();
   const c = CATEGORIES.find(x => x.id === m); if (c) { state.sel = new Set(c.topics); afterSelect(); return; }
   if (tp && TOPICS[tp]) { state.sel = new Set([tp]); afterSelect(); if (window.parent !== window) ddJumpTo(() => $('play')); ddLabView(['play']); return; }

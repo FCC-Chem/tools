@@ -177,6 +177,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/watch.v1.js" data-watch="ray drop foil lines neutron" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/calc.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations: italic variables, stacked fractions, centered equation lines (display only) -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
@@ -1377,7 +1378,9 @@ if(window.ddTour)ddTour.init({id:'nuclear',button:'#tourSlot',isNew:()=>!J.xp&&!
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','<b>🧠 Reference</b>: decay types, half-life steps, and radiation units. Tap to open it.'],
  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
- ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
+ ['#videoPanel','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.'],
+    ['#ddWatchBtn', '<b>🎬 Watch It Happen</b>: see the experiments that found the electron, the nucleus and the neutron, one step at a time.']
+  ].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 /* 📺 Present to class (hidden teacher switch): add ?present to the link or press Shift+P. Sends Skill Check questions to the
    Final Boss Class Game (projector + phones) through ../finalexam/assets/present.js. The Class Game always shows A–D:
    fill-in-the-box equations become "which one fills the ? box", with wrong choices whose top or bottom numbers don't balance;
