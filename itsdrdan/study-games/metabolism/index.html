@@ -268,7 +268,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
-<script src="https://itsdrdan.github.io/games/brand/watch.v1.js" data-watch="glycolysis cac etc betaox transamination" defer></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/watch.v1.js" data-watch="hydrolysis:2 glycolysis cac etc betaox transamination" defer></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style equations (ddMath): display only -->
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
@@ -2589,7 +2589,7 @@ function boot() {
     ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['section[aria-labelledby="progressTitle"]', 'Your XP, streak, and achievements. Saved on this device.'],
     ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos on the reactions behind each step. Tap it to open.'],
-    ['#ddWatchBtn', '<b>🎬 Watch It Happen</b>: see glycolysis, the citric acid cycle, electron transport, β-oxidation and transamination, one step at a time.']
+    ['#ddWatchBtn', '<b>🎬 Watch It Happen</b>: see digestion by hydrolysis, glycolysis, the citric acid cycle, electron transport, β-oxidation and transamination, one step at a time.']
   ].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   if (sp.get('mode') === 'exam') { renderStats(); renderChooser(); setMood('idle'); openBoss(); paintIcons(); return; }
   state.sel = new Set(topics.length ? topics : MODE_MAP[sp.get('mode')] || (P.sel || []).filter(t => TOPICS[t]));
