@@ -665,7 +665,7 @@ const AA={
  Trp:{n:'tryptophan',one:'W',cls:'np',yl:'tryptophyl',R:['CH₂',{ring:'indole'}],ess:1},
  Ser:{n:'serine',one:'S',cls:'pn',yl:'seryl',R:['CH₂','OH'],ess:0},
  Thr:{n:'threonine',one:'T',cls:'pn',yl:'threonyl',R:[{t:'CH',R:'OH'},'CH₃'],ess:1},
- Cys:{n:'cysteine',one:'C',cls:'pn',yl:'cysteinyl',R:['CH₂','SH'],ess:0},
+ Cys:{n:'cysteine',one:'C',cls:'np',yl:'cysteinyl',R:['CH₂','SH'],ess:0},
  Asn:{n:'asparagine',one:'N',cls:'pn',yl:'asparaginyl',R:['CH₂',{t:'C',dO:1},'NH₂'],ess:0},
  Gln:{n:'glutamine',one:'Q',cls:'pn',yl:'glutaminyl',R:['CH₂','CH₂',{t:'C',dO:1},'NH₂'],ess:0},
  Tyr:{n:'tyrosine',one:'Y',cls:'pn',yl:'tyrosyl',R:['CH₂',{ring:'phenol'}],ess:0},
@@ -681,7 +681,7 @@ const CLSFULL={np:'nonpolar (hydrophobic)',pn:'polar neutral (hydrophilic)',ac:'
 const CLSCOL={np:'#fff1d6',pn:'#e3f5e6',ac:'#fde3e1',ba:'#e2eefc'};
 const CLSWHY={
  np:'its side chain is only C and H (or a nonpolar –S–CH₃), so it cannot hydrogen bond with water',
- pn:'its side chain has a polar –OH, –SH or amide group that can hydrogen bond with water but carries no charge',
+ pn:'its side chain has a polar –OH or amide group that can hydrogen bond with water but carries no charge',
  ac:'its side chain has a second –COOH that loses H⁺ and is –COO⁻ (negative) at pH 7.4',
  ba:'its side chain has a nitrogen group that picks up H⁺ (–NH₃⁺ in Lys, the guanidinium in Arg, the ring N in His)'};
 const nm=k=>AA[k].n, full=k=>`${AA[k].n} (${k}, ${AA[k].one})`;
@@ -809,7 +809,7 @@ return { AA, chainSVG, aaSVG };
 // name → [3-letter key, class word]; His left out on purpose (side chain is close to neutral at 7.4)
 const AA = {
   glycine: ['Gly', 'nonpolar'], alanine: ['Ala', 'nonpolar'], valine: ['Val', 'nonpolar'], leucine: ['Leu', 'nonpolar'], isoleucine: ['Ile', 'nonpolar'], phenylalanine: ['Phe', 'nonpolar'], methionine: ['Met', 'nonpolar'],
-  serine: ['Ser', 'polar, neutral'], threonine: ['Thr', 'polar, neutral'], asparagine: ['Asn', 'polar, neutral'], glutamine: ['Gln', 'polar, neutral'], tyrosine: ['Tyr', 'polar, neutral'], cysteine: ['Cys', 'polar, neutral'],
+  serine: ['Ser', 'polar, neutral'], threonine: ['Thr', 'polar, neutral'], asparagine: ['Asn', 'polar, neutral'], glutamine: ['Gln', 'polar, neutral'], tyrosine: ['Tyr', 'polar, neutral'], cysteine: ['Cys', 'nonpolar'],
   'aspartic acid': ['Asp', 'acidic'], 'glutamic acid': ['Glu', 'acidic'], lysine: ['Lys', 'basic'], arginine: ['Arg', 'basic']
 };
 const AAN = Object.keys(AA), CHG_AA = ['aspartic acid', 'glutamic acid', 'lysine', 'arginine'];
@@ -840,7 +840,7 @@ function genAA74() {
   const name = aaBag(); const q = aaCharge(name); const right = sgn(q); const opts = ['−2', '−1', '0', '+1', '+2'];
   return mcq({ topic: 'aa74', tag: name, art: aaPic(name, 'unch') + UNCH_NOTE, prompt: `This is <b>${name}</b> (${AA[name][0]}). What is its net charge at physiological pH (7.4)?`, right,
     wrongs: shuffle(opts.filter(o => o !== right)).slice(0, 3).map(o => [o, `The backbone is a zwitterion (–NH_3<sup>+</sup> and –COO<sup>−</sup> cancel), and ${sideWhy(name)}.`, 'aa74:' + (o === '0' ? 'forgot-side-chain' : (o === '+1' && q === -1) || (o === '−1' && q === 1) ? 'flip-side-chain' : 'count')]), keep: opts,
-    solution: `At pH 7.4: α-NH_2 → –NH_3<sup>+</sup> (+1) and α-COOH → –COO<sup>−</sup> (−1), which cancel. ${name[0].toUpperCase() + name.slice(1)} is ${AA[name][1]}: ${sideWhy(name)}. Net charge <b>${right}</b>.<div class="molpair" style="margin-top:8px">${aaPic(name, 'zwit', 'at pH 7.4', true)}</div>`,
+    solution: `At pH 7.4: α-NH_2 → –NH_3<sup>+</sup> (+1) and α-COOH → –COO<sup>−</sup> (−1), which cancel. ${name[0].toUpperCase() + name.slice(1)} is ${AA[name][1]}${name === 'cysteine' ? ' (its S–H bond is only slightly polar)' : ''}: ${sideWhy(name)}. Net charge <b>${right}</b>.<div class="molpair" style="margin-top:8px">${aaPic(name, 'zwit', 'at pH 7.4', true)}</div>`,
     hint: 'Start at 0 for the backbone (NH_3<sup>+</sup> and COO<sup>−</sup> cancel), then look at the side chain: extra –COOH → −1, extra N group (Lys, Arg) → +1, others 0.' });
 }
 function genPI() {

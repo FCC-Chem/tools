@@ -264,7 +264,7 @@ Each is labeled on screen as a teaching model, with its simplifications stated. 
 - **From the spec's tables (Lecture 28, Worksheet 12, MyOpenMath):** noble gas and hydrocarbon boiling points, water ΔH<sub>fus</sub> 6.02 and ΔH<sub>vap</sub> 40.7 kJ/mol, specific heats 2.09, 4.184 and 2.01 J/(g·°C) (class values set 2026-12-09; the spec had 40.70, 2.06 and 2.02), K<sub>f</sub> 1.86 and K<sub>b</sub> 0.512, hydrazine phase points, alcohol vapor pressures, water vapor pressure table, and the corrected 13.2% even-split value for 36 electrons.
 - **Heating curve:** the Lecture 28 example, 15.0 g of ice at −20.0 °C to steam at 145.0 °C. The five steps come to 0.62, 5.01, 6.28, 33.9 and 1.36 kJ, total 47.2 kJ.
 - **Handbook values (v17):** pentane 512 torr at 25 °C, chlorine −34 °C (OpenStax Table 10.1 prints 238 K; the game shows 239 K), CO₂ critical point 31.0 °C and 72.9 atm.
-- **Amino acid classes:** copied from Peptide Party (`ItsDrDan/aminoacids`). Cysteine is polar neutral.
+- **Amino acid classes:** copied from Peptide Party (`ItsDrDan/aminoacids`). Cysteine is nonpolar, as in the CHEM 3B textbook and lab manual (Appendix E); some other books list it as polar.
 
 ### Values that still need Dr. Dan's review
 
